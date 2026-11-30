@@ -270,7 +270,7 @@ class CurveEditor {
       h(
         'p',
         { class: 'meta' },
-        'Each curve runs across the steps and passes through every pinned step (◆). Drag handles, double-click to add or remove one. Hollow dots are the current colors, filled dots the result.',
+        'Each curve runs across the steps and passes through every pinned step (◆). Drag points, double-click to add or remove one. The square knobs on the ends and the pinned step bend the curve between them; Option-drag moves one side alone. Hollow dots are the current colors, filled dots the result.',
       ),
       ...this.anchorRow(),
       h('div', { class: 'ce-curves' },

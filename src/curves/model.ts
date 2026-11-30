@@ -6,7 +6,7 @@ import type { Level } from '../contrast/levels';
 import { contrast } from '../contrast/metrics';
 import type { Edit } from '../model/types';
 import type { Palette } from '../palette/detect';
-import { interpolate, type Point } from './spline';
+import { fitToKeys, hasHandles, interpolate, type Point } from './spline';
 
 /**
  * The curve editor's model. A palette's steps sit at positions t = 0…1 in
@@ -122,10 +122,10 @@ export function initialState(p: Palette, pin: number | null = defaultAnchor(p)):
 
 export const evaluate = (curve: Curve) => interpolate(curve.points, curve.smooth);
 
-/** Points with duplicate positions merged (later wins), sorted. */
+/** Points with duplicate positions merged (later wins), sorted; handles kept. */
 function normalize(points: Point[]): Point[] {
   const byT = new Map<number, Point>();
-  for (const p of points) byT.set(Math.round(p.t * 1e6) / 1e6, { t: p.t, v: p.v });
+  for (const p of points) byT.set(Math.round(p.t * 1e6) / 1e6, { ...p });
   return [...byT.values()].sort((a, b) => a.t - b.t);
 }
 
@@ -140,9 +140,14 @@ export function pins(s: CurveState): Hold[] {
 export function pinAnchor(p: Palette, s: CurveState): CurveState {
   const t = positions(p);
   const held = pins(s).map((x) => ({ t: t[x.index]!, color: x.color }));
+  // A held step keeps the handles its point had: only its value is set.
+  const handlesAt = (c: Curve, t: number) => {
+    const q = c.points.find((q) => Math.abs(q.t - t) <= EPS);
+    return q ? { ...(q.in ? { in: q.in } : {}), ...(q.out ? { out: q.out } : {}) } : {};
+  };
   const pin = (c: Curve, ch: Channel): Curve => ({
     ...c,
-    points: normalize([...c.points.filter((q) => held.every((x) => Math.abs(q.t - x.t) > EPS)), ...held.map((x) => ({ t: x.t, v: x.color[ch] }))]),
+    points: normalize([...c.points.filter((q) => held.every((x) => Math.abs(q.t - x.t) > EPS)), ...held.map((x) => ({ t: x.t, v: x.color[ch], ...handlesAt(c, x.t) }))]),
   });
   return { ...s, curves: { l: pin(s.curves.l, 'l'), c: pin(s.curves.c, 'c'), h: pin(s.curves.h, 'h') } };
 }
@@ -164,13 +169,34 @@ export function setAnchorColor(p: Palette, s: CurveState, color: Partial<Lch>): 
 const curveColor = (s: CurveState, t: number): Lch => ({ l: evaluate(s.curves.l)(t), c: evaluate(s.curves.c)(t), h: evaluate(s.curves.h)(t) });
 
 /**
+ * A curve shaped with handles runs through its key points: the ends and the
+ * pinned step. When a step is pinned, it is fitted again to the new key
+ * points, following the curve as it was, so the new pin gets handles; a step
+ * the pin left is held close in that fit. Only unpinning changes nothing: the
+ * step keeps its point until the next grab of a handle fits the curve to the
+ * key points without it (see the curve canvas). A curve without handles is
+ * left as it is.
+ */
+function refit(p: Palette, before: CurveState, after: CurveState): CurveState {
+  const t = positions(p);
+  const keys = pins(after).map((x) => t[x.index]!);
+  const hold = pins(before).map((x) => t[x.index]!);
+  if (keys.every((k) => hold.some((x) => Math.abs(k - x) < EPS))) return after;
+  const fit = (ch: Channel): Curve => {
+    const c = before.curves[ch];
+    return hasHandles(c.points) ? { ...c, points: fitToKeys(c.points, c.smooth, keys, t, hold) } : after.curves[ch];
+  };
+  return { ...after, curves: { l: fit('l'), c: fit('c'), h: fit('h') } };
+}
+
+/**
  * Move the anchor to another step. A pinned anchor carries its pin along: the
  * step it leaves is free again, the step it reaches is held at the color it
  * has now.
  */
 export function setAnchorStep(p: Palette, s: CurveState, index: number): CurveState {
   if (index === s.anchor) return s;
-  return pinAnchor(p, { ...s, anchor: index, anchorColor: curveColor(s, positions(p)[index]!) });
+  return refit(p, s, pinAnchor(p, { ...s, anchor: index, anchorColor: curveColor(s, positions(p)[index]!) }));
 }
 
 /**
@@ -178,8 +204,8 @@ export function setAnchorStep(p: Palette, s: CurveState, index: number): CurveSt
  * pin there, held at the color the step has now.
  */
 export function togglePin(p: Palette, s: CurveState, index: number): CurveState {
-  if (index === s.anchor) return pinAnchor(p, { ...s, pinned: !s.pinned, anchorColor: s.pinned ? s.anchorColor : curveColor(s, positions(p)[index]!) });
-  return pinAnchor(p, { ...s, anchor: index, pinned: true, anchorColor: curveColor(s, positions(p)[index]!) });
+  if (index === s.anchor) return refit(p, s, pinAnchor(p, { ...s, pinned: !s.pinned, anchorColor: s.pinned ? s.anchorColor : curveColor(s, positions(p)[index]!) }));
+  return refit(p, s, pinAnchor(p, { ...s, anchor: index, pinned: true, anchorColor: curveColor(s, positions(p)[index]!) }));
 }
 
 // ---------------------------------------------------------------------------

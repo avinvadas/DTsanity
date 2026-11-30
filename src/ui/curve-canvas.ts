@@ -1,5 +1,5 @@
 import { evaluate, type Curve } from '../curves/model';
-import type { Point } from '../curves/spline';
+import { fitToKeys, handlesOf, hasHandles, type Handle, type Point } from '../curves/spline';
 
 /**
  * One curve (lightness, chroma or hue) across a palette's steps, drawn on a
@@ -10,6 +10,15 @@ import type { Point } from '../curves/spline';
  * ↑/↓ change its value (Shift for bigger steps), Delete removes it.
  * The first and last handles stay at their step positions; a pinned handle
  * (◆) does not move at all.
+ *
+ * The ends and the pinned step also have Bézier handles: small knobs on a
+ * line from the point, which bend the curve between them. The pinned step's
+ * two knobs move together, keeping the curve smooth through it; Option (Alt)
+ * moves one alone. Grabbing a knob the first time fits the curve to the ends
+ * and the pinned step (the points in between are let go), with knobs set to
+ * follow the curve as it was; until then they are drawn dashed. Double-click
+ * a knob to return its point to its automatic shape. Keyboard: with an end or
+ * the pinned step chosen, Alt+↑/↓ turns its handles.
  */
 
 export interface CurveCanvasOptions {
@@ -37,7 +46,7 @@ export class CurveCanvas {
   readonly el: HTMLDivElement;
   private canvas: HTMLCanvasElement;
   private readout: HTMLDivElement;
-  private drag: { index: number; moved: boolean } | undefined;
+  private drag: { index: number; moved: boolean; side?: 'in' | 'out' } | undefined;
   private selected = -1;
 
   constructor(private o: CurveCanvasOptions) {
@@ -99,6 +108,89 @@ export class CurveCanvas {
     return this.o.pinTs().some((t) => Math.abs(p.t - t) < 1e-6);
   }
 
+  /**
+   * Whether the curve needs fitting to its key points before its knobs act:
+   * it has no handles yet and points between the key points, or it still has
+   * a point that was a key point (a step whose pin was let go: it has handles
+   * but is no longer pinned).
+   */
+  private needsFit() {
+    const pts = this.o.curve().points;
+    const freed = pts.some((p) => !this.pinned(p) && (p.in || p.out));
+    return freed || (!hasHandles(pts) && pts.some((p) => !this.pinned(p)));
+  }
+
+  private fitCache: { curve: Curve; pins: string; points: Point[] } | undefined;
+
+  /**
+   * The points the knobs belong to: the curve itself, or what grabbing a knob
+   * would make of it, fitted to the ends and the pinned step. A step whose pin
+   * was let go is held where it is in that fit.
+   */
+  private keyed(): Point[] {
+    const c = this.o.curve();
+    if (!this.needsFit()) return [...c.points].sort((a, b) => a.t - b.t);
+    const pins = this.o.pinTs().join(',');
+    if (this.fitCache?.curve !== c || this.fitCache.pins !== pins) {
+      const freed = c.points.filter((p) => !this.pinned(p) && (p.in || p.out)).map((p) => p.t);
+      this.fitCache = { curve: c, pins, points: fitToKeys(c.points, c.smooth, this.o.pinTs(), this.o.positions, freed) };
+    }
+    return this.fitCache.points;
+  }
+
+  /** The knobs: each end's one, the pinned step's two, where they act. */
+  private knobs(): { index: number; side: 'in' | 'out'; t: number; v: number }[] {
+    const pts = this.keyed();
+    const smooth = this.o.curve().smooth;
+    const out: { index: number; side: 'in' | 'out'; t: number; v: number }[] = [];
+    pts.forEach((p, i) => {
+      if (!this.pinned(p)) return;
+      const hs = handlesOf(pts, smooth, i);
+      for (const side of ['in', 'out'] as const) {
+        const hd = hs[side];
+        if (hd) out.push({ index: i, side, t: p.t + hd.t, v: p.v + hd.v });
+      }
+    });
+    return out;
+  }
+
+  private hitKnob(px: number, py: number) {
+    let best: { index: number; side: 'in' | 'out' } | undefined;
+    let dist = HIT;
+    for (const k of this.knobs()) {
+      const d = Math.hypot(this.x(k.t) - px, this.y(k.v) - py);
+      if (d <= dist) {
+        dist = d;
+        best = { index: k.index, side: k.side };
+      }
+    }
+    return best;
+  }
+
+  /**
+   * Sets one handle of a point, the other side turned to match unless `alone`,
+   * then keeps what the stretches allow, so the knob sits where it acts.
+   */
+  private setHandle(pts: Point[], index: number, side: 'in' | 'out', off: Handle, alone: boolean): Point[] {
+    const next = pts.map((p) => ({ ...p }));
+    const p = next[index]!;
+    // A handle points along its own side, never back across its point.
+    const t = side === 'out' ? Math.max(off.t, 0.005) : Math.min(off.t, -0.005);
+    p[side] = { t, v: off.v };
+    const other = side === 'out' ? 'in' : 'out';
+    const now = handlesOf(next, this.o.curve().smooth, index);
+    if (!alone && now[other]) {
+      // The same slope on the other side, at that side's own length.
+      const len = Math.abs(now[other]!.t);
+      const slope = off.v / t;
+      p[other] = { t: other === 'out' ? len : -len, v: slope * (other === 'out' ? len : -len) };
+    } else if (now[other]) p[other] = now[other];
+    const held = handlesOf(next, this.o.curve().smooth, index);
+    if (held.in) p.in = held.in;
+    if (held.out) p.out = held.out;
+    return next;
+  }
+
   private hit(e: PointerEvent | MouseEvent) {
     const r = this.canvas.getBoundingClientRect();
     const px = e.clientX - r.left;
@@ -124,6 +216,20 @@ export class CurveCanvas {
   }
 
   private down(e: PointerEvent) {
+    const r = this.canvas.getBoundingClientRect();
+    const knob = this.hitKnob(e.clientX - r.left, e.clientY - r.top);
+    if (knob) {
+      e.preventDefault();
+      this.canvas.focus();
+      this.canvas.setPointerCapture(e.pointerId);
+      // The first grab fits the curve to its key points: part of this drag, so one undo takes it back.
+      const fitted = this.needsFit();
+      if (fitted) this.update(this.keyed(), false);
+      this.drag = { index: knob.index, moved: fitted, side: knob.side };
+      this.selected = knob.index;
+      this.draw();
+      return;
+    }
     const { index } = this.hit(e);
     if (index === -1) return;
     e.preventDefault();
@@ -135,12 +241,29 @@ export class CurveCanvas {
   }
 
   private move(e: PointerEvent) {
+    const r = this.canvas.getBoundingClientRect();
     if (!this.drag) {
+      if (this.hitKnob(e.clientX - r.left, e.clientY - r.top)) {
+        this.canvas.style.cursor = 'grab';
+        return;
+      }
       const { index } = this.hit(e);
       this.canvas.style.cursor = index === -1 ? 'crosshair' : this.isAnchor(this.o.curve().points[index]!) ? 'not-allowed' : 'grab';
       return;
     }
-    const r = this.canvas.getBoundingClientRect();
+    if (this.drag.side) {
+      const pts = [...this.o.curve().points].sort((a, b) => a.t - b.t);
+      const p = pts[this.drag.index]!;
+      const [lo, hi] = this.o.domain();
+      // The knob follows the pointer, in the value range shown (not clamped to it: the stretch holds it).
+      const { h } = this.size();
+      const v = lo + (1 - (e.clientY - r.top - PAD.t) / (h - PAD.t - PAD.b)) * (hi - lo);
+      const { w } = this.size();
+      const t = (e.clientX - r.left - PAD.l) / (w - PAD.l - PAD.r);
+      this.drag.moved = true;
+      this.update(this.setHandle(pts, this.drag.index, this.drag.side, { t: t - p.t, v: v - p.v }, e.altKey), false);
+      return;
+    }
     const pts = this.o.curve().points.map((p) => ({ ...p }));
     const p = pts[this.drag.index]!;
     if (this.isAnchor(p)) return;
@@ -163,6 +286,15 @@ export class CurveCanvas {
   }
 
   private double(e: MouseEvent) {
+    const r = this.canvas.getBoundingClientRect();
+    const knob = this.hitKnob(e.clientX - r.left, e.clientY - r.top);
+    if (knob) {
+      // Back to its automatic shape: the point keeps its place, its handles go.
+      if (this.needsFit()) return;
+      const pts = [...this.o.curve().points].sort((a, b) => a.t - b.t).map((p, i) => (i === knob.index ? { t: p.t, v: p.v } : p));
+      this.update(pts, true);
+      return;
+    }
     const { index, px } = this.hit(e);
     const pts = this.o.curve().points;
     if (index !== -1) {
@@ -183,6 +315,17 @@ export class CurveCanvas {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       this.selected = this.selected === -1 ? 0 : Math.min(pts.length - 1, Math.max(0, this.selected + (e.key === 'ArrowRight' ? 1 : -1)));
       this.draw();
+    } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.altKey && this.selected !== -1 && this.pinned(pts[this.selected]!)) {
+      // Turn the handles of an end or the pinned step: fitted first, as a grab would.
+      const base = this.keyed();
+      const i = base.findIndex((p) => Math.abs(p.t - pts[this.selected]!.t) < 1e-6);
+      if (i === -1) return;
+      const hs = handlesOf(base, this.o.curve().smooth, i);
+      const side = hs.out ? 'out' : 'in';
+      const hd = hs[side]!;
+      const dv = (e.key === 'ArrowUp' ? step : -step) * (side === 'out' ? 1 : -1);
+      this.update(this.setHandle(base, i, side, { t: hd.t, v: hd.v + dv }, false), true);
+      this.selected = i;
     } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && this.selected !== -1 && !this.isAnchor(pts[this.selected]!)) {
       const next = pts.map((p, i) => (i === this.selected ? { ...p, v: Math.min(hi, Math.max(lo, p.v + (e.key === 'ArrowUp' ? step : -step))) } : p));
       this.update(next, true);
@@ -293,6 +436,30 @@ export class CurveCanvas {
         ctx.stroke();
       }
     });
+
+    // Bézier knobs of the ends and the pinned step: dashed until the first grab fits the curve to them.
+    const keyed = this.keyed();
+    const preview = this.needsFit();
+    for (const k of this.knobs()) {
+      const p = keyed[k.index]!;
+      const x0 = this.x(p.t);
+      const y0 = this.y(Math.min(hi, Math.max(lo, p.v)));
+      const x1 = this.x(k.t);
+      const y1 = this.y(Math.min(hi, Math.max(lo, k.v)));
+      ctx.strokeStyle = color('--graphic-accent');
+      ctx.lineWidth = 1;
+      ctx.setLineDash(preview ? [3, 3] : []);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = color('--surface');
+      ctx.beginPath();
+      ctx.rect(x1 - 3.5, y1 - 3.5, 7, 7);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     // Handles.
     this.o.curve().points.forEach((p, i) => {
