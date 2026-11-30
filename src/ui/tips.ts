@@ -181,9 +181,10 @@ export const TIP = {
 
 /** Curve editor controls. */
 export const CURVE_TIP = {
-  anchor: 'The anchor: the step in focus. When pinned (filled pin) it keeps its color and every curve passes through it, shown ◆ on the curve. Any step can be the anchor, including the row’s light and dark ends (dashed). Drag along the strip, or use the arrow keys, to move it.',
+  anchor: 'The anchor: the step in focus. When pinned (filled pin) it keeps its color and every curve passes through it, shown ◆ on the curve. Any step can be the anchor, including the row’s light and dark ends (dashed). Click a step to pin it, and click it again to unpin it; drag along the strip, or use the arrow keys, to move the anchor (Enter pins it).',
   pin: 'Pin this step: it keeps its color while the rest of the row changes, and every curve passes through it. A row has one pin at most; click again to unpin.',
-  anchorPinned: 'The anchor is pinned, so its color is fixed. Unpin it to set its values.',
+  anchorPinned: 'The pinned step’s values. Change the edited channel to set its color: it stays pinned there, and the curves pass through it.',
+  anchorNone: 'No step is pinned. Click a step above to pin it and set its values.',
   anchorEnd: 'The anchor is one of this row’s ends. Its color comes from the global ends, so its values are read-only here; anchoring to it pins the curves to that end.',
   anchorL: 'Anchor lightness, 0 (black) to 100 (white). Editable in the lightness curve.',
   anchorC: 'Anchor chroma: 0 is gray, higher is more colorful. Editable in the chroma curve.',

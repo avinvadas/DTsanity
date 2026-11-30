@@ -109,8 +109,10 @@ describe('editing', () => {
     const s = presetC(blue, presetL(blue, initialState(blue, i200), 'linear'), 'bell');
     const g = generate(blue, s, 'srgb');
     expect(g[i200]!.info).toBe(blue.swatches[i200]!.info);
-    // Its values cannot be set while it is pinned.
-    expect(setAnchorColor(blue, s, { l: 0.3 })).toBe(s);
+    // Setting its values changes the color it is held at, and it stays pinned.
+    const set = setAnchorColor(blue, s, { l: 0.3 });
+    expect(set.pinned).toBe(true);
+    expect(generate(blue, set, 'srgb')[i200]!.info.oklch.l).toBeCloseTo(0.3, 2);
   });
 
   it('has one pin at most: pinning another step moves it, and it can be removed', () => {

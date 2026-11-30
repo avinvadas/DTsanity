@@ -8,8 +8,9 @@ import { fitToKeys, handlesOf, hasHandles, type Handle, type Point } from '../cu
  * Mouse: drag a handle; double-click empty space to add a handle, or a
  * handle to remove it. Keyboard (canvas focused): ←/→ choose a handle,
  * ↑/↓ change its value (Shift for bigger steps), Delete removes it.
- * The first and last handles stay at their step positions; a pinned handle
- * (◆) does not move at all.
+ * The first and last handles stay at their step positions, and so does a
+ * pinned one (◆): those move up and down only. Grabbing one of them first
+ * fits the curve to them, so the steps between follow.
  *
  * The ends and the pinned step also have Bézier handles: small knobs on a
  * line from the point, which bend the curve between them. The pinned step's
@@ -78,6 +79,12 @@ export class CurveCanvas {
   // -------------------------------------------------------------------------
   // Geometry
 
+  /** The value range shown; held still while a drag is in progress, so the scale doesn't move under the pointer. */
+  private frozen: [number, number] | undefined;
+  private domain(): [number, number] {
+    return this.frozen ?? this.o.domain();
+  }
+
   private size() {
     return { w: this.canvas.clientWidth, h: this.canvas.clientHeight };
   }
@@ -87,7 +94,7 @@ export class CurveCanvas {
   }
   private y(v: number) {
     const { h } = this.size();
-    const [lo, hi] = this.o.domain();
+    const [lo, hi] = this.domain();
     return PAD.t + (1 - (v - lo) / (hi - lo || 1)) * (h - PAD.t - PAD.b);
   }
   private t(x: number) {
@@ -96,7 +103,7 @@ export class CurveCanvas {
   }
   private v(y: number) {
     const { h } = this.size();
-    const [lo, hi] = this.o.domain();
+    const [lo, hi] = this.domain();
     const v = lo + (1 - (y - PAD.t) / (h - PAD.t - PAD.b)) * (hi - lo);
     return Math.min(hi, Math.max(lo, v));
   }
@@ -118,6 +125,22 @@ export class CurveCanvas {
     const pts = this.o.curve().points;
     const freed = pts.some((p) => !this.pinned(p) && (p.in || p.out));
     return freed || (!hasHandles(pts) && pts.some((p) => !this.pinned(p)));
+  }
+
+  /** A step whose pin was let go: its point still has handles, but it is no longer a key point. */
+  private freed(p: Point) {
+    return !this.pinned(p) && !!(p.in || p.out);
+  }
+
+  /**
+   * Lets go of steps whose pin was let go, before any edit of the curve: the
+   * curve is fitted to its key points, holding those steps where they are, so
+   * from this edit on they follow the curve. Returns whether it did.
+   */
+  private release(commit: boolean): boolean {
+    if (!this.o.curve().points.some((p) => this.freed(p))) return false;
+    this.update(this.keyed(), commit);
+    return true;
   }
 
   private fitCache: { curve: Curve; pins: string; points: Point[] } | undefined;
@@ -199,6 +222,8 @@ export class CurveCanvas {
     let best = -1;
     let dist = HIT;
     pts.forEach((p, i) => {
+      // A step let go of its pin is no point to grab: it rides on the curve.
+      if (this.freed(p)) return;
       const d = Math.hypot(this.x(p.t) - px, this.y(p.v) - py);
       if (d <= dist) {
         dist = d;
@@ -222,6 +247,7 @@ export class CurveCanvas {
       e.preventDefault();
       this.canvas.focus();
       this.canvas.setPointerCapture(e.pointerId);
+      this.frozen = this.o.domain();
       // The first grab fits the curve to its key points: part of this drag, so one undo takes it back.
       const fitted = this.needsFit();
       if (fitted) this.update(this.keyed(), false);
@@ -230,12 +256,21 @@ export class CurveCanvas {
       this.draw();
       return;
     }
-    const { index } = this.hit(e);
+    let { index } = this.hit(e);
     if (index === -1) return;
     e.preventDefault();
     this.canvas.focus();
     this.canvas.setPointerCapture(e.pointerId);
-    this.drag = { index, moved: false };
+    this.frozen = this.o.domain();
+    // Grabbing an end or the pinned step fits the curve to them first, as grabbing a knob does, so the steps
+    // between follow; any first edit also lets go of a step whose pin was let go. The point grabbed is found
+    // again by its place.
+    const grabbed = this.o.curve().points[index]!;
+    const t0 = grabbed.t;
+    const released = this.pinned(grabbed) && this.needsFit() ? (this.update(this.keyed(), false), true) : this.release(false);
+    if (released) index = this.o.curve().points.findIndex((p) => Math.abs(p.t - t0) < 1e-6);
+    if (index === -1) return;
+    this.drag = { index, moved: released };
     this.selected = index;
     this.draw();
   }
@@ -248,13 +283,13 @@ export class CurveCanvas {
         return;
       }
       const { index } = this.hit(e);
-      this.canvas.style.cursor = index === -1 ? 'crosshair' : this.isAnchor(this.o.curve().points[index]!) ? 'not-allowed' : 'grab';
+      this.canvas.style.cursor = index === -1 ? 'crosshair' : this.pinned(this.o.curve().points[index]!) ? 'ns-resize' : 'grab';
       return;
     }
     if (this.drag.side) {
       const pts = [...this.o.curve().points].sort((a, b) => a.t - b.t);
       const p = pts[this.drag.index]!;
-      const [lo, hi] = this.o.domain();
+      const [lo, hi] = this.domain();
       // The knob follows the pointer, in the value range shown (not clamped to it: the stretch holds it).
       const { h } = this.size();
       const v = lo + (1 - (e.clientY - r.top - PAD.t) / (h - PAD.t - PAD.b)) * (hi - lo);
@@ -266,7 +301,7 @@ export class CurveCanvas {
     }
     const pts = this.o.curve().points.map((p) => ({ ...p }));
     const p = pts[this.drag.index]!;
-    if (this.isAnchor(p)) return;
+    // The ends and the pinned step move up and down only; the curve passes through them wherever they are.
     p.v = this.v(e.clientY - r.top);
     if (!this.pinned(p)) {
       const lo = (pts[this.drag.index - 1]?.t ?? 0) + 0.01;
@@ -282,7 +317,9 @@ export class CurveCanvas {
     if (this.canvas.hasPointerCapture(e.pointerId)) this.canvas.releasePointerCapture(e.pointerId);
     const moved = this.drag.moved;
     this.drag = undefined;
+    this.frozen = undefined;
     if (moved) this.update(this.o.curve().points, true);
+    else this.draw();
   }
 
   private double(e: MouseEvent) {
@@ -295,6 +332,7 @@ export class CurveCanvas {
       this.update(pts, true);
       return;
     }
+    this.release(true);
     const { index, px } = this.hit(e);
     const pts = this.o.curve().points;
     if (index !== -1) {
@@ -308,9 +346,18 @@ export class CurveCanvas {
   }
 
   private key(e: KeyboardEvent) {
+    // An edit by key lets go of a step whose pin was let go, as one by pointer does.
+    if (['ArrowUp', 'ArrowDown', 'Delete', 'Backspace'].includes(e.key)) {
+      const sel = this.o.curve().points[this.selected];
+      const at = sel?.t;
+      // Moving an end or the pinned step fits the curve to them first, as a drag does.
+      const fit = !!sel && !e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && this.pinned(sel) && this.needsFit();
+      const done = fit ? (this.update(this.keyed(), true), true) : this.release(true);
+      if (done && at !== undefined) this.selected = this.o.curve().points.findIndex((p) => Math.abs(p.t - at) < 1e-6);
+    }
     const pts = this.o.curve().points;
     if (!pts.length) return;
-    const [lo, hi] = this.o.domain();
+    const [lo, hi] = this.domain();
     const step = ((hi - lo) / 100) * (e.shiftKey ? 5 : 1);
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       this.selected = this.selected === -1 ? 0 : Math.min(pts.length - 1, Math.max(0, this.selected + (e.key === 'ArrowRight' ? 1 : -1)));
@@ -326,7 +373,7 @@ export class CurveCanvas {
       const dv = (e.key === 'ArrowUp' ? step : -step) * (side === 'out' ? 1 : -1);
       this.update(this.setHandle(base, i, side, { t: hd.t, v: hd.v + dv }, false), true);
       this.selected = i;
-    } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && this.selected !== -1 && !this.isAnchor(pts[this.selected]!)) {
+    } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && this.selected !== -1) {
       const next = pts.map((p, i) => (i === this.selected ? { ...p, v: Math.min(hi, Math.max(lo, p.v + (e.key === 'ArrowUp' ? step : -step))) } : p));
       this.update(next, true);
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && this.selected !== -1 && !this.pinned(pts[this.selected]!)) {
@@ -352,7 +399,7 @@ export class CurveCanvas {
     ctx.clearRect(0, 0, w, h);
     const css = getComputedStyle(this.canvas);
     const color = (name: string) => css.getPropertyValue(name).trim() || '#888';
-    const [lo, hi] = this.o.domain();
+    const [lo, hi] = this.domain();
     const plotW = w - PAD.l - PAD.r;
 
     // Grid and axis labels.
@@ -461,8 +508,9 @@ export class CurveCanvas {
       ctx.stroke();
     }
 
-    // Handles.
+    // Handles; a step let go of its pin is drawn as any step, by its dots.
     this.o.curve().points.forEach((p, i) => {
+      if (this.freed(p)) return;
       const x = this.x(p.t);
       const y = this.y(Math.min(hi, Math.max(lo, p.v)));
       ctx.fillStyle = i === this.selected ? color('--graphic-accent') : color('--surface');

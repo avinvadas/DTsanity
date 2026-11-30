@@ -153,11 +153,11 @@ export function pinAnchor(p: Palette, s: CurveState): CurveState {
 }
 
 /**
- * Set the anchor's color and pin it there. A pinned anchor is fixed: it
- * keeps its color until it is unpinned.
+ * Set the anchor's color and pin it there: a pinned step's held color
+ * changes, an unpinned anchor gets pinned at it. The curves keep passing
+ * through it.
  */
 export function setAnchorColor(p: Palette, s: CurveState, color: Partial<Lch>): CurveState {
-  if (s.pinned) return s;
   const anchorColor = {
     l: clamp(color.l ?? s.anchorColor.l, 0, 1),
     c: clamp(color.c ?? s.anchorColor.c, 0, C_MAX),

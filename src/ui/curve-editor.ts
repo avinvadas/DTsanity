@@ -90,7 +90,17 @@ class CurveEditor {
   private channel: 'l' | 'c' | 'h' = 'l';
   private scroller = h('div', { class: 'ce-scroll' });
   private unsubPreview?: () => void;
-  private place = () => this.position();
+  /** While a pointer is down in the panel (a drag), it stays where it is: placing it again would move what is being dragged. */
+  private held = false;
+  private place = () => {
+    if (!this.held) this.position();
+  };
+  /** The drag is over: place the panel again, once, for what changed meanwhile. */
+  private letGo = () => {
+    if (!this.held) return;
+    this.held = false;
+    requestAnimationFrame(this.place);
+  };
   private mappedNote = h('p', { class: 'meta ce-mapped' });
   private batchBox = h('div', { class: 'ce-batch' });
   private impact = h('div', { class: 'ce-impact' });
@@ -125,6 +135,8 @@ class CurveEditor {
       window.removeEventListener('scroll', this.place, true);
       window.removeEventListener('resize', this.place);
       document.removeEventListener('pointerdown', this.outside, true);
+      document.removeEventListener('pointerup', this.letGo, true);
+      document.removeEventListener('pointercancel', this.letGo, true);
       this.unsubPreview?.();
       this.unsubPins?.();
       if (current === this) {
@@ -139,6 +151,9 @@ class CurveEditor {
     window.addEventListener('scroll', this.place, true);
     window.addEventListener('resize', this.place);
     document.addEventListener('pointerdown', this.outside, true);
+    this.dialog.addEventListener('pointerdown', () => (this.held = true), true);
+    document.addEventListener('pointerup', this.letGo, true);
+    document.addEventListener('pointercancel', this.letGo, true);
     // The grid redraws its buttons on every preview change; follow ours once it has.
     this.unsubPreview = preview.subscribe(() => requestAnimationFrame(() => requestAnimationFrame(this.place)));
     // Pins toggled on the grid while the panel is open reach the curves too.
@@ -188,7 +203,17 @@ class CurveEditor {
   private dragStart: CurveState | undefined;
   private onCurve(ch: 'l' | 'c' | 'h', curve: CurveState['curves']['l'], commit: boolean) {
     if (!commit && !this.dragStart) this.dragStart = this.s;
-    const next = { ...this.s, curves: { ...this.s.curves, [ch]: curve } };
+    let next: CurveState = { ...this.s, curves: { ...this.s.curves, [ch]: curve } };
+    // The pinned step dragged on the curve: its held color follows, in this channel. A row's end can't move:
+    // its color comes from the global ends.
+    if (this.s.pinned) {
+      const t = positions(this.p)[this.s.anchor]!;
+      const at = curve.points.find((q) => Math.abs(q.t - t) < 1e-6);
+      if (at && Math.abs(at.v - this.s.anchorColor[ch]) > 1e-9) {
+        if (this.p.swatches[this.s.anchor]!.derived) next = { ...next, curves: { ...next.curves, [ch]: { ...curve, points: curve.points.map((q) => (q === at ? { ...q, v: this.s.anchorColor[ch] } : q)) } } };
+        else next = { ...next, anchorColor: { ...this.s.anchorColor, [ch]: at.v } };
+      }
+    }
     if (commit) {
       this.history.push(this.dragStart ?? this.s);
       this.future = [];
@@ -308,8 +333,11 @@ class CurveEditor {
 
   /**
    * The anchor as two rows: a strip of the palette's steps (the live result,
-   * in scale order) to scrub along, with the anchor marked; then the anchor's
-   * L, C and H, where only the channel being edited is an input.
+   * in scale order) with the anchor marked; then the anchor's L, C and H,
+   * where only the channel being edited is an input. A click on a step pins
+   * or unpins it (a row has one pin: pinning another step moves it there);
+   * a drag along the strip, or the arrow keys, move the anchor; Enter or
+   * Space pins or unpins the anchor.
    */
   private anchorRow() {
     const n = this.p.swatches.length;
@@ -318,29 +346,42 @@ class CurveEditor {
       const r = this.strip.getBoundingClientRect();
       return Math.min(n - 1, Math.max(0, Math.floor(((x - r.left) / r.width) * n)));
     };
-    // A scrub is one undo step: record the state from before the first move.
+    // A press that stays on its step is a click: it pins or unpins that step. Leaving the step makes it a
+    // scrub, which moves the anchor along; a scrub is one undo step, recorded from before its first move.
     let start: CurveState | undefined;
+    let pressed = -1;
+    let scrubbing = false;
     const move = (e: PointerEvent) => {
       const i = at(e.clientX);
+      if (!scrubbing && i === pressed) return;
+      scrubbing = true;
       if (i !== this.s.anchor) this.set(setAnchorStep(this.p, this.s, i), false);
     };
-    const end = () => {
-      if (start && start !== this.s) {
+    const end = (e: PointerEvent) => {
+      if (start && !scrubbing && e.type === 'pointerup') this.set(togglePin(this.p, start, pressed), true);
+      else if (start && start !== this.s) {
         this.history.push(start);
         this.future = [];
         this.refresh(true);
       }
       start = undefined;
+      scrubbing = false;
     };
     this.strip.addEventListener('pointerdown', (e) => {
       start = this.s;
+      pressed = at(e.clientX);
+      scrubbing = false;
       this.strip.setPointerCapture(e.pointerId);
-      move(e);
     });
     this.strip.addEventListener('pointermove', (e) => start && move(e));
     this.strip.addEventListener('pointerup', end);
     this.strip.addEventListener('pointercancel', end);
     this.strip.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.set(togglePin(this.p, this.s, this.s.anchor), true);
+        return;
+      }
       const i = { ArrowLeft: this.s.anchor - 1, ArrowDown: this.s.anchor - 1, ArrowRight: this.s.anchor + 1, ArrowUp: this.s.anchor + 1, Home: 0, End: n - 1 }[e.key];
       if (i === undefined) return;
       e.preventDefault();
@@ -389,7 +430,12 @@ class CurveEditor {
     ];
   }
 
-  /** The step strip, drawn from the current result with the anchor raised and marked. */
+  /**
+   * The step strip, drawn from the current result. Only the pinned step is
+   * raised; an unpinned anchor looks like any other step, but carries the
+   * keyboard's focus ring while the strip has focus. Each step's pin sits on
+   * its swatch, shown on hover and when pinned.
+   */
   private drawStrip(gen: GenStep[]) {
     const i = this.s.anchor;
     this.strip.setAttribute('aria-valuenow', String(i));
@@ -398,15 +444,15 @@ class CurveEditor {
       ...gen.map((x, k) =>
         h(
           'span',
-          { class: `ce-stop${k === i ? ' on' : ''}${this.p.swatches[k]!.derived ? ' end' : ''}` },
+          { class: `ce-stop${k === i ? ' cursor' : ''}${k === i && this.s.pinned ? ' on' : ''}${this.p.swatches[k]!.derived ? ' end' : ''}` },
           swatchCanvas(x.info, this.shown),
-          h('span', { class: 'ce-stop-step' }, this.p.swatches[k]!.step),
           pinButton(
             pins(this.s).some((x) => x.index === k),
             this.p.swatches[k]!.step,
             CURVE_TIP.pin,
             () => this.set(togglePin(this.p, this.s, k), true),
           ),
+          h('span', { class: 'ce-stop-step' }, this.p.swatches[k]!.step),
         ),
       ),
     );
@@ -416,18 +462,17 @@ class CurveEditor {
   private drawValues() {
     const a = this.s.anchorColor;
     const text = { l: (a.l * 100).toFixed(1), c: a.c.toFixed(3), h: (((a.h % 360) + 360) % 360).toFixed(1) };
-    // An end as anchor pins the curves to the end's color, which only the global ends can change.
+    // The values are the pinned step's; with no pin, none. An end's color comes from the global ends: read-only.
     const atEnd = !!this.p.swatches[this.s.anchor]?.derived;
-    // A pinned anchor is fixed; unpin it to set its color.
-    const fixed = atEnd || this.s.pinned;
-    this.values.dataset.tip = atEnd ? CURVE_TIP.anchorEnd : this.s.pinned ? CURVE_TIP.anchorPinned : '';
+    const none = !this.s.pinned;
+    this.values.dataset.tip = none ? CURVE_TIP.anchorNone : atEnd ? CURVE_TIP.anchorEnd : CURVE_TIP.anchorPinned;
     for (const ch of ['l', 'c', 'h'] as const) {
       const input = this.anchorInputs[ch]!;
       const range = this.ranges[ch]!;
-      const edited = ch === this.channel && !fixed;
+      const edited = ch === this.channel && !none && !atEnd;
       this.editors[ch]!.hidden = !edited;
       this.readouts[ch]!.hidden = edited;
-      this.readouts[ch]!.textContent = text[ch];
+      this.readouts[ch]!.textContent = none ? '—' : text[ch];
       if (document.activeElement !== input) input.value = text[ch];
       if (document.activeElement !== range) range.value = text[ch];
     }
