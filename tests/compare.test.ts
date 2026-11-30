@@ -1,12 +1,10 @@
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it } from 'vitest';
-import { isLoadError, parseSource } from '../src/io/load';
 import { DEFAULT_SETTINGS } from '../src/model/defaults';
-import type { Issue, Settings, SourceFile } from '../src/model/types';
-import { addFiles, clearAll, store, updateSettings, type AppState } from '../src/state/app';
-import { findings, findingTotal, issuesOf } from '../src/ui/findings';
-import { meaningOf, tokensOf, type TokenView } from './oracle/samples';
+import type { Settings } from '../src/model/types';
+import { loadFolder as load, minus, type LoadedFinding as Finding } from './oracle/loads';
+import { meaningsOf } from './oracle/samples';
 import { same, show } from './oracle/meaning';
 
 /**
@@ -25,58 +23,6 @@ import { same, show } from './oracle/meaning';
 
 const BEFORE = process.env.COMPARE_BEFORE;
 const AFTER = process.env.COMPARE_AFTER;
-
-function files(dir: string): { name: string; text: string }[] {
-  const walk = (d: string): string[] =>
-    readdirSync(d)
-      .sort()
-      .flatMap((n) => {
-        const p = join(d, n);
-        return statSync(p).isDirectory() ? walk(p) : /\.json[5c]?$/.test(n) ? [p] : [];
-      });
-  return walk(dir).map((p) => ({ name: relative(dir, p), text: readFileSync(p, 'utf8') }));
-}
-
-interface Finding {
-  key: string;
-  kind: string;
-  rule: string;
-  severity: string;
-  file: string;
-  place: string;
-  message: string;
-}
-
-/** Every finding the app shows, with a key that survives a reload: rule, file and place, not line numbers. */
-function load(dir: string, settings: Settings): { s: AppState; total: number; all: Finding[]; unread: string[]; values: Map<string, Map<string, TokenView>> } {
-  clearAll();
-  updateSettings(settings);
-  const unread: string[] = [];
-  const loaded: SourceFile[] = [];
-  for (const f of files(dir)) {
-    const r = parseSource({ name: f.name, text: f.text, origin: 'file' }, settings);
-    if (isLoadError(r)) unread.push(`${f.name}: ${r.message} (${r.line}:${r.col})`);
-    else loaded.push(r);
-  }
-  addFiles(loaded);
-  const s = store.get();
-  const name = new Map(s.files.map((f) => [f.id, f.name]));
-  const all: Finding[] = [];
-  const issue = (i: Issue): Finding => {
-    const file = (i.fileId && name.get(i.fileId)) || '';
-    const place = i.target ?? i.keyPath?.join('.') ?? '';
-    // Not the message: a correction that changes only what a finding says (a partly fixed value) leaves the finding where it was.
-    return { key: [i.code, file, place, (i.themes ?? []).join(',')].join(' | '), kind: i.code.startsWith('tier-') ? 'tiers' : 'format', rule: i.code, severity: i.severity, file, place, message: i.message ?? '' };
-  };
-  for (const i of issuesOf(s)) all.push(issue(i));
-  const f = findings(s);
-  for (const r of f.contrast) all.push({ key: `contrast | ${r.pair.fg} | ${r.pair.bg}`, kind: 'contrast', rule: 'contrast', severity: r.tone ?? '', file: '', place: `${r.pair.fg} on ${r.pair.bg}`, message: '' });
-  for (const r of f.vision) all.push({ key: `vision | ${r.pair.fg} | ${r.pair.bg}`, kind: 'vision', rule: 'color-vision', severity: r.cvdTone ?? '', file: '', place: `${r.pair.fg} on ${r.pair.bg}`, message: '' });
-  for (const g of f.groups) all.push({ key: `status | ${g.group.id}`, kind: 'vision', rule: 'status-colors', severity: g.tone ?? '', file: '', place: g.group.id, message: '' });
-  const names = s.themeModels.length ? s.themeModels.map((m) => m.theme.name) : ['(no themes)'];
-  const values = new Map(tokensOf(s).map((m, i) => [names[i]!, m]));
-  return { s, total: findingTotal(f), all, unread, values };
-}
 
 const countBy = <T,>(xs: T[], by: (x: T) => string) => {
   const m = new Map<string, number>();
@@ -98,16 +44,6 @@ describe.skipIf(!BEFORE || !AFTER)('compare two loads', () => {
       for (const [label, settings] of configs) {
         const a = load(resolve(BEFORE!), settings);
         const b = load(resolve(AFTER!), settings);
-        // Matched as multisets: two findings of one rule at one place pair up one for one.
-        const minus = (xs: Finding[], ys: Finding[]) => {
-          const left = new Map<string, number>();
-          for (const y of ys) left.set(y.key, (left.get(y.key) ?? 0) + 1);
-          return xs.filter((x) => {
-            const n = left.get(x.key) ?? 0;
-            if (n) left.set(x.key, n - 1);
-            return !n;
-          });
-        };
         const fixed = minus(a.all, b.all);
         const added = minus(b.all, a.all);
         const kept = minus(b.all, added);
@@ -152,8 +88,7 @@ describe.skipIf(!BEFORE || !AFTER)('compare two loads', () => {
               continue;
             }
             if (!v.ok || !w.ok) continue;
-            const m = meaningOf(v.type, v);
-            const n = meaningOf(w.type ?? v.type, w);
+            const [m, n] = meaningsOf(v, w);
             if (!same(m, n)) changed.set(id, [...(changed.get(id) ?? []), `${theme}: ${show(m)} → ${show(n)}`]);
           }
           for (const id of after.keys()) if (!before.has(id)) fresh.add(id);

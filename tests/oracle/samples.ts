@@ -67,3 +67,14 @@ export function tokensOf(s: AppState): Map<string, TokenView>[] {
 
 /** A token's meaning, read with `type` (the type after fixes, which may name it better than before). */
 export const meaningOf = (type: string | undefined, v: TokenView): Meaning => meaning(type ?? v.type, v.value);
+
+/**
+ * A token's value before and after a correction, read alike: each by its own type, and the
+ * value before by the type after when its own isn't understood (none, or a legacy type such
+ * as `font-size`), so a value only written in the standard format reads as unchanged.
+ */
+export function meaningsOf(v: TokenView, w: TokenView): [Meaning, Meaning] {
+  const after = meaningOf(w.type ?? v.type, w);
+  const before = meaningOf(v.type ?? w.type, v);
+  return [before.kind === 'raw' && w.type ? meaningOf(w.type, v) : before, after];
+}

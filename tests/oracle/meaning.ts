@@ -106,7 +106,30 @@ function lineHeight(v: unknown, fontPx?: number): Meaning | undefined {
   return m;
 }
 
+/** A CSS shadow (`0px 1px 3px 0px rgba(0,0,0,.3)`, `inset …`) as the shadow object it stands for. */
+function cssShadow(v: string): Record<string, unknown> | undefined {
+  const inset = /\binset\b/.test(v);
+  const rest = v.replace(/\binset\b/, '').trim();
+  const c = /(#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^)]*\)|[a-z]+)\s*$/i.exec(rest) ?? /^(#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^)]*\)|[a-z]+)/i.exec(rest);
+  if (!c) return undefined;
+  const lengths = rest.replace(c[0], '').trim().split(/\s+/).filter(Boolean);
+  if (lengths.length < 2 || lengths.length > 4) return undefined;
+  const [offsetX, offsetY, blur = '0', spread = '0'] = lengths;
+  return { color: c[1], offsetX, offsetY, blur, spread, inset };
+}
+
+/** A CSS border (`solid .0625rem #C1C7CF`, in any order) as the border object it stands for. */
+function cssBorder(v: string): Record<string, unknown> | undefined {
+  const parts = v.trim().split(/\s+(?![^(]*\))/);
+  if (parts.length !== 3) return undefined;
+  const style = parts.find((p) => /^(solid|dashed|dotted|double|groove|ridge|inset|outset|none|hidden)$/i.test(p));
+  const width = parts.find((p) => p !== style && measure(p, undefined, 'px'));
+  const col = parts.find((p) => p !== style && p !== width);
+  return style && width && col ? { style, width, color: col } : undefined;
+}
+
 function shadowOne(v: unknown): Meaning | undefined {
+  if (typeof v === 'string') v = cssShadow(v);
   if (!isObj(v)) return undefined;
   const pick = (...ks: string[]) => ks.map((k) => v[k]).find((x) => x !== undefined);
   const type = typeof v.type === 'string' ? v.type : undefined;
@@ -142,7 +165,15 @@ export function meaning(type: string | undefined, v: unknown): Meaning {
       return weight(v) ?? raw;
     case 'fontFamily':
       return family(v) ?? raw;
+    case 'border': {
+      const b = typeof v === 'string' ? cssBorder(v) : v;
+      if (!isObj(b)) return raw;
+      const entries = { color: color(b.color), width: measure(b.width, undefined, 'px'), style: { kind: 'raw', json: JSON.stringify(b.style) } as Meaning };
+      return entries.color && entries.width ? { kind: 'map', entries: entries as Record<string, Meaning> } : raw;
+    }
     case 'shadow': {
+      // A CSS list of shadows, split at the commas between them, not those inside a color.
+      if (typeof v === 'string') v = v.split(/,(?![^(]*\))/);
       const list = Array.isArray(v) ? v : [v];
       const items = list.map(shadowOne);
       return items.every(Boolean) ? { kind: 'list', items: items as Meaning[] } : raw;
@@ -194,8 +225,12 @@ export function same(a: Meaning, b: Meaning): boolean {
 /** Short text for a meaning, for failure messages. */
 export function show(m: Meaning): string {
   switch (m.kind) {
-    case 'color':
-      return `oklab(${m.oklab.map((x) => x.toFixed(4)).join(' ')}${m.alpha < 1 ? ` / ${m.alpha}` : ''})`;
+    case 'color': {
+      // Hex, as designers read colors; marked when sRGB can't show it.
+      const c = new Color('oklab', m.oklab, m.alpha);
+      const hex = c.to('srgb').toString({ format: 'hex', collapse: false });
+      return c.inGamut('srgb') ? hex : `${hex} (outside sRGB)`;
+    }
     case 'num':
       return `${m.n}${m.unit}`;
     case 'list':
