@@ -128,3 +128,39 @@ describe('Tokens Studio export', () => {
     expect(back.typography.overline).not.toHaveProperty('valueProps');
   });
 });
+
+describe('a line height given by reference', () => {
+  const tokens = {
+    font: {
+      size: { lg: { $type: 'dimension', $value: { value: 34, unit: 'px' } } },
+      lh: { px: { $type: 'number', $value: 41 }, ratio: { $type: 'number', $value: 1.2 } },
+    },
+    text: {
+      pixels: { $type: 'typography', $value: { fontFamily: ['Inter', 'sans-serif'], fontSize: '{font.size.lg}', fontWeight: 400, letterSpacing: { value: 0, unit: 'px' }, lineHeight: '{font.lh.px}' } },
+      ratio: { $type: 'typography', $value: { fontFamily: ['Inter', 'sans-serif'], fontSize: '{font.size.lg}', fontWeight: 400, letterSpacing: { value: 0, unit: 'px' }, lineHeight: '{font.lh.ratio}' } },
+    },
+  };
+  const r = parseSource({ name: 'ref.tokens.json', text: JSON.stringify(tokens), origin: 'file' }, DEFAULT_SETTINGS);
+  if (isLoadError(r)) throw new Error(r.message);
+  const found = byTarget(analyze([r], DEFAULT_SETTINGS).issues);
+
+  it('flags a referenced number that reads as pixels, on the style, with no fix', () => {
+    const issue = found.get('inconsistent-value text.pixels');
+    expect(issue?.severity).toBe('warning');
+    expect(issue?.message).toContain('{font.lh.px}');
+    expect(issue?.message).toContain('41px ÷ 34px = 1.206');
+    expect(issue?.fix).toBeUndefined();
+  });
+
+  it('leaves a referenced multiplier and the number token alone', () => {
+    expect([...found.keys()].some((k) => k.endsWith('text.ratio') || k.endsWith('font.lh.px'))).toBe(false);
+  });
+});
+
+describe('specimen line heights', () => {
+  it('draws a line height that reads as pixels in pixels, and a multiplier as is', async () => {
+    const { styleCss } = await import('../src/semantic/typography');
+    expect(styleCss({ lineHeight: 41 }).lineHeight).toBe('41px');
+    expect(styleCss({ lineHeight: 1.5 }).lineHeight).toBe('1.5');
+  });
+});

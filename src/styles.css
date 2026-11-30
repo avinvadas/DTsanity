@@ -1927,7 +1927,7 @@ section.type-styles { display: flex; flex-direction: column; gap: var(--space-2)
 .type-range { list-style: none; margin: 0; padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--font-sm); border-radius: var(--radius); background: var(--warn-soft); }
 /*
  * Range alerts on the hierarchy list: an area (a family that repeats another, or a step too small) is
- * a label line above it and a bar down its rows; what covers no stretch is a mark under the style's name.
+ * a label line above it and a bar down its rows; what covers no stretch is a mark under the style's name, with the bar.
  */
 .type-area-label { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) var(--space-3); font-size: var(--font-sm); color: var(--text); background: var(--warn-soft); box-shadow: inset 4px 0 0 var(--warn); }
 .type-area-label .icon { flex: none; width: 1rem; height: 1rem; color: var(--warn); margin-top: 2px; }

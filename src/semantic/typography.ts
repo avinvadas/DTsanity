@@ -1,6 +1,7 @@
 import { FONT_WEIGHT_NAMES } from '../legacy/types';
 import { MAY_REFERENCE, PICK_FROM, TIER_LABEL, tiersOf, type Tier } from '../model/tiers';
 import type { Edit, Model, Severity, Token } from '../model/types';
+import { PX_LINE_HEIGHT } from '../validate/values';
 import { leadsTo, words } from './pairs';
 
 /**
@@ -199,7 +200,8 @@ export function styleCss(v: Record<string, unknown>): Partial<Record<'fontFamily
   if (fam.length) css.fontFamily = fam.map((f) => (GENERIC.has(f.toLowerCase()) ? f : `"${f.replace(/["\\]/g, '')}"`)).join(', ');
   if (v.fontSize !== undefined) css.fontSize = dimension(v.fontSize);
   if (v.fontWeight !== undefined) css.fontWeight = String(weight(v.fontWeight));
-  if (typeof v.lineHeight === 'number') css.lineHeight = String(v.lineHeight);
+  // Drawn as the line height check reads it: a number this large is pixels, not a multiplier.
+  if (typeof v.lineHeight === 'number') css.lineHeight = v.lineHeight >= PX_LINE_HEIGHT ? `${v.lineHeight}px` : String(v.lineHeight);
   if (v.letterSpacing !== undefined) css.letterSpacing = dimension(v.letterSpacing);
   return css;
 }

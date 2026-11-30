@@ -56,6 +56,9 @@ const TYPOGRAPHY_FIELDS = { fontFamily: 'fontFamily', fontSize: 'dimension', fon
 export const TYPOGRAPHY_EXTRAS = ['textCase', 'textDecoration', 'paragraphSpacing', 'paragraphIndent'];
 const GENERIC_FAMILIES = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong']);
 const RELATIVE_RE = /^\s*(-?(?:\d+\.?\d*|\.\d+))\s*(%|em)\s*$/;
+/** A plain line height this large reads as a multiplier but was almost certainly meant as pixels. */
+export const PX_LINE_HEIGHT = 4;
+
 /** Root font size for comparing px with rem. */
 const ROOT_PX = 16;
 
@@ -91,6 +94,8 @@ class Checker {
     private fontSize?: Dimension,
     /** True when that referenced size changes between modes, so no single conversion is right. */
     private sizeVaries = false,
+    /** The token's value with its references resolved, for judging parts given by reference. */
+    private resolved?: unknown,
   ) {}
 
   /** Why a relative value can't be converted here. */
@@ -229,6 +234,13 @@ class Checker {
     const out = this.composite(rest, at, TYPOGRAPHY_FIELDS) as Record<string, unknown>;
     const size = asDimension(out.fontSize);
     if (size && size.value <= 0) this.add(`${at}.fontSize must be greater than 0.`, false);
+    // A line height given by reference is judged as it resolves, as one written here would be. No fix:
+    // the number is the referenced token's, which other styles may share at other sizes.
+    const lh = isRef(rest.lineHeight) && isObj(this.resolved) ? this.resolved.lineHeight : undefined;
+    if (typeof lh === 'number' && lh >= PX_LINE_HEIGHT) {
+      const ref = `${at}.lineHeight references ${typeof rest.lineHeight === 'string' ? rest.lineHeight : String((rest.lineHeight as Record<string, unknown>).$ref)}, which is ${lh}: lines would be ${lh} times the font size.`;
+      this.suspect(this.size ? `${ref} It looks like pixels: ${lh}px ÷ ${dim(this.size)} = ${round3(lh / toPx(this.size))}.` : `${ref} For a size in pixels, divide it by the font size.`, false);
+    }
     return out;
   }
 
@@ -281,7 +293,7 @@ class Checker {
       return n;
     }
     // A plain number this large reads as a multiplier but was almost certainly meant as pixels.
-    if (n >= 4) {
+    if (n >= PX_LINE_HEIGHT) {
       if (this.size) {
         const ratio = round3(n / toPx(this.size));
         this.suspect(`${at} is ${n}, so lines would be ${n} times the font size. It looks like pixels: ${n}px ÷ ${dim(this.size)} = ${ratio}.`, true);
@@ -467,7 +479,7 @@ export function typeAndValueRules(model: Model): Issue[] {
     // Embedded references are reported by the reference rules; the value can't be judged until they're resolved.
     if (!TYPES.has(t.type) || parseAlias(t.rawValue) !== undefined || findEmbedded(t.rawValue)) continue;
     const size = referencedFontSize(model, t);
-    const checker = new Checker(size === 'varies' ? undefined : size, size === 'varies');
+    const checker = new Checker(size === 'varies' ? undefined : size, size === 'varies', t.value);
     // Parts given by "$ref" pointers (Carbon writes a palette color at 12% opacity this way) are checked
     // as they resolve; a broken pointer is the reference rules' to report. No fix: it would overwrite the pointers.
     const pointer = hasPointer(t.rawValue);

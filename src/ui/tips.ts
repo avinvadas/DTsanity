@@ -51,7 +51,7 @@ export const TIP = {
   typeUseSame: 'Point this part at a token with the same value. The style looks the same; only the reference changes.',
   typeBroken: 'A part references a token that is missing or broken.',
   typeMode: 'The mode the scale shows. Styles whose parts change between modes (desktop, mobile…) are shown as each mode resolves them.',
-  typeStyleAlerts: 'Styles with a format problem, or parts with raw values instead of token references.',
+  typeStyleAlerts: 'Styles with a format problem, parts with raw values instead of token references, or parts that reference a token with a problem.',
   typeRangeAlerts: 'Problems across the scale: styles that look the same, sizes too close to tell apart, or text too small to read.',
   typeRowAlerts: 'This style has alerts. Expand it for the details and fixes.',
   typeInherited: 'This style is an alias of another, so this part comes from there. Picking another token gives the style its own parts, copied from that style with this one changed.',
