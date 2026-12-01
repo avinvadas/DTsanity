@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { exportText, isUnchanged } from '../src/io/export';
-import { addFiles, applyEdits, clearAll, redo, removeFile, store, undo } from '../src/state/app';
+import { addFiles, applyEdits, clearAll, redo, removeFile, store, undo, undoCommand } from '../src/state/app';
 import { loadFixture } from './helpers';
 
 beforeEach(() => clearAll());
@@ -56,6 +56,25 @@ describe('edits and history', () => {
     undo();
     applyEdits('b', [{ fileId: prim!.id, path: ['y'], value: 2 }]);
     expect(store.get().future).toHaveLength(0);
+  });
+
+  it('takes back an earlier step alone, keeping the steps made since', () => {
+    const [prim, sem] = setup();
+    applyEdits('a', [{ fileId: prim!.id, path: ['color', 'blue', '50', '$description'], value: 'Lightest' }]);
+    applyEdits('b', [
+      { fileId: prim!.id, path: ['color', 'red', '700', '$description'], value: 'Deep' },
+      { fileId: sem!.id, path: ['color', 'bg', 'danger'], delete: true },
+    ]);
+    const b = store.get().past[1]!;
+    undoCommand(store.get().past[0]!);
+    const s = store.get();
+    expect(s.model.tokens.get('color.blue.50')!.description).toBeUndefined();
+    expect(s.model.tokens.get('color.red.700')!.description).toBe('Deep');
+    expect(s.model.tokens.has('color.bg.danger')).toBe(false);
+    expect(s.past).toEqual([b]);
+    expect(s.past[0]).toBe(b);
+    undo();
+    expect(store.get().files.every(isUnchanged)).toBe(true);
   });
 
   it('drops history for removed or reloaded files', () => {

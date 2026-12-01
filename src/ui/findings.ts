@@ -134,7 +134,7 @@ export function fixableLine(withFix: number, total: number, copy = true): HTMLEl
   return copy && scope ? promptRow(text, scope, 'findings-fixable') : h('p', { class: 'findings-fixable' }, text);
 }
 
-/** "N issues found:" over a card per kind; `go` takes the reader to that kind's findings, `href` names it for the link. */
+/** "Issues found (N)" over a card per kind; `go` takes the reader to that kind's findings, `href` names it for the link. */
 export function findingCards(f: Findings, go: (kind: FindingKind) => void, href: (kind: FindingKind) => string, copy = true, title = true, fixable = true) {
   const vision = f.vision.length + f.groups.length;
   const tone = findingTones(f);
@@ -160,7 +160,7 @@ export function findingCards(f: Findings, go: (kind: FindingKind) => void, href:
     !title
       ? null
       : total
-        ? h('h2', { class: 'findings-title' }, `${plural(total, 'issue')} found:`)
+        ? h('h2', { class: 'findings-title' }, `Issues found (${total})`)
         : h('h2', { class: 'findings-title all-clear' }, h('span', { class: 'finding-ok', 'aria-hidden': 'true' }, icon('check')), 'No issues found'),
     // Where the page's summary line says it (the Issues view), not again here.
     total && fixable ? fixableLine(f.withFix, total, copy) : null,

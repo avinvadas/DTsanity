@@ -3,8 +3,8 @@ import { pastedSource, readDropped } from './io/load';
 import { redo, store, undo } from './state/app';
 import { TTFiles } from './ui/files';
 import { TTIssues } from './ui/issues';
-import { confirmClearAll, contrastControl, filesBar, ingest, reloadAll, TTLoader } from './ui/loader';
-import { TTSetAside } from './ui/set-aside';
+import { confirmClearAll, filesBar, ingest, reloadAll, TTLoader } from './ui/loader';
+import { installSetAsideNote } from './ui/set-aside';
 import { watchWrappingTags } from './ui/wrap-watch';
 import { openFilesDialog } from './ui/files-dialog';
 import { TIP } from './ui/tips';
@@ -26,7 +26,6 @@ import { initTheme, themeToggle } from './ui/theme';
 document.querySelectorAll('[data-logo]').forEach((el) => el.replaceWith(homeLink(goHome)));
 
 customElements.define('tt-loader', TTLoader);
-customElements.define('tt-set-aside', TTSetAside);
 watchWrappingTags();
 customElements.define('tt-files', TTFiles);
 customElements.define('tt-issues', TTIssues);
@@ -40,6 +39,7 @@ customElements.define('tt-mobile', TTMobile);
 customElements.define('tt-policy', TTPolicy);
 customElements.define('tt-principles', TTPrinciples);
 installTooltips();
+installSetAsideNote();
 initTheme();
 // Top right of the viewport; the phone layout carries its own in its header.
 // The same switch serves the landing and the loaded views, so it never moves between them.
@@ -55,15 +55,21 @@ document.body.append(
   ),
 );
 
-// Under the sidebar's logo, above the tabs, the global settings: the loaded files (count, last change, actions), then the contrast target.
+// The corner's width, which changes as its buttons show and hide: the actions and headers beside it keep clear of it.
+const corner = document.querySelector<HTMLElement>('.desk-corner');
+if (corner) new ResizeObserver(() => document.documentElement.style.setProperty('--corner-w', `${Math.ceil(corner.offsetWidth)}px`)).observe(corner);
+
+// Under the sidebar's logo, above the checks and tabs: the loaded files (count, last change, actions).
 document.querySelector('.sidebar .brand')?.after(
   filesBar([
     { label: 'Add files…', icon: 'plus', tip: TIP.addMoreFiles, act: openFilesDialog },
     { label: 'Reload files', icon: 'refresh', tip: TIP.reload, act: () => void reloadAll() },
     { label: 'Clear all', icon: 'x', tip: TIP.clearAll, act: confirmClearAll },
   ]).el,
-  contrastControl('theme-pick sidebar-contrast').el,
 );
+
+// Desktop: the appearance switch at the foot of the sidebar (the corner's copy shows where there is no sidebar).
+document.querySelector('.sidebar')?.append(h('div', { class: 'sidebar-appearance' }, h('span', null, 'Appearance'), themeToggle()));
 
 store.select(
   (s) => s.files.length > 0,

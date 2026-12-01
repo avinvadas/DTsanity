@@ -4,10 +4,11 @@ import { palettesOf } from '../state/palettes';
 import { download, FIXED_FOLDER, fixedSet, isUnchanged } from '../io/export';
 import { fixPrompt } from '../io/prompt';
 import { tierNames } from '../model/tiers';
-import { h, icon, masked, plural, severityIcon } from './dom';
+import { h, icon, masked, severityIcon } from './dom';
 import { allClear, findings, findingTones, findingTotal, openLines } from './findings';
 import { copiedLabel } from './prompt-link';
 import { TIP } from './tips';
+import { contrastControl } from './loader';
 
 /**
  * Sidebar navigation and view switching. One view is shown at a time; the
@@ -153,12 +154,22 @@ const severest = (tones: Iterable<string>): Tone | undefined => {
 
 export class TTNav extends HTMLElement {
   private unsub?: () => void;
+  /** The contrast target, made once: it keeps itself in step with the setting. */
+  private contrast = contrastControl('theme-pick');
+  /**
+   * On wide screens the closing actions sit at the top right, left of the corner
+   * controls; view headers keep clear of them by their width (--loop-w).
+   */
+  /** Where they are drawn: in the workspace, so they scroll with the page, not with the sticky sidebar. */
+  private loopHost = h('div', { class: 'loop-host' });
+  private loopSize = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--loop-w', `${Math.ceil(e?.borderBoxSize[0]?.inlineSize ?? 0)}px`));
   private onHash = () => {
     show(resolve(requested(), store.get().files.length > 0));
     scrollToPlace();
   };
 
   connectedCallback() {
+    document.querySelector('main.workspace')?.prepend(this.loopHost);
     window.addEventListener('hashchange', this.onHash);
     let hadFiles = false;
     this.unsub = store.select(
@@ -190,6 +201,9 @@ export class TTNav extends HTMLElement {
 
   disconnectedCallback() {
     this.unsub?.();
+    this.contrast.unsub();
+    this.loopSize.disconnect();
+    this.loopHost.remove();
     window.removeEventListener('hashchange', this.onHash);
   }
 
@@ -228,7 +242,7 @@ export class TTNav extends HTMLElement {
     // Tier views take the names the files use for their layers, as they spell them (`primitives tier`).
     const tiers = has ? tierNames(v.model) : undefined;
     const label = (d: ViewDef): HTMLElement => {
-      if (d.id === 'issues' && has) return h('span', null, issueCount ? `${plural(issueCount, 'issue')} found` : 'No issues found');
+      if (d.id === 'issues' && has) return h('span', null, issueCount ? `Issues found (${issueCount})` : 'No issues found');
       const tier = { colors: 'base', semantic: 'semantic', components: 'component' } as const;
       const t = tiers && tier[d.id as keyof typeof tier];
       return t ? masked(h('span', null, `${tiers[t]} tier`)) : h('span', null, d.label);
@@ -261,16 +275,36 @@ export class TTNav extends HTMLElement {
       );
     });
 
+    // The two global checks together (contrast target, then theme), then the views.
+    const actions = has ? this.loopActions(v) : '';
     this.replaceChildren(
-      h('nav', { class: 'nav', 'aria-label': 'Sections' }, items.slice(0, RESULT_VIEWS), h('div', { class: 'nav-sep', role: 'separator' }), items.slice(RESULT_VIEWS)),
-      h('div', { class: 'nav-checks' }, this.themePicker(v)),
-      has ? this.loopActions(v) : '',
+      h('div', { class: 'nav-checks' }, this.contrast.el, this.themePicker(v)),
+      h(
+        'nav',
+        { class: 'nav', 'aria-label': 'Sections' },
+        items.slice(0, RESULT_VIEWS),
+        h('div', { class: 'nav-sep', role: 'separator' }),
+        items.slice(RESULT_VIEWS),
+        // Wide screens: what to check, as a tab of its own under the file views (narrower ones keep the cog in the corner).
+        h('div', { class: 'nav-sep nav-settings', role: 'separator' }),
+        h(
+          'a',
+          { class: 'nav-item nav-settings', href: '#policy', 'data-nav': 'policy', 'aria-current': current === 'policy' ? 'page' : undefined, 'data-tip': TIP.policy },
+          icon('settings'),
+          h('span', null, 'Settings'),
+        ),
+      ),
     );
+    this.loopHost.replaceChildren(actions);
+    this.loopSize.disconnect();
+    if (actions) this.loopSize.observe(actions);
+    else document.documentElement.style.setProperty('--loop-w', '0px');
   }
 
   /**
    * Closing the loop: the fixed file set to take back, and a prompt listing
-   * what is still to fix, for an AI assistant or a ticket.
+   * what is still to fix, for an AI assistant or a ticket. At the top right on
+   * wide screens, in a footer on narrow ones.
    */
   private loopActions(v: View) {
     const edited = v.files.filter((f) => !isUnchanged(f));

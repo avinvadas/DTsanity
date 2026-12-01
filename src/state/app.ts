@@ -43,6 +43,8 @@ export function dismissSetAside() {
 export interface Command {
   label: string;
   changes: { fileId: string; before: JDoc; after: JDoc }[];
+  /** The edits it made, in order: replayed when an earlier step is taken back (`undoCommand`). */
+  edits: Edit[];
 }
 
 export interface AppState {
@@ -401,7 +403,7 @@ export function applyEdits(label: string, edits: Edit[]) {
       .filter((f) => docs.get(f.id) !== f.doc)
       .map((f) => ({ fileId: f.id, before: f.doc, after: docs.get(f.id)! }));
     if (changes.length === 0) return {};
-    return { ...derive(s, swapDocs(s.files, changes, 'after'), s.settings), past: [...s.past, { label, changes }], future: [] };
+    return { ...derive(s, swapDocs(s.files, changes, 'after'), s.settings), past: [...s.past, { label, changes, edits }], future: [] };
   });
 }
 
@@ -488,7 +490,7 @@ function mergeCommandsSince(depth: number, label: string) {
     const firstBefore = new Map<string, JDoc>();
     for (const c of merged) for (const ch of c.changes) if (!firstBefore.has(ch.fileId)) firstBefore.set(ch.fileId, ch.before);
     const changes = [...firstBefore].map(([fileId, before]) => ({ fileId, before, after: s.files.find((f) => f.id === fileId)!.doc }));
-    return { past: [...s.past.slice(0, depth), { label, changes }] };
+    return { past: [...s.past.slice(0, depth), { label, changes, edits: merged.flatMap((c) => c.edits) }] };
   });
 }
 
@@ -509,6 +511,41 @@ export function undo() {
   });
 }
 
+/**
+ * Take back one step, wherever it is in the history: the files go back to how
+ * they were before it, and the steps made since are made again on top. An edit
+ * of theirs that no longer applies (it worked on what the step changed) is
+ * skipped. The later steps stay the same objects, so what points at them still
+ * finds them. Redo is lost unless the step is the last, which is a plain undo.
+ */
+export function undoCommand(cmd: Command) {
+  const s0 = store.get();
+  const at = s0.past.indexOf(cmd);
+  if (at < 0) return;
+  if (at === s0.past.length - 1) return undo();
+  store.set((s) => {
+    const later = s.past.slice(at + 1);
+    // Each file as it was right before the step: the earliest "before" from here on.
+    const docs = new Map(s.files.map((f) => [f.id, f.doc]));
+    for (const c of [...s.past.slice(at)].reverse()) for (const ch of c.changes) docs.set(ch.fileId, ch.before);
+    for (const c of later) {
+      const before = new Map(docs);
+      for (const e of c.edits) {
+        const doc = docs.get(e.fileId);
+        if (!doc) continue;
+        try {
+          docs.set(e.fileId, 'delete' in e ? deleteIn(doc, e.path) : 'rename' in e ? renameIn(doc, e.path, e.rename) : setIn(doc, e.path, e.value));
+        } catch {
+          /* It depended on the step taken back. */
+        }
+      }
+      c.changes = [...docs].filter(([id, d]) => before.get(id) !== d).map(([fileId, after]) => ({ fileId, before: before.get(fileId)!, after }));
+    }
+    const files = s.files.map((f) => (docs.get(f.id) !== f.doc ? { ...f, doc: docs.get(f.id)! } : f));
+    return { ...derive(s, files, s.settings), past: [...s.past.slice(0, at), ...later.filter((c) => c.changes.length)], future: [] };
+  });
+}
+
 export function redo() {
   store.set((s) => {
     const cmd = s.future[0];
@@ -526,7 +563,7 @@ function swapDocs(files: SourceFile[], changes: Command['changes'], side: 'befor
 function dropHistory(s: AppState, ids: Set<string>): Pick<AppState, 'past' | 'future'> {
   const prune = (list: Command[]) =>
     list
-      .map((c) => ({ ...c, changes: c.changes.filter((ch) => !ids.has(ch.fileId)) }))
+      .map((c) => ({ ...c, changes: c.changes.filter((ch) => !ids.has(ch.fileId)), edits: c.edits.filter((e) => !ids.has(e.fileId)) }))
       .filter((c) => c.changes.length > 0);
   return { past: prune(s.past), future: prune(s.future) };
 }

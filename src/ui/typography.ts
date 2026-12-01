@@ -1,8 +1,9 @@
 import type { Tier } from '../model/tiers';
 import type { Issue, Model } from '../model/types';
 import { formatPart, MIN_PX, orderStyles, partCandidates, PARTS, pointPart, rangeNotes, sizePx, styleCss, typeStyle, typographyIdsIn, type PartKey, type RangeNote, type StylePart, type TypeStyle } from '../semantic/typography';
-import { allModels, store } from '../state/app';
+import { allModels, applyFixes, store } from '../state/app';
 import { applyWithToast, editWithToast } from './toasts';
+import { appliedKeys, fixButton, issueKey } from './fix-button';
 import { withPolicy } from '../policy/rules';
 import { disclosure, isOpen } from './collapsible';
 import { h, masked, plural, severityIcon } from './dom';
@@ -373,7 +374,14 @@ function picker(id: string, key: PartKey | undefined, part: StylePart, group: { 
   });
   const uses = editable ? same.slice(0, 2).map((c) => h('button', { type: 'button', class: 'small', 'data-tip': TIP.typeUseSame, onclick: () => point(c.id) }, `Use ${c.id}`)) : [];
   // Fixes sit beside the field; messages about it sit beneath it.
-  const fixes = [...about, ...onRef].flatMap((i) => (i.fix ? [h('button', { type: 'button', class: 'small', onclick: () => applyWithToast([i.fix!]) }, i.fix.label)] : []));
+  // Once clicked, a fix's button stays beside the field, saying it was applied, though its note is gone.
+  const fixKey = `type:${focusKey}:`;
+  const offered = [...about, ...onRef].filter((i) => i.fix);
+  const keys = new Set(offered.map((i) => fixKey + issueKey(i)));
+  const fixes = [
+    ...appliedKeys(fixKey).filter((k) => !keys.has(k)).map((k) => fixButton(k, { fixes: [], label: '', class: 'small fix-all', apply: () => 0 })),
+    ...offered.map((i) => fixButton(fixKey + issueKey(i), { fixes: [i.fix!], issues: [i], label: i.fix!.label, class: 'small fix-all', tip: TIP.fix, wrench: 'end', apply: (fx) => applyFixes(fx) })),
+  ];
   return h(
     'span',
     { class: 'type-pick' },

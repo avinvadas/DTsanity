@@ -12,6 +12,7 @@ import { issueData, issueDetail, issueHead } from './issue';
 import { targetSelect } from './contrast';
 import { fileStatusLine, ingest } from './loader';
 import { ACCEPT, readFiles } from '../io/load';
+import { fixButton } from './fix-button';
 import { h, icon, masked, plural, severityIcon, xButton } from './dom';
 import { homeLink } from './logo';
 import { scrollToPlace } from './nav';
@@ -162,7 +163,6 @@ export class TTMobile extends HTMLElement {
         h(
           'main',
           { class: 'm-body' },
-          Object.assign(document.createElement('tt-set-aside'), { hidden: true }),
           this.content,
           this.policySection,
           this.principlesSection,
@@ -227,6 +227,7 @@ export class TTMobile extends HTMLElement {
     const before = findings(store.get());
     const applied = applyFixes(fixes);
     this.say(`${plural(applied, 'fix', 'fixes')} applied. ${changeText(findingChange(before, findings(store.get())))}`, true);
+    return applied;
   }
 
   /** Every finding in one list, grouped by kind; a kind with nothing to fix says so in one line. */
@@ -264,7 +265,7 @@ export class TTMobile extends HTMLElement {
         cards.length ? masked(h('div', { class: 'm-list' }, cards)) : h('p', { class: 'm-clear' }, clear),
       );
     return [
-      f.fixable.length ? h('button', { type: 'button', class: 'm-fixall', onclick: () => this.fixAll(f.fixable) }, icon('tool'), `Fix ${plural(f.fixable.length, 'safe issue')}`) : null,
+      fixButton('m:fixall', { fixes: f.fixable, label: `Fix ${plural(f.fixable.length, 'safe issue')}`, class: 'm-fixall', apply: (fx) => this.fixAll(fx) }),
       section('m-format', 'Format', clustered(f.format), 'Follows the DTCG format.', f.format.length),
       section('m-tiers', 'Tiers', clustered(f.tiers), 'Each tier points the right way.', f.tiers.length),
       section('m-contrast', 'Contrast', f.contrast.map((r) => this.pairCard(r, themes, gamut)), 'Every pair passes.', f.contrast.length),

@@ -1,10 +1,10 @@
 import { VISIONS } from '../color/cvd';
 import { formatContrast } from '../contrast/metrics';
 import { RULE_TITLE } from '../model/rules';
-import type { Category, Fix, Issue, Severity } from '../model/types';
+import type { Category, Issue, Severity } from '../model/types';
 import { noFixNote, remedyOf } from '../policy/rules';
-import { store, type AppState } from '../state/app';
-import { applyWithToast } from './toasts';
+import { applyFixes, store, type AppState } from '../state/app';
+import { fixButton, fixedIssues, hasApplied, issueKey } from './fix-button';
 import type { PairRow, SiblingRow } from '../state/pairs';
 import { collapsible, expand, setAll } from './collapsible';
 import { h, icon, masked, plural, severityIcon, viewHead, type Child } from './dom';
@@ -28,6 +28,8 @@ const worstOf = (tones: readonly (Severity | undefined)[]): Severity | undefined
 const sevMark = (sev: Severity) => h('span', { class: `sev group-sev ${sev}`, role: 'img', 'aria-label': `Worst: ${SEVERITY_LABEL[sev]}`, 'data-tip': SEVERITY_TIP[sev] }, severityIcon(sev));
 /** The most severe of some issues. */
 const worst = (issues: readonly Issue[]): Severity => SEVERITIES.find((s) => issues.some((i) => i.severity === s)) ?? 'info';
+/** In place of the severity, on an issue (or a whole line of them) fixed here. */
+const fixedMark = () => h('span', { class: 'sev fixed', role: 'img', 'aria-label': 'Fixed', 'data-tip': 'Fixed here. Undo takes it back.' }, icon('check'));
 const CATEGORIES: Category[] = ['format', 'structure', 'references', 'types', 'values', 'metadata'];
 
 
@@ -52,8 +54,28 @@ export class TTIssues extends HTMLElement {
     this.unsubs = [];
   }
 
-  private apply(fixes: Fix[], label?: string) {
-    applyWithToast(fixes, label);
+  /** Issues fixed here and gone from the fresh check, shown in place, marked fixed; each with the key of the button that fixed it. */
+  private fixed = new Map<Issue, string>();
+  private live = (issues: readonly Issue[]) => issues.filter((i) => !this.fixed.has(i));
+
+  /**
+   * The button that applies a list's fixes: on a section, a category or a
+   * check's line. Once clicked it stays, saying how many were applied.
+   * `single` shows it for one fix too (a check's line); otherwise from two.
+   */
+  private fixGroup(key: string, issues: readonly Issue[], what: string, single = false) {
+    const open = this.live(issues).filter((i) => i.fix);
+    const fixes = open.map((i) => i.fix!);
+    if (fixes.length < (single ? 1 : 2) && !hasApplied(key)) return null;
+    return fixButton(key, {
+      fixes,
+      issues: open,
+      label: fixes.length === 1 ? 'Apply fix' : `Apply ${fixes.length} fixes`,
+      class: 'small fix-all',
+      tip: fixes.length === 1 ? TIP.fix : TIP.fixAll,
+      wrench: 'end',
+      apply: (fx) => applyFixes(fx, fx.length === 1 ? undefined : `Fix ${fx.length} ${what} issues`),
+    });
   }
 
   /** The page has one section per card, in the cards' order, named and counted as they are; each card opens its own and scrolls to it. Info notes follow, uncounted. */
@@ -95,35 +117,30 @@ export class TTIssues extends HTMLElement {
    * A category's issues, one collapsed line per check: its worst severity, its
    * name, how many, and its fixes when it has any. Opening a line shows its list.
    */
-  private byRule(category: string, issues: Issue[], where: (i: Issue) => string, fixAll: (fixes: Fix[], what: string) => Node | null) {
+  private byRule(category: string, issues: Issue[], where: (i: Issue) => string) {
     const rules = new Map<string, Issue[]>();
     for (const i of issues) rules.set(i.code, [...(rules.get(i.code) ?? []), i]);
     return h(
       'div',
       { class: 'issue-rules' },
       [...rules].map(([code, list]) => {
-        const sev = worst(list);
-        const fixes = list.map((i) => i.fix).filter((x): x is Fix => !!x);
+        const open = this.live(list);
+        const sev = worst(open);
         return collapsible({
           key: `issues:${category}:${code}`,
           open: false,
           class: 'issue-rule',
           summary: [
-            h('span', { class: `sev ${sev}`, role: 'img', 'aria-label': SEVERITY_LABEL[sev], 'data-tip': SEVERITY_TIP[sev] }, severityIcon(sev)),
+            open.length ? h('span', { class: `sev ${sev}`, role: 'img', 'aria-label': SEVERITY_LABEL[sev], 'data-tip': SEVERITY_TIP[sev] }, severityIcon(sev)) : fixedMark(),
             h('span', { class: 'rule-title' }, RULE_TITLE[code] ?? code),
-            h('span', { class: 'n', 'data-tip': TIP.groupCount }, String(list.length)),
-            h('span', { class: 'group-actions' }, fixes.length === 1 ? this.fixOne(fixes[0]!) : fixAll(fixes, (RULE_TITLE[code] ?? code).toLowerCase())),
+            open.length ? h('span', { class: 'n', 'data-tip': TIP.groupCount }, String(open.length)) : null,
+            h('span', { class: 'group-actions' }, this.fixGroup(`issues:rule:${category}:${code}`, list, (RULE_TITLE[code] ?? code).toLowerCase(), true)),
           ],
           // Format problems that repeat are said once with every place; a reference problem stays one per token, as each needs its own fix.
           content: () => this.clusters(list, where, false, category !== 'references'),
         });
       }),
     );
-  }
-
-  /** One fix, as a button on a check's line. */
-  private fixOne(fix: Fix) {
-    return h('button', { type: 'button', class: 'small fix-all', 'data-tip': TIP.fix, onclick: () => this.apply([fix]) }, 'Apply fix', icon('tool'));
   }
 
   /** Links to the tier views where these pairs are worked on, one per tier they're in. */
@@ -205,7 +222,10 @@ export class TTIssues extends HTMLElement {
 
   private render(v: AppState) {
     // Every theme's issues, as the cards, the sidebar and the findings report count them; an issue in only some themes is tagged with them.
-    const all = issuesOf(v);
+    const current = issuesOf(v);
+    // Issues fixed from this page stay where they were, marked fixed, until undone or the page is left.
+    this.fixed = fixedIssues('issues:', current);
+    const all = [...current, ...this.fixed.keys()];
     // All loaded files: a theme's model only knows its own, and the all-themes view merges several.
     const names = new Map(store.get().files.map((f) => [f.id, f.name]));
     const where = (i: Issue) => {
@@ -221,22 +241,17 @@ export class TTIssues extends HTMLElement {
         .filter((i) => i.category === c && !isTier(i) && i.severity !== 'info')
         .sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity) || (a.pos?.offset ?? 0) - (b.pos?.offset ?? 0)),
     })).filter((g) => g.issues.length > 0);
-    const formatCount = groups.reduce((n, g) => n + g.issues.length, 0);
+    const formatCount = groups.reduce((n, g) => n + this.live(g.issues).length, 0);
     const tierIssues = all.filter((i) => isTier(i) && i.severity !== 'info').sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity));
     // Notes, not problems: kept apart at the end, so each section above counts what its card counts.
     const infoIssues = all.filter((i) => i.severity === 'info').sort((a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) || (a.pos?.offset ?? 0) - (b.pos?.offset ?? 0));
     const f = findings(v);
     const themes = v.themeModels.map((m) => m.theme.name);
-    const fixAll = (fixes: Fix[], what: string) =>
-      fixes.length > 1
-        ? h('button', { type: 'button', class: 'small fix-all', 'data-tip': TIP.fixAll, onclick: () => this.apply(fixes, `Fix ${fixes.length} ${what} issues`) }, `Apply ${fixes.length} fixes`, icon('tool'))
-        : null;
-    const fixesOf = (issues: Issue[]) => issues.map((i) => i.fix).filter((x): x is Fix => !!x);
 
     this.replaceChildren(
-      // The count is the page's title: “Issues” over “N issues found” said it twice.
-      viewHead(findingTotal(f) ? `${plural(findingTotal(f), 'issue')} found` : 'No issues found', {
-        // What can be fixed here. The cards below give the counts; the report is Copy as prompt in the sidebar.
+      // The count is in the page's title, “Issues found (N)”: “Issues” over a count said it twice.
+      viewHead(findingTotal(f) ? `Issues found (${findingTotal(f)})` : 'No issues found', {
+        // What can be fixed here. The cards below give the counts; the report is Copy as prompt, top right.
         summary: [findingTotal(f) ? h('span', null, fixableText(f.withFix, findingTotal(f)).text) : null],
         actions: this.reload.el,
       }),
@@ -262,7 +277,8 @@ export class TTIssues extends HTMLElement {
                 'div',
                 { class: 'issue-subgroups' },
                 groups.map(({ category, issues }) => {
-                  const sev = worst(issues);
+                  const open = this.live(issues);
+                  const sev = worst(open);
                   return this.subgroup(
                     // Its own id: the “format” category would otherwise share the Format section's.
                     `issues-cat-${category}`,
@@ -270,17 +286,17 @@ export class TTIssues extends HTMLElement {
                       'h5',
                       { 'data-tip': CATEGORY_TIP[category] },
                       CATEGORY_LABEL[category],
-                      h('span', { class: 'n', 'data-tip': TIP.groupCount }, String(issues.length)),
-                      sevMark(sev),
+                      open.length ? h('span', { class: 'n', 'data-tip': TIP.groupCount }, String(open.length)) : null,
+                      open.length ? sevMark(sev) : fixedMark(),
                     ),
-                    fixAll(fixesOf(issues), CATEGORY_LABEL[category].toLowerCase()),
-                    () => this.byRule(category, issues, where, fixAll),
+                    this.fixGroup(`issues:cat:${category}`, issues, CATEGORY_LABEL[category].toLowerCase()),
+                    () => this.byRule(category, issues, where),
                   );
                 }),
               )
             : null,
           v.model.files.length ? 'The code follows the DTCG format.' : '',
-          formatCount ? worst(groups.flatMap((g) => g.issues)) : undefined,
+          formatCount ? worst(this.live(groups.flatMap((g) => g.issues))) : undefined,
           // Format starts open, showing its sections, each closed until clicked.
           true,
         ),
@@ -288,11 +304,11 @@ export class TTIssues extends HTMLElement {
           'issues-tiers',
           'Tiers',
           undefined,
-          tierIssues.length,
-          [fixAll(fixesOf(tierIssues), 'tier')],
+          this.live(tierIssues).length,
+          [this.fixGroup('issues:tiers', tierIssues, 'tier')],
           tierIssues.length ? this.clusters(tierIssues, where) : null,
           'Each tier points the right way.',
-          tierIssues.length ? worst(tierIssues) : undefined,
+          this.live(tierIssues).length ? worst(this.live(tierIssues)) : undefined,
         ),
         ...this.pairGroups(f, themes, v.settings.cvdDistance),
         infoIssues.length
@@ -300,8 +316,8 @@ export class TTIssues extends HTMLElement {
               'issues-info',
               'Info',
               SEVERITY_TIP.info,
-              infoIssues.length,
-              [fixAll(fixesOf(infoIssues), 'info')],
+              this.live(infoIssues).length,
+              [this.fixGroup('issues:info', infoIssues, 'info')],
               h(
                 'div',
                 null,
@@ -325,7 +341,9 @@ export class TTIssues extends HTMLElement {
     const fixable = issues.filter((i) => i.fix);
     const manual = issues.filter((i) => !i.fix);
     // Counted by what they are about: tokens, or issues when some are about a whole file.
-    const counted = (items: Issue[], one: string, many: string) => {
+    const counted = (all: Issue[], one: string, many: string) => {
+      const items = this.live(all);
+      if (!items.length) return 'All fixed';
       const tokens = items.every((i) => i.target);
       const n = tokens ? new Set(items.map((i) => i.target)).size : items.length;
       return `${plural(n, tokens ? 'token' : 'issue')} ${n === 1 ? one : many}`;
@@ -361,18 +379,33 @@ export class TTIssues extends HTMLElement {
     return [...sets.values()].map((set) => {
       if (set.length === 1) return this.row(set[0]!, where(set[0]!));
       const first = set[0]!;
-      const fixes = set.map((i) => i.fix).filter((x): x is Fix => !!x);
+      const open = this.live(set).filter((i) => i.fix);
+      const allFixed = !this.live(set).length;
+      const key = `issues:merged:${first.code}:${first.message}`;
       return h(
         'li',
-        { class: `issue merged ${first.severity}`, 'data-rule': first.code, 'data-severity': first.severity },
-        h('span', { class: `sev ${first.severity}`, role: 'img', 'aria-label': SEVERITY_LABEL[first.severity], 'data-tip': SEVERITY_TIP[first.severity] }, severityIcon(first.severity)),
+        { class: `issue merged ${first.severity}${allFixed ? ' fixed' : ''}`, 'data-rule': first.code, 'data-severity': first.severity },
+        allFixed ? fixedMark() : h('span', { class: `sev ${first.severity}`, role: 'img', 'aria-label': SEVERITY_LABEL[first.severity], 'data-tip': SEVERITY_TIP[first.severity] }, severityIcon(first.severity)),
         h(
           'div',
           { class: 'body' },
           h('span', { class: 'issue-head' }, h('strong', { class: 'issue-title', title: first.code }, RULE_TITLE[first.code] ?? first.code), h('span', { class: 'n' }, `${set.length} places`)),
           issueDetail(first),
           h('ul', { class: 'issue-places' }, set.map((i) => h('li', { 'data-target': i.target, 'data-where': where(i) || undefined }, i.target ? h('code', null, i.target) : null, h('code', { class: 'where' }, where(i))))),
-          fixes.length ? h('div', { class: 'fix' }, h('button', { type: 'button', class: 'fix-btn', 'data-tip': TIP.fixAll, onclick: () => this.apply(fixes, `Fix ${fixes.length} issues`) }, icon('tool'), fixes.length === set.length ? `Apply ${fixes.length} fixes` : `Apply ${fixes.length} of ${set.length} fixes`)) : null,
+          open.length || hasApplied(key)
+            ? h(
+                'div',
+                { class: 'fix' },
+                fixButton(key, {
+                  fixes: open.map((i) => i.fix!),
+                  issues: open,
+                  label: open.length === set.length ? `Apply ${open.length} fixes` : `Apply ${open.length} of ${set.length} fixes`,
+                  class: 'fix-btn',
+                  tip: TIP.fixAll,
+                  apply: (fx) => applyFixes(fx, `Fix ${fx.length} issues`),
+                }),
+              )
+            : null,
         ),
       );
     });
@@ -380,10 +413,13 @@ export class TTIssues extends HTMLElement {
 
   private row(i: Issue, where: string) {
     const fix = i.fix;
+    // Fixed here: kept in place, with the button that fixed it (now saying so), or a note when a list's button did.
+    const by = this.fixed.get(i);
+    const key = by ?? `issues:row:${issueKey(i)}`;
     return h(
       'li',
-      { class: `issue ${i.severity}`, ...issueData(i, where) },
-      h('span', { class: `sev ${i.severity}`, role: 'img', 'aria-label': SEVERITY_LABEL[i.severity], 'data-tip': SEVERITY_TIP[i.severity] }, severityIcon(i.severity)),
+      { class: `issue ${i.severity}${by ? ' fixed' : ''}`, ...issueData(i, where) },
+      by ? fixedMark() : h('span', { class: `sev ${i.severity}`, role: 'img', 'aria-label': SEVERITY_LABEL[i.severity], 'data-tip': SEVERITY_TIP[i.severity] }, severityIcon(i.severity)),
       h(
         'div',
         { class: 'body' },
@@ -391,11 +427,13 @@ export class TTIssues extends HTMLElement {
         // A finding about a whole file names the file above its message.
         !i.target && where ? h('p', { class: 'issue-file' }, where) : null,
         issueDetail(i),
-        fix
+        by && !by.startsWith('issues:row:')
+          ? h('p', { class: 'fixed-note' }, 'Fixed')
+          : fix
           ? h(
               'div',
               { class: 'fix' },
-              h('button', { type: 'button', class: 'fix-btn', 'data-tip': TIP.fix, onclick: () => this.apply([fix]) }, icon('tool'), fix.label),
+              fixButton(key, { fixes: by ? [] : [fix], issues: [i], label: fix.label, class: 'fix-btn', tip: TIP.fix, apply: (fx) => applyFixes(fx) }),
               fix.preview
                 ? h('span', { class: 'preview' }, h('code', { class: 'before', 'data-tip': TIP.fixBefore }, fix.preview.before), h('span', { 'aria-label': 'becomes' }, ' → '), h('code', { class: 'after', 'data-tip': TIP.fixAfter }, fix.preview.after))
                 : null,

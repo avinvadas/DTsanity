@@ -384,8 +384,6 @@ svg.logo { display: block; width: auto; height: 1.75rem; flex: none; color: var(
 /* Level with each view's summary line (the row under the title), at the same height. */
 .sidebar .files-bar { min-height: 1.875rem; box-sizing: border-box; }
 .sidebar .files-status { padding-left: var(--space-2); }
-/* The contrast target, under the file status: labeled like the theme picker. */
-.sidebar-contrast { padding: 0 var(--space-2); }
 .files-status { margin: 0; min-width: 0; color: var(--muted); font-size: var(--font-sm); line-height: 1.35; }
 .files-bar .more-menu { flex: none; }
 /* Its own line under the count, so it reads as a separate problem. */
@@ -412,6 +410,7 @@ tt-nav { display: flex; flex-direction: column; gap: var(--space-4); }
 .nav-item .count.ok .icon { width: 0.875rem; height: 0.875rem; }
 .nav-item .soon-tag { margin-left: auto; font-size: var(--font-2xs); text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle); }
 .nav-sep { height: 1px; background: var(--border); margin: var(--space-2); }
+.nav-item.nav-settings .icon { width: 1rem; height: 1rem; flex: none; }
 
 .theme-pick { display: flex; flex-direction: column; gap: var(--space-1); }
 .theme-pick label { font-size: var(--font-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle); }
@@ -448,7 +447,7 @@ body.has-files .workspace { padding-top: 0; }
   .nav-item .count, .nav-item .soon-tag { margin-left: 2px; }
   /* Here the count follows the label, left-aligned: icon first, then the number. */
   .nav-item .count { flex-direction: row; }
-  .nav-sep { display: none; }
+  .nav-sep, .nav-settings { display: none; }
   .theme-pick { flex-direction: row; align-items: center; margin-left: auto; padding: 0; }
   .theme-pick select { width: auto; max-width: 10rem; }
   .workspace { padding: var(--space-4) var(--space-4) var(--space-6); }
@@ -682,16 +681,6 @@ body.dragging .m-load .dropzone, .m-load .dropzone.loading { background: linear-
 .url-form input { flex: 1; }
 .url-form .hint { color: var(--muted); font-size: var(--font-sm); }
 .url-form .hint:empty { display: none; }
-/* Files set aside at loading: a closable note at the top of the page, not an error. */
-tt-set-aside { display: block; margin: var(--space-3) var(--space-4) 0; }
-/* Desktop: clear of the settings and appearance controls fixed in the top right corner (84px wide, 16px in). */
-@media (min-width: 641px) { main.workspace > tt-set-aside { margin: 0.75rem calc(5.25rem + 1rem + var(--space-3)) 0 var(--space-5); } }
-tt-set-aside[hidden] { display: none; }
-.set-aside { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text-soft); font-size: var(--font-sm); }
-.set-aside > .sev-icon { flex: none; margin-top: 2px; color: var(--muted); }
-.set-aside p { flex: 1 1 auto; margin: 0; overflow-wrap: anywhere; }
-.set-aside strong { color: var(--text); font-weight: 600; }
-.set-aside .set-aside-close { flex: none; margin: -2px 0; }
 
 .load-errors:empty { display: none; }
 .load-errors { margin-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
@@ -858,6 +847,25 @@ tt-files .file .badge + button { margin-left: auto; }
 button.fix-all, button.prompt-btn { display: inline-flex; align-items: center; gap: var(--space-1); }
 button.fix-all .icon, button.prompt-btn .icon, button.fix-btn .icon, .m-fix .icon, .m-fixall .icon { width: 0.875rem; height: 0.875rem; flex: none; }
 .fix-btn, .m-fix, .m-fixall { display: inline-flex; align-items: center; gap: var(--space-1); }
+/* A fix button once clicked stays where it was: "N fixes applied", ending with a check in place of the wrench. */
+button.fix-applied { color: var(--ok); cursor: default; }
+/* Its Undo, subtle, to its left: the applied button keeps the right edge. */
+.fix-applied-group { display: inline-flex; align-items: center; gap: var(--space-2); }
+button.fix-undo { font-size: var(--font-sm); font-weight: 400; color: var(--muted); }
+button.fix-undo:hover, button.fix-undo:focus-visible { color: var(--text); }
+.fix-done { position: relative; display: inline-grid; place-items: center; width: 1.125rem; height: 1.125rem; flex: none; }
+button .fix-done .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.5; }
+/* Right after the click, a ring around the check fills, then empties, once. */
+.fix-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.fix-ring circle { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fix-done.pop .fix-ring circle { animation: fix-ring 0.5s 1 both; }
+/* Eases in as it fills and out as it empties: one motion, slow at both ends. */
+@keyframes fix-ring {
+  from { stroke-dashoffset: 1; animation-timing-function: ease-in; }
+  50% { stroke-dashoffset: 0; animation-timing-function: ease-out; }
+  to { stroke-dashoffset: -1; }
+}
+@media (prefers-reduced-motion: reduce) { .fix-done.pop .fix-ring circle { animation: none; } }
 
 .issue-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .issue { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2) var(--space-3); align-items: baseline; padding: var(--space-2) var(--space-3); }
@@ -869,6 +877,11 @@ button.fix-all .icon, button.prompt-btn .icon, button.fix-btn .icon, .m-fix .ico
 .sev.error { color: var(--error); }
 .sev.warning { color: var(--warn); }
 .sev.info { color: var(--info); }
+/* Fixed here: kept in place until undone or the page is left, led by a check, its text receding. */
+.sev.fixed { color: var(--ok); }
+.sev.fixed .icon { width: 1.25em; height: 1.25em; stroke-width: 2.5; }
+.issue.fixed .body > :not(.fix), .issue.fixed .where { opacity: 0.6; }
+.fixed-note { margin: var(--space-1) 0 0; font-size: var(--font-sm); color: var(--ok); }
 .issue .sev { align-self: start; padding-top: 0.2em; }
 .issue .body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .issue .fix { margin-top: var(--space-1); }
@@ -1480,7 +1493,6 @@ body.has-files .workspace .vh-actions { align-items: baseline; }
 body.has-files .workspace .vh-actions .reload-wrap { align-items: baseline; }
 body.has-files .workspace .vh-actions .reload-status:empty { display: none; }
 /* Desktop: the header row's end (a view's status, "Applied 2 fixes. Checked again: …") stays clear of the settings and appearance controls fixed in the corner (84px wide, 16px in). */
-@media (min-width: 821px) { body.has-files .workspace .vh-row { padding-right: calc(5.25rem + 1rem + var(--space-3) - var(--space-6)); } }
 @media (min-width: 641px) and (max-width: 820px) { body.has-files .workspace .vh-row { padding-right: calc(5.25rem + 1rem + var(--space-3) - var(--space-4)); } }
 
 /* Files view: brand and intro while empty, the "Files" title once loaded. */
@@ -1518,7 +1530,8 @@ body.has-files .workspace .vh-actions .reload-status:empty { display: none; }
 .principles.rules { list-style: disc; padding-left: 1.25em; gap: var(--space-2); }
 .principles.rules li { display: list-item; }
 
-/* Closing the loop: take the edits back, and hand over what is left to fix. */
+/* Closing the loop: take the edits back, and hand over what is left to fix. Drawn in the workspace; gone where the sidebar is. */
+body:not(.has-files) .loop-host, body.page-only .loop-host { display: none; }
 .nav-actions { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-2) 0; margin-top: var(--space-2); border-top: 1px solid var(--border); }
 /* The two actions the visit is for: tall, and the download as the neutral primary. */
 .nav-actions button { display: inline-flex; align-items: center; gap: var(--space-2); justify-content: flex-start; min-height: 3rem; padding: 0 var(--space-3); font-size: var(--font-sm); font-weight: 600; }
@@ -1527,6 +1540,32 @@ body.has-files .workspace .vh-actions .reload-status:empty { display: none; }
 /* A confirmation ("Copied 591 corrections, plus 78 other findings") wraps inside its button rather than spilling out. */
 .nav-actions button > span { white-space: normal; text-align: start; line-height: 1.25; padding-block: var(--space-1); }
 .nav-actions .icon { flex: none; }
+@media (min-width: 821px) {
+  /*
+   * Wide windows: the two actions at the top right, across from the view's title,
+   * left of the corner controls (appearance, policy); the report, the main one, rightmost.
+   * They scroll away with the heading they sit across from.
+   */
+  .nav-actions {
+    position: absolute; z-index: 5;
+    top: calc((var(--header-h) - 2rem) / 2); right: calc(var(--space-4) + var(--corner-w, 5.25rem) + var(--space-3));
+    flex-direction: row; align-items: center; gap: var(--space-2);
+    margin: 0; padding: 0; border-top: 0;
+  }
+  .nav-actions button { min-height: 2rem; height: 2rem; }
+  .nav-actions button > span { white-space: nowrap; padding-block: 0; }
+  .nav-actions .primary-neutral { order: 1; }
+  /* View headers keep clear of them. */
+  body.has-files .workspace .vh-row { padding-right: calc(var(--corner-w, 5.25rem) + 1rem + var(--space-3) - var(--space-6) + var(--loop-w, 0px) + var(--space-3)); }
+  /* With the sidebar shown, Settings is a tab and the appearance switch sits at its foot: the corner is empty. */
+  body.has-files:not(.page-only) .desk-corner { display: none; }
+  body.has-files:not(.page-only) .nav-actions { right: var(--space-4); }
+  body.has-files:not(.page-only) .workspace .vh-row { padding-right: calc(var(--loop-w, 0px) + var(--space-3) + var(--space-4) - var(--space-6)); }
+}
+/* The appearance switch at the sidebar's foot: label in line with the tab labels, switch in line with their counts. */
+/* Its separator spans as the tabs' separators do, inset to their labels. */
+.sidebar-appearance { margin: auto var(--space-2) 0; padding-top: var(--space-3); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 1.875rem; color: var(--muted); font-weight: 500; }
+@media (max-width: 820px) { .sidebar-appearance { display: none; } }
 @media (max-width: 820px) {
   /* Narrow windows: the two actions sit in a fixed footer, as in the phone layout. */
   .nav-actions {
@@ -1538,13 +1577,15 @@ body.has-files .workspace .vh-actions .reload-status:empty { display: none; }
   .nav-actions button { justify-content: center; min-height: 3rem; }
   body.has-files .workspace { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
-/* Global checks in the sidebar: theme and contrast targets. */
-.nav-checks { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-2); }
+/* Global checks in the sidebar, one section of two pickers over the views: the contrast target, then the theme. */
+.nav-checks { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--space-2) var(--space-4); border-bottom: 1px solid var(--border); }
 .contrast-pick { display: flex; flex-direction: column; gap: var(--space-1); }
 .pick-label { font-size: var(--font-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle); }
 .contrast-pick select { width: 100%; }
 @media (max-width: 820px) {
-  .nav-checks { flex-direction: row; align-items: center; flex-wrap: wrap; margin-left: auto; padding: 0; gap: var(--space-3); }
+  .nav-checks { flex-direction: row; align-items: center; flex-wrap: wrap; margin-left: auto; padding: 0; gap: var(--space-3); border-bottom: 0; }
+  /* Clear of the corner controls (appearance, policy), fixed at the top right from tablet width up. */
+  @media (min-width: 641px) { .nav-checks { margin-right: calc(5.25rem + var(--space-3)); } }
   .contrast-pick { flex-direction: row; align-items: center; gap: var(--space-2); }
   .contrast-pick select { width: auto; }
 }
@@ -1752,6 +1793,8 @@ dialog.choice-dialog::backdrop { background: rgba(8, 10, 12, 0.35); }
 .toasts:empty { display: none; }
 .toast { pointer-events: auto; display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; box-sizing: border-box; padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--tooltip-bg); color: var(--tooltip-text); box-shadow: var(--shadow-pop); animation: toast-in 160ms ease-out; }
 .toast-text { flex: 1 1 auto; min-width: 0; }
+/* A note that isn't a fix result (files set aside) leads with its icon. */
+.toast > .sev-icon { flex: none; margin-top: 0.15em; }
 .toast-text p { margin: 0; overflow-wrap: anywhere; }
 .toast-title { font-weight: 600; }
 .toast-detail { font-size: var(--font-sm); opacity: 0.8; }
@@ -2150,7 +2193,6 @@ details.cl[open] > summary .group-sev { display: none; }
   /* The wrappers step aside, so their parts are placed on the grid directly. */
   body:not(.has-files) .workspace:has(> .view[data-view='files']:not([hidden])) :is(.view[data-view='files'], .load-card, tt-loader, .loader) { display: contents; }
   body:not(.has-files) .workspace:has(> .view[data-view='files']:not([hidden])) > * { grid-column: 1; }
-  body:not(.has-files) .workspace > tt-set-aside { grid-row: 1; }
   body:not(.has-files) .view[data-empty] > .vh { grid-column: 1; grid-row: 3; }
   body:not(.has-files) .view[data-empty] .url-form { grid-column: 1; grid-row: 4; }
   body:not(.has-files) .view[data-empty] tt-loader > .load-errors { grid-column: 1; grid-row: 5; }
@@ -2173,7 +2215,6 @@ details.cl[open] > summary .group-sev { display: none; }
   body:not(.has-files) .view[data-empty] tt-settings { margin-top: var(--grid-2); }
   /* The footer follows the content, a block's gap under it. */
   body:not(.has-files) .workspace:has(> .view[data-view='files']:not([hidden])) > .page-foot { text-align: left; padding: 0; margin-top: var(--grid-1); }
-  body:not(.has-files) .workspace > tt-set-aside { margin: var(--space-3) var(--space-4) 0 var(--ring-gap); }
 
   /* The intro is the page's title now: an h1's size, the view title's weight. */
   body:not(.has-files) .view[data-empty] > .vh { align-items: flex-start; }

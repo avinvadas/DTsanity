@@ -21,7 +21,7 @@ let stack: HTMLElement | undefined;
 
 /** Closes every note. */
 export function clearToasts() {
-  stack?.querySelectorAll<HTMLButtonElement>('.toast-close').forEach((b) => b.click());
+  stack?.querySelectorAll<HTMLButtonElement>('.toast:not([data-keep]) .toast-close').forEach((b) => b.click());
 }
 
 // Another page: the view part of the address changes ("#issues" to "#semantic"; "#semantic/…" places stay on the page).
@@ -42,8 +42,17 @@ function host(): HTMLElement {
 
 type Command = AppState['past'][number];
 
+export interface ToastOptions {
+  /** Stays when another page opens or the files are read again; it goes only when closed. */
+  keep?: boolean;
+  /** Called when it is closed. */
+  onClose?: () => void;
+  /** Leads the text, e.g. a severity icon. */
+  lead?: Node;
+}
+
 /** Adds a note: its first line, what the fresh check found, and Undo while `command` is the last change. */
-export function toast(title: string, detail: string, command?: Command, undone = `Undone: ${title}`): HTMLElement {
+export function toast(title: string, detail: string, command?: Command, undone = `Undone: ${title}`, opts: ToastOptions = {}): HTMLElement {
   // Masked: notes name tokens and files.
   const text = masked(h('div', { class: 'toast-text' }, h('p', { class: 'toast-title' }, title), h('p', { class: 'toast-detail' }, detail)));
   // Actions sit under the text, left-aligned, clear of the close button.
@@ -52,8 +61,9 @@ export function toast(title: string, detail: string, command?: Command, undone =
   const close = () => {
     unsub();
     el.remove();
+    opts.onClose?.();
   };
-  const el = h('div', { class: 'toast', role: 'status' }, h('div', { class: 'toast-body' }, text, actions), xButton('Close', close, undefined, 'toast-close'));
+  const el = h('div', { class: `toast${opts.lead ? ' has-lead' : ''}`, role: 'status', 'data-keep': opts.keep ? '' : undefined }, opts.lead ?? null, h('div', { class: 'toast-body' }, text, actions), xButton('Close', close, undefined, 'toast-close'));
 
   if (command) {
     const undoButton = h(
