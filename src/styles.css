@@ -872,7 +872,7 @@ button .fix-done .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.5; }
 @media (prefers-reduced-motion: reduce) { .fix-done.pop .fix-ring circle { animation: none; } }
 
 .issue-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.issue { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2) var(--space-3); align-items: baseline; padding: var(--space-2) var(--space-3); }
+.issue { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); align-items: baseline; padding: var(--space-2) var(--space-3); }
 .issue + .issue { border-top: 1px solid var(--border); }
 .sev { display: inline-flex; align-items: center; gap: 0.1875rem; font-size: var(--font-2xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 /* Severity icons sit on the text's color; sized to the label they lead. */
@@ -887,7 +887,16 @@ button .fix-done .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.5; }
 .issue.fixed .body > :not(.fix), .issue.fixed .where { opacity: 0.6; }
 .fixed-note { margin: var(--space-1) 0 0; font-size: var(--font-sm); color: var(--ok); }
 .issue .sev { align-self: start; padding-top: 0.2em; }
-.issue .body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+/*
+ * The place (file and line) shares only the title's line: everything under the title spans the
+ * row's full width, rather than a column narrowed by a long path. The body's parts are laid out
+ * in the row's grid directly: the title beside the place, the rest across both.
+ */
+.issue .body { display: contents; }
+.issue > .sev { grid-row: 1; }
+.issue > .body > * { grid-column: 2 / -1; min-width: 0; }
+.issue > .body > :first-child { grid-column: 2; grid-row: 1; }
+.issue > .where { grid-column: 3; grid-row: 1; }
 .issue .fix { margin-top: var(--space-1); }
 .fix-clusters { display: flex; flex-direction: column; gap: var(--space-3); }
 .cluster-head { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--font-sm); font-weight: 500; color: var(--text-soft); }
@@ -1597,6 +1606,15 @@ body:not(.has-files) .loop-host, body.page-only .loop-host { display: none; }
 }
 /* Spacing between blocks comes from the view's gap, not from paragraph margins. */
 tt-semantic > p { margin: 0; }
+/* With colors and typography both, each is a section that opens and closes under its heading. */
+.tier-category-title { margin: 0; font-size: var(--font-lg); font-weight: 600; }
+.tier-category-body { display: flex; flex-direction: column; gap: var(--space-4); }
+.tier-category-body > p { margin: 0; }
+.tier-category .cl-inner { padding-top: var(--space-3); }
+/* The section's heading names it: the typography block's own heading would repeat it. */
+.tier-category .type-head-row > h3 { display: none; }
+.tier-category .type-styles { margin-top: 0; }
+.tier-category .type-head-row { min-height: 0; }
 
 /* ============================================================
    Collapsible: one look for every expandable container and toggle

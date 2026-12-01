@@ -162,33 +162,38 @@ export class TTSemantic extends HTMLElement {
         actions: this.reload.el,
       }),
       diag.line ?? '',
-      // The short version; the full one, with what is and isn't a pair, is on How DTsanity works. Not on an empty page.
-      rows.length
-        ? h(
-            'p',
-            { class: 'meta tier-intro' },
-            component ? 'Component tokens are one component’s limited scope use. ' : 'Pairs are found from token names. ',
-            'Each pair is checked in every theme and fails if it fails in any.',
-            h('span', { class: 'foot-sep', 'aria-hidden': 'true' }, ' · '),
-            h('a', { href: component ? '#principles/component-pairs' : '#principles/pairs' }, 'How DTsanity works'),
-          )
-        : '',
-      targets.length === 0 ? h('p', { class: 'note' }, 'Pick a contrast target in the sidebar to check the pairs.') : '',
-      rows.length
-        ? toolbarAndTable
-        : diag.empty
-          ? diag.empty
-          : component
-          ? h('p', { class: 'empty' }, 'No component pairs found. Component tokens are read from a components group or file, or from names that start with a component, such as button.primary.bg or card.content.')
-          : this.noPairs(colorIds),
-      ...(component && rows.length
-        ? [this.componentSections(rows, siblings, themeNames, v)]
-        : [
-            // The table is drawn with the toolbar above (see toolbarAndTable); with nothing failing, it says so.
-            !shown.length && rows.length ? h('p', { class: 'empty' }, 'Every pair passes.') : '',
-          ]),
-      typographySection(this.tier, this.onlyFailing, v.model.issues) ?? '',
-      colorIds.length ? this.addForm(colorIds) : '',
+      ...this.categories(
+        rows.length > 0,
+        [
+        // The short version; the full one, with what is and isn't a pair, is on How DTsanity works. Not on an empty page.
+        rows.length
+          ? h(
+              'p',
+              { class: 'meta tier-intro' },
+              component ? 'Component tokens are one component’s limited scope use. ' : 'Pairs are found from token names. ',
+              'Each pair is checked in every theme and fails if it fails in any.',
+              h('span', { class: 'foot-sep', 'aria-hidden': 'true' }, ' · '),
+              h('a', { href: component ? '#principles/component-pairs' : '#principles/pairs' }, 'How DTsanity works'),
+            )
+          : '',
+        targets.length === 0 ? h('p', { class: 'note' }, 'Pick a contrast target in the sidebar to check the pairs.') : '',
+        rows.length
+          ? toolbarAndTable
+          : diag.empty
+            ? diag.empty
+            : component
+            ? h('p', { class: 'empty' }, 'No component pairs found. Component tokens are read from a components group or file, or from names that start with a component, such as button.primary.bg or card.content.')
+            : this.noPairs(colorIds),
+        ...(component && rows.length
+          ? [this.componentSections(rows, siblings, themeNames, v)]
+          : [
+              // The table is drawn with the toolbar above (see toolbarAndTable); with nothing failing, it says so.
+              !shown.length && rows.length ? h('p', { class: 'empty' }, 'Every pair passes.') : '',
+            ]),
+        colorIds.length ? this.addForm(colorIds) : '',
+        ],
+        typographySection(this.tier, this.onlyFailing, v.model.issues),
+      ),
     );
     requestAnimationFrame(() => paintAll(this));
     if (this.keepOpen) {
@@ -196,6 +201,26 @@ export class TTSemantic extends HTMLElement {
       this.keepOpen = undefined;
       reopen?.();
     }
+  }
+
+  /**
+   * The view's token categories, colors then typography. With both, each is a
+   * section of its own that opens and closes under its heading; with one, it
+   * shows as it is.
+   */
+  private categories(hasColors: boolean, colors: Child[], typography: HTMLElement | null): (Node | string)[] {
+    const flat = (c: Child): (Node | string)[] => (Array.isArray(c) ? c.flatMap(flat) : c === null || c === undefined || c === false ? [] : [typeof c === 'number' ? String(c) : c]);
+    if (!hasColors || !typography) return flat([...colors, typography]);
+    const section = (id: string, title: string, content: Child) =>
+      collapsible({
+        key: `tier:${this.tier}:${id}`,
+        open: true,
+        variant: 'row',
+        class: 'tier-category',
+        summary: h('h2', { class: 'tier-category-title' }, title),
+        content,
+      });
+    return [section('color', 'Color', h('div', { class: 'tier-category-body' }, colors)), section('typography', 'Typography', typography)];
   }
 
   /** The vision type the samples show: a dropdown led by an eye, at the toolbar's end. */

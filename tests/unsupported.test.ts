@@ -14,7 +14,14 @@ describe('unsupported formats', () => {
   it('flags values per mode inside "$value", and names them', () => {
     const [issue] = flags(JSON.stringify({ color: five(() => ({ $type: 'color', $value: { light: '#ffffff', dark: '#000000' } })) }));
     expect(issue?.code).toBe('unsupported-format');
-    expect(issue?.message).toMatch(/5 of the 5 tokens .* one value per mode inside “\$value” \(“light”, “dark”\)/);
+    expect(issue?.message).toMatch(/^All of the file's tokens are written in an unsupported format \(5 of 5\): .* one value per mode inside “\$value” \(“light”, “dark”\)/);
+  });
+
+  it('says how much of the file: half, or a percentage', () => {
+    const bad = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`b${i}`, { $type: 'color', $value: 'nope' }]));
+    const good = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`g${i}`, { $type: 'color', $value: c('#000000') }]));
+    expect(flags(JSON.stringify({ ...bad(5), ...good(5) }))[0]?.message).toMatch(/^Half of the file's tokens .* \(5 of 10\)/);
+    expect(flags(JSON.stringify({ ...bad(6), ...good(4) }))[0]?.message).toMatch(/^60% of the file's tokens .* \(6 of 10\)/);
   });
 
   it('flags a file with values but no tokens', () => {

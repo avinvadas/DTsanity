@@ -96,6 +96,8 @@ function unreadable(f: SourceFile, tokens: number, issues: Issue[]): Issue | und
     .map(([code, s]) => `${ruleTitle(code).toLowerCase()} (${s.size})`)
     .join(', ');
   const share = Math.min(affected, tokens);
+  // How much of the file, said first: all, half, or a percentage (never rounded up to all).
+  const portion = share === tokens ? 'All' : share * 2 === tokens ? 'Half' : `${Math.min(99, Math.round((share / tokens) * 100))}%`;
   // The most common format of its own: one value per mode inside "$value" (GitLab's {"default", "dark"}, Cloudscape's {"light", "dark"}).
   const modes = modeValues(f.doc.root);
   const why =
@@ -106,7 +108,7 @@ function unreadable(f: SourceFile, tokens: number, issues: Issue[]): Issue | und
     'warning',
     'format',
     'unsupported-format',
-    `${share} of the ${tokens} tokens can't be read as DTCG: ${top}.${why}`,
+    `${portion} of the file's tokens are written in an unsupported format (${share} of ${tokens}): ${top}.${why} Each also has its own issue.`,
     { fileId: f.id },
   );
 }
