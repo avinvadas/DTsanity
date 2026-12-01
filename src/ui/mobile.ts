@@ -25,7 +25,7 @@ import { themeToggle } from './theme';
  * section, under the files' status, which opens the file list (and Add files); then every finding
  * in one flat list grouped by kind (format, tiers, contrast, color
  * blindness); a card with a fix has its button. Copying lives only in the
- * fixed footer, Copy as prompt (the main action), beside Get fixed files;
+ * fixed footer, Copy all as prompt (the main action), beside Get fixed files;
  * the per-group copy buttons are desktop's. The tools for fine
  * control (curve editor, palette grid, re-aliasing, themes matrix) stay on
  * larger screens, as the note under the list says.
@@ -366,7 +366,7 @@ export class TTMobile extends HTMLElement {
       icon('download'),
       s.files.length === 1 ? 'Get fixed file' : 'Get fixed files',
     );
-    const copyButton = h('button', { type: 'button', class: 'm-primary', onclick: copy }, icon('copy'), 'Copy as prompt');
+    const copyButton = h('button', { type: 'button', class: 'm-primary', onclick: copy }, icon('copy'), 'Copy all as prompt');
     // Nothing left to fix: no prompt; what was fixed here is the one way out, filling the footer.
     if (allClear(s)) return changed ? h('footer', { class: 'm-foot clear' }, (save.classList.replace('m-secondary', 'm-primary'), save)) : '';
     return h(

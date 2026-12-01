@@ -176,7 +176,6 @@ export const TIP = {
   previewRow: 'This row shows an unapplied curve edit. Apply or revert it in the curves panel.',
   stepDistance: 'How many steps apart two colors of this scale must be for one to be readable on the other.',
   nearest: 'For each step, the closest step that passes this level against it.',
-  parity: 'Steps where this palette starts passing differ from most other palettes.',
 } as const;
 
 /** Curve editor controls. */

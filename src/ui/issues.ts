@@ -254,7 +254,7 @@ export class TTIssues extends HTMLElement {
     this.replaceChildren(
       // The count is in the page's title, “Issues found (N)”: “Issues” over a count said it twice.
       viewHead(findingTotal(f) ? `Issues found (${findingTotal(f)})` : 'No issues found', {
-        // What can be fixed here. The cards below give the counts; the report is Copy as prompt, top right.
+        // What can be fixed here. The cards below give the counts; the report is Copy all as prompt, top right.
         summary: [findingTotal(f) ? h('span', null, fixableText(f.withFix, findingTotal(f)).text) : null],
         actions: this.reload.el,
       }),

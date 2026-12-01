@@ -54,7 +54,7 @@ export class TTPrinciples extends HTMLElement {
         items(FIX_EXCEPTIONS),
 
         h('h2', null, 'The findings report'),
-        h('p', null, 'The findings report (Copy as prompt) lists every finding for an AI assistant, your design system’s own tooling or a ticket: by rule, required first, then advice, each with its source, the problem, the evidence and what must be true when it is done. It opens by saying its findings are flags and your system’s rules prevail, never says how to fix them, and gives these rules with it:'),
+        h('p', null, 'The findings report (Copy all as prompt) lists every finding for an AI assistant, your design system’s own tooling or a ticket: by rule, required first, then advice, each with its source, the problem, the evidence and what must be true when it is done. It opens by saying its findings are flags and your system’s rules prevail, never says how to fix them, and gives these rules with it:'),
         h('ul', { class: 'principles rules' }, PROMPT_RULES.map((r) => h('li', null, h('span', null, r.text)))),
         h('p', null, PROMPT_WHY),
       ),

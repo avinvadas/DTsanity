@@ -1,4 +1,4 @@
-import type { EndId, PaletteContrast } from '../contrast/analyze';
+import type { EndId, PaletteContrast, ParityRow } from '../contrast/analyze';
 import { endCandidates } from '../contrast/ends';
 import { TARGETS, type ContrastTarget } from '../contrast/levels';
 import type { Settings } from '../model/types';
@@ -125,33 +125,69 @@ export function parityPanel(view: ContrastView, palettes: Palette[]) {
   if (!view.levels.length) return null;
   const numeric = palettes.filter((p) => p.included && p.order === 'numeric');
   if (numeric.length < 2) return null;
-  const rows = view.parity;
+  const names = new Map(palettes.map((p) => [p.id, p.name]));
+  // Levels with the same outcome on the same end are one finding: "Lc 75, 60, 45 and 30".
+  const groups = new Map<string, { rows: ParityRow[] }>();
+  for (const row of view.parity) {
+    const key = [row.end, row.majority ?? '', row.agree, ...row.outliers.map((o) => `${o.id}=${o.from ?? ''}`)].join('|');
+    const g = groups.get(key) ?? { rows: [] };
+    g.rows.push(row);
+    groups.set(key, g);
+  }
   return h(
     'section',
     { class: 'parity' },
     h('h3', null, 'Contrast parity across palettes'),
-    h(
-      'p',
-      { class: 'meta' },
-      'Palettes that share step names should pass at the same step, so a role can switch palettes (danger.600 for info.600) safely.',
-    ),
-    rows.length === 0
+    h('p', { class: 'meta' }, 'Palettes that share step names should pass at the same step, so a role can switch palettes (danger.600 for info.600) safely.'),
+    groups.size === 0
       ? h('p', { class: 'ok' }, `All ${numeric.length} numbered palettes start passing at the same steps.`)
-      : masked(
-          h(
-            'ul',
-            { class: 'flags' },
-            rows.map((row) =>
-              h(
-                'li',
-                { class: 'warning', 'data-tip': TIP.parity },
-                h('b', null, `On ${view.ends[row.end].name} · ${row.level.short}: `),
-                row.majority ? `most palettes pass from ${row.majority}; ` : 'most palettes never pass; ',
-                row.outliers.map((o) => `${o.id} ${o.from ? `from ${o.from}` : 'never'}`).join(', '),
-                '.',
-              ),
-            ),
-          ),
-        ),
+      : masked(h('ul', { class: 'parity-list' }, [...groups.values()].map(({ rows }) => parityRow(view, rows, names)))),
   );
+}
+
+/** One parity finding: the end and levels, how many palettes agree, the ones that differ (each a link to its palette), and what "never" means. */
+function parityRow(view: ContrastView, rows: ParityRow[], names: Map<string, string>) {
+  const { end, majority, agree, total, outliers } = rows[0]!;
+  const endName = view.ends[end].name;
+  const levels = rows.map((r) => r.level.short);
+  const levelText = levels.length === 1 ? levels[0]! : `${levels.slice(0, -1).join(', ')} and ${levels.at(-1)}`;
+  const which = END_LABEL[end].toLowerCase();
+  const never = majority === undefined;
+  return h(
+    'li',
+    { class: 'parity-row warning' },
+    h('p', { class: 'parity-head' }, h('b', null, `On ${endName}`), ` (${which}) · ${levelText}`),
+    h('p', { class: 'parity-sum' }, never ? `${agree} of ${total} palettes never pass.` : `${agree} of ${total} palettes start passing at step ${majority}.`),
+    h(
+      'ul',
+      { class: 'parity-outliers', 'aria-label': 'Palettes that differ' },
+      outliers.map((o) =>
+        h(
+          'li',
+          null,
+          h('button', { type: 'button', class: 'link parity-link', 'data-tip': 'Go to this palette.', onclick: () => goToPalette(o.id) }, names.get(o.id) ?? o.id),
+          h('span', { class: 'parity-from' }, o.from ? `from step ${o.from}` : 'never passes'),
+        ),
+      ),
+    ),
+    never
+      ? h(
+          'p',
+          { class: 'parity-note' },
+          `No step in the other ${agree} palettes reaches ${levelText} on ${endName}. `,
+          `If your pages don’t use ${endName} as a background, pick another ${which} above. `,
+          `If they do, these palettes have no step ${end === 'dark' ? 'light' : 'dark'} enough for it: ${outliers.some((o) => o.from) ? 'the palettes that pass show how far their scale has to reach.' : 'their scales would need to reach further from it.'}`,
+        )
+      : null,
+  );
+}
+
+/** Scrolls to a palette's row in the base tier, and marks it for a moment. */
+function goToPalette(id: string) {
+  const row = document.querySelector<HTMLElement>(`[data-palette="${CSS.escape(id)}"]`);
+  if (!row) return;
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  row.classList.remove('flash');
+  void row.offsetWidth;
+  row.classList.add('flash');
 }

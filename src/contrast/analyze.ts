@@ -145,6 +145,9 @@ export interface ParityRow {
   majority?: string;
   /** Palettes that start somewhere else, with where they start. */
   outliers: { id: string; from?: string }[];
+  /** How many palettes start at the majority step (or never pass), of how many compared. */
+  agree: number;
+  total: number;
 }
 
 /**
@@ -163,7 +166,7 @@ export function parity(palettes: readonly Palette[], results: ReadonlyMap<string
       const [majority, n] = [...count].sort((a, b) => b[1] - a[1])[0]!;
       if (n === starts.length) continue;
       const outliers = starts.filter((s) => s.from !== majority);
-      const row: ParityRow = { end, level, outliers };
+      const row: ParityRow = { end, level, outliers, agree: n, total: starts.length };
       if (majority !== undefined) row.majority = majority;
       rows.push(row);
     }
