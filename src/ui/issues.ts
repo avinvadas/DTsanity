@@ -1,9 +1,8 @@
-import { VISIONS } from '../color/cvd';
-import { formatContrast } from '../contrast/metrics';
 import { RULE_TITLE } from '../model/rules';
 import type { Category, Issue, Severity } from '../model/types';
 import { noFixNote, remedyOf } from '../policy/rules';
-import { applyFixes, store, type AppState } from '../state/app';
+import { allModels, applyFixes, store, type AppState } from '../state/app';
+import { colorTable, contrastFindings, siblingFindings, visionFindings, type ColorFinding } from './color-issues';
 import { fixButton, fixedIssues, hasApplied, issueKey } from './fix-button';
 import type { PairRow, SiblingRow } from '../state/pairs';
 import { collapsible, expand, setAll } from './collapsible';
@@ -167,27 +166,14 @@ export class TTIssues extends HTMLElement {
   /** Contrast and color blindness: the failing pairs, each in one row, with links to the tier views that edit them. */
   private pairGroups(f: Findings, themes: string[], min: number) {
     const pairWhere = (r: PairRow) => (r.component ? `${TIER_VIEW[r.tier].label} · ${r.component}` : TIER_VIEW[r.tier].label);
-    const contrastRow = (r: PairRow) => {
-      const misses = r.seen.normal.flatMap((c, i) => (c && !c.pass ? [{ theme: themes[i], miss: c.results.find((x) => !x.pass)! }] : []));
-      const sev: Severity = r.tone;
-      const detail = misses
-        .map(({ theme, miss }) => `${theme ? `${theme}: ` : ''}${formatContrast(miss.value, miss.level.metric)} of ${miss.level.threshold} (${miss.level.short})`)
-        .join(' · ');
-      return this.pairRow(sev, r.pair.kind === 'text' ? 'Low text contrast' : 'Low UI contrast', r.pair.fg, `On ${r.pair.bg}. ${detail}`, pairWhere(r));
-    };
-    const visionRow = (r: PairRow) => {
-      const names = r.cvdFails.map((v) => VISIONS.find((x) => x.id === v)!.label);
-      const where = themes.length ? ` in ${r.cvdFails.flatMap((v) => r.seen[v].map((c, i) => (c && !c.pass ? themes[i] : null))).filter((x, i, a) => x && a.indexOf(x) === i).join(', ')}` : '';
-      return this.pairRow(r.cvdTone, 'Fails with color blindness', r.pair.fg, `On ${r.pair.bg}, drops below its level with ${names.join(', ')}${where}.`, pairWhere(r));
-    };
-    const groupRow = (g: SiblingRow) => {
-      const lines = g.checks.flatMap((c, i) => {
-        const fails = (c?.results ?? []).filter((x) => !x.pass && x.vision !== 'achroma');
-        return fails.length ? [`${themes[i] ? `${themes[i]}: ` : ''}${fails.map((x) => VISIONS.find((v) => v.id === x.vision)!.short).join(', ')}`] : [];
-      });
-      return this.pairRow(g.tone ?? 'warning', 'Status colors too alike', g.group.id, `${g.group.members.join(', ')} need a difference of ${min}. ${lines.join(' · ')}`, g.component ? `${TIER_VIEW[g.tier].label} · ${g.component}` : TIER_VIEW[g.tier].label);
-    };
-    const vision = [...f.vision.map(visionRow), ...f.groups.map(groupRow)];
+    const groupWhere = (g: SiblingRow) => (g.component ? `${TIER_VIEW[g.tier].label} · ${g.component}` : TIER_VIEW[g.tier].label);
+    const models = allModels(store.get());
+    const byWorst = (a: ColorFinding, b: ColorFinding) => SEVERITIES.indexOf(a.sev) - SEVERITIES.indexOf(b.sev) || b.ids.size - a.ids.size;
+    const contrast = contrastFindings(f.contrast, models, themes, pairWhere).sort(byWorst).map((x) => this.colorRow(x, 'pair'));
+    const vision = [
+      ...visionFindings(f.vision, models, themes, pairWhere).sort(byWorst).map((x) => this.colorRow(x, 'pair')),
+      ...siblingFindings(f.groups, models, themes, min, groupWhere).sort(byWorst).map((x) => this.colorRow(x, 'group')),
+    ];
     return [
       this.group(
         'issues-contrast',
@@ -195,7 +181,7 @@ export class TTIssues extends HTMLElement {
         undefined,
         f.contrast.length,
         [...this.tierLinks(f.contrast.map((r) => r.tier)), f.contrast.length ? promptButton(pairsScope(f.contrast)) : null],
-        f.contrast.length ? h('div', null, h('p', { class: 'group-note' }, noFixNote('contrast-text')), masked(h('ul', { class: 'issue-list' }, f.contrast.map(contrastRow)))) : null,
+        f.contrast.length ? h('div', null, h('p', { class: 'group-note' }, noFixNote('contrast-text')), masked(h('ul', { class: 'issue-list' }, contrast))) : null,
         'Every pair passes.',
         worstOf(f.contrast.map((r) => r.tone)),
       ),
@@ -212,13 +198,27 @@ export class TTIssues extends HTMLElement {
     ];
   }
 
-  private pairRow(sev: Severity, title: string, target: string, detail: string, where: string) {
+  /** A color finding: what fails and where, then its colors and the tokens using each. */
+  private colorRow(f: ColorFinding, unit: 'pair' | 'group') {
+    const n = f.ids.size;
     return h(
       'li',
-      { class: `issue ${sev}`, 'data-severity': sev, 'data-target': target },
-      h('span', { class: `sev ${sev}`, role: 'img', 'aria-label': SEVERITY_LABEL[sev], 'data-tip': SEVERITY_TIP[sev] }, severityIcon(sev)),
-      h('div', { class: 'body' }, h('span', { class: 'issue-head' }, h('strong', { class: 'issue-title' }, title), h('code', { class: 'issue-target' }, target)), h('p', { class: 'issue-detail' }, detail)),
-      h('span', { class: 'where' }, where),
+      { class: `issue color-issue ${f.sev}`, 'data-severity': f.sev },
+      h('span', { class: `sev ${f.sev}`, role: 'img', 'aria-label': SEVERITY_LABEL[f.sev], 'data-tip': SEVERITY_TIP[f.sev] }, severityIcon(f.sev)),
+      h(
+        'div',
+        { class: 'body' },
+        h(
+          'span',
+          { class: 'issue-head' },
+          h('strong', { class: 'issue-title' }, f.title),
+          h('span', { class: 'n' }, plural(n, unit)),
+          f.themes.size ? h('span', { class: 'theme-tag', 'data-tip': TIP.themeTag }, `${[...f.themes].join(', ')}`) : null,
+        ),
+        h('p', { class: 'issue-detail' }, f.detail),
+        colorTable(f),
+      ),
+      h('span', { class: 'where' }, [...f.where].join(', ')),
     );
   }
 
