@@ -905,7 +905,7 @@ button .fix-done .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.5; }
 /* The fix stacks under the issue: the button on its own line (a secondary button), then its before → after. */
 .fix { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
 .fix-btn { min-height: 1.5rem; font-size: var(--font-sm); padding: 0 var(--space-2); }
-.preview { font-size: var(--font-sm); color: var(--muted); overflow-wrap: anywhere; min-width: 0; }
+.preview { font-size: var(--font-sm); color: var(--muted); overflow-wrap: anywhere; min-width: 0; line-height: 1.7; }
 .preview code { padding: 1px var(--space-1); border-radius: var(--radius-sm); }
 .preview .before { background: var(--error-soft); }
 .preview .after { background: var(--ok-soft); }
@@ -2250,7 +2250,8 @@ details.cl[open] > summary .group-sev { display: none; }
 /* ============================================================
    Contrast and color blindness: each finding's colors, and the tokens using each.
    ============================================================ */
-.color-table { width: 100%; margin-top: var(--space-2); border-collapse: collapse; font-size: var(--font-sm); }
+.color-issue > .color-table { grid-column: 2 / -1; }
+.color-table { width: 100%; margin-top: 0; border-collapse: collapse; font-size: var(--font-sm); }
 .color-table th { padding: 0 var(--space-2) var(--space-1); text-align: left; font-size: var(--font-xs); font-weight: 600; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.04em; }
 .color-table td { padding: var(--space-2); vertical-align: top; border-top: 1px solid var(--border); }
 .color-table th:first-child, .color-table td:first-child { padding-left: 0; }

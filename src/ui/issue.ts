@@ -35,7 +35,9 @@ export const fixPreview = (fix: Fix | undefined) =>
         'span',
         { class: 'preview' },
         h('code', { class: 'before', 'data-tip': TIP.fixBefore }, fix.preview.before),
-        h('span', { 'aria-label': 'becomes' }, ' → '),
+        // The suggested value on a line of its own, under the current one, so the two read apart.
+        h('span', { 'aria-label': 'becomes' }, ' →'),
+        h('br'),
         h('code', { class: 'after', 'data-tip': TIP.fixAfter }, fix.preview.after),
       )
     : null;

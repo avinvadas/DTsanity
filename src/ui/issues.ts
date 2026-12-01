@@ -216,9 +216,10 @@ export class TTIssues extends HTMLElement {
           f.themes.size ? h('span', { class: 'theme-tag', 'data-tip': TIP.themeTag }, `${[...f.themes].join(', ')}`) : null,
         ),
         h('p', { class: 'issue-detail' }, f.detail),
-        colorTable(f),
       ),
       h('span', { class: 'where' }, [...f.where].join(', ')),
+      // Under the message and the place, across the row's full width.
+      colorTable(f),
     );
   }
 
