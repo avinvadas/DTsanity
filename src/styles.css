@@ -872,7 +872,7 @@ button .fix-done .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.5; }
 @media (prefers-reduced-motion: reduce) { .fix-done.pop .fix-ring circle { animation: none; } }
 
 .issue-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.issue { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); align-items: baseline; padding: var(--space-2) var(--space-3); }
+.issue { --sev-w: 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-3); }
 .issue + .issue { border-top: 1px solid var(--border); }
 .sev { display: inline-flex; align-items: center; gap: 0.1875rem; font-size: var(--font-2xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 /* Severity icons sit on the text's color; sized to the label they lead. */
@@ -888,15 +888,17 @@ button .fix-done .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.5; }
 .fixed-note { margin: var(--space-1) 0 0; font-size: var(--font-sm); color: var(--ok); }
 .issue .sev { align-self: start; padding-top: 0.2em; }
 /*
- * The place (file and line) shares only the title's line: everything under the title spans the
- * row's full width, rather than a column narrowed by a long path. The body's parts are laid out
- * in the row's grid directly: the title beside the place, the rest across both.
+ * An issue row wraps rather than squeezes. Its title (rule, token, theme tags) comes first and
+ * keeps at least 16rem; the place (file and line) sits beside it when both fit, and otherwise
+ * drops to a line of its own under the title, at the right. Everything else (the message, the
+ * fix, a table) takes the full width under them, in line with the title. The body's parts are
+ * laid out in the row directly, so a long place never narrows them.
  */
 .issue .body { display: contents; }
-.issue > .sev { grid-row: 1; }
-.issue > .body > * { grid-column: 2 / -1; min-width: 0; }
-.issue > .body > :first-child { grid-column: 2; grid-row: 1; }
-.issue > .where { grid-column: 3; grid-row: 1; }
+.issue > .sev { order: 0; flex: 0 0 var(--sev-w); }
+.issue > .body > :first-child { order: 1; flex: 1 1 16rem; min-width: 0; }
+.issue > .where { order: 2; flex: 0 0 auto; max-width: 100%; margin-left: auto; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+.issue > .body > :not(:first-child), .issue > :not(.sev, .body, .where) { order: 3; flex: 1 0 calc(100% - var(--sev-w) - var(--space-3)); max-width: calc(100% - var(--sev-w) - var(--space-3)); margin-left: calc(var(--sev-w) + var(--space-3)); min-width: 0; }
 .issue .fix { margin-top: var(--space-1); }
 .fix-clusters { display: flex; flex-direction: column; gap: var(--space-3); }
 .cluster-head { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--font-sm); font-weight: 500; color: var(--text-soft); }
@@ -910,7 +912,7 @@ button .fix-done .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.5; }
 .issue-target { font-size: var(--font-sm); color: var(--muted); overflow-wrap: anywhere; }
 .issue-detail { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .issue-head .theme-tag { margin-right: 0; }
-.issue .where { color: var(--subtle); font-size: var(--font-sm); white-space: nowrap; }
+.issue .where { color: var(--subtle); font-size: var(--font-sm); }
 /* The fix stacks under the issue: the button on its own line (a secondary button), then its before → after. */
 .fix { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
 .fix-btn { min-height: 1.5rem; font-size: var(--font-sm); padding: 0 var(--space-2); }
@@ -2268,7 +2270,6 @@ details.cl[open] > summary .group-sev { display: none; }
 /* ============================================================
    Contrast and color blindness: each finding's colors, and the tokens using each.
    ============================================================ */
-.color-issue > .color-table { grid-column: 2 / -1; }
 .color-table { width: 100%; margin-top: 0; border-collapse: collapse; font-size: var(--font-sm); }
 .color-table th { padding: 0 var(--space-2) var(--space-1); text-align: left; font-size: var(--font-xs); font-weight: 600; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.04em; }
 .color-table td { padding: var(--space-2); vertical-align: top; border-top: 1px solid var(--border); }
