@@ -10,7 +10,8 @@ import { collapsible, expand, setAll } from './collapsible';
 import { h, icon, masked, plural, severityIcon, viewHead, type Child } from './dom';
 import { issuesScope, pairsScope, promptButton } from './prompt-link';
 import { findingCards, findings, findingTotal, fixableText, issuesOf, type FindingKind, type Findings } from './findings';
-import { issueData, issueDetail, issueHead } from './issue';
+import { fixPreview, issueData, issueDetail, issueHead } from './issue';
+import { specLinkFor } from './spec-link';
 import { viewControls } from './loader';
 import { CATEGORY_LABEL } from './blocked';
 import { goTo } from './nav';
@@ -134,6 +135,7 @@ export class TTIssues extends HTMLElement {
             open.length ? h('span', { class: `sev ${sev}`, role: 'img', 'aria-label': SEVERITY_LABEL[sev], 'data-tip': SEVERITY_TIP[sev] }, severityIcon(sev)) : fixedMark(),
             h('span', { class: 'rule-title' }, RULE_TITLE[code] ?? code),
             open.length ? h('span', { class: 'n', 'data-tip': TIP.groupCount }, String(open.length)) : null,
+            specLinkFor(code),
             h('span', { class: 'group-actions' }, this.fixGroup(`issues:rule:${category}:${code}`, list, (RULE_TITLE[code] ?? code).toLowerCase(), true)),
           ],
           // Format problems that repeat are said once with every place; a reference problem stays one per token, as each needs its own fix.
@@ -382,6 +384,17 @@ export class TTIssues extends HTMLElement {
       const open = this.live(set).filter((i) => i.fix);
       const allFixed = !this.live(set).length;
       const key = `issues:merged:${first.code}:${first.message}`;
+      // Each place's change, now → after; said once beside the button when it is the same everywhere.
+      const shown = (i: Issue) => (i.fix?.preview ? `${i.fix.preview.before}\u0000${i.fix.preview.after}` : '');
+      const same = set.every((i) => shown(i) === shown(first));
+      // With one change for all, each place shows its token's value as it is now.
+      const tokens = store.get().model.tokens;
+      const now = (i: Issue) => {
+        const t = same && first.fix?.preview && i.target ? tokens.get(i.target) : undefined;
+        if (!t || t.rawValue === undefined) return null;
+        const text = typeof t.rawValue === 'string' ? t.rawValue : JSON.stringify(t.rawValue);
+        return h('code', { class: 'place-value', 'data-tip': TIP.fixBefore }, text.length > 60 ? `${text.slice(0, 57)}…` : text);
+      };
       return h(
         'li',
         { class: `issue merged ${first.severity}${allFixed ? ' fixed' : ''}`, 'data-rule': first.code, 'data-severity': first.severity },
@@ -391,7 +404,8 @@ export class TTIssues extends HTMLElement {
           { class: 'body' },
           h('span', { class: 'issue-head' }, h('strong', { class: 'issue-title', title: first.code }, RULE_TITLE[first.code] ?? first.code), h('span', { class: 'n' }, `${set.length} places`)),
           issueDetail(first),
-          h('ul', { class: 'issue-places' }, set.map((i) => h('li', { 'data-target': i.target, 'data-where': where(i) || undefined }, i.target ? h('code', null, i.target) : null, h('code', { class: 'where' }, where(i))))),
+          same && first.fix?.preview ? h('p', { class: 'merged-change' }, fixPreview(first.fix)) : null,
+          h('ul', { class: 'issue-places' }, set.map((i) => h('li', { 'data-target': i.target, 'data-where': where(i) || undefined }, i.target ? h('code', null, i.target) : null, same ? now(i) : fixPreview(i.fix), h('code', { class: 'where' }, where(i))))),
           open.length || hasApplied(key)
             ? h(
                 'div',
@@ -434,9 +448,7 @@ export class TTIssues extends HTMLElement {
               'div',
               { class: 'fix' },
               fixButton(key, { fixes: by ? [] : [fix], issues: [i], label: fix.label, class: 'fix-btn', tip: TIP.fix, apply: (fx) => applyFixes(fx) }),
-              fix.preview
-                ? h('span', { class: 'preview' }, h('code', { class: 'before', 'data-tip': TIP.fixBefore }, fix.preview.before), h('span', { 'aria-label': 'becomes' }, ' → '), h('code', { class: 'after', 'data-tip': TIP.fixAfter }, fix.preview.after))
-                : null,
+              fixPreview(fix),
             )
           : remedyOf(i.code) === 'guided'
             ? h('p', { class: 'no-fix' }, noFixNote(i.code))

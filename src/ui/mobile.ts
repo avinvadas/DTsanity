@@ -8,7 +8,8 @@ import { applyFixes, removeFile, store, undo, type AppState } from '../state/app
 import type { PairRow, SiblingRow } from '../state/pairs';
 import { displayGamut, paintAll, pairCanvas } from './canvas';
 import { allClear, changeText, findingCards, findingChange, findings, openLines, type Findings } from './findings';
-import { issueData, issueDetail, issueHead } from './issue';
+import { fixPreview, issueData, issueDetail, issueHead } from './issue';
+import { specLinkFor } from './spec-link';
 import { targetSelect } from './contrast';
 import { fileStatusLine, ingest } from './loader';
 import { ACCEPT, readFiles } from '../io/load';
@@ -290,9 +291,10 @@ export class TTMobile extends HTMLElement {
     return h(
       'article',
       { class: `m-item ${i.severity}`, ...issueData(i, where) },
-      h('div', { class: 'm-item-head' }, severityIcon(i.severity), issueHead(i)),
+      h('div', { class: 'm-item-head' }, severityIcon(i.severity), issueHead(i, specLinkFor(i.code))),
       issueDetail(i),
       where ? h('small', { class: 'm-where' }, where) : null,
+      action ? fixPreview(i.fix) : null,
       action,
     );
   }

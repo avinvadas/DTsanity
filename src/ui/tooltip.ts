@@ -9,7 +9,7 @@
  * and stays visible above the modal curve editor.
  */
 
-import { masked } from './dom';
+import { h, masked } from './dom';
 
 const SHOW_DELAY = 250;
 const GAP = 8;
@@ -37,7 +37,11 @@ function tipTarget(e: Event): HTMLElement | undefined {
 function show(el: HTMLElement) {
   const b = ensureBubble();
   target = el;
-  b.textContent = el.dataset.tip ?? '';
+  // A card (a spec section's preview): a title over the text, and a closing note.
+  const { tipTitle, tipNote } = el.dataset;
+  b.classList.toggle('tooltip-card', !!tipTitle);
+  if (tipTitle) b.replaceChildren(h('strong', null, tipTitle), h('span', null, el.dataset.tip ?? ''), tipNote ? h('small', null, tipNote) : '');
+  else b.textContent = el.dataset.tip ?? '';
   // Re-show so the bubble is the newest top-layer element (above an open dialog).
   if (b.matches(':popover-open')) b.hidePopover();
   b.showPopover();

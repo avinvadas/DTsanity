@@ -563,7 +563,8 @@ function swapDocs(files: SourceFile[], changes: Command['changes'], side: 'befor
 function dropHistory(s: AppState, ids: Set<string>): Pick<AppState, 'past' | 'future'> {
   const prune = (list: Command[]) =>
     list
-      .map((c) => ({ ...c, changes: c.changes.filter((ch) => !ids.has(ch.fileId)), edits: c.edits.filter((e) => !ids.has(e.fileId)) }))
+      // A step that touched none of them stays the same step, so what points at it (a fix button's Undo) still finds it.
+      .map((c) => (c.changes.some((ch) => ids.has(ch.fileId)) ? { ...c, changes: c.changes.filter((ch) => !ids.has(ch.fileId)), edits: c.edits.filter((e) => !ids.has(e.fileId)) } : c))
       .filter((c) => c.changes.length > 0);
   return { past: prune(s.past), future: prune(s.future) };
 }

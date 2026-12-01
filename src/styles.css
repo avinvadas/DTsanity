@@ -831,6 +831,10 @@ tt-files .file .badge + button { margin-left: auto; }
 .issue-group > .cl-summary .cl-label, .issue-subgroup > .cl-summary .cl-label { flex: 1; justify-content: space-between; }
 .issue-group h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
 .issue-group h3:focus { outline: none; }
+/* A rule's DTCG section: small and quiet beside its name, opening the spec. */
+.spec-link { display: inline-flex; align-items: center; gap: 0.1875rem; font-size: var(--font-xs); font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; border-radius: var(--radius-sm); }
+.spec-link:hover, .spec-link:focus-visible { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.spec-link .icon { width: 0.75rem; height: 0.75rem; }
 .group-actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; cursor: auto; }
 /* The way to the view where a section's findings are worked on. */
 .group-link { font-size: var(--font-sm); font-weight: 500; color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
@@ -1287,6 +1291,8 @@ dialog.curve-editor .ok { font-size: var(--font-sm); margin: var(--space-1) 0; }
 /* Anything clickable shows a pointer, tooltips inside it included; the help cursor is only for plain text that explains. */
 :is(a[href], select, [role="button"], [role="switch"], [role="option"], [role="menuitem"], [role="radio"]):not(:disabled, [aria-disabled="true"]) { cursor: pointer; }
 [data-tip]:not(button, select, input, summary, label, a, [role="button"], [role="switch"], [role="option"], [role="menuitem"], [role="radio"], [role="slider"]):not(:is(button, summary, label, a, [role="button"], [role="switch"], [role="option"], [role="menuitem"], [role="radio"], [role="slider"]) *) { cursor: help; }
+.tooltip.tooltip-card { display: flex; flex-direction: column; gap: var(--space-1); max-width: min(22rem, calc(100vw - 1rem)); padding: var(--space-2) var(--space-3); }
+.tooltip.tooltip-card small { opacity: 0.75; }
 .tooltip {
   position: fixed;
   inset: auto;
@@ -2073,13 +2079,13 @@ input[type='checkbox'].policy-section-switch:indeterminate { background: radial-
 .policy-row input[role='switch'] { width: 1.125rem; height: 1.125rem; margin: 0.1875rem 0 0; align-self: start; cursor: pointer; }
 .policy-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
 .policy-text strong { font-weight: 500; }
-.policy-text code { font-size: var(--font-xs, 0.75rem); color: var(--muted); font-weight: 400; margin-left: var(--space-1); }
+.policy-text code { font-size: var(--font-xs); color: var(--muted); font-weight: 400; margin-left: var(--space-1); }
 .policy-text span, .policy-changed { color: var(--muted); font-size: var(--font-sm); }
 .policy-changed:empty { display: none; }
 /* What DTsanity does about the check's findings: an outlined tag, filled for the ones it fixes. */
 .remedy { display: inline-block; font-weight: 400; }
 .policy-basis { color: var(--muted); }
-.policy-text .remedy, .principles .remedy { align-self: flex-start; margin-top: 2px; padding: 0 var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-tag); font-size: var(--font-xs, 0.75rem); line-height: 1.125rem; color: var(--muted); }
+.policy-text .remedy, .principles .remedy { align-self: flex-start; margin-top: 2px; padding: 0 var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-tag); font-size: var(--font-xs); line-height: 1.125rem; color: var(--muted); }
 .policy-text .remedy.fix, .policy-text .remedy.sometimes, .principles .remedy.fix, .principles .remedy.sometimes { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
 .policy-row.changed .policy-changed { color: var(--text); font-weight: 500; }
 .policy-level { display: flex; align-items: center; gap: var(--space-2); }
@@ -2135,8 +2141,15 @@ details.cl[open] > summary .group-sev { display: none; }
 
 /* A finding said once for several places: the places listed under its message. */
 .issue-places { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--font-sm); }
-.issue-places li { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; }
-.issue-places .where { color: var(--muted); }
+.issue-places li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+.issue-places .where { color: var(--muted); margin-left: auto; }
+.issue-places .place-value { color: var(--muted); overflow-wrap: anywhere; }
+/* A place with its own change: the token and its file on one line, the change under them. */
+.issue-places li:has(> .preview) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); padding-block: var(--space-1); }
+.issue-places li:has(> .preview) > code:first-child { grid-column: 1; grid-row: 1; overflow-wrap: anywhere; }
+.issue-places li:has(> .preview) > .where { grid-column: 2; grid-row: 1; margin-left: 0; }
+.issue-places li:has(> .preview) > .preview { grid-column: 1 / -1; grid-row: 2; }
+.merged-change { margin: var(--space-1) 0 0; }
 .issue.merged .issue-head .n { color: var(--muted); font-size: var(--font-sm); font-weight: 400; }
 /* A finding about a whole file: the file above its message, muted. */
 .issue-file { margin: 0; color: var(--muted); font-size: var(--font-sm); font-family: var(--mono, monospace); overflow-wrap: anywhere; }

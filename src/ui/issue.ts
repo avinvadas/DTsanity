@@ -1,6 +1,7 @@
-import type { Issue } from '../model/types';
+import type { Fix, Issue } from '../model/types';
 import { ruleTitle } from '../model/rules';
 import { h } from './dom';
+import { TIP } from './tips';
 
 /**
  * The parts every issue shows, on both layouts, in one order:
@@ -26,5 +27,17 @@ export const issueHead = (i: Issue, extra?: Node | null) =>
     i.target ? h('code', { class: 'issue-target' }, i.target) : null,
     extra ?? null,
   );
+
+/** What a fix changes: the value as it is now → as it will be. Nothing for a fix that changes a setting. */
+export const fixPreview = (fix: Fix | undefined) =>
+  fix?.preview
+    ? h(
+        'span',
+        { class: 'preview' },
+        h('code', { class: 'before', 'data-tip': TIP.fixBefore }, fix.preview.before),
+        h('span', { 'aria-label': 'becomes' }, ' → '),
+        h('code', { class: 'after', 'data-tip': TIP.fixAfter }, fix.preview.after),
+      )
+    : null;
 
 export const issueDetail = (i: Issue) => (i.message ? h('p', { class: 'issue-detail' }, i.message) : null);

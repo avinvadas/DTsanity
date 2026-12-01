@@ -81,8 +81,10 @@ describe('edits and history', () => {
     const [prim, sem] = setup();
     applyEdits('a', [{ fileId: prim!.id, path: ['x'], value: 1 }]);
     applyEdits('b', [{ fileId: sem!.id, path: ['x'], value: 1 }]);
+    const b = store.get().past[1];
     removeFile(prim!.id);
     expect(store.get().past.map((c) => c.label)).toEqual(['b']);
+    expect(store.get().past[0]).toBe(b);
     addFiles([loadFixture('dtcg/semantic.tokens.json')]);
     expect(store.get().past).toHaveLength(0);
     expect(store.get().files).toHaveLength(1);
