@@ -1,10 +1,11 @@
 import { VISIONS, type Vision } from "../color/cvd";
-import { formatColor, type ColorInfo } from "../color/format";
+import { formatColor, type ColorInfo, type Gamut } from "../color/format";
 import { formatContrast } from "../contrast/metrics";
 import type { Model, Severity } from "../model/types";
-import type { PairCheck } from "../semantic/pairs";
+import { glyphOf, type PairCheck, type PairGlyph } from "../semantic/pairs";
 import type { PairRow, SiblingRow } from "../state/pairs";
-import { h } from "./dom";
+import { swatchCanvas } from "./canvas";
+import { h, soft } from "./dom";
 
 /**
  * Contrast and color-blindness findings by the colors that fail, not by token
@@ -29,6 +30,11 @@ export interface ColorFinding {
   sev: Severity;
   title: string;
   detail: string;
+  /** The detail as a list: what it says, then its points (the color-vision types it fails with). */
+  lead: string;
+  points: string[];
+  /** The foreground on its background, as first seen. None for a set of status colors. */
+  sample?: { fg: ColorInfo; bg: ColorInfo; glyph: PairGlyph };
   themes: Set<string>;
   /** The tier views the pairs are in (Semantic tier · button). */
   where: Set<string>;
@@ -38,6 +44,7 @@ export interface ColorFinding {
 }
 
 const hex = (c: ColorInfo) => formatColor(c, "hex").text;
+const visionName = (v: Vision) => VISIONS.find((x) => x.id === v)!.label;
 const RANK: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
 
 /** The token a chain of aliases ends at: the base token holding the value. Undefined for a token that holds its own value. */
@@ -118,6 +125,9 @@ export function contrastFindings(
           title:
             r.pair.kind === "text" ? "Low text contrast" : "Low UI contrast",
           detail: `${formatContrast(miss.value, miss.level.metric)} of ${miss.level.threshold} (${miss.level.short}).`,
+          lead: `${formatContrast(miss.value, miss.level.metric)} of ${miss.level.threshold} (${miss.level.short})`,
+          points: [],
+          sample: { fg: c.shown, bg: c.bg, glyph: glyphOf(r.pair) },
           themes: new Set(),
           where: new Set(),
           ids: new Set(),
@@ -165,6 +175,9 @@ export function visionFindings(
           sev: r.cvdTone,
           title: "Fails with color blindness",
           detail: `Drops below its level with ${fails.map((v: Vision) => VISIONS.find((x) => x.id === v)!.label).join(", ")}.`,
+          lead: "Drops below its level with",
+          points: fails.map((v) => visionName(v)),
+          sample: { fg: c.shown, bg: c.bg, glyph: glyphOf(r.pair) },
           themes: new Set(),
           where: new Set(),
           ids: new Set(),
@@ -226,6 +239,8 @@ export function siblingFindings(
           sev: g.tone ?? "warning",
           title: "Status colors too alike",
           detail: `Need a difference of ${min}; too close with ${visions.map((v) => VISIONS.find((x) => x.id === v)!.short).join(", ")}.`,
+          lead: `Too close (under a difference of ${min}) with`,
+          points: visions.map((v) => visionName(v)),
           themes: new Set(),
           where: new Set(),
           ids: new Set(),
@@ -253,8 +268,30 @@ export function siblingFindings(
   return [...out.values()];
 }
 
+/** A color's thumbnail, beside its role, base token and hex. */
+const colorCell = (u: ColorUse, gamut: Gamut) =>
+  h(
+    "div",
+    { class: "ct-cell" },
+    swatchCanvas(u.info, gamut, false),
+    h(
+      "span",
+      { class: "ct-name" },
+      u.role ? h("small", { class: "ct-role" }, u.role) : null,
+      ...[...u.bases].map((b) => h("code", { class: "ct-base" }, soft(b))),
+      h("code", { class: "ct-hex" }, hex(u.info)),
+    ),
+  );
+
+const tokenList = (u: ColorUse) =>
+  h(
+    "ul",
+    null,
+    [...u.tokens].sort().map((t) => h("li", null, h("code", null, soft(t)))),
+  );
+
 /** The finding's table: per color, its swatch, base token and hex; then the tokens that use it. */
-export function colorTable(f: ColorFinding) {
+export function colorTable(f: ColorFinding, gamut: Gamut) {
   return h(
     "table",
     { class: "color-table" },
@@ -275,39 +312,25 @@ export function colorTable(f: ColorFinding) {
         h(
           "tr",
           null,
-          h(
-            "td",
-            { class: "ct-color" },
-            h(
-              "div",
-              { class: "ct-cell" },
-              h("span", {
-                class: "ct-swatch",
-                style: `--c: ${formatColor(u.info, "oklch").text}`,
-                "aria-hidden": "true",
-              }),
-              h(
-                "span",
-                { class: "ct-name" },
-                u.role ? h("small", { class: "ct-role" }, u.role) : null,
-                ...[...u.bases].map((b) => h("code", { class: "ct-base" }, b)),
-                h("code", { class: "ct-hex" }, hex(u.info)),
-              ),
-            ),
-          ),
-          h(
-            "td",
-            { class: "ct-tokens" },
-            h(
-              "ul",
-              null,
-              [...u.tokens]
-                .sort()
-                .map((t) => h("li", null, h("code", null, t))),
-            ),
-          ),
+          h("td", { class: "ct-color" }, colorCell(u, gamut)),
+          h("td", { class: "ct-tokens" }, tokenList(u)),
         ),
       ),
     ),
   );
 }
+
+/** The same, stacked for narrow screens: each color, then the list of tokens that use it. */
+export const colorStack = (f: ColorFinding, gamut: Gamut) =>
+  h(
+    "ul",
+    { class: "color-stack" },
+    f.colors.map((u) =>
+      h(
+        "li",
+        null,
+        colorCell(u, gamut),
+        h("div", { class: "ct-tokens" }, h("small", { class: "ct-role" }, "Used by"), tokenList(u)),
+      ),
+    ),
+  );

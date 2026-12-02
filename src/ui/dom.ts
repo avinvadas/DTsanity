@@ -29,6 +29,22 @@ function append(el: Node, children: Child[]) {
 }
 
 /**
+ * Text that wraps between the parts of the names in it (`color.brand.` /
+ * `primary`) rather than in the middle of a word. Only break opportunities are
+ * added, so the text reads and copies as it was.
+ */
+export function soft(text: string): Child[] {
+  const marked = text
+    // After a separator, but not inside a number (0.5) nor before a file's extension.
+    .replace(/([^\s./_-])([./_-])(?=([\p{L}\p{N}{$]))(?!json\b)/gu, (m, before: string, sep: string, after: string) => (sep === '.' && /\d/.test(before) && /\d/.test(after) ? m : `${m}\u0000`))
+    // Inside a JSON value, between its parts.
+    .replace(/(,|":)(?=["[{\d-])/g, '$&\u0000')
+    // Inside a part too long for a line, at its capitals.
+    .replace(/[\p{L}\p{N}]{25,}/gu, (part) => part.replace(/[\p{Ll}\d]{4}(?=\p{Lu}\p{Ll}{2})/gu, '$&\u0000'));
+  return marked.split('\u0000').flatMap((part, i): Child[] => (i ? [document.createElement('wbr'), part] : [part]));
+}
+
+/**
  * Exclude an element's content from usability recordings (Hotjar, Clarity).
  * Every region that shows anything from the user's files must be masked.
  */

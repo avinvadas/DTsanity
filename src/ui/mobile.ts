@@ -1,12 +1,9 @@
-import { VISIONS } from '../color/cvd';
-import { formatContrast } from '../contrast/metrics';
 import { download, FIXED_FOLDER, fixedSet, isUnchanged } from '../io/export';
 import { fixPrompt } from '../io/prompt';
-import type { Fix, Issue } from '../model/types';
-import { glyphOf } from '../semantic/pairs';
-import { applyFixes, removeFile, store, undo, type AppState } from '../state/app';
-import type { PairRow, SiblingRow } from '../state/pairs';
+import type { Fix, Issue, Severity } from '../model/types';
+import { allModels, applyFixes, removeFile, store, undo, type AppState } from '../state/app';
 import { displayGamut, paintAll, pairCanvas } from './canvas';
+import { colorStack, contrastFindings, siblingFindings, visionFindings, type ColorFinding } from './color-issues';
 import { allClear, changeText, findingCards, findingChange, findings, openLines, type Findings } from './findings';
 import { fixPreview, issueData, issueDetail, issueHead } from './issue';
 import { specLinkFor } from './spec-link';
@@ -14,7 +11,7 @@ import { targetSelect } from './contrast';
 import { fileStatusLine, ingest } from './loader';
 import { ACCEPT, readFiles } from '../io/load';
 import { fixButton } from './fix-button';
-import { h, icon, masked, plural, severityIcon, xButton } from './dom';
+import { h, icon, masked, plural, severityIcon, soft, xButton } from './dom';
 import { homeLink } from './logo';
 import { scrollToPlace } from './nav';
 import { themeToggle } from './theme';
@@ -34,6 +31,7 @@ import { themeToggle } from './theme';
  * fixes and exports; only the presentation differs.
  */
 
+const SEVERITIES: Severity[] = ['error', 'warning', 'info'];
 const NARROW = '(max-width: 640px)';
 
 export class TTMobile extends HTMLElement {
@@ -213,7 +211,7 @@ export class TTMobile extends HTMLElement {
     return h(
       'ul',
       { class: 'm-filelist' },
-      s.files.map((f) => masked(h('li', null, h('span', null, f.name), isUnchanged(f) ? null : h('span', { class: 'badge changed' }, 'Edited'), xButton('Remove file', () => removeFile(f.id))))),
+      s.files.map((f) => masked(h('li', null, h('span', null, soft(f.name)), isUnchanged(f) ? null : h('span', { class: 'badge changed' }, 'Edited'), xButton('Remove file', () => removeFile(f.id))))),
       h('li', { class: 'm-add-row' }, h('button', { type: 'button', class: 'm-add-file', onclick: () => this.picker.click() }, icon('plus'), 'Add files')),
     );
   }
@@ -265,18 +263,20 @@ export class TTMobile extends HTMLElement {
         ),
         cards.length ? masked(h('div', { class: 'm-list' }, cards)) : h('p', { class: 'm-clear' }, clear),
       );
+    // Grouped by the colors that fail, as on desktop, worst first.
+    const models = allModels(s);
+    const byWorst = (a: ColorFinding, b: ColorFinding) => SEVERITIES.indexOf(a.sev) - SEVERITIES.indexOf(b.sev) || b.ids.size - a.ids.size;
+    const contrast = contrastFindings(f.contrast, models, themes, () => '').sort(byWorst).map((x) => this.colorCard(x, 'pair', gamut));
+    const vision = [
+      ...visionFindings(f.vision, models, themes, () => '').sort(byWorst).map((x) => this.colorCard(x, 'pair', gamut)),
+      ...siblingFindings(f.groups, models, themes, s.settings.cvdDistance, () => '').sort(byWorst).map((x) => this.colorCard(x, 'group', gamut)),
+    ];
     return [
       fixButton('m:fixall', { fixes: f.fixable, label: `Fix ${plural(f.fixable.length, 'safe issue')}`, class: 'm-fixall', apply: (fx) => this.fixAll(fx) }),
       section('m-format', 'Format', clustered(f.format), 'Follows the DTCG format.', f.format.length),
       section('m-tiers', 'Tiers', clustered(f.tiers), 'Each tier points the right way.', f.tiers.length),
-      section('m-contrast', 'Contrast', f.contrast.map((r) => this.pairCard(r, themes, gamut)), 'Every pair passes.', f.contrast.length),
-      section(
-        'm-vision',
-        'Color blindness',
-        [...f.vision.map((r) => this.visionCard(r, themes)), ...f.groups.map((g) => this.groupCard(g, themes, s.settings.cvdDistance))],
-        'Pairs and status colors stay apart.',
-        f.vision.length + f.groups.length,
-      ),
+      section('m-contrast', 'Contrast', contrast, 'Every pair passes.', f.contrast.length),
+      section('m-vision', 'Color blindness', vision, 'Pairs and status colors stay apart.', f.vision.length + f.groups.length),
       h('p', { class: 'm-note' }, 'Palette curves, re-aliasing and themes are available on a larger screen.'),
     ];
   }
@@ -285,7 +285,7 @@ export class TTMobile extends HTMLElement {
     const file = s.files.find((f) => f.id === i.fileId)?.name;
     const action =
       i.fix && 'edits' in i.fix
-        ? h('button', { type: 'button', class: 'm-fix', onclick: () => this.fixOne(i.fix!) }, icon('tool'), i.fix.label)
+        ? h('button', { type: 'button', class: 'm-fix', onclick: () => this.fixOne(i.fix!) }, icon('tool'), h('span', null, soft(i.fix.label)))
         : null;
     const where = file && i.pos ? `${file}:${i.pos.line}` : (file ?? '');
     return h(
@@ -293,58 +293,31 @@ export class TTMobile extends HTMLElement {
       { class: `m-item ${i.severity}`, ...issueData(i, where) },
       h('div', { class: 'm-item-head' }, severityIcon(i.severity), issueHead(i, specLinkFor(i.code))),
       issueDetail(i),
-      where ? h('small', { class: 'm-where' }, where) : null,
+      where ? h('small', { class: 'm-where' }, soft(where)) : null,
       action ? fixPreview(i.fix) : null,
       action,
     );
   }
 
-  /** A failing pair: the swatch, and per theme the value against the level it misses. */
-  private pairCard(r: PairRow, themes: string[], gamut: ReturnType<typeof displayGamut>) {
-    const fails = r.seen.normal.map((c, i) => ({ c, theme: themes[i] })).filter((x) => x.c && !x.c.pass);
-    const first = fails[0]!.c!;
+  /** A color finding: what fails, a sample of it, what it fails with and in which themes; then each color and the tokens using it. */
+  private colorCard(f: ColorFinding, unit: 'pair' | 'group', gamut: ReturnType<typeof displayGamut>) {
     return h(
       'article',
-      { class: `m-item ${r.tone}` },
+      { class: `m-item ${f.sev}`, 'data-severity': f.sev },
       h(
         'div',
-        { class: 'm-pair' },
-        pairCanvas(first.shown, first.bg, glyphOf(r.pair), gamut),
-        h('div', null, h('code', null, r.pair.fg), h('small', null, `on ${r.pair.bg}`)),
+        { class: 'm-item-head' },
+        severityIcon(f.sev),
+        h('span', { class: 'issue-head' }, h('strong', { class: 'issue-title' }, f.title), h('small', { class: 'm-count' }, plural(f.ids.size, unit))),
       ),
       h(
-        'ul',
-        { class: 'm-results' },
-        fails.map(({ c, theme }) => {
-          const miss = c!.results.find((x) => !x.pass)!;
-          return h('li', null, theme ? h('b', null, `${theme}: `) : null, `${formatContrast(miss.value, miss.level.metric)} of ${miss.level.threshold} `, h('small', null, `(${miss.level.short})`));
-        }),
+        'div',
+        { class: 'm-sample' },
+        f.sample ? pairCanvas(f.sample.fg, f.sample.bg, f.sample.glyph, gamut) : null,
+        h('div', null, h('p', null, f.lead), f.points.length ? h('ul', { class: 'm-results' }, f.points.map((p) => h('li', null, p))) : null),
       ),
-    );
-  }
-
-  private visionCard(r: PairRow, themes: string[]) {
-    const names = r.cvdFails.map((v) => VISIONS.find((x) => x.id === v)!.label);
-    const where = themes.length ? ` in ${r.cvdFails.flatMap((v) => r.seen[v].map((c, i) => (c && !c.pass ? themes[i] : null))).filter((x, i, a) => x && a.indexOf(x) === i).join(', ')}` : '';
-    return h(
-      'article',
-      { class: `m-item ${r.cvdTone}` },
-      h('div', { class: 'm-item-head' }, severityIcon(r.cvdTone), h('code', null, r.pair.fg)),
-      h('p', null, `On ${r.pair.bg}, drops below its level with ${names.join(', ')}${where}.`),
-    );
-  }
-
-  private groupCard(g: SiblingRow, themes: string[], min: number) {
-    const lines = g.checks.flatMap((c, i) => {
-      const fails = (c?.results ?? []).filter((x) => !x.pass && x.vision !== 'achroma');
-      return fails.length ? [`${themes[i] ? `${themes[i]}: ` : ''}${fails.map((x) => VISIONS.find((v) => v.id === x.vision)!.short).join(', ')}`] : [];
-    });
-    return h(
-      'article',
-      { class: `m-item ${g.tone ?? 'warning'}` },
-      h('div', { class: 'm-item-head' }, severityIcon(g.tone ?? 'warning'), h('code', null, g.group.id)),
-      h('p', null, `Status colors ${g.group.members.join(', ')} look too alike (need a difference of ${min}).`),
-      h('ul', { class: 'm-results' }, lines.map((l) => h('li', null, l))),
+      f.themes.size ? h('div', { class: 'm-themes' }, h('small', { class: 'ct-role' }, f.themes.size === 1 ? 'Theme' : 'Themes'), [...f.themes].map((t) => h('span', { class: 'theme-tag' }, t))) : null,
+      colorStack(f, gamut),
     );
   }
 

@@ -1,6 +1,6 @@
 import type { Fix, Issue } from '../model/types';
 import { ruleTitle } from '../model/rules';
-import { h } from './dom';
+import { h, soft } from './dom';
 import { TIP } from './tips';
 
 /**
@@ -24,7 +24,7 @@ export const issueHead = (i: Issue, extra?: Node | null) =>
     'span',
     { class: 'issue-head' },
     h('strong', { class: 'issue-title', title: i.code }, ruleTitle(i.code)),
-    i.target ? h('code', { class: 'issue-target' }, i.target) : null,
+    i.target ? h('code', { class: 'issue-target' }, soft(i.target)) : null,
     extra ?? null,
   );
 
@@ -34,12 +34,12 @@ export const fixPreview = (fix: Fix | undefined) =>
     ? h(
         'span',
         { class: 'preview' },
-        h('code', { class: 'before', 'data-tip': TIP.fixBefore }, fix.preview.before),
+        h('code', { class: 'before', 'data-tip': TIP.fixBefore }, soft(fix.preview.before)),
         // The suggested value on a line of its own, under the current one, so the two read apart.
         h('span', { 'aria-label': 'becomes' }, ' →'),
         h('br'),
-        h('code', { class: 'after', 'data-tip': TIP.fixAfter }, fix.preview.after),
+        h('code', { class: 'after', 'data-tip': TIP.fixAfter }, soft(fix.preview.after)),
       )
     : null;
 
-export const issueDetail = (i: Issue) => (i.message ? h('p', { class: 'issue-detail' }, i.message) : null);
+export const issueDetail = (i: Issue) => (i.message ? h('p', { class: 'issue-detail' }, soft(i.message)) : null);

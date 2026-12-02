@@ -910,7 +910,7 @@ button .fix-done .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.5; }
 .issue-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px var(--space-2); min-width: 0; }
 .issue-title { font-weight: 600; }
 .issue-target { font-size: var(--font-sm); color: var(--muted); overflow-wrap: anywhere; }
-.issue-detail { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.issue-detail { margin: 0; color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
 .issue-head .theme-tag { margin-right: 0; }
 .issue .where { color: var(--subtle); font-size: var(--font-sm); }
 /* The fix stacks under the issue: the button on its own line (a secondary button), then its before → after. */
@@ -1753,22 +1753,35 @@ tt-mobile .finding-cards { grid-template-columns: 1fr 1fr; }
 .m-fixall { align-self: flex-start; }
 .m-list { display: flex; flex-direction: column; gap: var(--space-3); }
 .m-item { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
-.m-item p { margin: 0; overflow-wrap: anywhere; }
+.m-item p { margin: 0; overflow-wrap: anywhere; text-wrap: pretty; }
 .m-item code { font-size: var(--font-sm); overflow-wrap: anywhere; }
 .m-item-head { display: flex; align-items: baseline; gap: var(--space-2); }
+/* The title and its spec link share the first line; the token always starts the next one. */
+.m-item-head > .issue-head { flex: 1; }
+.m-item-head .issue-target { order: 1; flex: 0 0 100%; }
 .m-item-head > .sev-icon { align-self: start; margin-top: 0.15em; }
 .m-item.error .m-item-head .sev-icon { color: var(--error); }
 .m-item.warning .m-item-head .sev-icon { color: var(--warn); }
 .m-item.info .m-item-head .sev-icon { color: var(--info); }
 .m-where { color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
-.m-fix { align-self: flex-start; min-height: 2.5rem; font-weight: 600; }
+.m-fix { align-self: flex-start; max-width: 100%; height: auto; min-height: 2.5rem; padding-block: var(--space-1); font-weight: 600; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.m-fix .icon { flex: none; }
 .m-later { color: var(--muted); font-size: var(--font-sm); }
-.m-pair { display: flex; align-items: center; gap: var(--space-3); }
-.m-pair .pair-canvas { width: 3.5rem; height: 2.25rem; }
-.m-pair div { display: flex; flex-direction: column; min-width: 0; }
-.m-pair small { color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
+/* A color finding: a sample beside what fails (its points as a list), its themes, then each color over the tokens using it. */
+.m-count { color: var(--muted); }
+.m-sample { display: flex; align-items: flex-start; gap: var(--space-3); }
+.m-sample > div { flex: 1; min-width: 0; }
+.m-sample .pair-canvas { flex: none; width: 3.5rem; height: 2.25rem; }
+.m-sample .m-results { margin-top: var(--space-1); }
+.m-themes { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); }
+.m-themes .theme-tag { margin: 0; max-width: 100%; overflow-wrap: anywhere; }
+.color-stack { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: var(--font-sm); }
+.color-stack > li { display: flex; flex-direction: column; gap: var(--space-2); padding-block: var(--space-2); border-top: 1px solid var(--border); }
+.color-stack > li:last-child { padding-bottom: 0; }
+.color-stack .ct-cell .swatch-canvas { width: 2.5rem; height: 2.5rem; }
+.color-stack .ct-tokens ul { list-style: disc; padding-left: var(--space-4); gap: var(--space-1); }
 .m-results { margin: 0; padding-left: var(--space-4); font-size: var(--font-sm); }
-.m-results small { color: var(--muted); }
+.m-results li { text-wrap: pretty; }
 
 .m-filelist { list-style: none; margin: 0; padding: 0; }
 .m-filelist li { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: var(--font-sm); }
@@ -1812,7 +1825,10 @@ tt-mobile .files-bar[hidden] { display: none; }
   background: var(--bg); border-top: 1px solid var(--border-strong);
 }
 .m-foot button { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 3rem; font-size: var(--font-md); font-weight: 600; }
-.m-foot .icon { width: 1rem; height: 1rem; }
+.m-foot .icon { width: 1rem; height: 1rem; flex: none; }
+/* Both buttons fit side by side on every phone: tighter first, then without their icons. */
+@media (max-width: 420px) { .m-foot button { padding-inline: var(--space-2); font-size: var(--font-base); } }
+@media (max-width: 350px) { .m-foot button { font-size: var(--font-sm); padding-inline: var(--space-1); } .m-foot .icon { display: none; } }
 .m-foot .m-primary:not(:disabled) { background: var(--text); border-color: var(--text); color: var(--bg); }
 /* A modal question (Reload files): title, what it is about, answers in the footer. */
 dialog.choice-dialog {
@@ -2289,7 +2305,7 @@ details.cl[open] > summary .group-sev { display: none; }
 .color-table th:first-child, .color-table td:first-child { padding-left: 0; }
 .color-table .ct-color { width: 40%; }
 .ct-cell { display: flex; align-items: flex-start; gap: var(--space-2); }
-.ct-swatch { flex: none; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--c); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.ct-cell .swatch-canvas { flex: none; width: 2rem; height: 2rem; border-radius: var(--radius-sm); outline: 1px solid var(--border-strong); outline-offset: -1px; }
 .ct-name { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .ct-role { color: var(--subtle); font-size: var(--font-xs); }
 .ct-base { overflow-wrap: anywhere; }

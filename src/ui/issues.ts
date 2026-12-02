@@ -2,11 +2,12 @@ import { RULE_TITLE } from '../model/rules';
 import type { Category, Issue, Severity } from '../model/types';
 import { noFixNote, remedyOf } from '../policy/rules';
 import { allModels, applyFixes, store, type AppState } from '../state/app';
+import { displayGamut, paintAll } from './canvas';
 import { colorTable, contrastFindings, siblingFindings, visionFindings, type ColorFinding } from './color-issues';
 import { fixButton, fixedIssues, hasApplied, issueKey } from './fix-button';
 import type { PairRow, SiblingRow } from '../state/pairs';
 import { collapsible, expand, setAll } from './collapsible';
-import { h, icon, masked, plural, severityIcon, viewHead, type Child } from './dom';
+import { h, icon, masked, plural, severityIcon, soft, viewHead, type Child } from './dom';
 import { issuesScope, pairsScope, promptButton } from './prompt-link';
 import { findingCards, findings, findingTotal, fixableText, issuesOf, type FindingKind, type Findings } from './findings';
 import { fixPreview, issueData, issueDetail, issueHead } from './issue';
@@ -37,7 +38,11 @@ export class TTIssues extends HTMLElement {
   private unsubs: (() => void)[] = [];
   private reload = viewControls();
 
+  // Painted once they have a size: on render, and when the view or a group opens.
+  private resize = new ResizeObserver(() => paintAll(this));
+
   connectedCallback() {
+    this.resize.observe(this);
     this.unsubs.push(
       store.select(
         (s) => s,
@@ -50,6 +55,7 @@ export class TTIssues extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.resize.disconnect();
     this.unsubs.forEach((u) => u());
     this.unsubs = [];
   }
@@ -189,7 +195,7 @@ export class TTIssues extends HTMLElement {
         'issues-vision',
         'Color blindness',
         undefined,
-        vision.length,
+        f.vision.length + f.groups.length,
         [...this.tierLinks([...f.vision.map((r) => r.tier), ...f.groups.map((g) => g.tier)], true), f.vision.length + f.groups.length ? promptButton(pairsScope(f.vision, f.groups)) : null],
         vision.length ? h('div', null, h('p', { class: 'group-note' }, noFixNote(f.vision.length ? 'cvd-pair' : 'cvd-siblings')), masked(h('ul', { class: 'issue-list' }, vision))) : null,
         'Pairs and status colors stay apart.',
@@ -219,7 +225,7 @@ export class TTIssues extends HTMLElement {
       ),
       h('span', { class: 'where' }, [...f.where].join(', ')),
       // Under the message and the place, across the row's full width.
-      colorTable(f),
+      colorTable(f, displayGamut(store.get().settings.gamut)),
     );
   }
 
@@ -333,6 +339,7 @@ export class TTIssues extends HTMLElement {
           : null,
       ),
     );
+    requestAnimationFrame(() => paintAll(this));
   }
 
   /**
@@ -394,7 +401,7 @@ export class TTIssues extends HTMLElement {
         const t = same && first.fix?.preview && i.target ? tokens.get(i.target) : undefined;
         if (!t || t.rawValue === undefined) return null;
         const text = typeof t.rawValue === 'string' ? t.rawValue : JSON.stringify(t.rawValue);
-        return h('code', { class: 'place-value', 'data-tip': TIP.fixBefore }, text.length > 60 ? `${text.slice(0, 57)}…` : text);
+        return h('code', { class: 'place-value', 'data-tip': TIP.fixBefore }, text.length > 60 ? `${text.slice(0, 57)}…` : soft(text));
       };
       return h(
         'li',
@@ -406,7 +413,7 @@ export class TTIssues extends HTMLElement {
           h('span', { class: 'issue-head' }, h('strong', { class: 'issue-title', title: first.code }, RULE_TITLE[first.code] ?? first.code), h('span', { class: 'n' }, `${set.length} places`)),
           issueDetail(first),
           same && first.fix?.preview ? h('p', { class: 'merged-change' }, fixPreview(first.fix)) : null,
-          h('ul', { class: 'issue-places' }, set.map((i) => h('li', { 'data-target': i.target, 'data-where': where(i) || undefined }, i.target ? h('code', null, i.target) : null, same ? now(i) : fixPreview(i.fix), h('code', { class: 'where' }, where(i))))),
+          h('ul', { class: 'issue-places' }, set.map((i) => h('li', { 'data-target': i.target, 'data-where': where(i) || undefined }, i.target ? h('code', null, soft(i.target)) : null, same ? now(i) : fixPreview(i.fix), h('code', { class: 'where' }, soft(where(i)))))),
           open.length || hasApplied(key)
             ? h(
                 'div',
@@ -440,7 +447,7 @@ export class TTIssues extends HTMLElement {
         { class: 'body' },
         issueHead(i, i.themes ? h('span', { class: 'theme-tag', 'data-tip': TIP.themeTag }, `${i.themes.join(', ')} only`) : null),
         // A finding about a whole file names the file above its message.
-        !i.target && where ? h('p', { class: 'issue-file' }, where) : null,
+        !i.target && where ? h('p', { class: 'issue-file' }, soft(where)) : null,
         issueDetail(i),
         by && !by.startsWith('issues:row:')
           ? h('p', { class: 'fixed-note' }, 'Fixed')
@@ -456,7 +463,7 @@ export class TTIssues extends HTMLElement {
             : null,
       ),
       // A whole-file finding already names its file above its message.
-      i.target || !where ? h('code', { class: 'where', 'data-tip': where ? TIP.where : undefined }, where) : null,
+      i.target || !where ? h('code', { class: 'where', 'data-tip': where ? TIP.where : undefined }, soft(where)) : null,
     );
   }
 }
