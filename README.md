@@ -69,4 +69,6 @@ DTsanity is open source under the [MIT License](LICENSE). What it includes from 
 
 The design token sets in `samples/` and `samples-thin/` belong to their owners and stay under their own licenses, in each set's folder.
 
+DTsanity is provided as is, without warranty of any kind. Its checks help find issues; they don't certify accessibility or compliance, and they aren't legal advice. You're responsible for how you use it and its results, and for reviewing any fixes it makes. As far as the law allows, its author isn't liable for any loss or damage that comes from using it.
+
 Created by [Avin Vadas](https://avinvadas.com).

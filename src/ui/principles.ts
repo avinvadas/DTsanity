@@ -57,6 +57,12 @@ export class TTPrinciples extends HTMLElement {
         h('p', null, 'The findings report (Copy all as prompt) lists every finding for an AI assistant, your design system’s own tooling or a ticket: by rule, required first, then advice, each with its source, the problem, the evidence and what must be true when it is done. It opens by saying its findings are flags and your system’s rules prevail, never says how to fix them, and gives these rules with it:'),
         h('ul', { class: 'principles rules' }, PROMPT_RULES.map((r) => h('li', null, h('span', null, r.text)))),
         h('p', null, PROMPT_WHY),
+
+        h('h2', null, 'Using the results'),
+        h('p', null, 'DTsanity is free and open source, under the ', h('a', { href: 'https://github.com/avinvadas/DTsanity/blob/main/LICENSE', target: '_blank', rel: 'noopener' }, 'MIT License'), '. It is provided as is, without warranty of any kind.'),
+        h('p', null, 'Its checks help you find issues in your tokens. They can miss issues or flag things that are fine, and they don’t certify accessibility, DTCG compliance or compliance with any law. They aren’t legal advice.'),
+        h('p', null, 'Fixes change your token files. Review them before you use them.'),
+        h('p', null, 'You’re responsible for how you use DTsanity and its results. As far as the law allows, its author isn’t liable for any loss or damage that comes from using it.'),
       ),
     );
   }
