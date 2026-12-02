@@ -234,7 +234,9 @@ function codeRow(id: string, versions: Version[], cols: number) {
         : !different.length
           ? `Same in all ${plural(versions.length, 'theme')}`
           : v === base
-            ? `${different.length} of ${plural(versions.length - 1, 'other theme')} ${different.length === 1 ? 'differs' : 'differ'}`
+            ? versions.length === 2
+              ? 'The other theme differs'
+              : `${different.length} of ${plural(versions.length - 1, 'other theme')} ${different.length === 1 ? 'differs' : 'differ'}`
             : !differs(v)
               ? 'Same as the first theme'
               : n

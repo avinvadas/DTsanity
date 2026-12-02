@@ -725,6 +725,7 @@ tt-files:empty { display: none; }
 .set-aside-files .file { align-items: baseline; }
 .file-name { font-weight: 600; overflow-wrap: anywhere; }
 .file .meta { font-size: var(--font-sm); flex: 1; min-width: 10rem; }
+.file-about .meta { min-width: 0; }
 .export-notes { flex-basis: 100%; font-size: var(--font-sm); background: var(--warn-soft); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
 .export-notes ul { margin: var(--space-1) 0 0; padding-left: 1.125rem; }
 
@@ -822,8 +823,19 @@ dialog.files-dialog .url-form { width: 100%; }
 }
 .view[data-view='files']:not([data-empty]) .dropzone > * { --zone: 100cqh; }
 .view[data-view='files']:not([data-empty]) .zone-ring { display: none; }
-/* Downloads and the remove ✕ sit together at the end of each file's row. */
-tt-files .file .badge + button { margin-left: auto; }
+/* Status, file, actions: three columns shared by every row, so statuses and names line up down the list. */
+.file-list.with-status { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+.file-list.with-status > .file { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.file-list.with-status .badge { justify-self: start; }
+.file-about { display: flex; flex-direction: column; min-width: 0; }
+.file-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); }
+.file-list.with-status .export-notes { grid-column: 2 / -1; }
+@media (max-width: 900px) {
+  /* Too narrow for long action names beside the file: they go under it, still past the status column. */
+  .file-list.with-status { grid-template-columns: auto minmax(0, 1fr); }
+  .file-list.with-status .badge { align-self: start; margin-top: 0.15em; }
+  .file-actions { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; margin-left: calc(-1 * var(--space-3)); }
+}
 
 /* The sections stack like the tier views' collapsible rows: a heading line, a separator below. */
 .issue-groups { display: flex; flex-direction: column; }
@@ -941,11 +953,12 @@ table.theme-matrix tfoot td { font-weight: 600; color: var(--muted); }
 table.theme-matrix tfoot td.bad { color: var(--error); }
 table.theme-matrix tfoot td.good { color: var(--ok); }
 table.theme-matrix thead th { min-width: 13rem; }
-/* A file's name on a row across the table, its boxes under it; the name stays in view as the themes scroll sideways. */
-:is(table.theme-matrix, table.tokens) .file-name { padding-bottom: 0; border-bottom: 0; background: none; color: var(--text); font-size: var(--font-base); text-align: left; overflow-wrap: anywhere; }
+/* A file's (or token's) name on a quiet band across the table, set apart from its boxes or values under it; the name stays in view as the themes scroll sideways. */
+:is(table.theme-matrix, table.tokens) .file-name { padding-block: var(--space-2); border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--surface-2) 45%, transparent); color: var(--text); font-size: var(--font-base); text-align: left; overflow-wrap: anywhere; }
 :is(.theme-matrix, .tokens) .file-name > span { position: sticky; left: var(--space-3); display: inline-block; max-width: calc(100cqi - 2 * var(--space-3)); }
 .table-wrap:has(> :is(.theme-matrix, .tokens)) { container-type: inline-size; }
-:is(table.theme-matrix, table.tokens) tbody .boxes td { padding-bottom: var(--space-2); border-bottom: 1px solid var(--border); }
+:is(table.theme-matrix, table.tokens) tbody .boxes td, table.theme-matrix tfoot .boxes td { padding-block: var(--space-2); }
+:is(table.theme-matrix, table.tokens) tbody .boxes td { border-bottom: 1px solid var(--border); }
 .theme-name { display: flex; align-items: center; gap: var(--space-1); }
 .theme-name input { font-weight: 600; height: 1.5rem; }
 .add-theme { align-self: flex-start; }

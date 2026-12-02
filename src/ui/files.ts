@@ -3,7 +3,7 @@ import { isConfigFile, isResolverFile, isStudioMetaFile } from '../model/format'
 import type { SourceFile } from '../model/types';
 import { NO_TOKENS_INSIDE, NOT_A_TOKEN_FILE } from '../io/load';
 import { allModels, clearAll, redo, removeFile, store, undo, type AppState, type SetAside } from '../state/app';
-import { h, masked, plural, xButton } from './dom';
+import { h, masked, plural, soft, xButton } from './dom';
 import { viewControls } from './loader';
 import { TIP } from './tips';
 
@@ -76,8 +76,7 @@ export class TTFiles extends HTMLElement {
       return h(
         'li',
         { class: 'file' },
-        masked(h('span', { class: 'file-name' }, f.name)),
-        h('span', { class: 'meta', 'data-tip': TIP.fileMeta }, `${formatLabel(f)} · ${plural(counts.get(f.id) ?? 0, 'token')}${f.origin === 'url' ? ' · from URL' : ''}`),
+        // The status leads the row in a column of its own, so it scans down the list and the names stay aligned; actions end the row.
         h(
           'span',
           {
@@ -86,13 +85,23 @@ export class TTFiles extends HTMLElement {
           },
           same ? 'Unchanged' : 'Edited',
         ),
-        f.converted
-          ? [
-              h('button', { class: 'ghost', 'data-tip': TIP.downloadDtcg, onclick: () => this.save(f, 'dtcg') }, 'Save copy as DTCG'),
-              h('button', { class: 'ghost', 'data-tip': TIP.downloadLegacy, onclick: () => this.save(f, 'original') }, `Save copy as ${kind}`),
-            ]
-          : h('button', { class: 'ghost', 'data-tip': TIP.download, onclick: () => this.save(f, 'dtcg') }, 'Save copy'),
-        xButton('Remove file', () => removeFile(f.id), TIP.remove, 'file-remove'),
+        h(
+          'div',
+          { class: 'file-about' },
+          masked(h('span', { class: 'file-name' }, soft(f.name))),
+          h('span', { class: 'meta', 'data-tip': TIP.fileMeta }, `${formatLabel(f)} · ${plural(counts.get(f.id) ?? 0, 'token')}${f.origin === 'url' ? ' · from URL' : ''}`),
+        ),
+        h(
+          'div',
+          { class: 'file-actions' },
+          f.converted
+            ? [
+                h('button', { class: 'ghost', 'data-tip': TIP.downloadDtcg, onclick: () => this.save(f, 'dtcg') }, 'Save copy as DTCG'),
+                h('button', { class: 'ghost', 'data-tip': TIP.downloadLegacy, onclick: () => this.save(f, 'original') }, `Save copy as ${kind}`),
+              ]
+            : h('button', { class: 'ghost', 'data-tip': TIP.download, onclick: () => this.save(f, 'dtcg') }, 'Save copy'),
+          xButton('Remove file', () => removeFile(f.id), TIP.remove, 'file-remove'),
+        ),
         notes
           ? masked(
               h(
@@ -110,7 +119,7 @@ export class TTFiles extends HTMLElement {
     const nextRedo = future[0]?.label;
     this.replaceChildren(
       h('h3', { class: 'section-title' }, `${plural(files.length, 'file')} loaded`),
-      h('ul', { class: 'file-list' }, rows),
+      h('ul', { class: 'file-list with-status' }, rows),
       h(
         'div',
         { class: 'toolbar' },
