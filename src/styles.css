@@ -888,17 +888,17 @@ button .fix-done .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.5; }
 .fixed-note { margin: var(--space-1) 0 0; font-size: var(--font-sm); color: var(--ok); }
 .issue .sev { align-self: start; padding-top: 0.2em; }
 /*
- * An issue row wraps rather than squeezes. Its title (rule, token, theme tags) comes first and
- * keeps at least 16rem; the place (file and line) sits beside it when both fit, and otherwise
- * drops to a line of its own under the title, at the right. Everything else (the message, the
- * fix, a table) takes the full width under them, in line with the title. The body's parts are
- * laid out in the row directly, so a long place never narrows them.
+ * An issue row reads down its left edge: the title (rule, token, theme tags), then the place
+ * (file and line) always on a line of its own under it, then everything else (the message, the
+ * fix, a table), all in line with the title. The body's parts are laid out in the row directly,
+ * so the place can sit between them.
  */
 .issue .body { display: contents; }
 .issue > .sev { order: 0; flex: 0 0 var(--sev-w); }
 .issue > .body > :first-child { order: 1; flex: 1 1 16rem; min-width: 0; }
-.issue > .where { order: 2; flex: 0 0 auto; max-width: 100%; margin-left: auto; text-align: right; white-space: normal; overflow-wrap: anywhere; }
-.issue > .body > :not(:first-child), .issue > :not(.sev, .body, .where) { order: 3; flex: 1 0 calc(100% - var(--sev-w) - var(--space-3)); max-width: calc(100% - var(--sev-w) - var(--space-3)); margin-left: calc(var(--sev-w) + var(--space-3)); min-width: 0; }
+.issue > .where { order: 2; white-space: normal; overflow-wrap: anywhere; }
+.issue > .body > :not(:first-child), .issue > :not(.sev, .body, .where) { order: 3; }
+.issue > .body > :not(:first-child), .issue > :not(.sev, .body) { flex: 1 0 calc(100% - var(--sev-w) - var(--space-3)); max-width: calc(100% - var(--sev-w) - var(--space-3)); margin-left: calc(var(--sev-w) + var(--space-3)); min-width: 0; }
 .issue .fix { margin-top: var(--space-1); }
 .fix-clusters { display: flex; flex-direction: column; gap: var(--space-3); }
 .cluster-head { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--font-sm); font-weight: 500; color: var(--text-soft); }
@@ -940,7 +940,12 @@ table.theme-matrix td small { display: inline; }
 table.theme-matrix tfoot td { font-weight: 600; color: var(--muted); }
 table.theme-matrix tfoot td.bad { color: var(--error); }
 table.theme-matrix tfoot td.good { color: var(--ok); }
-table.theme-matrix td.file-name { min-width: 14ch; overflow-wrap: anywhere; }
+table.theme-matrix thead th { min-width: 13rem; }
+/* A file's name on a row across the table, its boxes under it; the name stays in view as the themes scroll sideways. */
+:is(table.theme-matrix, table.tokens) .file-name { padding-bottom: 0; border-bottom: 0; background: none; color: var(--text); font-size: var(--font-base); text-align: left; overflow-wrap: anywhere; }
+:is(.theme-matrix, .tokens) .file-name > span { position: sticky; left: var(--space-3); display: inline-block; max-width: calc(100cqi - 2 * var(--space-3)); }
+.table-wrap:has(> :is(.theme-matrix, .tokens)) { container-type: inline-size; }
+:is(table.theme-matrix, table.tokens) tbody .boxes td { padding-bottom: var(--space-2); border-bottom: 1px solid var(--border); }
 .theme-name { display: flex; align-items: center; gap: var(--space-1); }
 .theme-name input { font-weight: 600; height: 1.5rem; }
 .add-theme { align-self: flex-start; }
@@ -1176,14 +1181,34 @@ table.nearest th { font-family: var(--sans); }
 tt-tokens { display: flex; flex-direction: column; gap: var(--space-3); }
 .summary { color: var(--muted); font-size: var(--font-sm); margin: 0; }
 table.tokens { width: 100%; }
-table.tokens th { position: sticky; top: 0; }
-table.tokens td.name code { overflow-wrap: anywhere; }
-table.tokens td.type { color: var(--muted); }
+table.tokens thead th { position: sticky; top: 0; min-width: 12rem; }
+/* The name starts the token's rows; its type sits beside it, quiet. */
+table.tokens .file-name code { font-weight: 600; }
+table.tokens .token-type { margin-left: var(--space-2); color: var(--muted); font-weight: 400; }
+/* A structured value: its versions, then the code, as wide as the visible table whatever the columns. */
+.token-code { position: sticky; left: var(--space-3); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); width: calc(100cqi - 2 * var(--space-3)); }
+.token-code p { margin: 0; }
+/* A color's thumbnail before its value (after it in code, so the indents hold). */
+.color-value { display: inline-flex; align-items: flex-start; gap: var(--space-2); }
+.color-thumb { flex: none; display: inline-block; width: 1rem; height: 1rem; vertical-align: -0.2em; }
+.color-thumb .swatch-canvas { width: 1rem; height: 1rem; border-radius: var(--radius-sm); outline: 1px solid var(--border-strong); outline-offset: -1px; }
+.color-value .color-thumb { margin-top: 0.2em; }
+.line .color-thumb { margin-left: var(--space-2); }
+.version-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); max-width: 100%; }
+.version-bar select { max-width: min(100%, 24rem); }
+.version-note { color: var(--muted); font-size: var(--font-sm); }
+.version-bar > [hidden], .version[hidden] { display: none; }
+button.code-toggle { margin-left: calc(-1 * var(--space-2)); }
+.version { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); width: 100%; }
+.token-code pre { box-sizing: border-box; width: 100%; max-height: 40rem; overflow: auto; margin: 0; padding: var(--space-2) 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); line-height: 1.5; }
+.token-code .line { display: block; min-width: max-content; padding: 0 var(--space-3); }
+/* A line that differs from the first version. */
+.token-code .line.changed { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
 table.tokens td.value, table.tokens td.resolved { max-width: 20rem; overflow-wrap: anywhere; }
 table.tokens .alias { color: var(--accent); }
-table.tokens tr.broken td { background: var(--error-soft); }
+table.tokens tbody.broken :is(td, th) { background: var(--error-soft); }
 table.tokens em { color: var(--subtle); }
-table.tokens tbody tr:hover td { background: var(--surface-2); }
+table.tokens tbody:not(.broken):hover > tr > :is(td, th) { background: var(--surface-2); }
 .tag { margin-left: 0.375rem; font-size: var(--font-xs); color: var(--muted); }
 .tag.warn { color: var(--warn); }
 
@@ -2189,15 +2214,16 @@ details.cl[open] > summary .group-sev { display: none; }
 :is(.theme-tag, .tier-tag, .remedy).multi-line { padding: 0.5rem; border-radius: calc(var(--radius-tag) / 2); }
 
 /* A finding said once for several places: the places listed under its message. */
-.issue-places { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--font-sm); }
-.issue-places li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
-.issue-places .where { color: var(--muted); margin-left: auto; }
+.issue-places { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--font-sm); }
+.issue-places li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
+/* The place on its own line under its token, as in a single issue. */
+.issue-places .where { color: var(--muted); font-size: 0.92em; flex: 0 0 100%; }
 .issue-places .place-value { color: var(--muted); overflow-wrap: anywhere; }
-/* A place with its own change: the token and its file on one line, the change under them. */
-.issue-places li:has(> .preview) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); padding-block: var(--space-1); }
+/* A place with its own change: the token, its file, then the change. */
+.issue-places li:has(> .preview) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding-block: var(--space-1); }
 .issue-places li:has(> .preview) > code:first-child { grid-column: 1; grid-row: 1; overflow-wrap: anywhere; }
-.issue-places li:has(> .preview) > .where { grid-column: 2; grid-row: 1; margin-left: 0; }
-.issue-places li:has(> .preview) > .preview { grid-column: 1 / -1; grid-row: 2; }
+.issue-places li:has(> .preview) > .where { grid-column: 1; grid-row: 2; }
+.issue-places li:has(> .preview) > .preview { grid-column: 1; grid-row: 3; }
 .merged-change { margin: var(--space-1) 0 0; }
 .issue.merged .issue-head .n { color: var(--muted); font-size: var(--font-sm); font-weight: 400; }
 /* A finding about a whole file: the file above its message, muted. */

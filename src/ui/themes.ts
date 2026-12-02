@@ -11,7 +11,7 @@ import {
   store,
   type AppState,
 } from '../state/app';
-import { h, masked, plural, viewHead, xButton } from './dom';
+import { h, masked, plural, soft, viewHead, xButton } from './dom';
 import { viewControls } from './loader';
 import { TIP } from './tips';
 import { diagnosisFor } from './blocked';
@@ -103,10 +103,9 @@ export class TTThemes extends HTMLElement {
               h(
                 'tr',
                 null,
-                h('th', null, 'File'),
                 v.themes.map((t) => {
                   // Long names (a combination of Tokens Studio themes) stay narrow; the full name is on hover.
-                  const name = h('input', { type: 'text', value: t.name, title: t.name, 'aria-label': 'Theme name', size: Math.min(18, Math.max(6, t.name.length)) });
+                  const name = h('input', { type: 'text', value: t.name, title: t.name, 'aria-label': 'Theme name', size: Math.min(28, Math.max(6, t.name.length)) });
                   name.addEventListener('change', () => renameTheme(t.id, name.value));
                   return h(
                     'th',
@@ -126,16 +125,17 @@ export class TTThemes extends HTMLElement {
                 }),
               ),
             ),
-            h(
-              'tbody',
-              null,
-              files.map((f) =>
+            // Each file is its own group of rows: its name across the table, then its boxes, so a long path never narrows the themes.
+            files.map((f) =>
+              h(
+                'tbody',
+                null,
+                h('tr', { class: 'file-row' }, h('th', { colspan: v.themes.length, scope: 'rowgroup', class: 'file-name' }, h('span', null, soft(f.name)))),
                 h(
                   'tr',
-                  null,
-                  h('td', { class: 'file-name' }, f.name),
+                  { class: 'boxes' },
                   v.themes.map((t) => {
-                    const box = h('input', { type: 'checkbox', checked: t.fileIds.includes(f.id), 'aria-label': 'Read this file in this theme', 'data-tip': TIP.themeFile });
+                    const box = h('input', { type: 'checkbox', checked: t.fileIds.includes(f.id), 'aria-label': `Read ${f.name} in ${t.name}`, 'data-tip': TIP.themeFile });
                     box.addEventListener('change', () => setThemeFile(t.id, f.id, box.checked));
                     const sets = t.scope.sets?.[f.id];
                     return h('td', null, box, sets ? h('small', { 'data-tip': TIP.themeSets }, ` sets: ${sets.join(', ') || 'none'}`) : null);
@@ -146,10 +146,10 @@ export class TTThemes extends HTMLElement {
             h(
               'tfoot',
               null,
+              h('tr', { class: 'file-row' }, h('th', { colspan: v.themes.length, scope: 'rowgroup', class: 'file-name', 'data-tip': TIP.themeErrors }, h('span', null, 'Errors'))),
               h(
                 'tr',
-                null,
-                h('td', { 'data-tip': TIP.themeErrors }, 'Errors'),
+                { class: 'boxes' },
                 v.themes.map((t) => h('td', { class: counts.get(t.id) ? 'bad' : 'good', 'data-tip': TIP.themeErrors }, String(counts.get(t.id) ?? 0))),
               ),
             ),

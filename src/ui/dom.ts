@@ -36,7 +36,7 @@ function append(el: Node, children: Child[]) {
 export function soft(text: string): Child[] {
   const marked = text
     // After a separator, but not inside a number (0.5) nor before a file's extension.
-    .replace(/([^\s./_-])([./_-])(?=([\p{L}\p{N}{$]))(?!json\b)/gu, (m, before: string, sep: string, after: string) => (sep === '.' && /\d/.test(before) && /\d/.test(after) ? m : `${m}\u0000`))
+    .replace(/([\p{L}\p{N}}\])])([./_-])(?=([\p{L}\p{N}{$]))(?!json\b)/gu, (m, before: string, sep: string, after: string) => (sep === '.' && /\d/.test(before) && /\d/.test(after) ? m : `${m}\u0000`))
     // Inside a JSON value, between its parts.
     .replace(/(,|":)(?=["[{\d-])/g, '$&\u0000')
     // Inside a part too long for a line, at its capitals.

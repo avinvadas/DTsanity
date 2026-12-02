@@ -2,7 +2,9 @@ import { colorInfo, formatColor } from '../color/format';
 import type { Model, Settings, Token } from '../model/types';
 import { ALL_THEMES, store } from '../state/app';
 import type { ThemeModel } from '../themes/merge';
-import { h, masked, plural, viewHead } from './dom';
+import { displayGamut, paintAll, swatchCanvas } from './canvas';
+import { h, icon, masked, plural, soft, viewHead } from './dom';
+import { changedLines, colorValues, prettyJson } from './json-view';
 import { viewControls } from './loader';
 import { TIP } from './tips';
 import { diagnosisFor } from './blocked';
@@ -35,8 +37,10 @@ export class TTTokens extends HTMLElement {
   private query = '';
   private type = '';
   private limit = PAGE;
-  private body = h('tbody');
+  private table = h('table', { class: 'tokens' });
   private head = h('thead');
+  // Thumbnails are painted once they have a size: when the view is shown or its width changes.
+  private resize = new ResizeObserver(() => paintAll(this.table));
   /** In the all-themes view: one model per theme, shown as one column each. */
   private themes: ThemeModel[] = [];
   private summary = h('p', { class: 'summary' });
@@ -44,6 +48,7 @@ export class TTTokens extends HTMLElement {
   private typeSelect = h('select', { 'aria-label': 'Filter by type' });
 
   connectedCallback() {
+    this.resize.observe(this.table);
     const search = h('input', { type: 'search', placeholder: 'Filter by name or value', 'aria-label': 'Filter tokens' });
     search.addEventListener('input', () => {
       this.query = search.value.trim().toLowerCase();
@@ -65,18 +70,13 @@ export class TTTokens extends HTMLElement {
         h(
           'div',
           { class: 'table-wrap' },
-          h(
-            'table',
-            { class: 'tokens' },
-            this.head,
-            this.body,
-          ),
+          this.table,
         ),
       ),
     );
     this.unsub = store.select(
-      (s) => [s.model, s.settings.colorFormat, s.themeModels, s.activeTheme] as const,
-      ([m, format, themeModels, active]) => {
+      (s) => [s.model, s.settings.colorFormat, s.settings.gamut, s.themeModels, s.activeTheme] as const,
+      ([m, format, , themeModels, active]) => {
         this.model = m;
         this.format = format;
         this.themes = active === ALL_THEMES && themeModels.length > 1 ? themeModels : [];
@@ -96,10 +96,11 @@ export class TTTokens extends HTMLElement {
     const cols = this.themes.length
       ? this.themes.map((t) => h('th', null, t.theme.name))
       : [h('th', { 'data-tip': TIP.colValue }, 'Value'), h('th', { 'data-tip': TIP.colResolved }, 'Resolved')];
-    this.head.replaceChildren(h('tr', null, h('th', null, 'Token'), h('th', null, 'Type'), cols));
+    this.head.replaceChildren(h('tr', null, cols));
   }
 
   disconnectedCallback() {
+    this.resize.disconnect();
     this.unsub?.();
     this.reload.unsub();
   }
@@ -136,48 +137,215 @@ export class TTTokens extends HTMLElement {
     if (rows.length > shown.length) {
       this.summary.append(' · ', h('button', { class: 'link', onclick: () => ((this.limit = Infinity), this.renderRows()) }, `Show all ${rows.length}`));
     }
-    this.body.replaceChildren(...shown.map((t) => (this.themes.length ? themedRow(t, this.themes, this.format) : row(t, this.format))));
+    this.table.replaceChildren(this.head, ...shown.map((t) => (this.themes.length ? themedRow(t, this.themes, this.format) : row(t, this.format))));
+    requestAnimationFrame(() => paintAll(this.table));
+    // Column headings only over columns: not when every token listed shows as code.
+    this.head.hidden = shown.length > 0 && !this.table.querySelector('.boxes > td:not([colspan])');
   }
 }
 
-function row(t: Token, format: Settings['colorFormat']) {
+/** The version picked for each token shown as code, kept while the list redraws. */
+const picked = new Map<string, string>();
+/** The tokens whose code is open; closed until asked for. */
+const opened = new Set<string>();
+
+/** Whether a value needs a code block: a structure with no short text of its own. */
+function isStructure(v: unknown, format: Settings['colorFormat']): boolean {
+  return !!v && typeof v === 'object' && /^[[{]/.test(formatValue(v, format)) && (JSON.stringify(v)?.length ?? 0) > 40;
+}
+
+/** A token's own rows: its name and type across the table, then its values under the column headings, or as code. */
+function tokenRows(t: Token, broken: boolean, cols: number, values: HTMLElement) {
   return h(
-    'tr',
-    { class: t.resolution === 'broken' ? 'broken' : undefined },
+    'tbody',
+    { class: broken ? 'broken' : undefined },
     h(
-      'td',
-      { class: 'name' },
-      h('code', null, t.id),
-      t.extendedFrom ? h('small', { class: 'tag', 'data-tip': TIP.extendedFrom }, `from ${t.extendedFrom}`) : null,
-      t.deprecated ? h('small', { class: 'tag warn', 'data-tip': TIP.deprecated }, 'deprecated') : null,
+      'tr',
+      { class: 'file-row' },
+      h(
+        'th',
+        { class: 'file-name', colspan: cols, scope: 'rowgroup' },
+        h(
+          'span',
+          null,
+          h('code', null, soft(t.id)),
+          h('small', { class: 'token-type', 'data-tip': t.type ? undefined : TIP.noType }, t.type ?? 'no type'),
+          t.extendedFrom ? h('small', { class: 'tag', 'data-tip': TIP.extendedFrom }, 'from ', soft(t.extendedFrom)) : null,
+          t.deprecated ? h('small', { class: 'tag warn', 'data-tip': TIP.deprecated }, 'deprecated') : null,
+        ),
+      ),
     ),
-    h('td', { class: 'type' }, t.type ?? h('em', { 'data-tip': TIP.noType }, 'none')),
-    h('td', { class: 'value' }, t.aliasOf ? h('code', { class: 'alias', 'data-tip': TIP.alias }, `→ {${t.aliasOf}}`) : h('code', null, formatValue(t.rawValue, format))),
-    h('td', { class: 'resolved' }, t.resolution === 'broken' ? h('em', { 'data-tip': TIP.unresolved }, 'unresolved') : h('code', null, formatValue(t.value, format))),
+    values,
   );
 }
 
-/** One row in the all-themes view: the token's value and resolution in each theme. */
+const alias = (t: Token) => (t.aliasOf ? h('code', { class: 'alias', 'data-tip': TIP.alias }, '→ ', soft(`{${t.aliasOf}}`)) : null);
+const unresolved = () => h('em', { 'data-tip': TIP.unresolved }, 'unresolved');
+const missing = () => h('em', { 'data-tip': TIP.notInTheme }, 'not in this theme');
+
+/** A small thumbnail of a color value: a DTCG color, or a CSS color string. Nothing for any other value. */
+function thumb(v: unknown): HTMLElement | null {
+  if (typeof v === 'string' ? !/^(#|[a-z-]+\()/i.test(v) : !(v && typeof v === 'object' && 'colorSpace' in v)) return null;
+  const info = colorInfo(v, true);
+  return info ? h('span', { class: 'color-thumb' }, swatchCanvas(info, displayGamut(store.get().settings.gamut), false)) : null;
+}
+
+const text = (v: unknown, format: Settings['colorFormat']) => {
+  const code = h('code', null, soft(formatValue(v, format)));
+  const swatch = thumb(v);
+  return swatch ? h('span', { class: 'color-value' }, swatch, code) : code;
+};
+
+/** One version of a token shown as code: a theme's, or the value as written or resolved. */
+interface Version {
+  id: string;
+  label: string;
+  tip?: string;
+  /** Undefined when the theme doesn't define the token. */
+  token?: Token;
+  /** The value shown; undefined when it can't be resolved. */
+  value?: unknown;
+  /** Shown as a reference when the version is one. */
+  alias?: boolean;
+}
+
+/**
+ * A token whose value is a structure: readable code. Versions that differ get
+ * a control over it (a dropdown of themes, sorted into those that differ from
+ * the first and those that don't; Value and Resolved side by side), and the
+ * lines that differ are marked. When every version is the same, that is said
+ * instead: a control that changes nothing looks broken.
+ */
+function codeRow(id: string, versions: Version[], cols: number) {
+  const code = (v: Version) => (v.value === undefined ? '' : prettyJson(v.value));
+  const base = versions.find((v) => v.token) ?? versions[0]!;
+  const baseCode = code(base);
+  const differs = (v: Version) => v !== base && (!v.token || code(v) !== baseCode || v.token.aliasOf !== base.token?.aliasOf);
+  const different = versions.filter(differs);
+  const note = h('span', { class: 'version-note', 'aria-live': 'polite' });
+  const content = h('div', { class: 'version' });
+  const changes = (v: Version) => (v.value === undefined || v === base ? [] : changedLines(baseCode, code(v)));
+  const say = (v: Version) => {
+    const changed = changes(v);
+    const n = changed.filter(Boolean).length;
+    note.textContent =
+      versions.length < 2 || !versions[0]!.alias
+        ? ''
+        : !different.length
+          ? `Same in all ${plural(versions.length, 'theme')}`
+          : v === base
+            ? `${different.length} of ${plural(versions.length - 1, 'other theme')} ${different.length === 1 ? 'differs' : 'differ'}`
+            : !differs(v)
+              ? 'Same as the first theme'
+              : n
+                ? `${plural(n, 'line')} ${n === 1 ? 'differs' : 'differ'} from the first theme`
+                : 'Differs from the first theme';
+  };
+  const show = (v: Version) => {
+    say(v);
+    const changed = changes(v);
+    const colors = v.value === undefined ? [] : colorValues(code(v));
+    content.replaceChildren(
+      ...([
+        v.token && v.alias ? alias(v.token) : null,
+        !v.token
+          ? h('p', null, missing())
+          : v.value === undefined
+            ? h('p', null, unresolved())
+            : h('pre', { tabindex: '0', 'aria-label': `${id}, ${v.label}` }, code(v).split('\n').map((l, i) => h('span', { class: changed[i] ? 'line changed' : 'line' }, l, colors.filter((c) => c.line === i).map((c) => thumb(c.value)), '\n'))),
+      ] as (HTMLElement | null)[]).filter((x) => x !== null),
+    );
+    // Painted here when a version is picked; the list paints itself when it draws.
+    if (content.isConnected) paintAll(content);
+  };
+  const start = (different.length && versions.find((v) => v.id === picked.get(id))) || base;
+  const pick = (v: Version) => {
+    picked.set(id, v.id);
+    show(v);
+  };
+  let control: HTMLElement | null = null;
+  if (different.length && base.alias) {
+    const option = (v: Version) => h('option', { value: v.id, selected: v === start }, v.label);
+    const same = versions.filter((v) => !differs(v) && v !== base);
+    const select = h(
+      'select',
+      { 'aria-label': `Theme shown for ${id}` },
+      option(base),
+      h('optgroup', { label: 'Different' }, different.map(option)),
+      same.length ? h('optgroup', { label: 'Same as the first theme' }, same.map(option)) : null,
+    );
+    select.addEventListener('change', () => pick(versions.find((v) => v.id === select.value) ?? base));
+    control = select;
+  } else if (different.length) {
+    const buttons = versions.map((v) =>
+      h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === start), class: v === start ? 'on' : undefined, 'data-tip': v.tip }, v.label),
+    );
+    buttons.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        buttons.forEach((x) => {
+          x.classList.toggle('on', x === b);
+          x.setAttribute('aria-checked', String(x === b));
+        });
+        pick(versions[i]!);
+      }),
+    );
+    control = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Version shown' }, buttons);
+  }
+  const label = h('span', null);
+  const toggle = h('button', { type: 'button', class: 'cl-toggle with-text code-toggle', onclick: () => setOpen(!opened.has(id)) }, h('span', { class: 'cl-chevron' }, icon('chevron-down')), label);
+  let drawn = false;
+  const setOpen = (open: boolean) => {
+    if (open) opened.add(id);
+    else opened.delete(id);
+    label.textContent = open ? 'Hide code' : 'Show code';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', `${label.textContent} of ${id}`);
+    content.hidden = !open;
+    if (control) control.hidden = !open;
+    if (open) {
+      // Built when first opened, so a long list doesn't carry every token's code.
+      if (!drawn) show(start);
+      drawn = true;
+      if (content.isConnected) paintAll(content);
+    }
+  };
+  say(start);
+  setOpen(opened.has(id));
+  return h('tr', { class: 'boxes' }, h('td', { colspan: cols }, h('div', { class: 'token-code' }, h('div', { class: 'version-bar' }, toggle, control, note), content)));
+}
+
+function row(t: Token, format: Settings['colorFormat']) {
+  const broken = t.resolution === 'broken';
+  if (isStructure(t.rawValue, format) || (!broken && isStructure(t.value, format))) {
+    const value = broken ? undefined : t.value;
+    const same = !t.aliasOf && JSON.stringify(t.rawValue) === JSON.stringify(value);
+    const raw: Version = { id: 'value', label: 'Value', tip: TIP.colValue, token: t, value: t.rawValue };
+    return tokenRows(t, broken, 2, codeRow(t.id, same ? [raw] : [raw, { id: 'resolved', label: 'Resolved', tip: TIP.colResolved, token: t, value }], 2));
+  }
+  return tokenRows(
+    t,
+    broken,
+    2,
+    h('tr', { class: 'boxes' }, h('td', { class: 'value' }, alias(t) ?? text(t.rawValue, format)), h('td', { class: 'resolved' }, broken ? unresolved() : text(t.value, format))),
+  );
+}
+
+/** A token in the all-themes view: its value and resolution in each theme. */
 function themedRow(first: Token, themes: ThemeModel[], format: Settings['colorFormat']) {
   const per = themes.map((m) => m.model.tokens.get(first.id));
   const broken = per.some((t) => t?.resolution === 'broken');
-  return h(
-    'tr',
-    { class: broken ? 'broken' : undefined },
-    h('td', { class: 'name' }, h('code', null, first.id)),
-    h('td', { class: 'type' }, first.type ?? h('em', { 'data-tip': TIP.noType }, 'none')),
-    per.map((t) =>
-      h(
-        'td',
-        { class: 'resolved' },
-        !t
-          ? h('em', { 'data-tip': TIP.notInTheme }, 'not in this theme')
-          : [
-              t.aliasOf ? h('code', { class: 'alias', 'data-tip': TIP.alias }, `→ {${t.aliasOf}}`) : null,
-              t.aliasOf ? h('br') : null,
-              t.resolution === 'broken' ? h('em', { 'data-tip': TIP.unresolved }, 'unresolved') : h('code', null, formatValue(t.value, format)),
-            ],
-      ),
+  if (per.some((t) => t && t.resolution !== 'broken' && isStructure(t.value, format))) {
+    const versions = themes.map((m, i): Version => ({ id: m.theme.id, label: m.theme.name, token: per[i], value: per[i]?.resolution === 'broken' ? undefined : per[i]?.value, alias: true }));
+    return tokenRows(first, broken, themes.length, codeRow(first.id, versions, themes.length));
+  }
+  return tokenRows(
+    first,
+    broken,
+    themes.length,
+    h(
+      'tr',
+      { class: 'boxes' },
+      per.map((t) => h('td', { class: 'resolved' }, !t ? missing() : [alias(t), t.aliasOf ? h('br') : null, t.resolution === 'broken' ? unresolved() : text(t.value, format)])),
     ),
   );
 }
