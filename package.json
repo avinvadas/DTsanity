@@ -2,6 +2,7 @@
   "name": "dtsanity",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Design tokens validator and accessibility checker: DTCG format, contrast (WCAG, APCA) and color blindness, with fixes. Runs in your browser.",
   "keywords": [

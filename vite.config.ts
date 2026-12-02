@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
@@ -53,6 +54,18 @@ function csp(strict: boolean, stamp: string): Plugin {
   };
 }
 
+/** The licenses travel with the built page, as a comment at its end: DTsanity's own, then those of what it includes. */
+function licenses(): Plugin {
+  return {
+    name: 'tt-licenses',
+    apply: 'build',
+    transformIndexHtml(html) {
+      const text = ['LICENSE', 'THIRD-PARTY-NOTICES.txt'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8').trim()).join('\n\n');
+      return html.replace('</body>', () => `</body>\n<!--\n${text.replaceAll('-->', '-- >')}\n-->`);
+    },
+  };
+}
+
 export default defineConfig(({ mode, command }) => {
   const strict = mode === 'strict';
   // The dev server serves the working tree as it changes: a commit stamped at start would go stale.
@@ -60,7 +73,7 @@ export default defineConfig(({ mode, command }) => {
   return {
     base: './',
     define: { __STRICT__: JSON.stringify(strict), __VERSION__: JSON.stringify(stamp) },
-    plugins: [csp(strict, stamp), viteSingleFile()],
+    plugins: [csp(strict, stamp), licenses(), viteSingleFile()],
     build: {
       outDir: strict ? 'dist-strict' : 'dist',
       target: 'es2022',

@@ -63,4 +63,10 @@ DTsanity is tested against the token files of open-source design systems. Every 
 - [Plan](PLAN.md)
 - [Sample token sets](samples/README.md) from ten open-source design systems, for testing
 
+## License
+
+DTsanity is open source under the [MIT License](LICENSE). What it includes from others is listed in [third-party notices](THIRD-PARTY-NOTICES.txt).
+
+The design token sets in `samples/` and `samples-thin/` belong to their owners and stay under their own licenses, in each set's folder.
+
 Created by [Avin Vadas](https://avinvadas.com).
