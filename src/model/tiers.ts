@@ -18,7 +18,8 @@ import type { Model, SourceFile, Token } from './types';
 
 export type Tier = 'base' | 'semantic' | 'component';
 
-export const TIER_LABEL: Record<Tier, string> = { base: 'Base', semantic: 'Semantic', component: 'Component' };
+/** A tier's view where the files give the tier no name: what it shows, not DTsanity's own name for it. */
+export const TIER_NEUTRAL: Record<Tier, string> = { base: 'Color scales', semantic: 'Color pairs', component: 'Component pairs' };
 
 const BASE = new Set(['primitive', 'primitives', 'base', 'core', 'global', 'globals', 'ref', 'reference', 'references', 'palette', 'palettes', 'foundation', 'foundations']);
 const SEMANTIC = new Set(['semantic', 'semantics', 'sys', 'system', 'alias', 'aliases', 'decision', 'decisions', 'functional']);
@@ -106,6 +107,8 @@ function behaviorOf(t: Token, refs: readonly string[]): { tier: Tier; why: strin
 export interface TierReading {
   tier: Tier;
   why: string;
+  /** The files' own name for the layer it is placed at (“primitives”), when they give one. */
+  word?: string;
 }
 
 const where = (n: Named) => (n.at === 'group' ? `its group is named “${n.word}”` : n.at === 'file' ? `its file is named “${n.word}”` : `its folder is named “${n.word}”`);
@@ -190,11 +193,11 @@ function read(model: Model) {
         // The word allows either tier; what the whole group does picks one, and the token takes it.
         const tier: Tier = rawOnly && pointedAt.has(key) ? 'base' : allRefs ? 'semantic' : named.tier;
         const because = tier === 'base' && named.tier !== 'base' ? 'its group holds raw values other tokens point at' : tier === 'semantic' && named.tier !== 'semantic' ? 'its group points at other tokens' : `its group is named “${named.word}”`;
-        reading = { tier, why: `${because}; “${named.word}” can name either tier` };
+        reading = { tier, why: `${because}; “${named.word}” can name either tier`, word: named.word };
       } else if (named.tier === 'base' && named.at !== 'group' && twoTierFiles.has(t.fileId) && (intoSameFile.has(key) || pointedAt.has(key))) {
         // Only a base name can't cover a file whose groups point at each other: in a semantic or component file that is normal.
         reading = { tier: own.tier, why: `${own.why}; its file holds two tiers, so the name “${named.word}” doesn't cover it` };
-      } else reading = { tier: named.tier, why: where(named) };
+      } else reading = { tier: named.tier, why: where(named), word: named.word };
       tiers.set(t.id, reading);
     }
     // A clear semantic or component name on raw values the rest points at: kept, and asked about once.
@@ -222,6 +225,9 @@ export const tierReadings = (model: Model): Map<string, TierReading> => read(mod
 
 /** Groups whose clear tier name their tokens contradict as a whole. */
 export const tierMismatches = (model: Model): TierMismatch[] => read(model).mismatches;
+
+/** The files' own name for the layer a token is placed at, or nothing when they name none. Comes from the files, so callers mask it. */
+export const placedAt = (model: Model, id: string): string | undefined => read(model).tiers.get(id)?.word;
 
 const CATEGORY = new Set(['color', 'colors', 'colour', 'colours']);
 
@@ -259,15 +265,17 @@ export const MAY_REFERENCE: Record<Tier, readonly Tier[]> = {
   component: ['semantic', 'base'],
 };
 
-const names = new WeakMap<Model, Record<Tier, string>>();
+export type TierNames = Record<Tier, string | undefined>;
+
+const names = new WeakMap<Model, TierNames>();
 
 /**
  * What the files call each tier: the layer word used most for it in group
- * or file names, spelled as they spell it (`primitives`, `Sys`), or the
- * generic name when none is used.
+ * or file names, spelled as they spell it (`primitives`, `Sys`), or
+ * nothing when none is used.
  * Comes from the files, so callers mask it.
  */
-export function tierNames(model: Model): Record<Tier, string> {
+export function tierNames(model: Model): TierNames {
   const known = names.get(model);
   if (known) return known;
   const files = new Map(model.files.map((f: SourceFile) => [f.id, f.name]));
@@ -280,9 +288,23 @@ export function tierNames(model: Model): Record<Tier, string> {
   const pick = (tier: Tier) => {
     const top = [...seen[tier]].sort((a, b) => b[1] - a[1])[0]?.[0];
     // As the files write it: “primitives” stays “primitives”.
-    return top ?? TIER_LABEL[tier];
+    return top;
   };
   const out = { base: pick('base'), semantic: pick('semantic'), component: pick('component') };
   names.set(model, out);
   return out;
+}
+
+/** A tier view's title: the files' name for the tier (`primitives tier`), else what the view shows. Comes from the files, so callers mask it. */
+export function tierTitle(model: Model, tier: Tier): string {
+  const name = tierNames(model)[tier];
+  return name ? `${name} tier` : TIER_NEUTRAL[tier];
+}
+
+const NEUTRAL_TOKENS: Record<Tier, string> = { base: 'tokens holding values', semantic: 'tokens for a purpose', component: 'component tokens' };
+
+/** A tier's tokens in running text: by the files' name for it (`word` when the token itself is placed at one), else by what they do. Callers mask it. */
+export function tierTokens(model: Model, tier: Tier, word?: string): string {
+  const name = word ?? tierNames(model)[tier];
+  return name ? `${name} tokens` : NEUTRAL_TOKENS[tier];
 }

@@ -165,7 +165,7 @@ function parityRow(view: ContrastView, rows: ParityRow[], names: Map<string, str
         h(
           'li',
           null,
-          h('button', { type: 'button', class: 'link parity-link', 'data-tip': 'Go to this palette.', onclick: () => goToPalette(o.id) }, names.get(o.id) ?? o.id),
+          h('button', { type: 'button', class: 'link parity-link', 'data-tip': 'Go to this palette', onclick: () => goToPalette(o.id) }, names.get(o.id) ?? o.id),
           h('span', { class: 'parity-from' }, o.from ? `from step ${o.from}` : 'never passes'),
         ),
       ),

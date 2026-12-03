@@ -3,7 +3,7 @@ import { pairsOf, siblingFails } from '../state/pairs';
 import { palettesOf } from '../state/palettes';
 import { download, FIXED_FOLDER, fixedSet, isUnchanged } from '../io/export';
 import { fixPrompt } from '../io/prompt';
-import { tierNames } from '../model/tiers';
+import { TIER_NEUTRAL, tierTitle } from '../model/tiers';
 import { h, icon, masked, severityIcon } from './dom';
 import { allClear, findings, findingTones, findingTotal, openLines } from './findings';
 import { copiedLabel } from './prompt-link';
@@ -32,9 +32,9 @@ interface ViewDef {
 // by pointing a token at another one comes before changing a core value every tier relies on.
 const VIEWS: ViewDef[] = [
   { id: 'issues', label: 'Issues', needsFiles: true, tip: TIP.navIssues },
-  { id: 'components', label: 'Component tier', needsFiles: true, tip: TIP.navComponents },
-  { id: 'semantic', label: 'Semantic tier', needsFiles: true, tip: TIP.navSemantic },
-  { id: 'colors', label: 'Base tier', needsFiles: true, tip: TIP.navColors },
+  { id: 'components', label: TIER_NEUTRAL.component, needsFiles: true, tip: TIP.navComponents },
+  { id: 'semantic', label: TIER_NEUTRAL.semantic, needsFiles: true, tip: TIP.navSemantic },
+  { id: 'colors', label: TIER_NEUTRAL.base, needsFiles: true, tip: TIP.navColors },
   { id: 'tokens', label: 'Tokens list', needsFiles: true, tip: TIP.navTokens },
   { id: 'themes', label: 'Themes', needsFiles: true, tip: TIP.navThemes },
   { id: 'files', label: 'Files', needsFiles: false, tip: TIP.navFiles },
@@ -240,12 +240,11 @@ export class TTNav extends HTMLElement {
       : {};
 
     // Tier views take the names the files use for their layers, as they spell them (`primitives tier`).
-    const tiers = has ? tierNames(v.model) : undefined;
     const label = (d: ViewDef): HTMLElement => {
       if (d.id === 'issues' && has) return h('span', null, issueCount ? `Issues found (${issueCount})` : 'No issues found');
       const tier = { colors: 'base', semantic: 'semantic', components: 'component' } as const;
-      const t = tiers && tier[d.id as keyof typeof tier];
-      return t ? masked(h('span', null, `${tiers[t]} tier`)) : h('span', null, d.label);
+      const t = has && tier[d.id as keyof typeof tier];
+      return t ? masked(h('span', null, tierTitle(v.model, t))) : h('span', null, d.label);
     };
 
     const items = VIEWS.map((d) => {

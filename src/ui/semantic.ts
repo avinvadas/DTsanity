@@ -1,7 +1,7 @@
 import { formatContrast } from '../contrast/metrics';
 import { simulate, VISIONS, type Vision } from '../color/cvd';
 import { distance, type ColorInfo } from '../color/format';
-import { TIER_LABEL, tierNames, tierReadings, type Tier } from '../model/tiers';
+import { placedAt, tierTitle, type Tier } from '../model/tiers';
 import type { Model, Severity } from '../model/types';
 import { aliasCandidates, checkColors, colorRef, colorSlot, glyphOf, parse, pointColor, tokenColor, hasRole, words, type AliasCandidate, type ContrastLevel, type PairKind } from '../semantic/pairs';
 import { addPair, allModels, removePair, resetPairs, setPairKind, store, updateSettings, type AppState } from '../state/app';
@@ -150,7 +150,7 @@ export class TTSemantic extends HTMLElement {
     // Why there are no pairs, or fewer than the files hold, and where that is handled.
     const diag = diagnosisFor(this.tier, rows.length, component ? 'No component pairs to show' : 'No pairs to show');
     this.replaceChildren(
-      viewHead(masked(h('span', null, `${tierNames(v.model)[component ? 'component' : 'semantic']} tier`)), {
+      viewHead(masked(h('span', null, tierTitle(v.model, component ? 'component' : 'semantic'))), {
         summary: [
           h('span', { class: 'n' }, plural(rows.length, 'pair')),
           failText ? chip(toneOf(failing.filter((r) => r.pair.kind === 'text').map((r) => r.tone)), TIP.pairFailText, `${failText} text failing`) : null,
@@ -170,7 +170,7 @@ export class TTSemantic extends HTMLElement {
           ? h(
               'p',
               { class: 'meta tier-intro' },
-              component ? 'Component tokens are one component’s limited scope use. ' : 'Pairs are found from token names. ',
+              component ? 'Each is one component’s own use of a color. ' : 'Pairs are found from token names. ',
               'Each pair is checked in every theme and fails if it fails in any.',
               h('span', { class: 'foot-sep', 'aria-hidden': 'true' }, ' · '),
               h('a', { href: component ? '#principles/component-pairs' : '#principles/pairs' }, 'How DTsanity works'),
@@ -182,7 +182,7 @@ export class TTSemantic extends HTMLElement {
           : diag.empty
             ? diag.empty
             : component
-            ? h('p', { class: 'empty' }, 'No component pairs found. Component tokens are read from a components group or file, or from names that start with a component, such as button.primary.bg or card.content.')
+            ? h('p', { class: 'empty' }, 'No component pairs found. They are read from a components group or file, or from names that start with a component, such as button.primary.bg or card.content.')
             : this.noPairs(colorIds),
         ...(component && rows.length
           ? [this.componentSections(rows, siblings, themeNames, v)]
@@ -291,16 +291,29 @@ export class TTSemantic extends HTMLElement {
     const item = (role: Part | 'bg', name: Child[]) => h('div', { class: `role-line ${role}` }, name);
     const roles = (c: Case) => {
       const own = Object.values(c.parts).find((r) => r && r.pair.bg === c.bg) ?? Object.values(c.parts).find(Boolean)!;
-      return h(
-        'td',
-        { class: 'roles-cell' },
+      const lines = [
         ...ORDER.flatMap((part) => {
           const r = c.parts[part];
           if (!r) return [];
           const [button, pop] = this.realiasButton(r, 'fg', v, { tone: fails(r) ? (r.pass ? r.cvdTone : r.tone) : undefined });
-          return [item(part, [button as HTMLElement, pop as HTMLElement, this.tierTag(r.tiers.fg, r.pair.fg)])];
+          return [{ placed: this.placedElsewhere(r.tiers.fg, r.pair.fg), el: item(part, [button as HTMLElement, pop as HTMLElement]) }];
         }),
-        item('bg', [...(this.realiasButton(own, 'bg', v, {}) as HTMLElement[]), own.pair.source === 'user' ? h('small', { class: 'added', 'data-tip': TIP.pairAdded }, 'added') : null, this.tierTag(own.tiers.bg, c.bg)]),
+        {
+          placed: this.placedElsewhere(own.tiers.bg, own.pair.bg),
+          el: item('bg', [...(this.realiasButton(own, 'bg', v, {}) as HTMLElement[]), own.pair.source === 'user' ? h('small', { class: 'added', 'data-tip': TIP.pairAdded }, 'added') : null]),
+        },
+      ];
+      // Neighboring tokens placed at the same layer stand together under its name, a line between them and the rest.
+      const groups: { placed: string | undefined; els: HTMLElement[] }[] = [];
+      for (const l of lines) {
+        const last = groups.at(-1);
+        if (last && last.placed === l.placed) last.els.push(l.el);
+        else groups.push({ placed: l.placed, els: [l.el] });
+      }
+      return h(
+        'td',
+        { class: 'roles-cell' },
+        groups.map((g) => h('div', { class: 'role-group' }, g.placed ? h('span', { class: 'tier-tag' }, `Placed at ${g.placed}`) : null, g.els)),
       );
     };
     const sample = (c: Case, i: number) => {
@@ -578,19 +591,14 @@ export class TTSemantic extends HTMLElement {
   }
 
   /**
-   * Marks a token from another tier than the view's: in Components, a
-   * semantic or base token paired with a component one; in Semantic, a base
-   * token used as a background.
+   * Where the files place a token from another tier than the view's, by their own
+   * name for it (“primitives”); nothing for the view's own tier, or when no name says.
    */
-  private tierTag(tier: Tier, id: string) {
-    const own = this.tier === 'component' ? 'component' : 'semantic';
-    if (tier === own) return null;
-    // Why DTsanity read it so: a tier name in the files, or what the token does. The tooltip bubble is masked.
-    const reading = allModels(store.get())
-      .map((m) => tierReadings(m).get(id))
+  private placedElsewhere(tier: Tier, id: string): string | undefined {
+    if (tier === (this.tier === 'component' ? 'component' : 'semantic')) return undefined;
+    return allModels(store.get())
+      .map((m) => placedAt(m, id))
       .find(Boolean);
-    const tip = reading ? `${TIP.tierOther} Read as ${TIER_LABEL[tier].toLowerCase()}: ${reading.why}.` : TIP.tierOther;
-    return h('span', { class: `tier-tag ${tier}`, 'data-tip': tip }, TIER_LABEL[tier].toLowerCase());
   }
 
   /** Why no pairs were found: what is loaded, and which semantic tokens lack a foreground or background word. */
@@ -612,7 +620,7 @@ export class TTSemantic extends HTMLElement {
         `), with ${plural(colorIds.length, 'color token')}.`,
       ),
       refs.length === 0
-        ? h('p', null, 'All of them have raw values: these are base colors, with no semantic layer of references to pair. Load your semantic files as well (such as semantic.light.json), then press Reload files if you changed them on disk.')
+        ? h('p', null, 'All of them have raw values: none of them is a reference that says what a color is for, so there is nothing to pair. Load the files with those tokens as well, then press Reload files if you changed them on disk.')
         : h(
             'p',
             null,

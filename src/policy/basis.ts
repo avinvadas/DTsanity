@@ -75,9 +75,9 @@ export const BASIS: Record<string, Basis> = {
   'embedded-reference': dtcg('Format 7.1.1 Curly Brace Syntax (Token References)'),
   'deprecated-reference': dtcg('Format 5.2.4 Deprecated', 'advice'),
   // Tiers
-  'tier-base-reference': convention('token tiers: base tokens hold values'),
+  'tier-base-reference': convention('token tiers: the lowest tier holds values'),
   'tier-reference': convention('token tiers: each tier points at the tiers below it'),
-  'tier-hardcoded': convention('token tiers: semantic and component tokens point at base tokens'),
+  'tier-hardcoded': convention('token tiers: tokens above the lowest tier point at other tokens'),
   'tier-name-mismatch': convention('token tiers: a tier’s name and what its tokens do agree'),
   // Metadata
   'invalid-description': dtcg('Format 5.2.1 Description'),
@@ -94,7 +94,7 @@ export const BASIS: Record<string, Basis> = {
   // Color blindness
   'cvd-pair': convention('simulated color-vision deficiencies (see WCAG 1.4.1 Use of Color)'),
   'cvd-siblings': convention('status colors told apart under simulated color-vision deficiencies (see WCAG 1.4.1 Use of Color)'),
-  // Base color scales
+  // Color scales
   'scale-inversion': convention('ordered color scales'),
   'scale-near-duplicate': convention('ordered color scales'),
   'scale-outside-gamut': convention('colors inside the target gamut'),

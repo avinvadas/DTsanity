@@ -1,5 +1,5 @@
 import { makeIssue } from '../model/build';
-import { MAY_REFERENCE, pointsAt, TIER_LABEL, tierMismatches, tierReadings, tiersOf } from '../model/tiers';
+import { MAY_REFERENCE, pointsAt, tierMismatches, tierNames, tierReadings, tiersOf, tierTokens } from '../model/tiers';
 import type { Issue, Model } from '../model/types';
 
 /**
@@ -21,7 +21,7 @@ export function tierRules(model: Model): Issue[] {
         'info',
         'references',
         'tier-name-mismatch',
-        `The group is named “${m.word}” (${TIER_LABEL[m.named].toLowerCase()}), but its ${m.tokens.length} tokens hold raw values that other tokens point at, as a palette does. Read as ${TIER_LABEL[m.named].toLowerCase()}, as named.`,
+        `The group is named “${m.word}”, but its ${m.tokens.length} tokens hold raw values that other tokens point at, as a palette does. Read as named.`,
         { fileId: first.fileId, target: first.id, keyPath: first.keyPath.slice(0, 1), pos: groupPos(model, first.fileId, first.keyPath[0]!) ?? first.pos },
       ),
     );
@@ -29,7 +29,11 @@ export function tierRules(model: Model): Issue[] {
   for (const t of model.tokens.values()) {
     if (t.extendedFrom) continue;
     const tier = tiers.get(t.id)!;
-    const why = ` Read as ${TIER_LABEL[tier].toLowerCase()}: ${readings.get(t.id)!.why}.`;
+    const reading = readings.get(t.id)!;
+    const own = tierTokens(model, tier, reading.word);
+    const named = tierNames(model)[tier];
+    // Only what the files say is a placement; the rest is DTsanity's reading.
+    const why = ` ${reading.word ? `Placed at ${reading.word}` : named ? `Treated as ${named}` : `Treated as one of the ${own}`}: ${reading.why}.`;
     const at = { fileId: t.fileId, target: t.id, keyPath: t.keyPath, pos: t.pos };
     if (tier === 'base' && t.refs.length) {
       // A whole-value reference that resolves can be replaced by the value it gives.
@@ -46,7 +50,7 @@ export function tierRules(model: Model): Issue[] {
           'warning',
           'references',
           'tier-base-reference',
-          `Points at ${t.refs.map((r) => `{${r}}`).join(', ')}; base tokens hold raw values.${why}`,
+          `Points at ${t.refs.map((r) => `{${r}}`).join(', ')}; ${own} hold raw values.${why}`,
           at,
           fix,
         ),
@@ -61,7 +65,7 @@ export function tierRules(model: Model): Issue[] {
           'warning',
           'references',
           'tier-reference',
-          `Points at ${TIER_LABEL[to].toLowerCase()} token {${ref}}; ${TIER_LABEL[tier].toLowerCase()} tokens point at ${MAY_REFERENCE[tier].map((x) => TIER_LABEL[x].toLowerCase()).join(' or ')}.${why}`,
+          `Points at {${ref}}, one of the ${tierTokens(model, to, readings.get(ref)?.word)}; ${own} point at ${MAY_REFERENCE[tier].map((x) => tierTokens(model, x)).join(' or ')}.${why}`,
           at,
         ),
       );
@@ -73,7 +77,7 @@ export function tierRules(model: Model): Issue[] {
           'info',
           'references',
           'tier-hardcoded',
-          `${TIER_LABEL[tier]} token with a raw value; point it at a base token.${why}`,
+          `Holds a raw value; ${own} point at other tokens.${why}`,
           at,
         ),
       );

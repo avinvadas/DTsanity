@@ -1,6 +1,7 @@
 import { RULE_TITLE } from '../model/rules';
 import type { Category, Issue, Severity } from '../model/types';
 import { noFixNote, remedyOf } from '../policy/rules';
+import { tierNames, tierTitle } from '../model/tiers';
 import { allModels, applyFixes, store, type AppState } from '../state/app';
 import { displayGamut, paintAll } from './canvas';
 import { colorTable, contrastFindings, siblingFindings, visionFindings, type ColorFinding } from './color-issues';
@@ -19,7 +20,9 @@ import { CATEGORY_TIP, SEVERITY_TIP, TIP } from './tips';
 
 const isTier = (i: Issue) => i.code.startsWith('tier-');
 /** Where each pair tier's findings are worked on. */
-const TIER_VIEW = { semantic: { view: 'semantic', label: 'Semantic tier' }, component: { view: 'components', label: 'Component tier' } } as const;
+const TIER_VIEW = { semantic: 'semantic', component: 'components' } as const;
+/** A tier's name as the files write it, as in the menu. */
+const tierLabel = (t: 'semantic' | 'component') => tierTitle(store.get().model, t);
 
 const SEVERITIES: Severity[] = ['error', 'warning', 'info'];
 const SEVERITY_LABEL: Record<Severity, string> = { error: 'Error', warning: 'Warning', info: 'Info' };
@@ -157,22 +160,22 @@ export class TTIssues extends HTMLElement {
         'a',
         {
           class: 'group-link',
-          href: `#${TIER_VIEW[t].view}`,
+          href: `#${TIER_VIEW[t]}`,
           onclick: (e: Event) => {
             e.preventDefault();
-            goTo(TIER_VIEW[t].view);
-            if (vision) requestAnimationFrame(() => document.querySelector(`.view[data-view="${TIER_VIEW[t].view}"] .vision`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+            goTo(TIER_VIEW[t]);
+            if (vision) requestAnimationFrame(() => document.querySelector(`.view[data-view="${TIER_VIEW[t]}"] .vision`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
           },
         },
-        `Open in ${TIER_VIEW[t].label} →`,
+        masked(h('span', null, `View ${tierNames(store.get().model)[t] ? tierLabel(t) : tierLabel(t).toLowerCase()}`)),
       ),
     );
   }
 
   /** Contrast and color blindness: the failing pairs, each in one row, with links to the tier views that edit them. */
   private pairGroups(f: Findings, themes: string[], min: number) {
-    const pairWhere = (r: PairRow) => (r.component ? `${TIER_VIEW[r.tier].label} · ${r.component}` : TIER_VIEW[r.tier].label);
-    const groupWhere = (g: SiblingRow) => (g.component ? `${TIER_VIEW[g.tier].label} · ${g.component}` : TIER_VIEW[g.tier].label);
+    const pairWhere = (r: PairRow) => (r.component ? `${tierLabel(r.tier)} · ${r.component}` : tierLabel(r.tier));
+    const groupWhere = (g: SiblingRow) => (g.component ? `${tierLabel(g.tier)} · ${g.component}` : tierLabel(g.tier));
     const models = allModels(store.get());
     const byWorst = (a: ColorFinding, b: ColorFinding) => SEVERITIES.indexOf(a.sev) - SEVERITIES.indexOf(b.sev) || b.ids.size - a.ids.size;
     const contrast = contrastFindings(f.contrast, models, themes, pairWhere).sort(byWorst).map((x) => this.colorRow(x, 'pair'));

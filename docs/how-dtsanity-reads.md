@@ -38,7 +38,7 @@ flowchart TD
   F --> G[Model: references, types, modes, per theme]
   G --> H[Format checks: DTCG 2025.10]
   G --> I[Tiers: base, semantic, component]
-  I --> J[Base color scales]
+  I --> J[Color scales]
   I --> K[Pairs: foreground on background]
   K --> L{Evidence they're seen together?}
   L -- no --> L1[Not checked]
@@ -150,7 +150,7 @@ base or semantic ones; component tokens at semantic or base ones.
 *Code: `src/model/tiers.ts`. Tunable: `BASE`, `SEMANTIC`, `COMPONENT_GROUP`,
 `COMPONENTS`, `AMBIGUOUS`.*
 
-### 7. Base color scales
+### 7. Color scales
 
 A base color with a literal value belongs to the palette of its parent group:
 `color.blue.500` is step `500` of `color.blue`. Groups that read as semantic by

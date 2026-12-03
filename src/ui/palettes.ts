@@ -16,11 +16,11 @@ import { collapsible, disclosure, isOpen } from './collapsible';
 import { contrastControls, paletteContrast, parityPanel } from './contrast';
 import { defaultAnchor } from '../curves/model';
 import { openCurveEditor } from './curve-editor';
-import { tierNames } from '../model/tiers';
+import { tierTitle } from '../model/tiers';
 import { viewControls } from './loader';
 import { h, icon, masked, pinButton, plural, segmentedPick, viewHead } from './dom';
 import { promptButton } from './prompt-link';
-import { FLAG_TIP, flagTip, levelTip, TIP } from './tips';
+import { FLAG_TIP, TIP } from './tips';
 import { diagnosisFor } from './blocked';
 
 /**
@@ -132,9 +132,9 @@ export class TTPalettes extends HTMLElement {
     const scroll = [...this.querySelectorAll('.sys-scroll')].map((el) => el.scrollLeft);
 
     // Why there are no base colors, or fewer than the files hold, and where that is handled.
-    const diag = diagnosisFor('base', total, 'No base colors to show');
+    const diag = diagnosisFor('base', total, 'No colors to show');
     this.replaceChildren(
-      viewHead(masked(h('span', null, `${tierNames(v.model).base} tier`)), {
+      viewHead(masked(h('span', null, tierTitle(v.model, 'base'))), {
         summary: total ? `${plural(included.length, 'palette')} · ${plural(total, 'color')}` : null,
         actions: this.reload.el,
       }),
@@ -147,7 +147,7 @@ export class TTPalettes extends HTMLElement {
         // How the palettes below are drawn: these belong to this view, so they sit on top of its colors, not in the header.
         total ? h('div', { class: 'toolbar palette-display', role: 'group', 'aria-label': 'Color display' }, this.formatToggle(settings.colorFormat), this.gamutSelect(settings.gamut)) : null,
         v.themes.length > 1 && v.activeTheme === ALL_THEMES && !diag.empty
-          ? h('p', { class: 'note' }, 'Base colors are shown for the first theme, ', masked(h('b', null, v.themes[0]!.name)), '. Pick a theme in the sidebar to see its own.')
+          ? h('p', { class: 'note' }, 'Colors are shown for the first theme, ', masked(h('b', null, v.themes[0]!.name)), '. Pick a theme in the sidebar to see its own.')
           : null,
         settings.gamut === 'p3' && shown === 'srgb' && !diag.empty ? h('p', { class: 'note' }, "This screen can't show Display P3, so colors marked P3 are drawn mapped to sRGB.") : null,
         // Colors written as CSS strings are a legacy form: read only with legacy formats on, as legacy files are.
@@ -155,12 +155,12 @@ export class TTPalettes extends HTMLElement {
           ? h(
               'p',
               { class: total ? 'note' : 'empty' },
-              `${plural(set.legacySkipped, 'base color')} ${set.legacySkipped === 1 ? 'is' : 'are'} written as CSS strings (such as "#0c1927"), an older form DTCG 2025.10 replaced with color objects, so ${set.legacySkipped === 1 ? 'it is' : 'they are'} left out of these checks. `,
+              `${plural(set.legacySkipped, 'color')} ${set.legacySkipped === 1 ? 'is' : 'are'} written as CSS strings (such as "#0c1927"), an older form DTCG 2025.10 replaced with color objects, so ${set.legacySkipped === 1 ? 'it is' : 'they are'} left out of these checks. `,
               h('button', { type: 'button', class: 'link', onclick: () => updateSettings({ acceptLegacy: true }) }, 'Accept legacy formats'),
               ' to check them; the Issues view lists each with a fix that converts it.',
             )
           : total === 0 && !diag.empty
-            ? h('p', { class: 'empty' }, 'No base colors found. Base colors are color tokens with a raw value rather than a token reference.')
+            ? h('p', { class: 'empty' }, 'No colors found here. This view shows color tokens that hold a value rather than a reference.')
             : null,
         // The scale findings have no one-click fix: one findings report for all of them.
         scaleFindings(included) ? h('div', { class: 'prompt-row scale-findings' }, h('span', { class: 'prompt-row-text' }, `${plural(scaleFindings(included), 'scale finding')} ${scaleFindings(included) === 1 ? 'needs' : 'need'} your change`), promptButton({ scales: true })) : null,
@@ -288,7 +288,6 @@ export class TTPalettes extends HTMLElement {
         // Levels run highest first: where a higher one is already marked at this step, it covers this one too.
         const top = m.side === pp.side ? m.badges[0] : undefined;
         if (top) {
-          top.dataset.tip += ` Also reaches ${level.badge} here.`;
           top.setAttribute('aria-label', `${top.getAttribute('aria-label')}; also ${level.badge}`);
           continue;
         }
@@ -298,7 +297,7 @@ export class TTPalettes extends HTMLElement {
         m.badges.push(
           h(
             'span',
-            { class: 'lvl', 'aria-label': `${level.badge}: ${passing}`, 'data-tip': `${levelTip(level)} First reached at ${pp.step}: ${formatContrast(score, level.metric)}. ${TIP.passPoint}` },
+            { class: 'lvl', 'aria-label': `${level.badge}: ${passing}`, 'data-tip': `${level.badge} from ${pp.step} (${formatContrast(score, level.metric)})` },
             pp.side === 'start' ? [level.badge, arrow] : [arrow, level.badge],
           ),
         );
@@ -336,7 +335,7 @@ export class TTPalettes extends HTMLElement {
               'span',
               { class: 'gap-item' },
               hits.length
-                ? hits.map((f) => h('span', { class: 'punch', 'data-tip': `${f.message} ${FLAG_TIP[f.kind]}` }, PAIR_LABEL[f.kind] ?? f.kind))
+                ? hits.map((f) => h('span', { class: 'punch', 'data-tip': FLAG_TIP[f.kind] }, PAIR_LABEL[f.kind] ?? f.kind))
                 : h('span', { class: 'dl', 'data-tip': TIP.delta[ch] }, delta(ch, a.info, s.info)),
             ),
             row,
@@ -371,7 +370,7 @@ export class TTPalettes extends HTMLElement {
             h(
               'div',
               { class: 'row-notes-inner' },
-              notes.length ? h('ul', { class: 'flags' }, notes.map((f) => h('li', { class: f.severity, 'data-tip': flagTip(f) }, f.message))) : null,
+              notes.length ? h('ul', { class: 'flags' }, notes.map((f) => h('li', { class: f.severity, 'data-tip': FLAG_TIP[f.kind] }, f.message))) : null,
               details,
             ),
           ),
@@ -387,13 +386,6 @@ export class TTPalettes extends HTMLElement {
 
   /** Heading above a palette's units: its identity, and the eye that hides it from the system. */
   private heading(p: Palette, live: boolean, past: { step: string; end: EndId }[], open = true, toggle?: HTMLElement) {
-    const pastTip = (['light', 'dark'] as const)
-      .map((end) => {
-        const steps = past.filter((x) => x.end === end).map((x) => x.step);
-        return steps.length ? `${steps.join(', ')} ${steps.length === 1 ? 'is' : 'are'} ${end === 'light' ? 'lighter than the light' : 'darker than the dark'} end.` : '';
-      })
-      .filter(Boolean)
-      .join(' ');
     return h(
       'div',
       { class: `row-heading${live ? ' live' : ''}`, 'data-palette': p.id },
@@ -403,7 +395,7 @@ export class TTPalettes extends HTMLElement {
         toggle ?? null,
         h('h3', null, p.name),
         h('span', { class: 'meta', 'data-tip': TIP.paletteMeta }, `${plural(p.swatches.length, 'step')} · ${DIRECTION[p.direction]}`),
-        past.length ? h('span', { class: 'outl', 'data-tip': `${pastTip} ${TIP.pastEnds}` }, `${past.length} past the ends`) : null,
+        past.length ? h('span', { class: 'outl', 'data-tip': TIP.pastEnds }, `${past.length} past the ends`) : null,
         live ? h('span', { class: 'outl', 'data-tip': TIP.previewRow }, 'Preview') : null,
         open ? null : this.flagSummary(p),
         h('button', { type: 'button', class: 'link small', 'data-tip': TIP.notBase, onclick: () => setPaletteIncluded(p.id, false) }, 'Exclude from checks'),
@@ -465,7 +457,7 @@ export class TTPalettes extends HTMLElement {
         { class: 'unit-fill', 'data-tip': TIP.copyUnit },
         swatchCanvas(s.info, shown, false),
         copyIcon,
-        offScale ? h('span', { class: 'punch id-chip', 'data-tip': `${offScale.message} ${FLAG_TIP.unordered}` }, 'Off-scale') : null,
+        offScale ? h('span', { class: 'punch id-chip', 'data-tip': FLAG_TIP.unordered }, 'Off-scale') : null,
         gamut ? h('span', { class: `${gamut.cls} value-chip`, 'data-tip': gamut.tip }, gamut.cls === 'warn-chip' ? icon('alert-triangle') : null, gamut.text) : null,
       ),
       h(
@@ -517,7 +509,7 @@ export class TTPalettes extends HTMLElement {
     return h(
       'section',
       { class: 'loose' },
-      h('div', { class: 'palette-head' }, h('h3', null, 'Other base colors'), h('span', { class: 'meta' }, 'Colors that are not part of a scale, grouped as in the file')),
+      h('div', { class: 'palette-head' }, h('h3', null, 'Other colors'), h('span', { class: 'meta' }, 'Colors that are not part of a scale, grouped as in the file')),
       masked(h('div', { class: 'loose-rows' }, rows)),
     );
   }

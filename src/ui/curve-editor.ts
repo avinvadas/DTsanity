@@ -22,7 +22,7 @@ import {
   type CurveState,
   type GenStep,
 } from '../curves/model';
-import { componentOf, tiersOf } from '../model/tiers';
+import { componentOf, tiersOf, tierTokens } from '../model/tiers';
 import type { Model } from '../model/types';
 import type { Palette } from '../palette/detect';
 import { allModels, setPins, store } from '../state/app';
@@ -682,7 +682,7 @@ class CurveEditor {
       });
     record(this.p, g.source);
     for (const b of g.batch) record(b.palette, b.gen);
-    if (!changed.size) return h('p', { class: 'meta ce-impact-none' }, 'No base colors change yet, so no tokens are affected.');
+    if (!changed.size) return h('p', { class: 'meta ce-impact-none' }, 'No colors change yet, so no tokens are affected.');
 
     const state = store.get();
     const models = state.themeModels.length ? state.themeModels.map((m) => ({ name: m.theme.name, model: m.model })) : allModels(state).map((model) => ({ name: '', model }));
@@ -728,14 +728,14 @@ class CurveEditor {
     return h(
       'div',
       null,
-      h('p', { class: 'meta' }, `${plural(changed.size, 'base color')} change.`),
+      h('p', { class: 'meta' }, `${plural(changed.size, 'color')} change.`),
       semantic.size
-        ? row('semantic', h('span', null, h('strong', null, plural(semantic.size, 'semantic token')), ' affected'), () => list([...semantic]))
-        : h('p', { class: 'ce-impact-zero' }, 'No semantic tokens affected.'),
+        ? row('semantic', h('span', null, h('strong', null, semantic.size === 1 ? '1 token' : `${semantic.size} ${tierTokens(state.model, 'semantic')}`), ' affected'), () => list([...semantic]))
+        : h('p', { class: 'ce-impact-zero' }, `No ${tierTokens(state.model, 'semantic')} affected.`),
       component.size
         ? row(
             'component',
-            h('span', null, h('strong', null, plural(component.size, 'component token')), ` in ${plural(names.length, 'component')} use these base colors directly`),
+            h('span', null, h('strong', null, component.size === 1 ? '1 token' : `${component.size} ${tierTokens(state.model, 'component')}`), ` in ${plural(names.length, 'component')} use these colors directly`),
             () =>
               h(
                 'ul',

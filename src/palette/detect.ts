@@ -98,7 +98,7 @@ export function detectPalettes(model: Model, overrides: Readonly<Record<string, 
       included,
       flags: [],
     };
-    if (semantic) p.excludedReason = `The name “${semantic}” suggests semantic colors rather than a base palette.`;
+    if (semantic) p.excludedReason = `The name “${semantic}” suggests colors for a purpose rather than a palette.`;
     palettes.push(p);
     p.flags.push(...orderFlags(ordered.kind, ordered.unplaced.map((s) => s.step)));
   }

@@ -213,7 +213,7 @@ export function adjustments(s: AppState): string[] {
   if (s.themesCustomized) out.push('Theme edits');
   if (Object.keys(s.paletteOverrides).length) out.push('Palettes included or left out by hand');
   if (Object.keys(s.pins).length) out.push('Pinned palette steps');
-  if (Object.keys(s.contrastEnds).length) out.push('Contrast ends chosen on the Base tier');
+  if (Object.keys(s.contrastEnds).length) out.push('Contrast ends chosen by hand');
   return out;
 }
 

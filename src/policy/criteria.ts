@@ -198,22 +198,22 @@ export const CRITERIA: Record<string, Criterion> = {
   },
   // Tiers
   'tier-base-reference': {
-    problem: 'A base token (one holding the palette, the scale) references another token instead of holding a value. A common convention, not a DTCG rule: base tokens hold values, the other tiers point at them.',
-    done: 'Each base token holds a value, not a reference.',
+    problem: 'A token at the tier that holds values (the palette, the scale) references another token instead. A common convention, not a DTCG rule: the lowest tier holds values, the other tiers point at it.',
+    done: 'Each token at that tier holds a value, not a reference.',
     decline: tierDecline,
   },
   'tier-reference': {
-    problem: 'A token references a tier it shouldn’t by a common convention: base tokens hold values, semantic tokens point at base or semantic tokens, component tokens at semantic or base tokens. Not a DTCG rule.',
+    problem: 'A token references a tier it shouldn’t by a common convention: the lowest tier holds values, the tokens that say what a value is for point at it or at each other, and a component’s tokens point at either. Not a DTCG rule.',
     done: 'Each token references only the tiers the convention allows it.',
     decline: tierDecline,
   },
   'tier-hardcoded': {
-    problem: 'A semantic or component token holds a value instead of referencing a base token, so it won’t follow changes to the palette or scale. A convention, not a DTCG rule.',
-    done: 'Each semantic and component token references another token.',
+    problem: 'A token above the lowest tier holds a value instead of referencing another token, so it won’t follow changes to the palette or scale. A convention, not a DTCG rule.',
+    done: 'Each token above the lowest tier references another token.',
     decline: 'the value is meant to stand alone (it isn’t part of any scale). Say why.',
   },
   'tier-name-mismatch': {
-    problem: 'A group is named as one tier, but all its tokens behave as another: a group named semantic or component holds only raw values that other tokens point at, as a palette does. DTsanity reads it as named; its tier findings follow from that reading.',
+    problem: 'A group is named as one tier, but all its tokens behave as another: a group named for a purpose or a component holds only raw values that other tokens point at, as a palette does. DTsanity reads it as named; its tier findings follow from that reading.',
     done: 'The group’s name and what its tokens do agree, by a rename or by its tokens pointing at a palette.',
     decline: 'the name is right by your system’s rules and the group is meant to hold values. Say which rule.',
   },
@@ -259,7 +259,7 @@ export const CRITERIA: Record<string, Criterion> = {
     done: 'Each two colors named differ by at least the distance given (ΔE in OKLab) under each deficiency named, in every theme named.',
     decline: 'every use of these colors also shows the status another way (an icon, a label). Say which.',
   },
-  // Base color scales
+  // Color scales
   'scale-inversion': {
     problem: 'A step is lighter or darker than its place in the scale says, so a token that moves along the scale doesn’t move the way its name suggests.',
     done: 'Lightness changes in one direction along the scale’s steps.',

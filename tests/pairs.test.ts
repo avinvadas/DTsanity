@@ -144,13 +144,13 @@ describe('pair checks', () => {
   });
 
   it('offers base colors as alias targets, grouped by palette', () => {
-    expect(aliasCandidates(model)).toEqual([{ label: 'Base · color.gray', tokens: expect.any(Array) }]);
+    expect(aliasCandidates(model)).toEqual([{ label: 'color.gray', tokens: expect.any(Array) }]);
     expect(aliasCandidates(model)[0]!.tokens.map((t) => t.id)).toEqual(['color.gray.0', 'color.gray.300', 'color.gray.500']);
   });
 
   it('offers a semantic token base tokens only, never itself', () => {
     const groups = aliasCandidates(model, 'color.bg.default');
-    expect(groups.map((g) => g.label)).toEqual(['Base · color.gray']);
+    expect(groups.map((g) => g.label)).toEqual(['color.gray']);
     const ids = groups.flatMap((g) => g.tokens.map((t) => t.id));
     expect(ids).not.toContain('color.bg.default');
   });

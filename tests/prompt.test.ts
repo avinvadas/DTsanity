@@ -102,7 +102,7 @@ describe('findings report', () => {
     const both = fixPrompt(store.get()).text;
     expect(both).toContain('- Advice comes from common conventions');
     expect(both.indexOf('# Required')).toBeLessThan(both.indexOf('# Advice'));
-    expect(both).toMatch(/## Base token is an alias \[tier-base-reference\] \(2\)\n\nBasis: Advice · DTsanity convention: .+\nProblem: .+\nDone when: .+\nDecline if: .+\n/);
+    expect(both).toMatch(/## Reference where a value is expected \[tier-base-reference\] \(2\)\n\nBasis: Advice · DTsanity convention: .+\nProblem: .+\nDone when: .+\nDecline if: .+\n/);
   });
 
   it('asks every time for changes that keep the design and add nothing new, with a report', () => {

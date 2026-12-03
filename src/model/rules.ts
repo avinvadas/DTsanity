@@ -38,7 +38,7 @@ export const RULE_TITLE: Record<string, string> = {
   'unresolved-extends': 'Broken $extends',
   'embedded-reference': 'Reference inside text',
   'deprecated-reference': 'Uses a deprecated token',
-  'tier-base-reference': 'Base token is an alias',
+  'tier-base-reference': 'Reference where a value is expected',
   'tier-reference': 'Wrong tier reference',
   'tier-hardcoded': 'Hard-coded value',
   'tier-name-mismatch': 'Tier name and use disagree',

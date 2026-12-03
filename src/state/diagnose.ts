@@ -1,7 +1,7 @@
 import { colorInfo } from '../color/format';
 import { isMetaFile } from '../model/format';
 import { ownModes } from '../model/modes';
-import { tiersOf } from '../model/tiers';
+import { tiersOf, tierTokens } from '../model/tiers';
 import type { Category, Issue, Model, Token } from '../model/types';
 import { tokenColor } from '../semantic/pairs';
 import { allModels, store, type AppState } from './app';
@@ -184,11 +184,11 @@ export function diagnose(view: DiagnosedView, shown: number): Diagnosis {
     // Colors written as CSS strings have their own line in the view, with the switch: no second line for them here.
     const line = hard ?? colorProblems.find((c) => !c.text.includes('CSS strings')) ?? soft;
     const own = colorTyped.filter((t) => t.type === 'color' && !t.aliasOf && t.refs.length === 0 && !t.extendedFrom);
-    if (!own.length) return at(hard ?? { kind: 'nothing', text: 'Every color in the loaded files refers to another token. Base colors hold values of their own: load the files that have them.', weight: 0, to: 'files' }, line);
+    if (!own.length) return at(hard ?? { kind: 'nothing', text: 'Every color in the loaded files refers to another token. Load the files that hold the values.', weight: 0, to: 'files' }, line);
     // Stage 6, tier: what is left is read as another tier.
     const tiers = tiersOf(s.model);
     const inBase = own.filter((t) => tiers.get(t.id) === 'base');
-    if (!inBase.length) return at({ kind: 'problem', text: `All ${plural(own.length, 'color', 'colors')} with values of their own are read as semantic or component tokens.`, weight: own.length, to: 'tiers' }, line);
+    if (!inBase.length) return at({ kind: 'problem', text: `All ${plural(own.length, 'color', 'colors')} with values of their own are read as ${tierTokens(s.model, 'semantic')} or ${tierTokens(s.model, 'component')}.`, weight: own.length, to: 'tiers' }, line);
     if (!inBase.some((t) => colorInfo(t.value, legacy))) return at(hard ?? colorCauses(inBase, issues, byId)[0] ?? soft, line);
     return at(undefined, line);
   }

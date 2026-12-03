@@ -4,7 +4,7 @@ import { levelById, type ContrastTarget, type Level, type Metric } from '../cont
 import { contrast } from '../contrast/metrics';
 import type { JPath } from '../json/cst';
 import { modeValues } from '../model/modes';
-import { PICK_FROM, TIER_LABEL, tiersOf, type Tier } from '../model/tiers';
+import { PICK_FROM, tierNames, tiersOf, type Tier } from '../model/tiers';
 import type { Edit, Model, Token } from '../model/types';
 
 /**
@@ -393,6 +393,7 @@ export interface AliasCandidate {
  */
 export function aliasCandidates(model: Model, id?: string): { label: string; tokens: AliasCandidate[] }[] {
   const tiers = tiersOf(model);
+  const names = tierNames(model);
   // A token read as base (a raw value) may still be pointed at a base color: that is how a raw value becomes a reference.
   const from = id ? PICK_FROM[tiers.get(id) ?? 'semantic'] : [];
   const allowed: readonly Tier[] = from.length ? from : ['base'];
@@ -404,7 +405,7 @@ export function aliasCandidates(model: Model, id?: string): { label: string; tok
     if (t.type !== 'color' || !allowed.includes(tier) || t.id === id || loops.has(t.id)) continue;
     const info = tokenColor(t, model.settings.acceptLegacy);
     if (!info) continue;
-    const label = `${TIER_LABEL[tier]} · ${t.path.slice(0, -1).join('.') || 'top level'}`;
+    const label = [names[tier], t.path.slice(0, -1).join('.') || 'top level'].filter(Boolean).join(' · ');
     groups.set(label, [...(groups.get(label) ?? []), { id: t.id, info }]);
   }
   return [...groups].map(([label, tokens]) => ({ label, tokens }));

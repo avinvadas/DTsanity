@@ -57,7 +57,7 @@ export const PAIR_PRINCIPLES: readonly Principle[] = [
   },
   {
     title: 'At their level, in every theme',
-    text: 'Text needs the text level; icons and borders the UI level. Each pair is checked in every theme and fails if it fails in any. Disabled states and lines named subtle, muted or decorative are listed as exempt, not counted.',
+    text: 'Text needs the text level (AA 4.5 or Lc 60); icons and borders the UI level (3 or Lc 45). Themes set to enhanced contrast need AAA 7 or Lc 75 for text, and 3 or Lc 60 for UI. Each pair is checked in every theme and fails if it fails in any. Disabled states and lines named subtle, muted or decorative are listed as exempt, not counted.',
   },
   {
     title: 'Yours to adjust',
@@ -67,7 +67,7 @@ export const PAIR_PRINCIPLES: readonly Principle[] = [
 
 /** Component pairs: what a component token is, and what its foregrounds are checked on. */
 export const COMPONENT_PAIRS =
-  'Component tokens are one component’s limited scope use of a value, such as button.primary.bg. They are read from a components group, file or folder, or from a name that starts with a component. Each foreground is checked on the background of the same component and variant.';
+  'A component’s tokens are its own use of a value, such as button.primary.bg. They are read from a components group, file or folder, or from a name that starts with a component. Each foreground is checked on the background of the same component and variant.';
 
 /** What every one-click fix holds to. */
 export const FIX_PRINCIPLES: readonly Principle[] = [
@@ -101,7 +101,7 @@ export const FIX_PRINCIPLES: readonly Principle[] = [
 export const FIX_EXCEPTIONS: readonly Principle[] = [
   {
     title: 'Write the value instead',
-    text: 'A base token that points at another token can be given the value it resolves to. This changes how the set is built, not only its format, so it is offered only where the reference resolves, shows the value first, and can be undone.',
+    text: 'A token at the tier that holds values, but points at another, can be given the value it resolves to. This changes how the set is built, not only its format, so it is offered only where the reference resolves, shows the value first, and can be undone.',
   },
   {
     title: 'Remove the empty group',

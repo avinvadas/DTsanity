@@ -37,7 +37,7 @@ describe('tier detection', () => {
       DEFAULT_SETTINGS,
     );
     // As the files write them; the generic name only where they name none.
-    expect(tierNames(model)).toEqual({ base: 'primitives', semantic: 'sys', component: 'Component' });
+    expect(tierNames(model)).toEqual({ base: 'primitives', semantic: 'sys', component: undefined });
   });
 
   it('lets a layer group win over a component word', () => {
@@ -130,7 +130,7 @@ describe('tier names and behavior', () => {
     // Named primitives, points at a token: still base, and flagged.
     expect(tiersOf(m).get('gray.light')).toBe('base');
     const flag = m.issues.find((i) => i.code === 'tier-base-reference' && i.target === 'gray.light')!;
-    expect(flag.message).toContain('Read as base: its file is named “primitives”.');
+    expect(flag.message).toContain('Placed at primitives: its file is named “primitives”.');
     // No tier name: read by behavior, and the reason says so.
     expect(tierReadings(m).get('text.default')).toEqual({ tier: 'semantic', why: 'it points at another token; no tier name' });
   });

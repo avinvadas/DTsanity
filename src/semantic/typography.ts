@@ -1,5 +1,5 @@
 import { FONT_WEIGHT_NAMES } from '../legacy/types';
-import { MAY_REFERENCE, PICK_FROM, TIER_LABEL, tiersOf, type Tier } from '../model/tiers';
+import { MAY_REFERENCE, PICK_FROM, tierNames, tiersOf, type Tier } from '../model/tiers';
 import type { Edit, Model, Severity, Token } from '../model/types';
 import { PX_LINE_HEIGHT } from '../validate/values';
 import { leadsTo, words } from './pairs';
@@ -105,6 +105,7 @@ export interface PartCandidate {
  */
 export function partCandidates(model: Model, id: string, key?: PartKey): { label: string; tokens: PartCandidate[] }[] {
   const tiers = tiersOf(model);
+  const names = tierNames(model);
   // Parts follow the picker tiers (a semantic style's parts point at base tokens); a whole style may alias another style of its tier.
   const allowed = (key ? PICK_FROM : MAY_REFERENCE)[tiers.get(id) ?? 'semantic'];
   const type = key ? PARTS.find((p) => p.key === key)!.type : 'typography';
@@ -122,7 +123,7 @@ export function partCandidates(model: Model, id: string, key?: PartKey): { label
   for (const t of model.tokens.values()) {
     const tier = tiers.get(t.id)!;
     if (t.type !== type || t.resolution !== 'ok' || t.id === id || loops.has(t.id) || !allowed.includes(tier)) continue;
-    const label = `${TIER_LABEL[tier]} · ${t.path.slice(0, -1).join('.') || 'top level'}`;
+    const label = [names[tier], t.path.slice(0, -1).join('.') || 'top level'].filter(Boolean).join(' · ');
     const g = groups.get(label) ?? { used: false, rank: allowed.indexOf(tier), order: t.order, tokens: [] };
     g.used ||= used.has(t.id);
     g.order = Math.min(g.order, t.order);

@@ -14,7 +14,7 @@ export const LEVELS: readonly Level[] = ['error', 'warning', 'info', 'off'];
 /** The user's changes to the defaults, by rule id. */
 export type Policy = Readonly<Record<string, Level>>;
 
-export type RuleGroup = 'Format' | 'Structure' | 'Types and values' | 'References' | 'Tiers' | 'Metadata' | 'Contrast' | 'Color blindness' | 'Base color scales' | 'Typography';
+export type RuleGroup = 'Format' | 'Structure' | 'Types and values' | 'References' | 'Tiers' | 'Metadata' | 'Contrast' | 'Color blindness' | 'Color scales' | 'Typography';
 
 export interface RuleDef {
   /** Issue code, or the id of a check that isn't an issue (contrast, scale and typography checks). */
@@ -39,11 +39,11 @@ export interface RuleDef {
  */
 export type Remedy = 'fix' | 'sometimes' | 'guided' | 'none';
 
-export const REMEDY: Record<Remedy, { label: string; about: string }> = {
-  fix: { label: 'Auto-fix', about: 'Every finding comes with a one-click fix.' },
-  sometimes: { label: 'Fix when clear', about: 'A one-click fix when the right change is clear; otherwise the change is yours.' },
-  guided: { label: 'Guided', about: 'No automatic fix, but DTsanity has a tool to work on it.' },
-  none: { label: 'Report only', about: 'DTsanity finds and explains it; the change is yours to make.' },
+export const REMEDY: Record<Remedy, { label: string; about: string; tip: string }> = {
+  fix: { label: 'Auto-fix', about: 'Every finding comes with a one-click fix.', tip: 'Every finding has a one-click fix' },
+  sometimes: { label: 'Fix when clear', about: 'A one-click fix when the right change is clear; otherwise the change is yours.', tip: 'One-click fix when the change is clear' },
+  guided: { label: 'Guided', about: 'No automatic fix, but DTsanity has a tool to work on it.', tip: 'No automatic fix, but a tool to help' },
+  none: { label: 'Report only', about: 'DTsanity finds and explains it; the change is yours to make.', tip: 'Reported only; the change is yours' },
 };
 
 /** Where to work on a guided rule's findings in DTsanity. */
@@ -101,10 +101,10 @@ export const RULES: readonly RuleDef[] = [
   rule('References', 'embedded-reference', 'warning', 'none', 'A reference written inside a longer text value.'),
   rule('References', 'deprecated-reference', 'info', 'none', 'A reference to a token marked “$deprecated”.'),
 
-  rule('Tiers', 'tier-base-reference', 'warning', 'sometimes', 'A base token that points at another token instead of holding a value.'),
-  rule('Tiers', 'tier-reference', 'warning', 'none', 'A token that points at a tier it shouldn’t, such as base pointing at semantic.'),
-  rule('Tiers', 'tier-hardcoded', 'info', 'none', 'A semantic or component token with a raw value instead of a reference.'),
-  rule('Tiers', 'tier-name-mismatch', 'info', 'none', 'A group named as one tier whose tokens all behave as another, such as a semantic group of raw values the rest points at.'),
+  rule('Tiers', 'tier-base-reference', 'warning', 'sometimes', 'A token at the tier that holds values points at another token instead.'),
+  rule('Tiers', 'tier-reference', 'warning', 'none', 'A token that points at a tier it shouldn’t, such as one that holds values pointing at one that says what they are for.'),
+  rule('Tiers', 'tier-hardcoded', 'info', 'none', 'A token above the tier that holds values has a raw value instead of a reference.'),
+  rule('Tiers', 'tier-name-mismatch', 'info', 'none', 'A group named as one tier whose tokens all behave as another, such as a group named for a purpose whose raw values the rest points at.'),
 
   rule('Metadata', 'invalid-description', 'error', 'fix', 'A “$description” that isn’t text.'),
   rule('Metadata', 'invalid-type-property', 'error', 'none', 'A “$type” that isn’t text.'),
@@ -120,14 +120,14 @@ export const RULES: readonly RuleDef[] = [
   rule('Color blindness', 'cvd-pair', 'warning', 'guided', 'A pair that passes with typical vision but not with a color-vision deficiency.', 'Fails with color blindness'),
   rule('Color blindness', 'cvd-siblings', 'warning', 'guided', 'Status colors (danger, warning, success…) too close to tell apart.', 'Status colors too close'),
 
-  rule('Base color scales', 'scale-inversion', 'warning', 'guided', 'A step lighter or darker than the order of the scale says.', 'Lightness out of order'),
-  rule('Base color scales', 'scale-near-duplicate', 'warning', 'guided', 'Two neighbouring steps that look almost the same.', 'Near-duplicate steps'),
-  rule('Base color scales', 'scale-outside-gamut', 'warning', 'guided', 'Steps outside the target gamut.', 'Outside the gamut'),
-  rule('Base color scales', 'scale-hue-drift', 'info', 'guided', 'A scale whose hue wanders across its steps.', 'Hue drift'),
-  rule('Base color scales', 'scale-uneven-lightness', 'info', 'guided', 'Lightness gaps between steps that vary a lot.', 'Uneven lightness'),
-  rule('Base color scales', 'scale-missing-steps', 'info', 'none', 'Steps the other full palettes have and this one doesn’t.', 'Missing steps'),
-  rule('Base color scales', 'scale-unordered', 'info', 'none', 'Step names that don’t follow a known scale.', 'Unknown step order'),
-  rule('Base color scales', 'scale-p3', 'info', 'none', 'Display P3 colors outside sRGB, when the target gamut is P3.', 'Uses Display P3'),
+  rule('Color scales', 'scale-inversion', 'warning', 'guided', 'A step lighter or darker than the order of the scale says.', 'Lightness out of order'),
+  rule('Color scales', 'scale-near-duplicate', 'warning', 'guided', 'Two neighbouring steps that look almost the same.', 'Near-duplicate steps'),
+  rule('Color scales', 'scale-outside-gamut', 'warning', 'guided', 'Steps outside the target gamut.', 'Outside the gamut'),
+  rule('Color scales', 'scale-hue-drift', 'info', 'guided', 'A scale whose hue wanders across its steps.', 'Hue drift'),
+  rule('Color scales', 'scale-uneven-lightness', 'info', 'guided', 'Lightness gaps between steps that vary a lot.', 'Uneven lightness'),
+  rule('Color scales', 'scale-missing-steps', 'info', 'none', 'Steps the other full palettes have and this one doesn’t.', 'Missing steps'),
+  rule('Color scales', 'scale-unordered', 'info', 'none', 'Step names that don’t follow a known scale.', 'Unknown step order'),
+  rule('Color scales', 'scale-p3', 'info', 'none', 'Display P3 colors outside sRGB, when the target gamut is P3.', 'Uses Display P3'),
 
   rule('Typography', 'type-same', 'warning', 'none', 'Text styles that resolve to exactly the same values.', 'Styles look the same'),
   rule('Typography', 'type-close', 'warning', 'none', 'Neighbouring sizes less than 10% apart, with the same family and weight.', 'Sizes too close'),

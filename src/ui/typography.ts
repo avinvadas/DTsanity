@@ -1,4 +1,4 @@
-import type { Tier } from '../model/tiers';
+import { tierNames, type Tier } from '../model/tiers';
 import type { Issue, Model } from '../model/types';
 import { formatPart, MIN_PX, orderStyles, partCandidates, PARTS, pointPart, rangeNotes, sizePx, styleCss, typeStyle, typographyIdsIn, type PartKey, type RangeNote, type StylePart, type TypeStyle } from '../semantic/typography';
 import { allModels, applyFixes, store } from '../state/app';
@@ -298,7 +298,7 @@ function present(e: Entry, models: Model[], names: (string | null)[], at: number
 function ownRow(st: TypeStyle) {
   const own = st.parts.filter((p) => p.literal !== undefined).map((p) => PARTS.find((x) => x.key === p.key)!.label.toLowerCase());
   if (!own.length) return null;
-  return h('li', { class: 'type-issue warning', 'data-tip': TIP.typeOwnValue }, severityIcon('warning'), h('span', null, `Raw value for ${own.join(', ')}: point ${own.length === 1 ? 'it' : 'them'} at base tokens.`));
+  return h('li', { class: 'type-issue warning', 'data-tip': TIP.typeOwnValue }, severityIcon('warning'), h('span', null, `Raw value for ${own.join(', ')}: point ${own.length === 1 ? 'it' : 'them'} at other tokens.`));
 }
 
 /** A part's label, its reference picker and resolved value: one row, or one per theme when themes write it differently. */
@@ -364,7 +364,7 @@ function picker(id: string, key: PartKey | undefined, part: StylePart, group: { 
     groups: cands.map((g) => ({ label: g.label, options: g.tokens.map((c) => ({ value: c.id, label: c.id, ...(key ? { meta: `${formatPart(c.value)}${c.same ? ' (same value)' : ''}` } : {}) })) })),
     ...(part.ref ? { value: part.ref } : {}),
     shown: part.ref
-      ? { label: key ? `${part.ref} · ${formatPart(part.value)}` : part.ref, group: key && tier === 'semantic' ? 'Current · not a base token' : 'Current' }
+      ? { label: key ? `${part.ref} · ${formatPart(part.value)}` : part.ref, group: key && tier === 'semantic' ? (tierNames(store.get().model).base ? `Current · not at ${tierNames(store.get().model).base}` : 'Current') : 'Current' }
       : { label: part.literal !== undefined ? `Raw value · ${formatPart(part.literal)}` : 'Not set' },
     status: partStatus(about, key, own, onRef),
     tip: !editable ? TIP.typeExtended : inherited ? TIP.typeInherited : TIP.typePart,

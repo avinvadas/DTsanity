@@ -106,10 +106,10 @@ export function fixButton(key: string, o: FixButtonOptions): HTMLElement | null 
     return h(
       'span',
       { class: 'fix-applied-group', 'data-fix-key': key },
-      h('button', { type: 'button', class: 'link fix-undo', 'data-tip': 'Take these fixes back.', onclick: () => r.cmd && undoCommand(r.cmd as Command) }, 'Undo'),
+      h('button', { type: 'button', class: 'link fix-undo', 'data-tip': 'Take these fixes back', onclick: () => r.cmd && undoCommand(r.cmd as Command) }, 'Undo'),
       h(
         'button',
-        { type: 'button', class: `${o.class} fix-applied`, 'aria-disabled': 'true', 'data-tip': 'Applied.' },
+        { type: 'button', class: `${o.class} fix-applied`, 'aria-disabled': 'true', 'data-tip': 'Applied' },
         h('span', { class: 'fix-label' }, appliedLabel(r.n)),
         doneMark(r.at),
       ),

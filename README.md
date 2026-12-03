@@ -8,7 +8,7 @@
 - **Contrast**: every text and UI pair against WCAG 2.2 AA, AAA or APCA, in every theme.
 - **Color blindness**: pairs and status colors (danger, success…) simulated for protanopia, deuteranopia, tritanopia and achromatopsia.
 - **Tiers**: base, semantic and component tokens, and whether each points at the right tier.
-- **Base color scales**: lightness order, near-duplicates, hue drift, gamut (sRGB, P3), with a curve editor to reshape them.
+- **Color scales**: lightness order, near-duplicates, hue drift, gamut (sRGB, P3), with a curve editor to reshape them.
 - **Themes**: light, dark and brand variants, each checked on its own.
 - **Legacy formats**: Tokens Studio and Style Dictionary v3, converted to DTCG and back.
 

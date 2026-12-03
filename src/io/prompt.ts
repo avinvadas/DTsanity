@@ -472,7 +472,7 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true }:
   }
   for (const [message, e] of typeNotes) add(e.rule, `${evidence(message)}${e.themes.length && e.themes.length < themeNames.length ? only(e.themes) : ''}`, false);
 
-  // Base color scales.
+  // Color scales.
   for (const p of pals) for (const f of p.flags) add(`scale-${f.kind}`, `${code(p.id)}: ${evidence(f.message)}`, false);
 
   const count = entries.filter((e) => e.counted).reduce((n, e) => n + e.n, 0);

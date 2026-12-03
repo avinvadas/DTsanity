@@ -28,10 +28,10 @@ interface Row {
  */
 const SECTIONS: { id: string; title: string; about: string; groups: RuleGroup[] }[] = [
   { id: 'format', title: 'Format', about: 'The code against the DTCG format: file formats, structure, references, types and values, metadata.', groups: ['Format', 'Structure', 'References', 'Types and values', 'Metadata'] },
-  { id: 'tiers', title: 'Tiers', about: 'Base, semantic and component tokens, and what each may point at.', groups: ['Tiers'] },
+  { id: 'tiers', title: 'Tiers', about: 'Which tokens hold values, and what the others may point at.', groups: ['Tiers'] },
   { id: 'contrast', title: 'Contrast', about: 'Text, UI parts and borders against their background, in every theme.', groups: ['Contrast'] },
   { id: 'vision', title: 'Color blindness', about: 'Pairs and status colors as people with color-vision deficiencies see them.', groups: ['Color blindness'] },
-  { id: 'scales', title: 'Base color scales', about: 'The order, spacing, hue and gamut of each color scale.', groups: ['Base color scales'] },
+  { id: 'scales', title: 'Color scales', about: 'The order, spacing, hue and gamut of each color scale.', groups: ['Color scales'] },
   { id: 'typography', title: 'Typography', about: 'Type styles that look the same, sizes too close or too small, fallback fonts.', groups: ['Typography'] },
 ];
 /** A group's name inside its section, where it differs ("Format" is the section). */
@@ -125,7 +125,7 @@ export class TTPolicy extends HTMLElement {
         h('strong', null, rule.title, ' ', h('code', null, rule.id)),
         h('span', null, rule.about),
         basisLine(rule.id),
-        h('span', { class: `remedy ${rule.remedy}`, 'data-tip': REMEDY[rule.remedy].about }, REMEDY[rule.remedy].label),
+        h('span', { class: `remedy ${rule.remedy}`, 'data-tip': REMEDY[rule.remedy].tip }, REMEDY[rule.remedy].label),
         changed,
       ),
       level,
