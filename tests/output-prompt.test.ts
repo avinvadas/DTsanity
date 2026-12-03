@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getIn, parseJson } from '../src/json/cst';
-import { fixPrompt, PLACES_TITLE, issuesScope, pairsScope, type PromptScope } from '../src/io/prompt';
+import { fixPrompt, PLACES_TITLE, REFERENCES_TITLE, issuesScope, pairsScope, type PromptScope } from '../src/io/prompt';
 import type { Issue } from '../src/model/types';
 import { addFiles, allModels, clearAll, store, updateSettings } from '../src/state/app';
 import { findings, findingTotal } from '../src/ui/findings';
@@ -8,6 +8,8 @@ import { issuesOf, parse, SETS, SETTINGS, setTexts } from './oracle/samples';
 import { BASIS } from '../src/policy/basis';
 import { CRITERIA } from '../src/policy/criteria';
 import { PRESCRIBES } from './prompt-words';
+import { pairsOf } from '../src/state/pairs';
+import { expand, readFindings, readReferences } from './oracle/prompt-text';
 
 /**
  * The findings report on every sample set (part B of the output test plan).
@@ -32,35 +34,14 @@ const T = 120_000;
  * prompt numbers its findings differently from the full one.
  */
 function items(text: string): string[] {
-  const out: string[] = [];
-  let rule: string | undefined;
-  for (const line of text.split('\n')) {
-    if (line.startsWith('## ')) rule = /\[([a-z0-9-]+)\] \(\d+\)$/.exec(line)?.[1];
-    else if (line.startsWith('# ')) rule = undefined;
-    // The number, and the pointer to its places at the end, count from 1 in every prompt: left out.
-    else if (rule && line.startsWith('- #')) out.push(`[${rule}] ${line.replace(/^- #\d+ /, '').replace(/ under Places #\d+ at the end\. /, ' under Places #n at the end. ')}`);
-  }
-  return out;
+  // The number, and the pointer to its places at the end, count from 1 in every prompt: left out.
+  // So are the references: a short prompt has them on its lines, a long one in a table.
+  return readFindings(text).map((r) => `[${r.rule}] ${r.line.replace(/ under Places #\d+ at the end\. /, ' under Places #n at the end. ')}`);
 }
 
 /** How many findings a line stands for: one, or the places a grouped line names. */
 const weight = (line: string) => Number(/ In (\d+) places[:,] /.exec(line)?.[1] ?? 1);
 const findingsIn = (lines: string[]) => lines.reduce((n, l) => n + weight(l), 0);
-
-/**
- * The token paths a written path stands for: `a.b.{c, d}` is `a.b.c` and `a.b.d`; `{a, b}.{c, d}`
- * is `a.c`, `a.d`, `b.c` and `b.d`.
- */
-function expand(name: string): string[] {
-  const list = (x: string) => (x.startsWith('{') && x.endsWith('}') ? x.slice(1, -1).split(', ') : [x]);
-  if (name.startsWith('{')) {
-    const close = name.indexOf('}');
-    const leaves = list(name.slice(close + 2));
-    return list(name.slice(0, close + 1)).flatMap((p) => leaves.map((l) => `${p}.${l}`));
-  }
-  const m = /^(.*)\.\{(.*)\}$/.exec(name);
-  return m ? m[2]!.split(', ').map((l) => `${m[1]}.${l}`) : [name];
-}
 
 /** Every key path in a parsed file whose last key is `key`, dot-joined. */
 function keyPathsNamed(root: unknown, key: string): string[] {
@@ -337,6 +318,51 @@ describe.each(SETS)('findings report: %s', (set) => {
           }
         }
         expect(lost.slice(0, 5), 'every place rebuilt from the prompt, no more and no fewer').toEqual([]);
+      }
+
+      // B8: the short form loses nothing. Each finding, its shared evidence put back, is the whole
+      // form's line under the same number; followed through the table, each color's references are
+      // the ones its token has, in every theme the pair fails in.
+      const whole = fixPrompt(s, undefined, { compact: false });
+      const short = readFindings(full.text);
+      const long = readFindings(whole.text);
+      const bare = (r: { no: number; rule: string; line: string }) => `#${r.no} [${r.rule}] ${r.line}`;
+      expect(short.map(bare), 'every finding read back whole').toEqual(long.map(bare));
+      expect(full.entries.map((e) => e.line), 'the data keeps whole lines').toEqual(whole.entries.map((e) => e.line));
+      expect(full.text.length, 'never longer than the whole form by more than its headings').toBeLessThanOrEqual(whole.text.length + 60);
+      const tabled = full.text.includes(`\n# ${REFERENCES_TITLE}\n`);
+      if (!tabled) expect(short.map((r) => r.refs), 'references on the lines').toEqual(long.map((r) => r.refs));
+      else {
+        const themes = s.themeModels.map((m) => m.theme.name);
+        const pointsAt = readReferences(full.text, REFERENCES_TITLE, themes);
+        const chain = (next: (id: string) => string | undefined, id: string) => {
+          const ids = [id];
+          for (let to = next(id); to && !ids.includes(to); to = next(to)) ids.push(to);
+          return ids.join(' → ');
+        };
+        const wrongRefs: string[] = [];
+        let followed = 0;
+        for (const r of pairsOf(s).rows.filter((x) => x.tone !== undefined && x.tone !== 'info'))
+          r.seen.normal.forEach((c, i) => {
+            if (!c || c.pass) return;
+            for (const id of [r.pair.fg, r.pair.bg]) {
+              const real = chain((x) => models[i]!.tokens.get(x)?.aliasOf, id);
+              const read = chain((x) => pointsAt(x, themes[i]), id);
+              followed++;
+              if (read !== real) wrongRefs.push(`${themes[i]}: ${read} is ${real}`);
+            }
+          });
+        expect(followed, 'references were followed').toBeGreaterThan(0);
+        expect(wrongRefs.slice(0, 5), 'every reference read back from the table').toEqual([]);
+        // Nothing in the table that the files don't say.
+        const untrue: string[] = [];
+        models.forEach((m, i) => {
+          for (const [id, tok] of m.tokens) {
+            const to = pointsAt(id, themes[i]);
+            if (to && to !== tok.aliasOf) untrue.push(`${id} → ${to} in ${themes[i]}`);
+          }
+        });
+        expect(untrue.slice(0, 5), 'the table is true in every theme it names').toEqual([]);
       }
 
       // B3: the same files, loaded again, give the same prompt.

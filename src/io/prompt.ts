@@ -60,6 +60,8 @@ const list = (xs: string[]) => xs.map(code).join(', ');
 
 /** The heading of the part at the end of a prompt that lists every place of the findings whose line gives only examples. */
 export const PLACES_TITLE = 'Places (reference data, not findings)';
+/** The heading of the part at the end of a prompt that says once what each token in the contrast findings points at. */
+export const REFERENCES_TITLE = 'References (reference data, not findings)';
 /** Stands for a finding's number until the findings are numbered. */
 const NO = '#\u0000';
 /** How many examples, values and groups a finding with its places at the end names on its line. */
@@ -74,10 +76,19 @@ interface Place {
 
 const n = (x: number) => x.toLocaleString('en-US');
 
+/** What several paths start with, up to a dot: written once, before their braces. */
+function commonLead(paths: string[]): string {
+  if (paths.length < 2) return '';
+  const first = paths[0]!;
+  let k = 0;
+  while (k < first.length && paths.every((p) => p[k] === first[k])) k++;
+  return first.slice(0, first.lastIndexOf('.', k - 1) + 1);
+}
+
 /**
  * Token paths with their parent written once: `a.b.{c, d}` for `a.b.c` and `a.b.d`, in the order
  * they first appear; parents with the same last names, once too: `{a, b}.{c, d}` for `a.c`, `a.d`,
- * `b.c` and `b.d`. A name with a brace or comma in it is kept whole, so the form stays unambiguous.
+ * `b.c` and `b.d` (`x.{a, b}.{c, d}` when both start with `x.`). A name with a brace or comma in it is kept whole, so the form stays unambiguous.
  */
 function pathParts(ids: string[]): string[] {
   const groups = new Map<string, string[]>();
@@ -104,7 +115,11 @@ function pathParts(ids: string[]): string[] {
     }
   }
   const brace = (xs: string[]) => (xs.length === 1 ? xs[0]! : `{${xs.join(', ')}}`);
-  return out.map((x) => (typeof x === 'string' ? x : code(`${brace(x.parents)}.${brace(x.leaves)}`)));
+  return out.map((x) => {
+    if (typeof x === 'string') return x;
+    const lead = commonLead(x.parents);
+    return code(`${lead}${brace(x.parents.map((p) => p.slice(lead.length)))}.${brace(x.leaves)}`);
+  });
 }
 
 /** Names a list of token paths by a search that finds exactly them, when there is one. */
@@ -180,6 +195,31 @@ export interface Entry {
   counted: boolean;
   /** Every place of a finding whose line gives only examples: its part in the places at the end. */
   places?: string;
+  /** A finding whose evidence other findings can share: its parts, so the prompt says the same evidence once. */
+  parts?: Parts;
+}
+
+/** The parts of a line; the whole line is subject + join + evidence + (references or tail). */
+interface Parts {
+  subject: string;
+  join: string;
+  evidence: string;
+  /** The references its tokens follow, as the whole line says them. */
+  refs?: string;
+  /** What holds for every finding of the rule; the prompt says it once, as `once`. */
+  tail?: string;
+  once?: string;
+}
+const wholeLine = (p: Parts) => `${p.subject}${p.join}${p.evidence}${p.tail ?? ''}.${p.refs ?? ''}`;
+
+/** Findings with the same evidence next to each other, where the first of them is. */
+function besides(xs: Entry[]): Entry[][] {
+  const groups = new Map<string, Entry[]>();
+  xs.forEach((e, k) => {
+    const key = e.parts ? `${e.parts.join}${e.parts.evidence}` : `\u0000${k}`;
+    groups.set(key, [...(groups.get(key) ?? []), e]);
+  });
+  return [...groups.values()];
 }
 
 /** The rules in the order the prompt lists them: unread files first, then as the Policy page groups them. */
@@ -217,8 +257,10 @@ const APCA_CRITERIA: Record<string, Criterion> = {
  * `appendix`: a finding with more places than its line can say briefly lists them in the
  * places part at the end of the prompt, kept apart from the findings so they read short. Off,
  * every place stays on its line (the offline check, whose output is read line by line).
+ * `compact`: findings with the same evidence say it once, above them, and the references their
+ * tokens follow are in one table at the end. Off, every line is whole.
  */
-export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true }: { appendix?: boolean } = {}): FixPrompt {
+export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, compact = appendix }: { appendix?: boolean; compact?: boolean } = {}): FixPrompt {
   // Issues from every theme, not just the one on screen.
   const model = s.themeModels.length ? mergeModels(s.themeModels) : s.model;
   const apca = s.settings.contrast.includes('apca');
@@ -237,6 +279,7 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true }:
   const entries: Entry[] = [];
   const entry = (rule: string, line: string, counted: boolean, n = 1, places?: string): Entry => ({ rule, line, n, counted, ...(places ? { places } : {}) });
   const add = (rule: string, line: string, counted: boolean, n = 1, places?: string) => entries.push(entry(rule, line, counted, n, places));
+  const addParts = (rule: string, parts: Parts) => entries.push({ ...entry(rule, wholeLine(parts), true), parts });
   // Themes a finding is in, named from the shorter side: the themes it is in, or the ones it isn't.
   const only = (ts: string[]) => {
     const rest = themeNames.filter((t) => !ts.includes(t));
@@ -415,6 +458,17 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true }:
     themes.forEach((t, k) => per[k] && same.set(per[k]!, [...(same.get(per[k]!) ?? []), themeNames[t]!]));
     return ` References: ${[...same].map(([c, names]) => `${names.join(', ')}: ${c}`).join(' | ')}.`;
   };
+  // What each token on the way points at, by theme, for the table of references.
+  const hops = new Map<string, Map<string, Set<number>>>();
+  const follow = (id: string, theme: number) => {
+    const m = models[theme];
+    const seen = new Set<string>();
+    for (let t = m?.tokens.get(id); t?.aliasOf && !seen.has(t.id); t = m?.tokens.get(t.aliasOf)) {
+      seen.add(t.id);
+      const to = hops.get(t.id) ?? new Map<string, Set<number>>();
+      hops.set(t.id, to.set(t.aliasOf, (to.get(t.aliasOf) ?? new Set()).add(theme)));
+    }
+  };
   for (const r of rows.filter((x) => counted(x.tone))) {
     const byLevel = new Map<string, string[]>();
     const failing: number[] = [];
@@ -430,7 +484,8 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true }:
     if (!byLevel.size) continue;
     const misses = [...byLevel].map(([level, where]) => (themeNames.length ? `below ${level} in ${andList(where)}` : `below ${level}: ${where.join(', ')}`));
     const use = r.pair.kind === 'text' ? 'text' : 'UI part';
-    add(contrastRule(r.pair), `${code(r.pair.fg)} on ${code(r.pair.bg)} (${use}): ${misses.join('; ')}.${chains(r, failing)}`, true);
+    for (const t of failing) for (const id of [r.pair.fg, r.pair.bg]) follow(id, t);
+    addParts(contrastRule(r.pair), { subject: `${code(r.pair.fg)} on ${code(r.pair.bg)} (${use})`, join: ': ', evidence: misses.join('; '), refs: chains(r, failing) });
   }
 
   // Color-vision: one line per pair that passes with typical vision but not with a deficiency, naming each
@@ -442,18 +497,30 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true }:
       if (!themes.length) return [];
       return [`${visionLabel(v)}${themes.some(Boolean) ? ` (${andList(themes.filter(Boolean))})` : ''}`];
     });
-    if (withs.length) add('cvd-pair', `${code(r.pair.fg)} on ${code(r.pair.bg)} drops below its contrast level with ${andList(withs)}.`, true);
+    if (withs.length) addParts('cvd-pair', { subject: `${code(r.pair.fg)} on ${code(r.pair.bg)}`, join: ' ', evidence: `drops below its contrast level with ${andList(withs)}` });
   }
   const seenWith = (v: string) => (v === 'normal' ? 'typical vision' : visionLabel(v));
   for (const g of sibs.filter((x) => counted(x.tone))) {
     const members = new Set<string>();
-    const parts = g.checks.flatMap((c, i) => {
+    // Themes where the distances are the same are named together.
+    const distances = new Map<string, string[]>();
+    g.checks.forEach((c, i) => {
       const fails = (c?.results ?? []).filter((x) => !x.pass && x.vision !== 'achroma');
-      if (!fails.length) return [];
+      if (!fails.length) return;
       for (const x of fails) for (const m of x.closest) members.add(m);
-      return [`${themeNames[i] ? `in ${themeNames[i]} ` : ''}with ${fails.map((x) => `${seenWith(x.vision)} (${x.distance.toFixed(3)})`).join(', ')}`];
+      const has = fails.map((x) => `${seenWith(x.vision)} (${x.distance.toFixed(3)})`).join(', ');
+      distances.set(has, [...(distances.get(has) ?? []), themeNames[i] ?? '']);
     });
-    if (parts.length) add('cvd-siblings', `Status colors ${list([...members])} (${code(g.group.id)}) are too close to tell apart ${parts.join('; ')}; the distance needed is ${s.settings.cvdDistance} (ΔE OKLab).`, true);
+    if (!distances.size) continue;
+    const inThemes = (ts: string[]) => (themeNames.length ? `in ${ts.length > 1 && ts.length === themeNames.length ? 'every theme' : andList(ts)} ` : '');
+    const needed = `the distance needed is ${s.settings.cvdDistance} (ΔE OKLab)`;
+    addParts('cvd-siblings', {
+      subject: `Status colors ${list([...members])} (${code(g.group.id)})`,
+      join: ' ',
+      evidence: `are too close to tell apart ${[...distances].map(([has, ts]) => `${inThemes(ts)}with ${has}`).join('; ')}`,
+      tail: `; ${needed}`,
+      once: `For every finding here, ${needed}.`,
+    });
   }
 
   // Typography: the range checks the tier views show, in each theme; a finding in only some themes says which.
@@ -483,6 +550,26 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true }:
   // once, then its findings, numbered for the report. Required rules first, then advice.
   const byRule = new Map<string, Entry[]>();
   for (const e of entries) byRule.set(e.rule, [...(byRule.get(e.rule) ?? []), e]);
+  // The same evidence stands together, in every form of the prompt, so the numbers agree.
+  for (const [id, xs] of byRule) byRule.set(id, besides(xs).flat());
+  // What each token points at, once: every token that points at the same one, on one line.
+  const byTarget = new Map<string, string[]>();
+  for (const [from, to] of hops)
+    for (const target of to.keys()) {
+      const ts = models.flatMap((m, i) => (m.tokens.get(from)?.aliasOf === target ? [i] : []));
+      const key = `${code(target)}${ts.length === models.length ? '' : only(ts.map((i) => themeNames[i] ?? ''))}`;
+      byTarget.set(key, [...(byTarget.get(key) ?? []), from]);
+    }
+  const table = [
+    `# ${REFERENCES_TITLE}`,
+    '',
+    'What the tokens in the contrast findings point at, in the themes those findings name. Follow a token from line to line; one with no line for a theme holds its value there.',
+    '',
+    ...[...byTarget].map(([target, from]) => `- ${pathParts(from).join(', ')} → ${target}`),
+    '',
+  ];
+  const inlineRefs = entries.reduce((k, e) => k + (e.parts?.refs?.length ?? 0), 0);
+  const tabled = compact && hops.size > 0 && table.join('\n').length < inlineRefs;
   const ruleIds = [...byRule.keys()].sort((a, b) => rank(a) - rank(b));
   let no = 0;
   const listedEntries: Entry[] = [];
@@ -505,11 +592,20 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true }:
           c ? `Done when: ${c.done}` : '',
           c?.decline ? `Decline if: ${c.decline}` : '',
           '',
-          ...xs.map((e) => {
-            const line = e.line.replace(NO, `#${++no}`);
-            listedEntries.push({ ...e, line });
-            if (e.places) placeSections.push(`## Places #${no}: ${e.line.slice(0, e.line.indexOf(', every one listed under Places'))}`, '', e.places, '');
-            return `- #${no} ${line}`;
+          ...(compact && xs[0]!.parts?.once ? [xs[0]!.parts.once, ''] : []),
+          ...besides(xs).flatMap((g) => {
+            // Said once above its findings where that is shorter; each finding keeps its own line and number.
+            const shared = compact && g.length > 1;
+            const first = no + 1;
+            const lines = g.map((e) => {
+              const line = e.line.replace(NO, `#${++no}`);
+              listedEntries.push({ ...e, line });
+              if (e.places) placeSections.push(`## Places #${no}: ${e.line.slice(0, e.line.indexOf(', every one listed under Places'))}`, '', e.places, '');
+              if (!compact || !e.parts) return `- #${no} ${line}`;
+              const { subject, join, evidence: has, refs = '' } = e.parts;
+              return `- #${no} ${subject}${shared ? '.' : `${join}${has}.`}${tabled ? '' : refs}`;
+            });
+            return shared ? ['', `#${first} ${g.length === 2 ? 'and' : 'to'} #${no}, each: ${g[0]!.parts!.evidence}.`, '', ...lines, ''] : lines;
           }),
           '',
         ];
@@ -541,9 +637,9 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true }:
       enhanced.length ? `Enhanced contrast (AAA text, or APCA Lc 75 text and Lc 60 UI) in: ${enhanced.join(', ')}` : '',
       // Read once: the form a token path takes when several share a parent.
       ...(() => {
-        const all = [...required, ...advice, ...placeSections];
+        const all = [...required, ...advice, ...(tabled ? table : []), ...placeSections];
         const after = all.some((l) => /`[^`]*\.\{[^`]*\}`/.test(l));
-        const before = all.some((l) => /`\{[^`]*\}\.[^`]*`/.test(l));
+        const before = all.some((l) => /`[^`]*\{[^`]*\}\.[^`]*`/.test(l));
         return [
           after || before ? `Paths: \`a.b.{c, d}\` stands for \`a.b.c\` and \`a.b.d\`${before ? '; `{a, b}.{c, d}` for `a.c`, `a.d`, `b.c` and `b.d`' : ''}.` : '',
           all.some((l) => /every “[^”]+” key \(/.test(l)) ? 'Every “k” key: each key named k, at any depth of that file. DTsanity checked that these are exactly the finding’s places there.' : '',
@@ -556,6 +652,7 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true }:
     '',
     ...required,
     ...advice,
+    ...(tabled ? table : []),
     // Lookup data, kept last and marked apart, so the findings above read short and whole.
     ...(placeSections.length
       ? [
