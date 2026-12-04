@@ -1,6 +1,6 @@
 # Sample token sets
 
-Design tokens from ten open-source design systems, kept here to test DTsanity
+Design tokens from fifteen open-source design systems, kept here to test DTsanity
 on real-world files. Each folder holds the token files, the project's
 `LICENSE` and a `SOURCE.md` with the package or commit it came from and any
 changes made. These are third-party files under their own licenses, not part
@@ -18,6 +18,11 @@ of DTsanity's license.
 | [atlassian](atlassian/SOURCE.md) | Atlassian | Figma export (`value`); light, dark, increased contrast | Apache-2.0 |
 | [backpack](backpack/SOURCE.md) | Skyscanner Backpack | Theo / Style Dictionary raw | Apache-2.0 |
 | [sap-horizon](sap-horizon/SOURCE.md) | SAP Fiori Horizon | Style Dictionary (`value`); 4 themes, one file each | Apache-2.0 |
+| [helios](helios/SOURCE.md) | HashiCorp Helios | DTCG-style Style Dictionary sources; many component tokens | MPL-2.0 |
+| [equinor](equinor/SOURCE.md) | Equinor (EDS) | Figma Variables export, one file per collection and mode | MIT |
+| [paste](paste/SOURCE.md) | Twilio Paste | Theo / Style Dictionary raw; 5 themes, one of them another brand | MIT |
+| [patternfly](patternfly/SOURCE.md) | PatternFly (Red Hat) | Figma export (`value`); light, dark, high contrast, glass; two variants | MIT |
+| [swisspost](swisspost/SOURCE.md) | Swiss Post | Tokens Studio, one file with `$themes` | Apache-2.0 |
 
 Every file is as its design system publishes it, in its own folders; a set
 that DTsanity can't read as published is a bug in DTsanity, not in the set.

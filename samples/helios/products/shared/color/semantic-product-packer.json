@@ -1,0 +1,63 @@
+{
+  "product": {
+    "packer": {
+      "brand": {
+        "color": {
+          "$type": "color",
+          "$value": "{core.color.packer-brand}",
+          "group": "branding"
+        }
+      },
+      "foreground": {
+        "color": {
+          "$type": "color",
+          "$value": "{core.color.packer-500}",
+          "group": "branding"
+        }
+      },
+      "surface": {
+        "color": {
+          "$type": "color",
+          "$value": "{core.color.packer-50}",
+          "group": "branding"
+        }
+      },
+      "border": {
+        "color": {
+          "$type": "color",
+          "$value": "{core.color.packer-100}",
+          "group": "branding"
+        }
+      },
+      "gradient": {
+        "color": {
+          "primary": {
+            "start": {
+              "$type": "color",
+              "$value": "{core.color.packer-100}",
+              "group": "branding"
+            },
+            "stop": {
+              "$type": "color",
+              "$value": "{core.color.packer-200}",
+              "group": "branding"
+            }
+          },
+          "faint": {
+            "start": {
+              "$type": "color",
+              "$value": "#f3fcff",
+              "group": "branding",
+              "comment": "this is the 'packer-50' value at 25% opacity on white"
+            },
+            "stop": {
+              "$type": "color",
+              "$value": "{core.color.packer-50}",
+              "group": "branding"
+            }
+          }
+        }
+      }
+    }
+  }
+}

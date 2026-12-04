@@ -22,7 +22,7 @@ const KINDS: { id: PairKind; label: string }[] = [
   { id: 'ui', label: 'UI part' },
 ];
 
-type View = Pick<AppState, 'model' | 'themeModels' | 'themes' | 'pairEdits' | 'settings'>;
+type View = Pick<AppState, 'model' | 'themeModels' | 'themes' | 'pairEdits' | 'settings' | 'files'>;
 
 /** How a failing pair is marked: text that can't be read is an error, a faint UI part a warning. */
 /** The severity a group of failures shows at: the policy's, the same for every row of a kind. */
@@ -64,6 +64,9 @@ export class TTSemantic extends HTMLElement {
   /** Failing pairs only. Undefined until the user picks: then failing ones first, when there are any. */
   private onlyFailingChoice: boolean | undefined;
   private onlyFailing = true;
+  /** Pairs this view has shown failing, by id, for the files loaded (`seenFor`): fixed, they stay in the failing list, marked resolved. */
+  private seenFailing = new Set<string>();
+  private seenFor = '';
   /** The vision type the samples are drawn and measured with. Typical until picked. */
   private vision: Vision = 'normal';
   /** The component filter text. */
@@ -109,8 +112,15 @@ export class TTSemantic extends HTMLElement {
     const failSiblings = siblings.filter((g) => siblingFails(g)).length;
     // Failing: with typical vision, or only with a deficiency.
     const anyFail = rows.filter((r) => !r.pass || r.cvdFails.length);
-    this.onlyFailing = this.onlyFailingChoice ?? anyFail.length > 0;
-    const shown = this.onlyFailing ? anyFail : rows;
+    const files = v.files.map((f) => f.id).join(',');
+    if (files !== this.seenFor) {
+      this.seenFor = files;
+      this.seenFailing.clear();
+    }
+    for (const r of anyFail) this.seenFailing.add(r.pair.id);
+    const resolved = rows.filter((r) => r.pass && !r.cvdFails.length && this.seenFailing.has(r.pair.id));
+    this.onlyFailing = this.onlyFailingChoice ?? anyFail.length + resolved.length > 0;
+    const shown = this.onlyFailing ? [...anyFail, ...resolved] : rows;
     const targets = v.settings.contrast;
     const themeNames = v.themeModels.length ? v.themeModels.map((m) => m.theme.name) : [null];
 
@@ -121,7 +131,7 @@ export class TTSemantic extends HTMLElement {
       'div',
       { class: 'segmented', role: 'radiogroup', 'aria-label': 'Pairs shown' },
       [
-        [true, `Failing (${anyFail.length})`],
+        [true, `Failing (${anyFail.length})${resolved.length ? ` · ${resolved.length} resolved` : ''}`],
         [false, `All (${rows.length})`],
       ].map(([value, label]) =>
         h(
@@ -256,6 +266,7 @@ export class TTSemantic extends HTMLElement {
     type Part = 'text' | 'icon' | 'border';
     const partOf = (r: PairRow): Part => ({ text: 'text', border: 'border', ui: 'icon' } as const)[glyphOf(r.pair)];
     const fails = (r: PairRow) => !r.pass || r.cvdFails.length > 0;
+    const isResolved = (r: PairRow) => !fails(r) && this.seenFailing.has(r.pair.id);
     interface Case {
       key: string;
       bg: string;
@@ -282,7 +293,7 @@ export class TTSemantic extends HTMLElement {
     const firstAt = new Map<string, number>();
     cases.forEach((c, i) => firstAt.has(c.key) || firstAt.set(c.key, i));
     const ordered = cases.map((c, i) => ({ c, i })).sort((a, b) => firstAt.get(a.c.key)! - firstAt.get(b.c.key)! || a.i - b.i).map((x) => x.c);
-    const shown = this.onlyFailing ? ordered.filter((c) => Object.values(c.parts).some((r) => r && fails(r))) : ordered;
+    const shown = this.onlyFailing ? ordered.filter((c) => Object.values(c.parts).some((r) => r && (fails(r) || isResolved(r)))) : ordered;
 
     const gamut = displayGamut(v.settings.gamut);
     const LABEL: Record<Part, string> = { text: 'Content', icon: 'Foreground', border: 'Border' };
@@ -345,7 +356,8 @@ export class TTSemantic extends HTMLElement {
             ];
             // A line with a problem opens its token's fix, for this theme.
             if (!check.pass || cvd.length) return this.realiasButton(r, 'fg', v, { face, cls: `case-result ${cls}`, theme: i });
-            return h('span', { class: `case-result ${cls}`, 'data-tip': first ? `${LABEL[part]}: ${first.level.label}, passes` : undefined }, face);
+            const fixed = isResolved(r);
+            return h('span', { class: `case-result ${cls}${fixed ? ' resolved' : ''}`, 'data-tip': first ? `${LABEL[part]}: ${first.level.label}, passes${fixed ? '; resolved since it failed' : ''}` : undefined }, face, fixed ? h('small', { class: 'resolved-note' }, 'Resolved') : null);
           }),
         ),
       );
@@ -555,9 +567,10 @@ export class TTSemantic extends HTMLElement {
       const own = rows.filter((r) => r.component === name);
       const groups = siblings.filter((g) => g.component === name);
       const failing = own.filter(fails);
+      const resolved = own.filter((r) => !fails(r) && this.seenFailing.has(r.pair.id));
       const groupFails = groups.filter((g) => siblingFails(g)).length;
-      if (this.onlyFailing && !failing.length && !groupFails) return [];
-      const shown = this.onlyFailing ? failing : own;
+      if (this.onlyFailing && !failing.length && !resolved.length && !groupFails) return [];
+      const shown = this.onlyFailing ? [...failing, ...resolved] : own;
       const failText = own.filter((r) => !r.pass && r.pair.kind === 'text').length;
       const failUi = own.filter((r) => !r.pass && r.pair.kind === 'ui').length;
       const failCvd = own.filter((r) => r.pass && r.cvdFails.length).length;
@@ -575,7 +588,7 @@ export class TTSemantic extends HTMLElement {
           failUi ? chip(toneOf(own.filter((r) => !r.pass && r.pair.kind === 'ui').map((r) => r.tone)), undefined, `${failUi} UI`) : null,
           failCvd ? chip(toneOf(own.map((r) => r.cvdTone)), undefined, `${failCvd} CVD`) : null,
           groupFails ? h('span', { class: 'chip warning' }, severityIcon('warning'), `${plural(groupFails, 'status group')} too close`) : null,
-          !failing.length && !groupFails ? h('span', { class: 'badge ok' }, icon('check'), ' Pass') : null,
+          !failing.length && !groupFails ? h('span', { class: 'badge ok' }, icon('check'), resolved.length ? ' Resolved' : ' Pass') : null,
         ],
         // Built when first opened, so large libraries stay quick.
         content: () => [

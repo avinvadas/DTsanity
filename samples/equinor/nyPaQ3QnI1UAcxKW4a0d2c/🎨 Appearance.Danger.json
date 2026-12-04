@@ -1,0 +1,318 @@
+{
+  "Bg": {
+    "Fill": {
+      "Muted": {
+        "Default": {
+          "$type": "color",
+          "$value": "{Danger.3}",
+          "$description": "",
+          "$extensions": {
+            "com.figma": {
+              "hiddenFromPublishing": false,
+              "scopes": [
+                "ALL_SCOPES"
+              ],
+              "codeSyntax": {
+                "WEB": "var(--eds-color-bg-fill-muted-default)"
+              }
+            }
+          }
+        },
+        "Hover": {
+          "$type": "color",
+          "$value": "{Danger.4}",
+          "$description": "",
+          "$extensions": {
+            "com.figma": {
+              "hiddenFromPublishing": false,
+              "scopes": [
+                "ALL_SCOPES"
+              ],
+              "codeSyntax": {
+                "WEB": "var(--eds-color-bg-fill-muted-hover)"
+              }
+            }
+          }
+        },
+        "Active": {
+          "$type": "color",
+          "$value": "{Danger.5}",
+          "$description": "",
+          "$extensions": {
+            "com.figma": {
+              "hiddenFromPublishing": false,
+              "scopes": [
+                "ALL_SCOPES"
+              ],
+              "codeSyntax": {
+                "WEB": "var(--eds-color-bg-fill-muted-active)"
+              }
+            }
+          }
+        },
+        "Disabled": {
+          "$type": "color",
+          "$value": "{Danger.3}",
+          "$description": "",
+          "$extensions": {
+            "com.figma": {
+              "hiddenFromPublishing": false,
+              "scopes": [
+                "ALL_SCOPES"
+              ],
+              "codeSyntax": {
+                "WEB": "var(--eds-color-bg-fill-muted-disabled)"
+              }
+            }
+          }
+        }
+      },
+      "Emphasis": {
+        "Default": {
+          "$type": "color",
+          "$value": "{Danger.9}",
+          "$description": "",
+          "$extensions": {
+            "com.figma": {
+              "hiddenFromPublishing": false,
+              "scopes": [
+                "ALL_SCOPES"
+              ],
+              "codeSyntax": {
+                "WEB": "var(--eds-color-bg-fill-emphasis-default)"
+              }
+            }
+          }
+        },
+        "Hover": {
+          "$type": "color",
+          "$value": "{Danger.10}",
+          "$description": "",
+          "$extensions": {
+            "com.figma": {
+              "hiddenFromPublishing": false,
+              "scopes": [
+                "ALL_SCOPES"
+              ],
+              "codeSyntax": {
+                "WEB": "var(--eds-color-bg-fill-emphasis-hover)"
+              }
+            }
+          }
+        },
+        "Active": {
+          "$type": "color",
+          "$value": "{Danger.11}",
+          "$description": "",
+          "$extensions": {
+            "com.figma": {
+              "hiddenFromPublishing": false,
+              "scopes": [
+                "ALL_SCOPES"
+              ],
+              "codeSyntax": {
+                "WEB": "var(--eds-color-bg-fill-emphasis-active)"
+              }
+            }
+          }
+        },
+        "Disabled": {
+          "$type": "color",
+          "$value": "{Danger.3}",
+          "$description": "",
+          "$extensions": {
+            "com.figma": {
+              "hiddenFromPublishing": false,
+              "scopes": [
+                "ALL_SCOPES"
+              ],
+              "codeSyntax": {
+                "WEB": "var(--eds-color-bg-fill-emphasis-disabled)"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Canvas": {
+      "$type": "color",
+      "$value": "{Danger.1}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-color-bg-canvas)"
+          }
+        }
+      }
+    },
+    "Surface": {
+      "$type": "color",
+      "$value": "{Danger.2}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-color-bg-surface)"
+          }
+        }
+      }
+    }
+  },
+  "Border": {
+    "Subtle": {
+      "$type": "color",
+      "$value": "{Danger.6}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-color-border-subtle)"
+          }
+        }
+      }
+    },
+    "Medium": {
+      "$type": "color",
+      "$value": "{Danger.7}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-color-border-medium)"
+          }
+        }
+      }
+    },
+    "Strong": {
+      "$type": "color",
+      "$value": "{Danger.8}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-color-border-strong)"
+          }
+        }
+      }
+    },
+    "Disabled": {
+      "$type": "color",
+      "$value": "{Danger.7}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-color-border-disabled)"
+          }
+        }
+      }
+    }
+  },
+  "Text": {
+    "Subtle": {
+      "$type": "color",
+      "$value": "{Danger.12}",
+      "$description": "Used for text and icons",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-color-text-subtle)"
+          }
+        }
+      }
+    },
+    "Strong": {
+      "$type": "color",
+      "$value": "{Danger.13}",
+      "$description": "Used for text and icons",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-color-text-strong)"
+          }
+        }
+      }
+    },
+    "Disabled": {
+      "$type": "color",
+      "$value": "{Danger.7}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-color-text-disabled)"
+          }
+        }
+      }
+    },
+    "Subtle on emphasis": {
+      "$type": "color",
+      "$value": "{Danger.14}",
+      "$description": "Text or icons against colored backgrounds",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-color-text-subtle-on-emphasis)"
+          }
+        }
+      }
+    },
+    "Strong on emphasis": {
+      "$type": "color",
+      "$value": "{Danger.15}",
+      "$description": "Text or icons against colored backgrounds",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-color-text-strong-on-emphasis)"
+          }
+        }
+      }
+    }
+  }
+}

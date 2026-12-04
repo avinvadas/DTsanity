@@ -1,0 +1,13 @@
+{
+  "product": {
+    "hcp": {
+      "brand": {
+        "color": {
+          "$type": "color",
+          "$value": "{core.color.hcp-brand}",
+          "group": "branding"
+        }
+      }
+    }
+  }
+}

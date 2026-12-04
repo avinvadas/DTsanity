@@ -93,6 +93,23 @@ describe('detection', () => {
     ]);
   });
 
+  it('tells themes of the same name apart by their group', () => {
+    const text = JSON.stringify({
+      a: { c: { $type: 'color', $value: '#000000' } },
+      b: { c: { $type: 'color', $value: '#ffffff' } },
+      $themes: [
+        { name: 'Light', group: 'Scheme', selectedTokenSets: { a: 'enabled' } },
+        { name: 'Dark', group: 'Scheme', selectedTokenSets: { b: 'enabled' } },
+        { name: 'Light', group: 'Static', selectedTokenSets: { a: 'enabled' } },
+        { name: 'Dark', group: 'Static', selectedTokenSets: { b: 'enabled' } },
+      ],
+    });
+    const names = detectThemes([loadText(text, 'tokens.json')], S).map((t) => t.name);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).toContain('Scheme: Dark');
+    expect(names).toContain('Static: Dark');
+  });
+
   it('reads per-mode values from $extensions', () => {
     const themes = detectThemes([loadFixture('themes/modes.tokens.json')], S);
     expect(themes.map((t) => [t.name, t.scope.mode])).toEqual([
@@ -259,6 +276,17 @@ describe('theme variants and per-theme overrides (Primer)', () => {
   ];
   const value = (theme: string, id: string) => store.get().themeModels.find((m) => m.theme.name === theme)!.model.tokens.get(id)!.value as { hex: string };
 
+  it('reads files that name the same variant as one theme', () => {
+    const t = (v: string) => JSON.stringify({ color: { $type: 'color', [v]: { $value: { colorSpace: 'srgb', components: [0, 0, 0] } } } });
+    const files = ['semantic.json', 'semantic.light.json', 'semantic.dark.json', 'semantic.dark.hc.json', 'charts.dark.json', 'charts.dark.hc.json'].map((n, i) => loadText(t(`c${i}`), n));
+    const themes = detectThemes(files, S);
+    expect(themes.map((x) => [x.name, x.fileIds.length])).toEqual([
+      ['light', 2],
+      ['dark', 3],
+      ['dark-hc', 5],
+    ]);
+  });
+
   it('makes a file that extends another one’s name a theme of its own, read over it', () => {
     clearAll();
     addFiles(files());
@@ -356,6 +384,11 @@ describe('files that define the same tokens', () => {
     ]);
     // Each version is read on its own: none of its tokens is "defined twice".
     expect(codes().filter((c) => c.startsWith('duplicate-path'))).toEqual([]);
+  });
+
+  it('names files called alike by the folder that tells them apart', () => {
+    const themes = detectThemes([loadText(set(250), 'themes/light/tokens.raw.json'), loadText(set(30), 'themes/dark/tokens.raw.json')], S);
+    expect(themes.map((t) => t.name)).toEqual(['light', 'dark']);
   });
 
   it('leaves files that split one set (different tokens) as one set', () => {

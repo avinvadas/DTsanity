@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from '../src/model/defaults';
+import { cssToDtcg } from '../src/color/dtcg';
 import { addFiles, clearAll, store, updateSettings } from '../src/state/app';
 import { pairsOf } from '../src/state/pairs';
 import { palettesOf } from '../src/state/palettes';
@@ -28,6 +29,11 @@ function load(acceptLegacy: boolean) {
 }
 
 describe('colors written as CSS strings', () => {
+  it('read a fourth comma argument as the alpha', () => {
+    expect(cssToDtcg('rgb(199, 199, 199, 0.25)')).toEqual(cssToDtcg('rgba(199, 199, 199, 0.25)'));
+    expect(cssToDtcg('rgb(199, 199, 199, 0.25)')).toMatchObject({ components: [0.7804, 0.7804, 0.7804], alpha: 0.25 });
+  });
+
   it('are left out, and counted, with legacy formats off', () => {
     const s = load(false);
     const set = palettesOf(s);

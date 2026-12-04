@@ -61,7 +61,7 @@ DTsanity is tested against the token files of open-source design systems. Every 
 - [Features in detail](docs/features.md)
 - [Development: project layout](docs/development.md)
 - [Plan](PLAN.md)
-- [Sample token sets](samples/README.md) from ten open-source design systems, for testing
+- [Sample token sets](samples/README.md) from fifteen open-source design systems, for testing
 
 ## License
 

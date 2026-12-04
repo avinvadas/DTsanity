@@ -1,0 +1,45 @@
+{
+  "icon-tile": {
+    "border": {
+      "color": {
+        "overlay": {
+          "$type": "color",
+          "$value": "{border.color.primary}",
+          "$modes": {
+            "default": "{border.color.primary}",
+            "cds-g0": "{carbon.themes.white.borderSubtle02}",
+            "cds-g10": "{carbon.themes.g10.borderSubtle02}",
+            "cds-g90": "{carbon.themes.g90.borderSubtle02}",
+            "cds-g100": "{carbon.themes.g100.borderSubtle02}"
+          }
+        },
+        "logo": {
+          "$type": "color",
+          "$value": "{border.color.primary}",
+          "$modes": {
+            "default": "{border.color.primary}",
+            "cds-g0": "{carbon.themes.white.borderSubtle01}",
+            "cds-g10": "{carbon.themes.g10.borderSubtle01}",
+            "cds-g90": "{carbon.themes.g90.borderSubtle01}",
+            "cds-g100": "{carbon.themes.g100.borderSubtle01}"
+          }
+        }
+      }
+    },
+    "surface": {
+      "color": {
+        "overlay": {
+          "$type": "color",
+          "$value": "{surface.color.primary}",
+          "$modes": {
+            "default": "{surface.color.primary}",
+            "cds-g0": "{carbon.themes.white.layer02}",
+            "cds-g10": "{carbon.themes.g10.layer02}",
+            "cds-g90": "{carbon.themes.g90.layer02}",
+            "cds-g100": "{carbon.themes.g100.layer02}"
+          }
+        }
+      }
+    }
+  }
+}

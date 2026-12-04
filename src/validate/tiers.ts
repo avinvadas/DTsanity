@@ -1,3 +1,4 @@
+import { DTCG_TYPES } from '../legacy/types';
 import { makeIssue } from '../model/build';
 import { MAY_REFERENCE, pointsAt, tierMismatches, tierNames, tierReadings, tiersOf, tierTokens } from '../model/tiers';
 import type { Issue, Model } from '../model/types';
@@ -37,12 +38,20 @@ export function tierRules(model: Model): Issue[] {
     const at = { fileId: t.fileId, target: t.id, keyPath: t.keyPath, pos: t.pos };
     if (tier === 'base' && t.refs.length) {
       // A whole-value reference that resolves can be replaced by the value it gives.
+      // A type the token has only through its reference is written with the value, or the token would lose it; not a type DTCG doesn't know.
+      // A type of its own that disagrees with the reference's is settled first (alias-type-mismatch).
+      const own = t.declaredType ?? t.inheritedType;
+      const theirs = t.aliasOf ? model.tokens.get(t.aliasOf)?.type : undefined;
+      const typed = own === undefined ? t.type !== undefined && (DTCG_TYPES as readonly string[]).includes(t.type) : theirs === undefined || own === theirs;
       const fix =
-        t.aliasOf && t.resolution === 'ok' && t.value !== undefined
+        t.aliasOf && t.resolution === 'ok' && t.value !== undefined && typed
           ? {
               label: 'Write the value instead',
               preview: { before: String(t.rawValue), after: short(t.value) },
-              edits: [{ fileId: t.fileId, path: [...t.keyPath, ...t.valuePath], value: t.value }],
+              edits: [
+                { fileId: t.fileId, path: [...t.keyPath, ...t.valuePath], value: t.value },
+                ...(own === undefined ? [{ fileId: t.fileId, path: [...t.keyPath, '$type'], value: t.type! }] : []),
+              ],
             }
           : undefined;
       issues.push(

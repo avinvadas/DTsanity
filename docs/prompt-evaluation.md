@@ -153,8 +153,8 @@ comparison; run the vendors' tools as a second check of real use.
 | 3. Pilot | 2 models, 2 planted sets, arms A, C, D, E, 3 runs = 48 | Quality drops, or cost doesn't fall |
 | 4. Full | 7 models, 5 arms, 5 planted seeds, 5 runs = 875, plus trap and real sets | The decision rule |
 
-Stage 1 is in the suite (`tests/output-prompt.test.ts`, B7 and B8, on all ten
-samples): every place, finding and reference is read back from the compact form
+Stage 1 is in the suite (`tests/output-prompt.test.ts`, B7 and B8, on every sample
+set): every place, finding and reference is read back from the compact form
 and must match the whole form and the files.
 Stages 3 and 4 spend money: agree on a limit first, measured from one run of
 each model in the pilot.

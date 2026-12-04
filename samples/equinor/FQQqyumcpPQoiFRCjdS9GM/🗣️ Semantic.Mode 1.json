@@ -1,0 +1,466 @@
+{
+  "Selectable": {
+    "Space horizontal": {
+      "$type": "number",
+      "$value": "{selectable-space.horizontal}",
+      "$description": "Some description",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-selectable-space-horizontal)"
+          }
+        }
+      }
+    },
+    "Space vertical": {
+      "$type": "number",
+      "$value": "{selectable-space.vertical}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-selectable-space-vertical)"
+          }
+        }
+      }
+    },
+    "Icon size": {
+      "$type": "number",
+      "$value": "{Icon.Size}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Icon container size": {
+      "$type": "number",
+      "$value": "{Icon.Container size}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Icon + text gap ↔︎": {
+      "$type": "number",
+      "$value": "{typography.gap-horizontal}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Icon + text gap ↕︎": {
+      "$type": "number",
+      "$value": "{typography.gap-vertical}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Size": {
+      "$type": "number",
+      "$value": "{Size.Selectables.Size}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "WIDTH_HEIGHT"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Gap horizontal": {
+      "$type": "number",
+      "$value": "{spacing.horizontal.xs}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-selectable-gap-horizontal)"
+          }
+        }
+      }
+    },
+    "Gap vertical": {
+      "$type": "number",
+      "$value": "{spacing.vertical.xs}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "ALL_SCOPES"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-selectable-gap-vertical)"
+          }
+        }
+      }
+    }
+  },
+  "Container": {
+    "Space horizontal": {
+      "$type": "number",
+      "$value": "{container-space.horizontal}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-container-space-horizontal)"
+          }
+        }
+      }
+    },
+    "Space vertical": {
+      "$type": "number",
+      "$value": "{container-space.vertical}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-container-space-vertical)"
+          }
+        }
+      }
+    },
+    "Gap horizontal": {
+      "$type": "number",
+      "$value": "{spacing.horizontal.md}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-container-gap-horizontal)"
+          }
+        }
+      }
+    },
+    "Gap vertical": {
+      "$type": "number",
+      "$value": "{spacing.vertical.md}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-container-gap-vertical)"
+          }
+        }
+      }
+    }
+  },
+  "Page": {
+    "Space horizontal": {
+      "$type": "number",
+      "$value": "{page-space.horizontal}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-page-space-horizontal)"
+          }
+        }
+      }
+    },
+    "Space vertical": {
+      "$type": "number",
+      "$value": "{page-space.vertical}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-page-space-vertical)"
+          }
+        }
+      }
+    },
+    "Gap horizontal": {
+      "$type": "number",
+      "$value": "{spacing.horizontal.xl}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-page-gap-horizontal)"
+          }
+        }
+      }
+    },
+    "Gap vertical": {
+      "$type": "number",
+      "$value": "{spacing.vertical.xl}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-page-gap-vertical)"
+          }
+        }
+      }
+    }
+  },
+  "Generic": {
+    "Space horizontal": {
+      "$type": "number",
+      "$value": "{generic-space-horizontal}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Space vertical": {
+      "$type": "number",
+      "$value": "{generic-space-vertical}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Gap horizontal": {
+      "$type": "number",
+      "$value": "{generic-gap-horizontal}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Gap vertical": {
+      "$type": "number",
+      "$value": "{generic-gap-vertical}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Corner radius": {
+      "$type": "number",
+      "$value": "{Border.radius}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Stroke width": {
+      "$type": "number",
+      "$value": "{Stroke.thickness}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "STROKE_FLOAT"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    }
+  },
+  "Typography": {
+    "Font family": {
+      "$type": "string",
+      "$value": "{typography.font-family}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "FONT_FAMILY"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-typography-font-family)"
+          }
+        }
+      }
+    },
+    "Font size": {
+      "$type": "number",
+      "$value": "{typography.font-size}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "FONT_SIZE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-typography-font-size)"
+          }
+        }
+      }
+    },
+    "Line height": {
+      "$type": "number",
+      "$value": "{typography.line-height}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "LINE_HEIGHT"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-typography-line-height)"
+          }
+        }
+      }
+    },
+    "Tracking": {
+      "$type": "number",
+      "$value": "{typography.tracking}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "LETTER_SPACING"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-typography-tracking)"
+          }
+        }
+      }
+    },
+    "Baseline adjust top": {
+      "$type": "number",
+      "$value": "{baseline.top}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Baseline adjust bottom": {
+      "$type": "number",
+      "$value": "{baseline.bottom}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "GAP"
+          ],
+          "codeSyntax": {}
+        }
+      }
+    },
+    "Font weight": {
+      "$type": "number",
+      "$value": "{typography.font-weight}",
+      "$description": "",
+      "$extensions": {
+        "com.figma": {
+          "hiddenFromPublishing": false,
+          "scopes": [
+            "FONT_STYLE"
+          ],
+          "codeSyntax": {
+            "WEB": "var(--eds-typography-font-weight)"
+          }
+        }
+      }
+    }
+  }
+}

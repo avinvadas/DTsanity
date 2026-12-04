@@ -110,7 +110,10 @@ export function cssToDtcg(css: string, digits = 4): DtcgColor | undefined {
     return undefined;
   }
   const colorSpace = FROM_COLORJS[parsed.spaceId] ?? 'srgb';
-  const plain: PlainColorObject = { space: ColorSpace.get(parsed.spaceId), coords: parsed.coords.map(Number) as [number, number, number], alpha: Number(parsed.alpha ?? 1) };
+  // The legacy comma form with four arguments, rgb(199, 199, 199, 0.25), is read with the alpha as a fourth coordinate.
+  const coords = parsed.coords.map(Number);
+  const given = coords.length > 3 && (parsed.alpha === undefined || Number(parsed.alpha) === 1) ? coords[3]! : Number(parsed.alpha ?? 1);
+  const plain: PlainColorObject = { space: ColorSpace.get(parsed.spaceId), coords: coords.slice(0, 3) as [number, number, number], alpha: given };
   const inSpace = colorSpace === FROM_COLORJS[parsed.spaceId] ? plain : to(plain, 'srgb');
   const out: DtcgColor = {
     colorSpace,

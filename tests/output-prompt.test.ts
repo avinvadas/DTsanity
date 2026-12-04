@@ -191,7 +191,9 @@ describe.each(SETS)('findings report: %s', (set) => {
           const parts = expand(name!).flatMap((x) => x.split(/[./]/)).filter((k) => k && k !== '*' && k !== '…');
           for (const k of parts) if (!loadedText.includes(k.toLowerCase())) foreign.push(`${name} (“${k}”)`);
         }
-        for (const [file] of l.matchAll(/[\w$@ .\-/]+\.json\b/g)) {
+        // Loaded names first, longest first (they may hold spaces or emoji); any other file name is foreign.
+        const rest = [...s.files].sort((x, y) => y.name.length - x.name.length).reduce((t, f) => t.split(f.name).join(' '), l);
+        for (const [file] of rest.matchAll(/[\w$@ .\-/]+\.json\b/g)) {
           const f = file!.trim().replace(/^- #\d+ /, '');
           if (!s.files.some((x) => x.name === f || x.name.endsWith(`/${f}`) || f.endsWith(x.name))) foreign.push(`file ${f}`);
         }

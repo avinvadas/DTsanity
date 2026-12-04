@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isLoadError, parseSource } from '../../src/io/load';
+import { LEGACY_EXT, VALUE_EXTRAS } from '../../src/legacy/types';
 import { DEFAULT_SETTINGS } from '../../src/model/defaults';
 import type { Issue, Model, Settings, SourceFile } from '../../src/model/types';
 import { allModels, type AppState } from '../../src/state/app';
@@ -60,9 +61,24 @@ export interface TokenView {
 export function tokensOf(s: AppState): Map<string, TokenView>[] {
   return allModels(s).map((m: Model) => {
     const out = new Map<string, TokenView>();
-    for (const t of m.tokens.values()) out.set(t.id, { type: t.type, ok: t.resolution === 'ok', value: t.value });
+    for (const t of m.tokens.values()) out.set(t.id, { type: t.type, ok: t.resolution === 'ok', value: withKept(m, t.value, t.extensions) });
     return out;
   });
+}
+
+/**
+ * The value with the properties a fix kept under “$extensions” (those DTCG has no place for, such as a
+ * Tokens Studio typography's textDecoration) read back in, a kept reference resolved as the value's own were.
+ */
+function withKept(m: Model, value: unknown, extensions: Record<string, unknown> | undefined): unknown {
+  const legacy = extensions?.[LEGACY_EXT];
+  const kept = legacy && typeof legacy === 'object' ? (legacy as Record<string, unknown>)[VALUE_EXTRAS] : undefined;
+  if (!kept || typeof kept !== 'object' || !value || typeof value !== 'object' || Array.isArray(value)) return value;
+  const read = (v: unknown) => {
+    const ref = typeof v === 'string' ? /^\{([^{}]+)\}$/.exec(v)?.[1] : undefined;
+    return ref && m.tokens.has(ref) ? m.tokens.get(ref)!.value : v;
+  };
+  return { ...Object.fromEntries(Object.entries(kept).map(([k, v]) => [k, read(v)])), ...value };
 }
 
 /** A token's meaning, read with `type` (the type after fixes, which may name it better than before). */

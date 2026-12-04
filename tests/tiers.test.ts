@@ -100,6 +100,21 @@ describe('tier rules', () => {
     expect('edits' in fix && fix.edits[0]!.path).toEqual(['color', 'gray', '500', '$value']);
   });
 
+  it('writes the type with the value when the token had it only through its reference', () => {
+    const m = analyze(
+      [loadText(JSON.stringify({ color: { gray: { 900: { $type: 'color', ...c(0.1) }, 500: ref('color.gray.900') }, blue: { $type: 'color', 900: c(0.2), 500: { $type: 'dimension', ...ref('color.blue.900') } } } }), 'primitives.tokens.json')],
+      DEFAULT_SETTINGS,
+    );
+    const fixOf = (id: string) => m.issues.find((i) => i.code === 'tier-base-reference' && i.target === id)?.fix;
+    const fix = fixOf('color.gray.500')!;
+    expect('edits' in fix && fix.edits.map((e) => [e.path.join('.'), 'value' in e ? e.value : undefined])).toEqual([
+      ['color.gray.500.$value', c(0.1).$value],
+      ['color.gray.500.$type', 'color'],
+    ]);
+    // A type of its own that disagrees with the reference's is settled first.
+    expect(fixOf('color.blue.500')).toBeUndefined();
+  });
+
   it('offers tier-appropriate targets without loops', () => {
     const ids = (id: string) => aliasCandidates(model, id).flatMap((g) => g.tokens.map((t) => t.id));
     // color.bg.raised points at color.bg.default, and button.primary.bg at raised: neither may become its target.

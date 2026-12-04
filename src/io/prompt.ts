@@ -367,6 +367,8 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
   };
   /** A finding's places in several files, each place once with the files it is in; none when a file holds a place twice. */
   const acrossFiles = (subs: Issue[][]): Entry | undefined => {
+    // One file under several sets of themes is not several files: a place in each is two places, said apart.
+    if (new Set(subs.map((g) => g[0]!.fileId)).size < subs.length) return undefined;
     const all = subs.flat();
     const i = all[0]!;
     const counted = i.severity !== 'info';

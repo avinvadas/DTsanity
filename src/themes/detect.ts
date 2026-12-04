@@ -47,7 +47,21 @@ const baseName = (name: string) => name.split('/').at(-1)!.replace(/\.(tokens\.)
 
 export function detectThemes(files: SourceFile[], settings: Settings): Theme[] {
   const themes = fromResolver(files) ?? fromTokensStudio(files) ?? fromFileNames(files, settings) ?? fromSameTokens(files, settings) ?? fromModes(files, settings) ?? [];
-  return themes.map((t) => (isHighContrast(t) ? { ...t, contrast: 'enhanced' as const } : t));
+  return unique(themes).map((t) => (isHighContrast(t) ? { ...t, contrast: 'enhanced' as const } : t));
+}
+
+/**
+ * Themes are told apart by name (in findings, the prompt, the report): a name two themes share is
+ * given with its group, as written (Tokens Studio's “Scheme: Dark” and “SchemeStatic: Dark”).
+ */
+function unique(themes: Theme[]): Theme[] {
+  const count = (n: string) => themes.filter((t) => t.name === n).length;
+  const named = themes.map((t) => (count(t.name) > 1 && t.group ? { ...t, name: `${t.group}: ${t.name}` } : t));
+  // Anything still shared is numbered, in order, so no two themes read as one.
+  return named.map((t, i) => {
+    const before = named.slice(0, i).filter((x) => x.name === t.name).length;
+    return before || named.slice(i + 1).some((x) => x.name === t.name) ? { ...t, name: `${t.name} ${before + 1}` } : t;
+  });
 }
 
 /** Names that mean a theme for low vision: high contrast, increased contrast, hc (SAP's hcb and hcw too). */
@@ -292,14 +306,19 @@ function fromFileNames(files: SourceFile[], settings: Settings): Theme[] | undef
     // A variant's files load last, each after the one it builds on, so they win.
     const fileIdsOf = (extra: SourceFile[]) => [...files.filter((f) => shared.includes(f.id) || base.includes(f)), ...extra].map((f) => f.id);
     themes.push({ id: `file:${k}`, name, source: 'file-names', fileIds: fileIdsOf([]), scope: {} });
+    // Files that name the same variant (semantic.highcontrast.dark and charts.highcontrast.dark) are one theme's.
+    const named = new Map<string, { chain: SourceFile[]; variantOf: string[] }>();
     for (const v of variants) {
       const chain: SourceFile[] = [];
       for (let p: SourceFile | undefined = v; p && variants.includes(p); p = parent.get(p)) chain.unshift(p);
       // Named by what each step adds to the theme: dark → dark-dimmed → dark-dimmed-high-contrast.
       const steps = chain.map((c) => baseName(c.name).slice(baseName(parent.get(c)!.name).length + 1));
       const names = steps.map((_, i) => [name, ...steps.slice(0, i + 1)].join('-'));
-      themes.push({ id: `file:${k}:${names.at(-1)}`, name: names.at(-1)!, source: 'file-names', fileIds: fileIdsOf(chain), scope: { overlays: chain.map((c) => c.id) }, variantOf: [name, ...names.slice(0, -1)] });
+      const seen = named.get(names.at(-1)!);
+      if (seen) seen.chain.push(...chain.filter((c) => !seen.chain.includes(c)));
+      else named.set(names.at(-1)!, { chain, variantOf: [name, ...names.slice(0, -1)] });
     }
+    for (const [n, { chain, variantOf }] of named) themes.push({ id: `file:${k}:${n}`, name: n, source: 'file-names', fileIds: fileIdsOf(chain), scope: { overlays: chain.map((c) => c.id) }, variantOf });
   }
   return withModes(themes, files, settings);
 }
@@ -368,9 +387,19 @@ function fromSameTokens(files: SourceFile[], settings: Settings): Theme[] | unde
   }
   const alternatives = groups.filter((g) => g.length >= 2).sort((a, b) => b.length - a.length)[0];
   if (!alternatives) return undefined;
-  const names = alternatives.map((f) => baseName(f.name));
+  // Named by what tells them apart: the file name, or the folder when the files are named alike (dark/tokens.json, light/tokens.json).
+  const alike = new Set(alternatives.map((f) => baseName(f.name))).size < alternatives.length;
+  const names = alternatives.map((f) => (alike ? f.name.replace(/\.(tokens\.)?json[5c]?$|\.tokens$/i, '') : baseName(f.name)));
   let common = names[0]!;
   for (const n of names) while (!n.startsWith(common)) common = common.slice(0, -1);
+  if (alike) {
+    // What they share at the end, from a folder boundary: “/tokens.raw”.
+    let end = names[0]!;
+    for (const n of names) while (!n.endsWith(end)) end = end.slice(1);
+    end = end.slice(Math.max(0, end.indexOf('/')));
+    for (let i = 0; i < names.length; i++) names[i] = names[i]!.slice(0, names[i]!.length - end.length);
+    common = common.slice(0, common.lastIndexOf('/') + 1);
+  }
   const shared = candidates.filter((f) => !alternatives.includes(f));
   return alternatives.map((f, i) => {
     const own = names[i]!.slice(common.length).replace(/^[._\s-]+/, '');

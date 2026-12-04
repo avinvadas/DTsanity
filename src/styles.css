@@ -1483,6 +1483,8 @@ table.pairs.roles thead .case-theme { padding-top: var(--space-2); padding-botto
 .case-sample > .case-canvas { display: block; width: 9rem; height: 5rem; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--swatch-edge); }
 .case-results { display: flex; flex-direction: column; gap: 2px; margin-top: var(--space-2); font-size: var(--font-xs); font-variant-numeric: tabular-nums; }
 .case-result { display: inline-flex; align-items: center; gap: 4px; }
+/* A pair that failed in this session and passes now: kept in the failing list, marked. */
+.case-result .resolved-note { padding: 0 4px; border-radius: var(--radius-sm); background: var(--ok-soft); color: var(--ok); font-weight: 600; }
 /* A result with a problem is a button: it opens the fix of its token, for this theme. */
 button.case-result { align-self: flex-start; height: auto; min-height: 0; padding: 1px 4px; margin-left: -4px; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; color: inherit; cursor: pointer; }
 button.case-result:hover, button.case-result:focus-visible { background: var(--surface-hover); }

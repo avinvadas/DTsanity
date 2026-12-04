@@ -1,0 +1,13 @@
+{
+  "product": {
+    "hashicorp": {
+      "brand": {
+        "color": {
+          "$type": "color",
+          "$value": "{core.color.hashicorp-brand}",
+          "group": "branding"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "spacing-proportions": {
+    "xs": {
+      "horizontal": {
+        "$type": "number",
+        "$value": "{spacing.inset.xs.horizontal}",
+        "$description": "",
+        "$extensions": {
+          "com.figma": {
+            "hiddenFromPublishing": false,
+            "scopes": [],
+            "codeSyntax": {}
+          }
+        }
+      },
+      "vertical": {
+        "$type": "number",
+        "$value": "{spacing.inset.xs.vertical-squared}",
+        "$description": "",
+        "$extensions": {
+          "com.figma": {
+            "hiddenFromPublishing": false,
+            "scopes": [],
+            "codeSyntax": {}
+          }
+        }
+      }
+    },
+    "sm": {
+      "horizontal": {
+        "$type": "number",
+        "$value": "{spacing.inset.sm.horizontal}",
+        "$description": "",
+        "$extensions": {
+          "com.figma": {
+            "hiddenFromPublishing": false,
+            "scopes": [],
+            "codeSyntax": {}
+          }
+        }
+      },
+      "vertical": {
+        "$type": "number",
+        "$value": "{spacing.inset.sm.vertical-squared}",
+        "$description": "",
+        "$extensions": {
+          "com.figma": {
+            "hiddenFromPublishing": false,
+            "scopes": [],
+            "codeSyntax": {}
+          }
+        }
+      }
+    },
+    "md": {
+      "horizontal": {
+        "$type": "number",
+        "$value": "{spacing.inset.md.horizontal}",
+        "$description": "",
+        "$extensions": {
+          "com.figma": {
+            "hiddenFromPublishing": false,
+            "scopes": [],
+            "codeSyntax": {}
+          }
+        }
+      },
+      "vertical": {
+        "$type": "number",
+        "$value": "{spacing.inset.md.vertical-squared}",
+        "$description": "",
+        "$extensions": {
+          "com.figma": {
+            "hiddenFromPublishing": false,
+            "scopes": [],
+            "codeSyntax": {}
+          }
+        }
+      }
+    },
+    "lg": {
+      "horizontal": {
+        "$type": "number",
+        "$value": "{spacing.inset.lg.horizontal}",
+        "$description": "",
+        "$extensions": {
+          "com.figma": {
+            "hiddenFromPublishing": false,
+            "scopes": [],
+            "codeSyntax": {}
+          }
+        }
+      },
+      "vertical": {
+        "$type": "number",
+        "$value": "{spacing.inset.lg.vertical-squared}",
+        "$description": "",
+        "$extensions": {
+          "com.figma": {
+            "hiddenFromPublishing": false,
+            "scopes": [],
+            "codeSyntax": {}
+          }
+        }
+      }
+    },
+    "xl": {
+      "horizontal": {
+        "$type": "number",
+        "$value": "{spacing.inset.xl.horizontal}",
+        "$description": "",
+        "$extensions": {
+          "com.figma": {
+            "hiddenFromPublishing": false,
+            "scopes": [],
+            "codeSyntax": {}
+          }
+        }
+      },
+      "vertical": {
+        "$type": "number",
+        "$value": "{spacing.inset.xl.vertical-squared}",
+        "$description": "",
+        "$extensions": {
+          "com.figma": {
+            "hiddenFromPublishing": false,
+            "scopes": [],
+            "codeSyntax": {}
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "elevation": {
+    "color": {
+      "base": {
+        "$type": "color",
+        "$value": "{core.color.neutral-500}",
+        "private": true
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{core.color.neutral-600}",
+        "private": true
+      }
+    }
+  }
+}
