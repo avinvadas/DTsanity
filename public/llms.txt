@@ -1,17 +1,17 @@
 # DTsanity
 
-> DTsanity checks design token files against the DTCG format (Design Tokens Community Group, format 2025.10), tier references, color contrast (WCAG 2.2 or APCA) and color-blind accessibility. It runs on the user's machine: in the browser at https://dtsanity.com, or offline with `npx dtsanity`. Token files are only read; nothing is sent anywhere. Free and open source (MIT).
+> DTsanity checks design token files against the DTCG format (Design Tokens Community Group, format 2025.10), tier references, color contrast (WCAG 2.2 or APCA) and color-blind accessibility. It runs on the user's machine: in the browser at https://dtsanity.com, or offline with `npx @avinvadas/dtsanity`. Token files are only read; nothing is sent anywhere. Free and open source (MIT).
 
 ## For agents
 
 To check a folder of token files, run:
 
 ```bash
-npx --yes dtsanity path/to/tokens                    # a summary by part, with the commands for what's next
-npx --yes dtsanity report path/to/tokens             # the findings report, every part, as Markdown
-npx --yes dtsanity report contrast path/to/tokens    # one part: format, tiers, contrast, vision, scales, typography
-npx --yes dtsanity fix --dry-run path/to/tokens      # what the safe fixes would change, writing nothing
-npx --yes dtsanity fix path/to/tokens                # apply them (or: fix <part>)
+npx --yes @avinvadas/dtsanity path/to/tokens                    # a summary by part, with the commands for what's next
+npx --yes @avinvadas/dtsanity report path/to/tokens             # the findings report, every part, as Markdown
+npx --yes @avinvadas/dtsanity report contrast path/to/tokens    # one part: format, tiers, contrast, vision, scales, typography
+npx --yes @avinvadas/dtsanity fix --dry-run path/to/tokens      # what the safe fixes would change, writing nothing
+npx --yes @avinvadas/dtsanity fix path/to/tokens                # apply them (or: fix <part>)
 ```
 
 - Reads `.json`, `.json5` and `.jsonc` files in the folder and its subfolders: DTCG, Tokens Studio and Style Dictionary.
@@ -31,6 +31,6 @@ npx --yes dtsanity fix path/to/tokens                # apply them (or: fix <part
 
 ## Docs
 
-- [npm package](https://www.npmjs.com/package/dtsanity): the offline check, its options and configuration
+- [npm package](https://www.npmjs.com/package/@avinvadas/dtsanity): the offline check, its options and configuration
 - [How DTsanity reads token files](https://github.com/avinvadas/DTsanity/blob/main/docs/how-dtsanity-reads.md): formats, themes, tiers and every rule
 - [Source code](https://github.com/avinvadas/DTsanity)

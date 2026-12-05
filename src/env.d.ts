@@ -2,6 +2,8 @@
 declare const __STRICT__: boolean;
 /** The build stamp: commit and build time. Set in vite.config.ts. */
 declare const __VERSION__: string;
+/** The npm package's name, in the npm build of the offline check; empty otherwise. Set in scripts/build-cli.mjs. */
+declare const __PACKAGE__: string;
 
 // File System Access API (Chromium). Not in TypeScript's DOM lib yet; used
 // only after feature detection, so files can be re-read for "Reload".

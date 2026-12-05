@@ -22,19 +22,21 @@
 The same checks run on the command line, on your own machine, with nothing sent anywhere. Requires Node.js 18 or later.
 
 ```bash
-npx dtsanity path/to/tokens                   # a summary by part, and the commands for what's next
-npx dtsanity report path/to/tokens            # the findings report, every part, as Markdown
-npx dtsanity report contrast path/to/tokens   # one part: format, tiers, contrast, vision, scales, typography
-npx dtsanity fix --dry-run path/to/tokens     # what the safe fixes would change, writing nothing
-npx dtsanity fix path/to/tokens               # apply them (or: fix <part>)
+npx @avinvadas/dtsanity path/to/tokens                   # a summary by part, and the commands for what's next
+npx @avinvadas/dtsanity report path/to/tokens            # the findings report, every part, as Markdown
+npx @avinvadas/dtsanity report contrast path/to/tokens   # one part: format, tiers, contrast, vision, scales, typography
+npx @avinvadas/dtsanity fix --dry-run path/to/tokens     # what the safe fixes would change, writing nothing
+npx @avinvadas/dtsanity fix path/to/tokens               # apply them (or: fix <part>)
 ```
+
+Installed (`npm install -g @avinvadas/dtsanity`, or `--save-dev` in a project), the command is just `dtsanity`.
 
 - **It starts with a summary**: findings by part and rule, colored by severity at a terminal and plain when piped, then the commands you may want next. Nothing is written unless you run `fix`.
 - **Safe fixes only**: `fix` applies the fixes that never change what a token means. A Tokens Studio or Style Dictionary file it changes is rewritten in the DTCG format, and the summary says so before you run it.
 - **For AI agents**: the report says, for each finding, what is wrong, where, and when it's done, and never which fix to make. An agent such as Claude Code can run the check, apply the safe fixes, ask you about the design decisions, and run the check again until it passes. The exit code is 0 when nothing counted is found, 1 while findings remain, 2 when it can't run or finds no token files, so it also fits a script or CI.
 - **Settings**: `--config file`, or `dtsanity.config.json` in the folder: the contrast method, legacy formats, each rule's level.
 
-`npx dtsanity --help` lists every command and option. The [npm package's README](npm-package/README.md) has the details, and [llms.txt](public/llms.txt) tells AI agents how to use it.
+`npx @avinvadas/dtsanity --help` lists every command and option. The [npm package's README](npm-package/README.md) has the details, and [llms.txt](public/llms.txt) tells AI agents how to use it.
 
 ## Privacy
 
@@ -62,7 +64,7 @@ The offline check gives, for a folder of token files, a summary by part; `report
 node dist-cli/dtsanity-check.mjs path/to/tokens
 ```
 
-The same check is the npm package `dtsanity` (see [In your terminal, or with an AI agent](#in-your-terminal-or-with-an-ai-agent)). `npm run build:npm` builds it in `npm-package/`, and [npm-package/PUBLISHING.md](npm-package/PUBLISHING.md) says how to release it. `public/llms.txt` tells AI agents what DTsanity checks and how to run it; it is built next to the page.
+The same check is the npm package [`@avinvadas/dtsanity`](https://www.npmjs.com/package/@avinvadas/dtsanity) (see [In your terminal, or with an AI agent](#in-your-terminal-or-with-an-ai-agent)). `npm run build:npm` builds it in `npm-package/`, and [npm-package/PUBLISHING.md](npm-package/PUBLISHING.md) says how to release it. `public/llms.txt` tells AI agents what DTsanity checks and how to run it; it is built next to the page.
 
 ## How it gets better
 

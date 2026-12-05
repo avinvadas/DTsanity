@@ -20,7 +20,7 @@ The package is DTsanity's offline check (`src/cli/check.ts`) as one file, `dtsan
 
    It should list five files: `dtsanity.mjs`, `package.json`, `README.md`, `LICENSE`, `THIRD-PARTY-NOTICES.txt`, about 100 kB packed.
 
-4. Publish (signed in with `npm login`; npm asks for your one-time code):
+4. Publish (signed in with `npm login`; npm asks you to confirm with your two-factor method). `publishConfig` in `package.json` makes the scoped package public:
 
    ```bash
    npm publish ./npm-package
@@ -30,4 +30,6 @@ The package is DTsanity's offline check (`src/cli/check.ts`) as one file, `dtsan
 
 ## The first time
 
-Create an account at npmjs.com and turn on two-factor authentication. The name `dtsanity` was free on 2026-12-05; it is yours once the first version is published.
+Create an account at npmjs.com and turn on two-factor authentication: npm refuses to publish without it.
+
+The package is published under your own scope, `@avinvadas/dtsanity`. The plain name `dtsanity` was refused on 2026-12-05 as "too similar to existing package sanity": npm blocks new names close to a popular package, and it checks this only when you publish. Looking a name up (`npm view <name>`) shows only whether a package by that exact name exists, not whether npm will accept the name. Scoped names are never refused this way. Installed, the command is still `dtsanity`, from `bin` in `package.json`.

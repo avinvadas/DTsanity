@@ -15,3 +15,5 @@ corrected/
 npm-package/dtsanity.mjs
 npm-package/LICENSE
 npm-package/THIRD-PARTY-NOTICES.txt
+
+*.tgz

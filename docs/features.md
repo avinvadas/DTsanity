@@ -100,7 +100,7 @@ The findings report reports; the design system decides. It opens by saying its f
 
 ## On the command line
 
-- `npx dtsanity <folder>` runs the same checks offline and starts with a summary: findings by part and rule, with their severity, how many have a safe fix, and the commands for what's next. Color at a terminal; plain words when piped to an agent, a file or CI.
+- `npx @avinvadas/dtsanity <folder>` (or `dtsanity <folder>` once installed) runs the same checks offline and starts with a summary: findings by part and rule, with their severity, how many have a safe fix, and the commands for what's next. Color at a terminal; plain words when piped to an agent, a file or CI.
 - `report [part]` prints the page's findings report, for every part or one (`format`, `tiers`, `contrast`, `vision`, `scales`, `typography`); `--json` gives each finding as data.
 - `fix [part]` applies the page's safe fixes and writes only the files they change; `--dry-run` writes nothing. When it would rewrite a Tokens Studio or Style Dictionary file in the DTCG format, the summary says so first.
 - Exit code 0 when nothing counted is found, 1 while findings remain, 2 when it can't run or finds no token files, so an agent or a script can check its own changes. [llms.txt](../public/llms.txt) tells AI agents how to use it.

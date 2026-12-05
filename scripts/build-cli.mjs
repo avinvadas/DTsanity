@@ -19,8 +19,9 @@ const commit = git('git rev-parse --short HEAD') || 'unknown';
 const dirty = git('git status --porcelain --untracked-files=no -- src') ? '+changes' : '';
 const npm = process.argv[2] === '--npm';
 const out = npm ? 'npm-package/dtsanity.mjs' : (process.argv[2] ?? 'dist-cli/dtsanity-check.mjs');
-// The package says its own version, and the commit it was built from.
-const version = npm ? `${JSON.parse(readFileSync('npm-package/package.json', 'utf8')).version} (${commit}${dirty}, offline check)` : `${commit}${dirty} (offline check)`;
+// The package says its own name and version, and the commit it was built from.
+const pkg = npm ? JSON.parse(readFileSync('npm-package/package.json', 'utf8')) : undefined;
+const version = npm ? `${pkg.version} (${commit}${dirty}, offline check)` : `${commit}${dirty} (offline check)`;
 
 await build({
   entryPoints: ['src/cli/check.ts'],
@@ -29,7 +30,7 @@ await build({
   format: 'esm',
   target: 'node18',
   outfile: out,
-  define: { __VERSION__: JSON.stringify(version) },
+  define: { __VERSION__: JSON.stringify(version), __PACKAGE__: JSON.stringify(pkg?.name ?? '') },
   banner: { js: '#!/usr/bin/env node\n// DTsanity offline check. Reads token files and prints a report; sends nothing anywhere.' },
   logLevel: 'warning',
 });

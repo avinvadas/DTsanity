@@ -54,6 +54,12 @@ const SCOPES: Record<Part, PromptScope> = {
 /** The issues a part's safe fixes come from. */
 const ISSUES: Partial<Record<Part, (i: Issue) => boolean>> = { format: (i) => !isTier(i), tiers: isTier };
 
+/**
+ * The command as the user can type it again: `dtsanity` once installed; run through npx, `npx dtsanity`
+ * from a project that has it, or the package's full name when npx fetched it (into its _npx cache).
+ */
+const RUN = !__PACKAGE__ || process.env.npm_command !== 'exec' ? 'dtsanity' : /[\\/]_npx[\\/]/.test(process.argv[1] ?? '') ? `npx ${__PACKAGE__}` : 'npx dtsanity';
+
 const HELP = `DTsanity: checks design token files against the DTCG format, tier references,
 color contrast (WCAG 2.2 or APCA) and color-blind accessibility. Nothing is sent
 anywhere; only "fix" writes, and only the files its fixes change.
@@ -65,7 +71,7 @@ Usage:
   dtsanity fix [part] [folder]        Apply the safe fixes: those that never change what a
                                       token means. The rest are left to you.
 
-  part      ${Object.keys(PARTS).join(', ')}. Without one, every part.
+${__PACKAGE__ ? `  Not installed? Type "npx ${__PACKAGE__}" in place of "dtsanity".\n\n` : ''}  part      ${Object.keys(PARTS).join(', ')}. Without one, every part.
   folder    The token files, in any subfolder (default: this folder).
             node_modules and folders starting with "." are skipped.
 
@@ -186,7 +192,7 @@ const report = (scope?: PromptScope) => fixPrompt(store.get(), scope, { appendix
 /** The rules a report lists, by title, with how many findings each. */
 const rulesOf = (text: string) => [...text.matchAll(/^## (.+) \[([a-z0-9-]+)\] \((\d+)\)$/gm)].map((m) => ({ title: m[1]!, rule: m[2]!, n: Number(m[3]) }));
 /** A command to run next, for the folder as it was given. */
-const next = (...words: string[]) => ['dtsanity', ...words, ...(given ? [given.includes(' ') ? JSON.stringify(given) : given] : [])].join(' ');
+const next = (...words: string[]) => [RUN, ...words, ...(given ? [given.includes(' ') ? JSON.stringify(given) : given] : [])].join(' ');
 
 // Color, for a person at a terminal: never when the output is piped (an agent, a file, CI), nor with NO_COLOR.
 // The words are the same either way; color only helps the eye.

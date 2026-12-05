@@ -1,5 +1,5 @@
 {
-  "name": "dtsanity",
+  "name": "@avinvadas/dtsanity",
   "version": "0.1.0",
   "description": "Check design token files offline: DTCG format, tier references, color contrast (WCAG 2.2, APCA) and color-blind accessibility. Prints a findings report an assistant can fix from. Reads files only; sends nothing.",
   "license": "MIT",
@@ -37,5 +37,8 @@
     "url": "git+https://github.com/avinvadas/DTsanity.git"
   },
   "bugs": "https://github.com/avinvadas/DTsanity/issues",
-  "author": "Avin Vadas (https://avinvadas.com)"
+  "author": "Avin Vadas (https://avinvadas.com)",
+  "publishConfig": {
+    "access": "public"
+  }
 }
