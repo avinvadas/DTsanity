@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,6 +69,26 @@ describe('offline check', () => {
     writeFileSync(join(folder, 'tokens.json'), JSON.stringify({ space: { $type: 'dimension', sm: { $value: { value: 4, unit: 'px' } } } }));
     writeFileSync(join(folder, 'dtsanity.config.json'), JSON.stringify({ acceptLegacy: false }));
     expect(run(folder, '--summary').stdout).toMatch(/^0 counted \+ 0 others/);
+  });
+
+  it('says how to use it, its version, and why it cannot run', () => {
+    const help = run('--help');
+    expect(help.stdout).toMatch(/^Usage: dtsanity \[folder\] \[options\]$/m);
+    expect(help.status).toBe(0);
+    expect(run('--version').stdout).toMatch(/\(offline check\)/);
+    const missing = run(join(dir, 'no-such-folder'));
+    expect([missing.status, missing.stderr]).toEqual([2, expect.stringMatching(/^dtsanity: no folder at /)]);
+    expect(run(join(SAMPLES, 'backpack'), '--sumary').status).toBe(2);
+  });
+
+  it('skips node_modules and hidden folders, so it can run on a whole project', () => {
+    const project = mkdtempSync(join(tmpdir(), 'dtsanity-project-'));
+    writeFileSync(join(project, 'tokens.json'), JSON.stringify({ space: { $type: 'dimension', sm: { $value: { value: 4, unit: 'px' } } } }));
+    for (const d of ['node_modules', '.cache']) {
+      mkdirSync(join(project, d));
+      writeFileSync(join(project, d, 'x.json'), '{"a": {');
+    }
+    expect(spawnSync('node', [cli, '--summary'], { cwd: project, encoding: 'utf8' }).stdout).toMatch(/^0 counted \+ 0 others/);
   });
 
   it('keeps only the named rules with --rules, as a group prompt does', () => {

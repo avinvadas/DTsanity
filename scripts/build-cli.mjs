@@ -1,9 +1,11 @@
 // npm run build:cli [-- <out file>]
+// npm run build:npm   the same check as the npm package, in npm-package/ (see npm-package/PUBLISHING.md)
 //
 // Bundles DTsanity's offline check (src/cli/check.ts) into one file that runs with Node 18+ and
 // no dependencies: node dist-cli/dtsanity-check.mjs <folder> [--summary]. It reads token files
 // and prints the report a fresh DTsanity tab gives; nothing is sent anywhere.
 import { execSync } from 'node:child_process';
+import { copyFileSync, readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
 const git = (cmd) => {
@@ -15,7 +17,10 @@ const git = (cmd) => {
 };
 const commit = git('git rev-parse --short HEAD') || 'unknown';
 const dirty = git('git status --porcelain --untracked-files=no -- src') ? '+changes' : '';
-const out = process.argv[2] ?? 'dist-cli/dtsanity-check.mjs';
+const npm = process.argv[2] === '--npm';
+const out = npm ? 'npm-package/dtsanity.mjs' : (process.argv[2] ?? 'dist-cli/dtsanity-check.mjs');
+// The package says its own version, and the commit it was built from.
+const version = npm ? `${JSON.parse(readFileSync('npm-package/package.json', 'utf8')).version} (${commit}${dirty}, offline check)` : `${commit}${dirty} (offline check)`;
 
 await build({
   entryPoints: ['src/cli/check.ts'],
@@ -24,8 +29,9 @@ await build({
   format: 'esm',
   target: 'node18',
   outfile: out,
-  define: { __VERSION__: JSON.stringify(`${commit}${dirty} (offline check)`) },
-  banner: { js: '// DTsanity offline check. Reads token files and prints a report; sends nothing anywhere.' },
+  define: { __VERSION__: JSON.stringify(version) },
+  banner: { js: '#!/usr/bin/env node\n// DTsanity offline check. Reads token files and prints a report; sends nothing anywhere.' },
   logLevel: 'warning',
 });
+if (npm) for (const f of ['LICENSE', 'THIRD-PARTY-NOTICES.txt']) copyFileSync(f, `npm-package/${f}`);
 console.log(`Built ${out}`);

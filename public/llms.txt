@@ -1,0 +1,33 @@
+# DTsanity
+
+> DTsanity checks design token files against the DTCG format (Design Tokens Community Group, format 2025.10), tier references, color contrast (WCAG 2.2 or APCA) and color-blind accessibility. It runs on the user's machine: in the browser at https://dtsanity.com, or offline with `npx dtsanity`. Token files are only read; nothing is sent anywhere. Free and open source (MIT).
+
+## For agents
+
+To check a folder of token files, run:
+
+```bash
+npx dtsanity path/to/tokens            # the findings report, as Markdown
+npx dtsanity path/to/tokens --json     # each finding as data
+npx dtsanity path/to/tokens --summary  # counts by rule
+```
+
+- Reads `.json`, `.json5` and `.jsonc` files in the folder and its subfolders: DTCG, Tokens Studio and Style Dictionary.
+- Exit code 0 when nothing counted is found, 1 when findings remain, 2 when it can't run. Run it again after each change until it passes.
+- Each finding says what is wrong, where (file and token path) and when it's done. It never prescribes the fix: choices such as which color a token should point at belong to the design system's owners, so ask them rather than guess.
+- Settings (contrast target, legacy formats, each rule's level) come from `--config file`, or `dtsanity.config.json` in the folder.
+- The web page needs a person to load files; prefer the command line.
+
+## What it checks
+
+- DTCG format: file structure, `$type` and `$value` shapes, references, names, metadata.
+- Tier references: which tokens hold raw values, and what the others point at.
+- Color contrast: text, UI parts and borders against their background, in every theme.
+- Color-blind accessibility: pairs and status colors as people with color-vision deficiencies see them.
+- Color scales and typography scales.
+
+## Docs
+
+- [npm package](https://www.npmjs.com/package/dtsanity): the offline check, its options and configuration
+- [How DTsanity reads token files](https://github.com/avinvadas/DTsanity/blob/main/docs/how-dtsanity-reads.md): formats, themes, tiers and every rule
+- [Source code](https://github.com/avinvadas/DTsanity)

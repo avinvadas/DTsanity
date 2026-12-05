@@ -10,3 +10,8 @@ test-token-files/
 
 # Token files corrected by an assistant from a fix prompt, for comparing runs (npm run compare).
 corrected/
+
+# The npm package's built files (npm run build:npm); its package.json and README are kept.
+npm-package/dtsanity.mjs
+npm-package/LICENSE
+npm-package/THIRD-PARTY-NOTICES.txt

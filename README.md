@@ -43,6 +43,8 @@ The offline check prints the same report as the page's findings report, for a fo
 node dist-cli/dtsanity-check.mjs path/to/tokens --summary
 ```
 
+The same check is the npm package `dtsanity` (`npx dtsanity path/to/tokens`; `--help` lists its options). `npm run build:npm` builds it in `npm-package/`, and [npm-package/PUBLISHING.md](npm-package/PUBLISHING.md) says how to release it. `public/llms.txt` tells AI agents what DTsanity checks and how to run it; it is built next to the page.
+
 ## How it gets better
 
 DTsanity is tested against the token files of open-source design systems. Every finding on them gets a reviewed verdict (right, misreading, or a convention a system may reject), and each check earns a grade from how often it is right. The aim is not to find every issue, but to report the right ones with very high probability, from a few general rules that hold across systems.

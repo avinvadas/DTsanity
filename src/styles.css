@@ -1764,7 +1764,9 @@ tt-mobile { display: none; }
 .finding-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
 .finding-card { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); min-height: 4.5rem; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); text-decoration: none; }
 .finding-card:hover, .finding-card:focus-visible { background: var(--surface-hover); }
-.finding-card-head { display: flex; align-items: center; gap: var(--space-1); font-weight: 600; font-size: var(--font-sm); }
+.finding-card-head { display: flex; align-items: flex-start; gap: var(--space-1); font-weight: 600; font-size: var(--font-sm); line-height: 1.25rem; }
+/* The icon sits on the first line of the title, also when a narrow card wraps it. */
+.finding-card-head > :first-child { flex: none; margin-top: 0.15625rem; }
 .finding-card-head .sev-icon, .finding-card-head .icon { width: 0.9375rem; height: 0.9375rem; }
 .finding-card.error .sev-icon { color: var(--error); }
 .finding-card.warning .sev-icon { color: var(--warn); }

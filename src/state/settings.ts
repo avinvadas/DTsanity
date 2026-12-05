@@ -16,9 +16,12 @@ const OLD_KEY = 'tokens-tester:settings:v1';
 
 const oneOf = <T extends string>(v: unknown, options: readonly T[], fallback: T): T => (options.includes(v as T) ? (v as T) : fallback);
 
+/** The browser's storage, on a page only: the offline check runs where there is none (and Node warns on touching it). */
+const storage = (): Storage | undefined => (typeof document === 'undefined' ? undefined : localStorage);
+
 export function loadSettings(): Settings {
   try {
-    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
+    const raw = storage()?.getItem(KEY) ?? storage()?.getItem(OLD_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
     return settingsFrom(JSON.parse(raw));
   } catch {
@@ -52,7 +55,7 @@ export function settingsFrom(raw: unknown): Settings {
 
 export function saveSettings(s: Settings) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(s));
+    storage()?.setItem(KEY, JSON.stringify(s));
   } catch {
     /* storage unavailable: settings last for this session only */
   }

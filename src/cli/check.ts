@@ -11,7 +11,7 @@ import { contrastRule } from '../state/pairs';
 /**
  * DTsanity's check, offline, for a folder of token files:
  *
- *   node dtsanity-check.mjs [folder] [--summary | --json] [--rules a,b] [--config file]
+ *   dtsanity [folder] [--summary | --json] [--rules a,b] [--config file]
  *
  * Prints the report a fresh DTsanity tab gives for those files: the same
  * findings, numbered the same way. With --summary, only the counts by rule;
@@ -28,13 +28,48 @@ import { contrastRule } from '../state/pairs';
  */
 
 const args = process.argv.slice(2);
+const HELP = `DTsanity: checks design token files against the DTCG format, tier references,
+color contrast (WCAG 2.2 or APCA) and color-blind accessibility. It only reads
+the files: nothing is written, and nothing is sent anywhere.
+
+Usage: dtsanity [folder] [options]
+
+  folder           The token files to check, in any subfolder (default: this folder).
+                   node_modules and folders starting with "." are skipped.
+  --summary        Only the counts, by rule.
+  --json           Each finding as data: rule, line, places, whether it counts.
+  --rules a,b      Only these rules' findings.
+  --config file    Settings (contrast target, legacy formats, each rule's level).
+                   Default: dtsanity.config.json in the folder, if there is one.
+  --version        The version.
+  --help           This help.
+
+Without options, it prints the findings report, the same one the page at
+https://dtsanity.com copies, ready to hand to an assistant. Exit code: 0 when
+nothing counted is found, 1 when findings remain, 2 when it can't run.`;
+if (args.includes('--help') || args.includes('-h')) {
+  console.log(HELP);
+  process.exit(0);
+}
+if (args.includes('--version') || args.includes('-v')) {
+  console.log(__VERSION__);
+  process.exit(0);
+}
 const summary = args.includes('--summary');
 const json = args.includes('--json');
 const rulesAt = args.indexOf('--rules');
 const configAt = args.indexOf('--config');
 const rules = rulesAt >= 0 ? (args[rulesAt + 1] ?? '').split(',').filter(Boolean) : [];
 const valueAt = new Set([rulesAt + 1, configAt + 1].filter((i) => i > 0));
-const dir = resolve(args.find((a, i) => !a.startsWith('--') && !valueAt.has(i)) ?? 'files');
+const dir = resolve(args.find((a, i) => !a.startsWith('-') && !valueAt.has(i)) ?? '.');
+const fail = (message: string) => {
+  console.error(`dtsanity: ${message}\nRun dtsanity --help for how to use it.`);
+  process.exit(2);
+};
+if (!existsSync(dir) || !statSync(dir).isDirectory()) fail(`no folder at ${dir}`);
+const unknown = args.filter((a, i) => a.startsWith('-') && !valueAt.has(i) && !['--summary', '--json', '--rules', '--config'].includes(a));
+if (unknown.length) fail(`unknown option ${unknown.join(', ')}`);
+if (configAt >= 0 && !existsSync(resolve(args[configAt + 1] ?? ''))) fail(`no configuration file at ${resolve(args[configAt + 1] ?? '')}`);
 /** The configuration file: named with --config, or dtsanity.config.json in the folder. */
 const CONFIG = 'dtsanity.config.json';
 const configPath = configAt >= 0 ? resolve(args[configAt + 1] ?? CONFIG) : existsSync(join(dir, CONFIG)) ? join(dir, CONFIG) : undefined;
@@ -55,7 +90,9 @@ const walk = (d: string): string[] =>
     .sort()
     .flatMap((n) => {
       const p = join(d, n);
-      return statSync(p).isDirectory() ? walk(p) : /\.json[5c]?$/.test(n) && n !== CONFIG ? [p] : [];
+      // Installed packages and hidden folders (.git) hold no token files of the project's own.
+      if (statSync(p).isDirectory()) return n === 'node_modules' || n.startsWith('.') ? [] : walk(p);
+      return /\.json[5c]?$/.test(n) && n !== CONFIG ? [p] : [];
     });
 
 // Legacy formats are accepted unless the configuration says otherwise.

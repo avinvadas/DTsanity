@@ -39,6 +39,7 @@
     "audit": "node scripts/audit.mjs",
     "round": "node scripts/round.mjs",
     "build:cli": "node scripts/build-cli.mjs",
+    "build:npm": "tsc --noEmit && node scripts/build-cli.mjs --npm",
     "serve": "node scripts/serve.mjs",
     "corpus": "npm run build:cli && node scripts/corpus.mjs"
   },
