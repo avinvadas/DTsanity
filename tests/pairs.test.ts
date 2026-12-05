@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { colorInfo } from '../src/color/format';
 import { DEFAULT_SETTINGS } from '../src/model/defaults';
-import { aliasCandidates, applyPairEdits, checkPair, colorTokenIds, describedSurface, detectPairs, glyphOf, isInactive, NO_PAIR_EDITS, over, pageBackground, pairId, pointColor, realias } from '../src/semantic/pairs';
+import { aliasCandidates, applyPairEdits, checkPair, colorTokenIds, describedSurface, detectPairs, glyphOf, isInactive, NO_PAIR_EDITS, over, pageBackground, pairId, parentBackgrounds, pointColor, realias } from '../src/semantic/pairs';
 import { analyze } from '../src/validate';
 import { loadText } from './helpers';
 
@@ -132,6 +132,47 @@ describe('pair checks', () => {
     expect(seen.values.wcag).toBeGreaterThan(9);
     expect(seen.under?.bg.oklch.alpha).toBeCloseTo(0.16, 2);
     expect(seen.bg.oklch.alpha).toBe(1);
+  });
+
+  it("blends a nested component's translucent background over its parent component's background", () => {
+    // Primer: a counter in a primary button, white text on 20% black. Over the white page it would fail; it sits on the green button.
+    const set = {
+      bgColor: { default: { $type: 'color', $value: hex('#ffffff') } },
+      button: { primary: { bgColor: { rest: { $type: 'color', $value: hex('#1f883d') } } } },
+      buttonCounter: {
+        primary: {
+          bgColor: { rest: { $type: 'color', $value: { colorSpace: 'srgb', components: [0, 0, 0], alpha: 0.2 } } },
+          fgColor: { rest: { $type: 'color', $value: hex('#ffffff') } },
+        },
+      },
+    };
+    const m = analyze([loadText(JSON.stringify(set))], DEFAULT_SETTINGS);
+    const at = (id: string) => ({ path: id.split('.'), at: 0 });
+    const parents = parentBackgrounds(new Map(['button.primary.bgColor.rest', 'buttonCounter.primary.bgColor.rest'].map((id) => [id, at(id)])));
+    expect([...parents]).toEqual([['buttonCounter.primary.bgColor.rest', 'button.primary.bgColor.rest']]);
+    const pair = { id: 'p', fg: 'buttonCounter.primary.fgColor.rest', bg: 'buttonCounter.primary.bgColor.rest', kind: 'text' as const, source: 'name' as const };
+    expect(checkPair(pair, m, ['wcag'], 'normal', 'standard', 'bgColor.default')!.pass).toBe(false);
+    const seen = checkPair(pair, m, ['wcag'], 'normal', 'standard', { page: 'bgColor.default', parents })!;
+    expect(seen.pass).toBe(true);
+    expect(seen.under?.parent).toBe('button.primary.bgColor.rest');
+  });
+
+  it('finds a parent component only with the same variant and state, the nearest first', () => {
+    const at = (id: string) => [id, { path: id.split('.'), at: 0 }] as const;
+    const parents = parentBackgrounds(
+      new Map([
+        at('button.primary.bgColor.rest'),
+        at('buttonCounter.primary.bgColor.rest'),
+        at('buttonCounterBadge.primary.bgColor.rest'),
+        at('buttonCounter.primary.bgColor.hover'),
+        at('buttonKeybindingHint.danger.bgColor.rest'),
+        at('buttonGroup.primary.fgColor.rest'),
+      ]),
+    );
+    expect(Object.fromEntries(parents)).toEqual({
+      'buttonCounter.primary.bgColor.rest': 'button.primary.bgColor.rest',
+      'buttonCounterBadge.primary.bgColor.rest': 'buttonCounter.primary.bgColor.rest',
+    });
   });
 
   it('blends a translucent foreground over its background', () => {

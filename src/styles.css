@@ -1771,6 +1771,10 @@ tt-mobile { display: none; }
 .finding-card.error .sev-icon { color: var(--error); }
 .finding-card.warning .sev-icon { color: var(--warn); }
 .finding-card-n { font-size: var(--font-xl); font-weight: 600; line-height: 1.1; }
+/* Cards in a row share its two lines: titles top-aligned, numbers on one line, however a title wraps. */
+@supports (grid-template-rows: subgrid) {
+  .finding-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 2px; align-content: start; }
+}
 .finding-card.ok .finding-card-n { color: var(--ok); font-size: var(--font-md); }
 .finding-ok { display: inline-flex; color: var(--ok); }
 tt-mobile .findings { margin-bottom: 0; }

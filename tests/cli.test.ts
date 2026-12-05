@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,14 +31,14 @@ describe('offline check', () => {
     addFiles(parse(setTexts('backpack')));
     // The offline check keeps every place on its line, as the page does with no places file.
     const page = fixPrompt(store.get(), undefined, { appendix: false }).text;
-    const r = run(join(SAMPLES, 'backpack'));
+    const r = run('report', join(SAMPLES, 'backpack'));
     expect(stamp(r.stdout)).toBe(stamp(page));
     // Findings left: a failing exit, for scripts and CI.
     expect(r.status).toBe(1);
   });
 
   it('says its build and that it ran offline', () => {
-    expect(run(join(SAMPLES, 'backpack')).stdout).toMatch(/^Checked with: DTsanity build \S+ \(offline check\)/m);
+    expect(run('report', join(SAMPLES, 'backpack')).stdout).toMatch(/^Checked with: DTsanity build \S+ \(offline check\)/m);
   });
 
   it('counts by rule with --summary', () => {
@@ -73,7 +73,7 @@ describe('offline check', () => {
 
   it('says how to use it, its version, and why it cannot run', () => {
     const help = run('--help');
-    expect(help.stdout).toMatch(/^Usage: dtsanity \[folder\] \[options\]$/m);
+    expect(help.stdout).toMatch(/^  dtsanity report \[part\] \[folder\] /m);
     expect(help.status).toBe(0);
     expect(run('--version').stdout).toMatch(/\(offline check\)/);
     const missing = run(join(dir, 'no-such-folder'));
@@ -89,6 +89,56 @@ describe('offline check', () => {
       writeFileSync(join(project, d, 'x.json'), '{"a": {');
     }
     expect(spawnSync('node', [cli, '--summary'], { cwd: project, encoding: 'utf8' }).stdout).toMatch(/^0 counted \+ 0 others/);
+  });
+
+  it('names the folder in plain words when it is given as dots', () => {
+    const at = (arg: string) => spawnSync('node', [cli, arg], { cwd: join(SAMPLES, 'backpack'), encoding: 'utf8' }).stdout.split('\n')[0];
+    expect(at('.')).toBe('DTsanity checked this folder.');
+  });
+
+  it('sums up by part, with what can be done next, by default', () => {
+    const r = run(join(SAMPLES, 'backpack'));
+    expect(r.stdout).toMatch(/^153 findings · 26 notes · 60 safe fixes$/m);
+    // Each part, then its rules: severity first, then the most places.
+    expect(r.stdout).toMatch(/^DTCG format — 146 findings · 60 safe fixes\n  ✖ error {4}75  Missing type\n  ✖ error {4}48  Unknown type/m);
+    expect(r.stdout).toMatch(/^Color contrast — 4 findings\n  ✖ error {5}4  Low text contrast$/m);
+    expect(r.stdout).toMatch(/^Tier references — 26 notes\n  ● note {5}26  Hard-coded value$/m);
+    // Color helps a person at a terminal; piped (an agent, a file, CI), the words are the same and plain.
+    expect(r.stdout).not.toContain('\x1b[');
+    const tty = spawnSync('node', [cli, join(SAMPLES, 'backpack')], { encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '1' } }).stdout;
+    expect(tty).toContain('\x1b[31m✖ error');
+    expect(tty.replace(/\x1b\[\d+m/g, '')).toBe(r.stdout);
+    expect(r.stdout).toContain(`dtsanity fix ${join(SAMPLES, 'backpack')} `);
+    // A legacy file the fixes touch is rewritten whole: said before anything is run.
+    expect(r.stdout).toMatch(/^▲ fix rewrites base\.raw\.json in the DTCG format, whole\./m);
+    expect(run(join(SAMPLES, 'primer')).stdout).not.toContain('fix rewrites');
+    expect(r.status).toBe(1);
+  });
+
+  it('reports one part, as its section of the page holds it', () => {
+    const out = run('report', 'contrast', join(SAMPLES, 'backpack')).stdout;
+    expect(out).toContain('[contrast-text] (4)');
+    expect(out).not.toContain('[cvd-pair]');
+    expect(out).not.toContain('[missing-type]');
+    expect(run('report', 'vision', join(SAMPLES, 'backpack')).stdout).toMatch(/\[cvd-pair\] \(1\)[\s\S]*\[cvd-siblings\] \(2\)/);
+  });
+
+  it('applies the safe fixes only when asked, and says what the next run will', () => {
+    const copy = mkdtempSync(join(tmpdir(), 'dtsanity-fix-'));
+    cpSync(join(SAMPLES, 'backpack'), copy, { recursive: true });
+    const file = join(copy, 'base.raw.json');
+    const before = readFileSync(file, 'utf8');
+    const dry = run('fix', '--dry-run', copy);
+    expect(dry.stdout).toMatch(/^Would apply 60 safe fixes, in 1 file:\n  base\.raw\.json \(written in the DTCG format\)/);
+    expect(readFileSync(file, 'utf8')).toBe(before);
+    // A part without safe fixes says so, and writes nothing.
+    expect(run('fix', 'contrast', copy).stdout).toMatch(/^Color contrast has no safe fixes/);
+    expect(readFileSync(file, 'utf8')).toBe(before);
+    const fixed = run('fix', copy);
+    expect(fixed.stdout).toMatch(/^Applied 60 safe fixes, in 1 file:/);
+    expect(readFileSync(file, 'utf8')).not.toBe(before);
+    const after = (t: string) => t.slice(t.search(/^\d[\d,]* findings/m));
+    expect(after(fixed.stdout)).toBe(after(run(copy).stdout));
   });
 
   it('keeps only the named rules with --rules, as a group prompt does', () => {

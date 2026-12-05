@@ -81,6 +81,15 @@ describe('findings report', () => {
     expect(fixPrompt(store.get()).text).not.toContain('contrast-');
   });
 
+  it('pairs the tokens that reference palette colors, not the palette colors themselves', () => {
+    // Primer: `base.color.custom.danger-text` is a palette value for `fgColor.danger` to point at, not text on the page.
+    addFiles([
+      loadText(JSON.stringify({ base: { color: { $type: 'color', custom: { 'danger-text': ok(0.75, 25, 0.1) }, neutral: { 0: ok(1, 0, 0) } } } }), 'primitives.tokens.json'),
+      loadText(JSON.stringify({ bgColor: { $type: 'color', default: { $value: '{base.color.neutral.0}' } }, fgColor: { $type: 'color', danger: { $value: '{base.color.custom.danger-text}' } } }), 'semantic.tokens.json'),
+    ]);
+    expect(pairsOf(store.get()).rows.map((r) => `${r.pair.fg} on ${r.pair.bg}`)).toEqual(['fgColor.danger on bgColor.default']);
+  });
+
   it('says what it copied in the page’s units, with the rest apart', () => {
     expect(copiedLabel({ text: 'x', count: 591, more: 78 })).toBe('Copied 591 corrections, plus 78 other findings');
     expect(copiedLabel({ text: 'x', count: 1, more: 0 })).toBe('Copied 1 correction');

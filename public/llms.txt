@@ -7,15 +7,18 @@
 To check a folder of token files, run:
 
 ```bash
-npx dtsanity path/to/tokens            # the findings report, as Markdown
-npx dtsanity path/to/tokens --json     # each finding as data
-npx dtsanity path/to/tokens --summary  # counts by rule
+npx --yes dtsanity path/to/tokens                    # a summary by part, with the commands for what's next
+npx --yes dtsanity report path/to/tokens             # the findings report, every part, as Markdown
+npx --yes dtsanity report contrast path/to/tokens    # one part: format, tiers, contrast, vision, scales, typography
+npx --yes dtsanity fix --dry-run path/to/tokens      # what the safe fixes would change, writing nothing
+npx --yes dtsanity fix path/to/tokens                # apply them (or: fix <part>)
 ```
 
 - Reads `.json`, `.json5` and `.jsonc` files in the folder and its subfolders: DTCG, Tokens Studio and Style Dictionary.
+- Only `fix` writes, and only when asked. Its safe fixes never change what a token means; a Tokens Studio or Style Dictionary file it changes is written in the DTCG format. Ask the user before running `fix` on their files.
 - Exit code 0 when nothing counted is found, 1 when findings remain, 2 when it can't run. Run it again after each change until it passes.
 - Each finding says what is wrong, where (file and token path) and when it's done. It never prescribes the fix: choices such as which color a token should point at belong to the design system's owners, so ask them rather than guess.
-- Settings (contrast target, legacy formats, each rule's level) come from `--config file`, or `dtsanity.config.json` in the folder.
+- `report --json` gives each finding as data. Settings (contrast target, legacy formats, each rule's level) come from `--config file`, or `dtsanity.config.json` in the folder.
 - The web page needs a person to load files; prefer the command line.
 
 ## What it checks

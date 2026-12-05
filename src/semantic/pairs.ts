@@ -227,6 +227,36 @@ export function pageBackground(ids: readonly string[]): string | undefined {
   return ids.map(parse).find((p) => p.role === 'bg' && p.key === '')?.id;
 }
 
+/**
+ * The backgrounds nested components are drawn on. A component whose name
+ * extends another's sits inside it (`buttonCounter`, `button-counter` in
+ * `button`), so its background is drawn on its parent's background of the
+ * same variant and state: `buttonCounter.outline.bgColor.hover` on
+ * `button.outline.bgColor.hover`, not on the page. Only where the parent has
+ * that very path past its name; the nearest parent wins (`buttonCounterBadge`
+ * sits in `buttonCounter` before `button`). `components` gives each component
+ * background its path and where its component name is in it.
+ */
+export function parentBackgrounds(components: ReadonlyMap<string, { path: readonly string[]; at: number }>): Map<string, string> {
+  const slots = new Map<string, { id: string; ws: string[] }[]>();
+  const slotOf = (path: readonly string[], at: number) => JSON.stringify([at, ...path.map((seg, i) => (i === at ? '' : seg))]);
+  for (const [id, { path, at }] of components) {
+    if (at < 0 || parse(id).role !== 'bg') continue;
+    const key = slotOf(path, at);
+    slots.set(key, [...(slots.get(key) ?? []), { id, ws: words(path[at]!) }]);
+  }
+  const parents = new Map<string, string>();
+  for (const list of slots.values()) {
+    for (const child of list) {
+      const parent = list
+        .filter((c) => c.ws.length < child.ws.length && c.ws.every((w, i) => child.ws[i] === w))
+        .sort((a, b) => b.ws.length - a.ws.length)[0];
+      if (parent) parents.set(child.id, parent.id);
+    }
+  }
+  return parents;
+}
+
 /** Detected pairs with the user's additions, removals and kind changes. */
 export function applyPairEdits(detected: readonly Pair[], edits: PairEdits): Pair[] {
   const removed = new Set(edits.removed);
@@ -264,8 +294,14 @@ export interface PairCheck {
   /** Each required level and whether it passes. */
   results: { level: Level; value: number; pass: boolean }[];
   pass: boolean;
-  /** A translucent background as written, and the page it was blended over: `bg` is then the blend. */
-  under?: { bg: ColorInfo; page: ColorInfo };
+  /** A translucent background as written, and what it was blended over: `bg` is then the blend. */
+  under?: {
+    bg: ColorInfo;
+    /** The opaque color beneath it: the page, or the parent component's background. */
+    page: ColorInfo;
+    /** The parent component's background it sits on; undefined when it sits on the page. */
+    parent?: string;
+  };
 }
 
 /** Whether two colors are the same, as a screen shows them. */
@@ -359,10 +395,17 @@ export function checkColors(fg: ColorInfo, bg: ColorInfo, kind: PairKind, target
 }
 
 /**
- * Check a pair in one model (theme), as seen with `vision`. Undefined when
- * either token is missing or not a color there.
+ * What backgrounds are drawn on: the page (its token id), and the parent
+ * component backgrounds nested components sit on (see parentBackgrounds).
  */
-export function checkPair(pair: Pair, model: Model, targets: readonly ContrastTarget[], vision: Vision = 'normal', level: ContrastLevel = 'standard', page?: string): PairCheck | undefined {
+export type Beneath = string | { page?: string; parents: ReadonlyMap<string, string> };
+
+/**
+ * Check a pair in one model (theme), as seen with `vision`. Undefined when
+ * either token is missing or not a color there. A translucent background is
+ * blended over what is `beneath` it, as a screen shows it.
+ */
+export function checkPair(pair: Pair, model: Model, targets: readonly ContrastTarget[], vision: Vision = 'normal', level: ContrastLevel = 'standard', beneath?: Beneath): PairCheck | undefined {
   const fg = colorOf(model, pair.fg);
   const raw = colorOf(model, pair.bg);
   if (!fg || !raw) return undefined;
@@ -372,12 +415,26 @@ export function checkPair(pair: Pair, model: Model, targets: readonly ContrastTa
   // The same color as its background in this theme: hidden on purpose, or two roles that share a
   // color, not a mark meant to be read on it. (Primer, Backpack.)
   if (sameColor(fg, raw)) return undefined;
-  // A translucent background shows the page through it: measure the blend, as a screen shows it.
-  const under = raw.oklch.alpha < 1 && page && page !== pair.bg ? colorOf(model, page) : undefined;
-  const blended = under && under.oklch.alpha >= 1;
-  const bg = blended ? over(raw, under) : raw;
+  const page = typeof beneath === 'object' ? beneath.page : beneath;
+  const parentOf = (id: string) => (typeof beneath === 'object' ? beneath.parents.get(id) : undefined);
+  const below = (id: string) => parentOf(id) ?? page;
+  // The opaque color a token shows as: itself, or itself blended over what is beneath it, down to the page.
+  const opaque = (id: string, seen: Set<string>): ColorInfo | undefined => {
+    const c = colorOf(model, id);
+    if (!c || c.oklch.alpha >= 1) return c && c.oklch.alpha >= 1 ? c : undefined;
+    const next = below(id);
+    if (!next || seen.has(next)) return undefined;
+    const u = opaque(next, seen.add(next));
+    return u ? over(c, u) : undefined;
+  };
+  // A translucent background shows what is beneath it through it: measure the blend, as a screen shows it.
+  const next = raw.oklch.alpha < 1 ? below(pair.bg) : undefined;
+  const under = next && next !== pair.bg ? opaque(next, new Set([pair.bg, next])) : undefined;
+  const bg = under ? over(raw, under) : raw;
   const check = checkColors(simulate(fg, vision), simulate(bg, vision), pair.kind, targets, level);
-  return blended ? { ...check, under: { bg: raw, page: under } } : check;
+  if (!under) return check;
+  const parent = parentOf(pair.bg);
+  return { ...check, under: { bg: raw, page: under, ...(parent ? { parent } : {}) } };
 }
 
 export interface AliasCandidate {

@@ -293,7 +293,7 @@ A starting point is [dtsanity.config.example.json](../dtsanity.config.example.js
 | `policy` | `{ "<check>": "error" \| "warning" \| "info" \| "off" }` | each check's own level | Severity (step 11); check names are in `src/policy/rules.ts` |
 
 ```bash
-node dist-cli/dtsanity-check.mjs path/to/tokens --config dtsanity.config.json
+npx dtsanity path/to/tokens --config dtsanity.config.json
 ```
 
 ### With a fork: vocabularies and thresholds

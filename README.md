@@ -5,9 +5,9 @@
 ## What it checks
 
 - **DTCG format**: structure, types, values, references and metadata (spec 2025.10), with one-click fixes you can undo.
-- **Contrast**: every text and UI pair against WCAG 2.2 AA, AAA or APCA, in every theme.
-- **Color blindness**: pairs and status colors (danger, success…) simulated for protanopia, deuteranopia, tritanopia and achromatopsia.
-- **Tiers**: base, semantic and component tokens, and whether each points at the right tier.
+- **Color contrast**: every text and UI pair against WCAG 2.2 AA, AAA or APCA, in every theme.
+- **Color-blind accessibility**: pairs and status colors (danger, success…) simulated for protanopia, deuteranopia, tritanopia and achromatopsia.
+- **Tier references**: which tokens hold raw values, and whether each points at the right tier.
 - **Color scales**: lightness order, near-duplicates, hue drift, gamut (sRGB, P3), with a curve editor to reshape them.
 - **Themes**: light, dark and brand variants, each checked on its own.
 - **Legacy formats**: Tokens Studio and Style Dictionary v3, converted to DTCG and back.
@@ -16,6 +16,25 @@
 
 - **Get fixed files**: the whole token set as you loaded it, with your changes, in one zip with a `CHANGES.md`.
 - **Copy as prompt**: every remaining finding as one prompt to paste into your AI assistant, which can work through each one by your design system's rules. It also suits your own tooling or a ticket.
+
+## In your terminal, or with an AI agent
+
+The same checks run on the command line, on your own machine, with nothing sent anywhere. Requires Node.js 18 or later.
+
+```bash
+npx dtsanity path/to/tokens                   # a summary by part, and the commands for what's next
+npx dtsanity report path/to/tokens            # the findings report, every part, as Markdown
+npx dtsanity report contrast path/to/tokens   # one part: format, tiers, contrast, vision, scales, typography
+npx dtsanity fix --dry-run path/to/tokens     # what the safe fixes would change, writing nothing
+npx dtsanity fix path/to/tokens               # apply them (or: fix <part>)
+```
+
+- **It starts with a summary**: findings by part and rule, colored by severity at a terminal and plain when piped, then the commands you may want next. Nothing is written unless you run `fix`.
+- **Safe fixes only**: `fix` applies the fixes that never change what a token means. A Tokens Studio or Style Dictionary file it changes is rewritten in the DTCG format, and the summary says so before you run it.
+- **For AI agents**: the report says, for each finding, what is wrong, where, and when it's done, and never which fix to make. An agent such as Claude Code can run the check, apply the safe fixes, ask you about the design decisions, and run the check again until it passes. The exit code is 0 when nothing counted is found, 1 while findings remain, 2 when it can't run, so it also fits a script or CI.
+- **Settings**: `--config file`, or `dtsanity.config.json` in the folder: the contrast method, legacy formats, each rule's level.
+
+`npx dtsanity --help` lists every command and option. The [npm package's README](npm-package/README.md) has the details, and [llms.txt](public/llms.txt) tells AI agents how to use it.
 
 ## Privacy
 
@@ -37,13 +56,13 @@ npm run serve          # serve the strict build at http://127.0.0.1:4173, this m
 
 The built page also opens straight from disk. Some browsers, Brave for one (seen on macOS), can't read a folder dragged from Finder onto a page opened that way (`file://`): files drop fine, and the same folders drop fine on a page with a web address. `npm run serve` serves the strict build at `http://127.0.0.1:4173`, to this machine only and with nothing sent anywhere. Add `-- dist` to serve the hosted build instead.
 
-The offline check prints the same report as the page's findings report, for a folder of token files. It only reads the files and sends nothing. It exits with 1 while findings remain, so a script, CI or an assistant can check its own changes:
+The offline check gives, for a folder of token files, a summary by part; `report` prints the same report as the page's findings report (all parts, or one), and `fix` applies the page's safe fixes, only when asked. It sends nothing. It exits with 1 while findings remain, so a script, CI or an assistant can check its own changes:
 
 ```bash
-node dist-cli/dtsanity-check.mjs path/to/tokens --summary
+node dist-cli/dtsanity-check.mjs path/to/tokens
 ```
 
-The same check is the npm package `dtsanity` (`npx dtsanity path/to/tokens`; `--help` lists its options). `npm run build:npm` builds it in `npm-package/`, and [npm-package/PUBLISHING.md](npm-package/PUBLISHING.md) says how to release it. `public/llms.txt` tells AI agents what DTsanity checks and how to run it; it is built next to the page.
+The same check is the npm package `dtsanity` (see [In your terminal, or with an AI agent](#in-your-terminal-or-with-an-ai-agent)). `npm run build:npm` builds it in `npm-package/`, and [npm-package/PUBLISHING.md](npm-package/PUBLISHING.md) says how to release it. `public/llms.txt` tells AI agents what DTsanity checks and how to run it; it is built next to the page.
 
 ## How it gets better
 

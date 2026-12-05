@@ -1,52 +1,87 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { basename, join, relative, resolve } from 'node:path';
+import { exportText, isUnchanged } from '../io/export';
 import { isLoadError, parseSource } from '../io/load';
 import { fixPrompt, type PromptScope } from '../io/prompt';
 import { DEFAULT_SETTINGS } from '../model/defaults';
-import type { SourceFile } from '../model/types';
-import { addFiles, clearAll, store, updateSettings, type LoadError } from '../state/app';
+import type { Fix, Issue, Severity, SourceFile } from '../model/types';
+import { addFiles, applyFixes, clearAll, store, updateSettings, type LoadError } from '../state/app';
+import { contrastRule, pairsOf } from '../state/pairs';
+import { severest } from '../policy/rules';
 import { settingsFrom } from '../state/settings';
-import { contrastRule } from '../state/pairs';
+import { mergeModels } from '../themes/merge';
 
 /**
  * DTsanity's check, offline, for a folder of token files:
  *
- *   dtsanity [folder] [--summary | --json] [--rules a,b] [--config file]
+ *   dtsanity [folder]                    a summary of the findings, by part, with what can be done next
+ *   dtsanity report [part] [folder]      the findings report (all parts, or one), as the page copies it
+ *   dtsanity fix [part] [folder]         apply the safe fixes (all parts, or one) to the files
  *
- * Prints the report a fresh DTsanity tab gives for those files: the same
- * findings, numbered the same way. With --summary, only the counts by rule;
- * with --rules, only those rules' findings, as a group's findings report has them;
- * with --json, each finding as data (rule, the report's line, how many places,
- * whether it is counted), numbered as the report numbers them.
+ * The parts are the page's: the DTCG format, tier references, color contrast, color-blind
+ * accessibility, color scales and typography. The report says what is wrong, where, and when
+ * it's done, never which fix to make; the safe fixes are those the page applies in one click,
+ * which never change what a token means.
  *
- * Settings come from a configuration file: --config, or dtsanity.config.json
- * in the folder (the same settings the page keeps: contrast target, the
- * color-vision distance, legacy formats, and each check's level). See
- * docs/how-dtsanity-reads.md.
- * Reads the files and writes nothing; nothing is sent anywhere. Legacy formats
- * are accepted, as in the round tests.
+ * Settings come from a configuration file: --config, or dtsanity.config.json in the folder (the
+ * same settings the page keeps: contrast target, the color-vision distance, legacy formats, and
+ * each check's level). See docs/how-dtsanity-reads.md. Nothing is sent anywhere; only `fix`
+ * writes, and only the files its fixes change. Legacy formats are accepted, as in the round tests.
  */
 
-const args = process.argv.slice(2);
+const PARTS = {
+  format: 'DTCG format',
+  tiers: 'Tier references',
+  contrast: 'Color contrast',
+  vision: 'Color-blind accessibility',
+  scales: 'Color scales',
+  typography: 'Typography',
+} as const;
+type Part = keyof typeof PARTS;
+const isPart = (x: string | undefined): x is Part => !!x && x in PARTS;
+
+const isTier = (i: Issue) => i.code.startsWith('tier-');
+/** Each part's findings, as the page's sections hold them. */
+const SCOPES: Record<Part, PromptScope> = {
+  format: { issue: (i) => !isTier(i), files: true },
+  tiers: { issue: isTier },
+  // A pair failing with typical vision is a contrast finding; one that passes but fails with a deficiency is a color-blindness one.
+  contrast: { pair: (r) => !r.pass },
+  vision: { pair: (r) => r.pass && r.cvdFails.length > 0, sibling: () => true },
+  scales: { scales: true },
+  typography: { typography: true },
+};
+/** The issues a part's safe fixes come from. */
+const ISSUES: Partial<Record<Part, (i: Issue) => boolean>> = { format: (i) => !isTier(i), tiers: isTier };
+
 const HELP = `DTsanity: checks design token files against the DTCG format, tier references,
-color contrast (WCAG 2.2 or APCA) and color-blind accessibility. It only reads
-the files: nothing is written, and nothing is sent anywhere.
+color contrast (WCAG 2.2 or APCA) and color-blind accessibility. Nothing is sent
+anywhere; only "fix" writes, and only the files its fixes change.
 
-Usage: dtsanity [folder] [options]
+Usage:
+  dtsanity [folder]                   A summary of the findings, by part, and what to do next.
+  dtsanity report [part] [folder]     The findings report: what is wrong, where, and when it's
+                                      done. Written for a person or an assistant to act on.
+  dtsanity fix [part] [folder]        Apply the safe fixes: those that never change what a
+                                      token means. The rest are left to you.
 
-  folder           The token files to check, in any subfolder (default: this folder).
-                   node_modules and folders starting with "." are skipped.
-  --summary        Only the counts, by rule.
-  --json           Each finding as data: rule, line, places, whether it counts.
-  --rules a,b      Only these rules' findings.
+  part      ${Object.keys(PARTS).join(', ')}. Without one, every part.
+  folder    The token files, in any subfolder (default: this folder).
+            node_modules and folders starting with "." are skipped.
+
+Options:
+  --json           report: each finding as data (rule, line, places, whether it counts).
+  --summary        report: only the counts, by rule.
+  --rules a,b      report: only these rules' findings.
+  --dry-run        fix: say what would change, and write nothing.
   --config file    Settings (contrast target, legacy formats, each rule's level).
                    Default: dtsanity.config.json in the folder, if there is one.
-  --version        The version.
-  --help           This help.
+  --version, --help
 
-Without options, it prints the findings report, the same one the page at
-https://dtsanity.com copies, ready to hand to an assistant. Exit code: 0 when
-nothing counted is found, 1 when findings remain, 2 when it can't run.`;
+Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it can't run.
+The same checks run in the browser at https://dtsanity.com.`;
+
+const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) {
   console.log(HELP);
   process.exit(0);
@@ -55,35 +90,39 @@ if (args.includes('--version') || args.includes('-v')) {
   console.log(__VERSION__);
   process.exit(0);
 }
-const summary = args.includes('--summary');
+const fail = (message: string): never => {
+  console.error(`dtsanity: ${message}\nRun dtsanity --help for how to use it.`);
+  process.exit(2);
+};
+
+const summaryOnly = args.includes('--summary');
 const json = args.includes('--json');
+const dryRun = args.includes('--dry-run');
 const rulesAt = args.indexOf('--rules');
 const configAt = args.indexOf('--config');
 const rules = rulesAt >= 0 ? (args[rulesAt + 1] ?? '').split(',').filter(Boolean) : [];
 const valueAt = new Set([rulesAt + 1, configAt + 1].filter((i) => i > 0));
-const dir = resolve(args.find((a, i) => !a.startsWith('-') && !valueAt.has(i)) ?? '.');
-const fail = (message: string) => {
-  console.error(`dtsanity: ${message}\nRun dtsanity --help for how to use it.`);
-  process.exit(2);
-};
-if (!existsSync(dir) || !statSync(dir).isDirectory()) fail(`no folder at ${dir}`);
-const unknown = args.filter((a, i) => a.startsWith('-') && !valueAt.has(i) && !['--summary', '--json', '--rules', '--config'].includes(a));
+const unknown = args.filter((a, i) => a.startsWith('-') && !valueAt.has(i) && !['--summary', '--json', '--rules', '--config', '--dry-run'].includes(a));
 if (unknown.length) fail(`unknown option ${unknown.join(', ')}`);
-if (configAt >= 0 && !existsSync(resolve(args[configAt + 1] ?? ''))) fail(`no configuration file at ${resolve(args[configAt + 1] ?? '')}`);
+
+// Words, then the folder: [report | fix] [part] [folder]. The report's options alone mean the report.
+const words = args.filter((a, i) => !a.startsWith('-') && !valueAt.has(i));
+const command: 'summary' | 'report' | 'fix' = words[0] === 'report' || words[0] === 'fix' ? (words.shift() as 'report' | 'fix') : summaryOnly || json || rules.length ? 'report' : 'summary';
+const part = command !== 'summary' && isPart(words[0]) ? (words.shift() as Part) : undefined;
+if (words.length > 1) fail(`one folder at a time, not ${words.join(', ')}`);
+const given = words[0];
+// The folder as the heading names it: "this folder" for the current one, and a folder's name for a path of dots ("..").
+const shown = given === undefined || resolve(given) === process.cwd() ? 'this folder' : /^[./\\]+$/.test(given) ? basename(resolve(given)) : given;
+const dir = resolve(given ?? '.');
+if (!existsSync(dir) || !statSync(dir).isDirectory()) fail(`no folder at ${dir}${command === 'summary' && given && !given.includes('/') ? ` (to ${given} the files, write "dtsanity report ${given}" or "dtsanity fix ${given}")` : ''}`);
+if (dryRun && command !== 'fix') fail('--dry-run goes with fix');
+if ((json || summaryOnly || rules.length) && command !== 'report') fail('--json, --summary and --rules go with report');
+if (rules.length && part) fail('a part or --rules, not both');
+
 /** The configuration file: named with --config, or dtsanity.config.json in the folder. */
 const CONFIG = 'dtsanity.config.json';
-const configPath = configAt >= 0 ? resolve(args[configAt + 1] ?? CONFIG) : existsSync(join(dir, CONFIG)) ? join(dir, CONFIG) : undefined;
-const only = new Set(rules);
-const scope: PromptScope | undefined = rules.length
-  ? {
-      issue: (i) => only.has(i.code),
-      pair: (r) => only.has(contrastRule(r.pair)) || only.has('cvd-pair'),
-      sibling: () => only.has('cvd-siblings'),
-      scales: rules.some((r) => r.startsWith('scale-')),
-      typography: rules.some((r) => r.startsWith('type-')),
-      files: only.has('unreadable-file'),
-    }
-  : undefined;
+if (configAt >= 0 && !existsSync(resolve(args[configAt + 1] ?? ''))) fail(`no configuration file at ${resolve(args[configAt + 1] ?? '')}`);
+const configPath = configAt >= 0 ? resolve(args[configAt + 1]!) : existsSync(join(dir, CONFIG)) ? join(dir, CONFIG) : undefined;
 
 const walk = (d: string): string[] =>
   readdirSync(d)
@@ -97,27 +136,199 @@ const walk = (d: string): string[] =>
 
 // Legacy formats are accepted unless the configuration says otherwise.
 const settings = settingsFrom({ ...DEFAULT_SETTINGS, acceptLegacy: true, ...(configPath ? JSON.parse(readFileSync(configPath, 'utf8')) : {}) });
-const files: SourceFile[] = [];
-const unreadable: LoadError[] = [];
-for (const p of walk(dir)) {
-  const name = relative(dir, p);
-  const r = parseSource({ name, text: readFileSync(p, 'utf8'), origin: 'file' }, settings);
-  // A file with no design tokens in it is set aside, as on the page: not a finding.
-  if (isLoadError(r)) {
-    if (!r.skipped) unreadable.push(r);
+let unreadable: LoadError[] = [];
+/** Read the folder's files, as the page loads them. */
+function load() {
+  const files: SourceFile[] = [];
+  unreadable = [];
+  for (const p of walk(dir)) {
+    const name = relative(dir, p);
+    const r = parseSource({ name, text: readFileSync(p, 'utf8'), origin: 'file' }, settings);
+    // A file with no design tokens in it is set aside, as on the page: not a finding.
+    if (isLoadError(r)) {
+      if (!r.skipped) unreadable.push(r);
+    } else files.push(r);
   }
-  else files.push(r);
+  clearAll();
+  updateSettings(settings);
+  // Files that aren't valid JSON are findings of their own, as in the app.
+  addFiles(files, unreadable);
+}
+load();
+
+/** Issues across every theme, as the page lists them. */
+const issuesNow = (): Issue[] => {
+  const s = store.get();
+  return (s.themeModels.length ? mergeModels(s.themeModels) : s.model).issues;
+};
+/** The safe fixes: a one-click file edit, on a counted finding, in the part (or every part). */
+const safeIssues = (of?: Part): Issue[] => {
+  const keep = of ? ISSUES[of] : () => true;
+  return keep ? issuesNow().filter((i) => i.severity !== 'info' && i.fix && 'edits' in i.fix && keep(i)) : [];
+};
+const safeFixes = (of?: Part): Fix[] => safeIssues(of).map((i) => i.fix!);
+/** Tokens Studio or Style Dictionary files a safe fix would change: `fix` writes them whole in the DTCG format. */
+const rewritten = (): string[] => {
+  const touched = new Set(safeIssues().map((i) => i.fileId));
+  return store.get().files.filter((f) => f.converted && touched.has(f.id)).map((f) => f.name);
+};
+// The output is read whole, so every place stays on its finding's line (no places file).
+const report = (scope?: PromptScope) => fixPrompt(store.get(), scope, { appendix: false });
+/** The rules a report lists, by title, with how many findings each. */
+const rulesOf = (text: string) => [...text.matchAll(/^## (.+) \[([a-z0-9-]+)\] \((\d+)\)$/gm)].map((m) => ({ title: m[1]!, rule: m[2]!, n: Number(m[3]) }));
+const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+/** A command to run next, for the folder as it was given. */
+const next = (...words: string[]) => ['dtsanity', ...words, ...(given ? [given.includes(' ') ? JSON.stringify(given) : given] : [])].join(' ');
+
+// Color, for a person at a terminal: never when the output is piped (an agent, a file, CI), nor with NO_COLOR.
+// The words are the same either way; color only helps the eye.
+const colored = process.env.FORCE_COLOR ? process.env.FORCE_COLOR !== '0' : !!process.stdout.isTTY && !process.env.NO_COLOR && process.env.TERM !== 'dumb';
+const ansi = (code: string) => (text: string) => (colored ? `\x1b[${code}m${text}\x1b[0m` : text);
+const bold = ansi('1');
+const dim = ansi('2');
+const cyan = ansi('36');
+const green = ansi('32');
+const TONE: Record<Severity, { mark: string; word: string; paint: (t: string) => string }> = {
+  error: { mark: '✖', word: 'error', paint: ansi('31') },
+  warning: { mark: '▲', word: 'warning', paint: ansi('33') },
+  info: { mark: '●', word: 'note', paint: dim },
+};
+const ORDER: Severity[] = ['error', 'warning', 'info'];
+
+/** Each rule's severity, as its findings report it (the severest, where they differ). */
+function severities(): Map<string, Severity> {
+  const tones = new Map<string, Severity[]>();
+  const add = (rule: string, tone: Severity | undefined) => tone && tones.set(rule, [...(tones.get(rule) ?? []), tone]);
+  for (const i of issuesNow()) add(i.code, i.severity);
+  const pairs = pairsOf(store.get());
+  for (const r of pairs.rows) {
+    if (!r.pass) add(contrastRule(r.pair), r.tone);
+    if (r.cvdFails.length) add('cvd-pair', r.cvdTone);
+  }
+  for (const g of pairs.siblings) add('cvd-siblings', g.tone);
+  return new Map([...tones].map(([rule, ts]) => [rule, severest(ts) ?? 'warning']));
 }
 
-clearAll();
-updateSettings(settings);
-// Files that aren't valid JSON are findings of their own, as in the app.
-addFiles(files, unreadable);
-// The output is read whole, so every place stays on its finding's line (no places file).
-const p = fixPrompt(store.get(), scope, { appendix: false });
-const byRule = [...p.text.matchAll(/^## .+ \[([a-z0-9-]+)\] \((\d+)\)$/gm)].map((m) => `${m[1]} ${m[2]}`);
+/** The summary: each part's findings by rule and severity, the safe fixes, and what can be done next. */
+function summary(heading: string): number {
+  const s = store.get();
+  const all = report();
+  const themes = s.themeModels.map((m) => m.theme.name);
+  const tones = severities();
+  const fixes = safeFixes().length;
+  const lines = [bold(heading)];
+  lines.push(
+    [plural(s.files.length, 'file'), themes.length ? `${plural(themes.length, 'theme')}: ${themes.join(', ')}` : '', unreadable.length ? `${plural(unreadable.length, 'file')} that can't be read` : '']
+      .filter(Boolean)
+      .join(' · '),
+  );
+  if (!all.count && !all.more) {
+    lines.push('', green(bold('✔ Nothing found.')));
+    console.log(lines.join('\n'));
+    return 0;
+  }
+  // The rules of every part, with the severity each reports at: a finding counts, a note doesn't.
+  const parts = (Object.keys(PARTS) as Part[]).flatMap((p) => {
+    const r = report(SCOPES[p]);
+    if (!r.count && !r.more) return [];
+    const counted = new Set(r.entries.filter((e) => e.counted).map((e) => e.rule));
+    const rows = rulesOf(r.text)
+      .map((x) => ({ ...x, tone: (counted.has(x.rule) ? (tones.get(x.rule) ?? 'warning') : 'info') as Severity }))
+      .sort((a, b) => ORDER.indexOf(a.tone) - ORDER.indexOf(b.tone) || b.n - a.n);
+    return [{ p, r, rows, fixes: safeFixes(p).length }];
+  });
+  const worst = severest(parts.flatMap((x) => x.rows.filter((r) => r.tone !== 'info').map((r) => r.tone)));
+  const total = [all.count ? (worst ? TONE[worst].paint : (t: string) => t)(bold(plural(all.count, 'finding'))) : '', all.more ? dim(plural(all.more, 'note')) : '', fixes ? green(plural(fixes, 'safe fix', 'safe fixes')) : ''];
+  lines.push('', total.filter(Boolean).join(' · '));
+  const nWidth = Math.max(...parts.flatMap((x) => x.rows.map((r) => String(r.n).length)));
+  const wordWidth = Math.max(...ORDER.map((t) => TONE[t].word.length));
+  for (const { p, r, rows, fixes: f } of parts) {
+    const counts = [r.count ? plural(r.count, 'finding') : '', r.more ? plural(r.more, 'note') : '', f ? green(plural(f, 'safe fix', 'safe fixes')) : ''].filter(Boolean).join(' · ');
+    lines.push('', `${bold(PARTS[p])} ${dim('—')} ${counts}`);
+    for (const x of rows) {
+      const t = TONE[x.tone];
+      lines.push(`  ${t.paint(`${t.mark} ${t.word.padEnd(wordWidth)}`)}  ${String(x.n).padStart(nWidth)}  ${x.title}`);
+    }
+  }
+  const withFindings = parts.map((x) => x.p);
+  // The example names the part with the most findings to fix, after the format's.
+  const example = [...parts].filter((x) => x.p !== 'format' && x.r.count).sort((a, b) => b.r.count - a.r.count)[0]?.p ?? withFindings[0]!;
+  lines.push('', bold('What next, if you want to:'));
+  const rows: [string, string][] = [
+    [next('report'), 'The findings report, every part: what is wrong, where, and when it is done.'],
+    [next('report', example), `One part's report. Parts with findings: ${withFindings.join(', ')}.`],
+  ];
+  if (fixes) {
+    const fixPart = (Object.keys(ISSUES) as Part[]).find((p) => safeFixes(p).length) ?? 'format';
+    rows.push([next('fix', '--dry-run'), `What the ${plural(fixes, 'safe fix', 'safe fixes')} would change, writing nothing.`]);
+    rows.push([next('fix'), 'Apply them: they never change what a token means.']);
+    rows.push([next('fix', fixPart), "Apply one part's safe fixes only."]);
+  }
+  const cmd = Math.max(...rows.map(([c]) => c.length));
+  for (const [c, what] of rows) lines.push(`  ${cyan(c.padEnd(cmd))}  ${what}`);
+  // Rewriting a file in another format changes more than its findings: whatever reads the file needs to know.
+  const whole = fixes ? rewritten() : [];
+  if (whole.length) {
+    const names = whole.length > 3 ? `${whole.slice(0, 3).join(', ')} and ${plural(whole.length - 3, 'more')}` : whole.join(', ');
+    const them = whole.length === 1 ? 'it' : 'them';
+    lines.push('', TONE.warning.paint(`${TONE.warning.mark} fix rewrites ${names} in the DTCG format, whole.`) + ` Values stay the same, but tools that read ${them} in ${whole.length === 1 ? 'its' : 'their'} current format will need updating.`);
+  }
+  if (all.count > fixes) lines.push('', dim('The other findings are left to you: the report says what each needs, never which fix to make.'));
+  console.log(lines.join('\n'));
+  return all.count ? 1 : 0;
+}
 
-if (json) console.log(JSON.stringify({ build: __VERSION__, count: p.count, more: p.more, findings: p.entries.map((e, i) => ({ no: i + 1, ...e })) }, null, 2));
-else if (summary) console.log(`${p.count} counted + ${p.more} others\n${byRule.join('\n') || 'nothing found'}`);
-else console.log(p.text);
-process.exitCode = p.count ? 1 : 0;
+if (command === 'summary') {
+  process.exitCode = summary(`DTsanity checked ${shown}.`);
+} else if (command === 'report') {
+  const only = new Set(rules);
+  const scope: PromptScope | undefined = part
+    ? SCOPES[part]
+    : rules.length
+      ? {
+          issue: (i) => only.has(i.code),
+          pair: (r) => only.has(contrastRule(r.pair)) || only.has('cvd-pair'),
+          sibling: () => only.has('cvd-siblings'),
+          scales: rules.some((r) => r.startsWith('scale-')),
+          typography: rules.some((r) => r.startsWith('type-')),
+          files: only.has('unreadable-file'),
+        }
+      : undefined;
+  const p = report(scope);
+  if (json) console.log(JSON.stringify({ build: __VERSION__, ...(part ? { part } : {}), count: p.count, more: p.more, findings: p.entries.map((e, i) => ({ no: i + 1, ...e })) }, null, 2));
+  else if (summaryOnly) console.log(`${p.count} counted + ${p.more} others\n${rulesOf(p.text).map((x) => `${x.rule} ${x.n}`).join('\n') || 'nothing found'}`);
+  else console.log(p.text);
+  process.exitCode = p.count ? 1 : 0;
+} else {
+  if (part && !ISSUES[part]) {
+    console.log(`${PARTS[part]} has no safe fixes: each finding there is a design decision (which color or size a token uses). For what each needs: ${next('report', part)}`);
+    process.exitCode = report(SCOPES[part]).count ? 1 : 0;
+  } else {
+    // A batch fixes one place of a token at a time: what a fix reveals or leaves is fixed in the next pass.
+    let applied = 0;
+    for (let pass = 0; pass < 3; pass++) {
+      const fixes = safeFixes(part);
+      if (!fixes.length) break;
+      applied += applyFixes(fixes);
+    }
+    const changed = store.get().files.filter((f) => !isUnchanged(f));
+    const what = part ? `${PARTS[part]}: ` : '';
+    if (!applied) console.log(`${what}No safe fixes to apply.`);
+    else {
+      const verb = dryRun ? 'Would apply' : 'Applied';
+      const lines = [`${bold(`${what}${verb}`)} ${green(bold(plural(applied, 'safe fix', 'safe fixes')))}${bold(`, in ${plural(changed.length, 'file')}:`)}`];
+      for (const f of changed) lines.push(`  ${f.name}${f.converted ? ' (written in the DTCG format)' : ''}`);
+      console.log(lines.join('\n'));
+      if (!dryRun) for (const f of changed) writeFileSync(join(dir, f.name), exportText(f));
+    }
+    if (dryRun) {
+      console.log(`\nNothing was written. To apply them: ${cyan(next('fix', ...(part ? [part] : [])))}`);
+      process.exitCode = report().count ? 1 : 0;
+    } else {
+      console.log('');
+      // Read again from disk, so this is what the next run says.
+      if (applied) load();
+      process.exitCode = summary(applied ? 'Checked again after the fixes.' : `DTsanity checked ${shown}.`);
+    }
+  }
+}

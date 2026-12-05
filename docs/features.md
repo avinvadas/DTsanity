@@ -98,6 +98,13 @@ The findings report reports; the design system decides. It opens by saying its f
 - **Copy as prompt** (and **Copy these as prompt** on each group): every remaining finding as one Markdown report for an AI assistant, a design system's own tooling or a ticket. Findings come by rule, required first, then advice. Each rule says once what it stands on (a DTCG section, a WCAG criterion, or a DTsanity convention), the problem, "done when" (a check any tool can run on the files) and, for advice, "decline if"; then its findings, numbered for the report, each with its place and evidence. A contrast finding gives the ratio and both colors in each theme it fails in, and the references each token follows to its value. Suggestions in a message ("did you mean") become evidence ("closest existing name"), and a type guessed from a value is left out, as DTCG 5.2.2 asks. Every group of findings without a one-click fix has its own button for just that group (each “need your change” group, contrast, color blindness, scale findings, typography alerts, unread files); single findings don't. Fixes apply to one token or a whole group.
 - Unchanged files download byte for byte as loaded; edits change only the lines they touch.
 
+## On the command line
+
+- `npx dtsanity <folder>` runs the same checks offline and starts with a summary: findings by part and rule, with their severity, how many have a safe fix, and the commands for what's next. Color at a terminal; plain words when piped to an agent, a file or CI.
+- `report [part]` prints the page's findings report, for every part or one (`format`, `tiers`, `contrast`, `vision`, `scales`, `typography`); `--json` gives each finding as data.
+- `fix [part]` applies the page's safe fixes and writes only the files they change; `--dry-run` writes nothing. When it would rewrite a Tokens Studio or Style Dictionary file in the DTCG format, the summary says so first.
+- Exit code 0 when nothing counted is found, 1 while findings remain, 2 when it can't run, so an agent or a script can check its own changes. [llms.txt](../public/llms.txt) tells AI agents how to use it.
+
 ## Privacy
 
 - The build is a single self-contained `index.html`. All scripts and styles are inlined, and a Content Security Policy blocks loading anything external.

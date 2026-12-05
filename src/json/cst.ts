@@ -160,7 +160,7 @@ class Parser {
     const root = this.value([]);
     const trailing = this.ws();
     if (this.i < this.s.length) this.fail('Unexpected content after the end of the JSON document.');
-    return { leading, root, trailing, style: detectStyle(this.s, root) };
+    return { leading, root, trailing, style: detectStyle(this.s, root, false, leading.length) };
   }
 
   private pos(): Pos {
@@ -372,9 +372,11 @@ class Parser {
   }
 }
 
-function detectStyle(text: string, root: JNode, json5 = false): JStyle {
+function detectStyle(text: string, root: JNode, json5 = false, bodyStart = 0): JStyle {
   const newline = text.includes('\r\n') ? '\r\n' : '\n';
-  const indent = /\n([ \t]+)\S/.exec(text)?.[1] ?? '';
+  // The indent of the first indented line of the document itself: not of a comment before it
+  // (whose ' * ' lines would read as a one-space indent), nor of a comment line within it.
+  const indent = /\n([ \t]+)[^\s*/]/.exec(text.slice(bodyStart))?.[1] ?? '';
   let colon = indent ? ' ' : '';
   if (root.kind === 'object' && root.entries[0]) colon = root.entries[0].afterColon;
   if (!json5) return { indent, newline, colon };
@@ -403,7 +405,7 @@ export function parseJson(text: string, opts: { json5?: boolean } = {}): { doc: 
   const bom = text.charCodeAt(0) === 0xfeff ? '\ufeff' : '';
   const parser = new Parser(bom ? text.slice(1) : text, !!opts.json5);
   const doc = parser.parse();
-  const style = opts.json5 ? detectStyle(text, doc.root, true) : doc.style;
+  const style = opts.json5 ? detectStyle(text, doc.root, true, bom.length + doc.leading.length) : doc.style;
   return { doc: { ...doc, leading: bom + doc.leading, style }, duplicates: parser.duplicates };
 }
 

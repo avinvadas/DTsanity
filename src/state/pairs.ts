@@ -1,5 +1,5 @@
 import { VISIONS, type Vision } from '../color/cvd';
-import { applyPairEdits, checkPair, colorTokenIds, describedBackgrounds, detectPairs, glyphOf, isInactive, pageBackground, type Pair, type PairCheck } from '../semantic/pairs';
+import { applyPairEdits, checkPair, parentBackgrounds, colorTokenIds, describedBackgrounds, detectPairs, glyphOf, isInactive, pageBackground, type Pair, type PairCheck } from '../semantic/pairs';
 import { checkSiblings, detectSiblings, type SiblingCheck, type SiblingGroup } from '../semantic/siblings';
 import { componentOf, tiersOf, type Tier } from '../model/tiers';
 import { severityOf } from '../policy/rules';
@@ -75,18 +75,29 @@ export function pairsOf(s: AppState): PairsResult {
   const colorIds = colorTokenIds(models);
   const descriptions = new Map<string, string>();
   for (const m of models) for (const t of m.tokens.values()) if (t.description && !descriptions.has(t.id)) descriptions.set(t.id, t.description);
-  const pairs = applyPairEdits(detectPairs(colorIds, describedBackgrounds(models), descriptions), s.pairEdits);
-  const page = pageBackground(colorIds);
   const tiers = models.map(tiersOf);
+  // A palette (base) color that other tokens point at is a raw value for them, not used on a surface itself:
+  // the tokens that reference it are the ones paired. A base-tier token nothing points at may be used directly, so it stays.
+  const isBase = (id: string) => tiers.every((t) => (t.get(id) ?? 'base') === 'base');
+  const referenced = new Set(models.flatMap((m) => [...m.tokens.values()].flatMap((t) => (t.aliasOf && !isBase(t.id) ? [t.aliasOf] : []))));
+  const placedIds = colorIds.filter((id) => !(isBase(id) && referenced.has(id)));
+  const pairs = applyPairEdits(detectPairs(placedIds, describedBackgrounds(models), descriptions), s.pairEdits);
   const isComponent = (id: string) => tiers.some((t) => t.get(id) === 'component');
   const tierOfId = (id: string): Tier => tiers.map((t) => t.get(id)).find(Boolean) ?? 'semantic';
   const componentName = (id: string) => {
     const t = models.map((m) => m.tokens.get(id)).find(Boolean);
     return t ? componentOf(t) : id;
   };
+  // Translucent backgrounds are blended over what they sit on: a nested component's over its parent's background, others over the page.
+  const placed = new Map<string, { path: readonly string[]; at: number }>();
+  for (const id of colorIds) {
+    const t = models.map((m) => m.tokens.get(id)).find(Boolean);
+    if (t && isComponent(id)) placed.set(id, { path: t.path, at: t.path.indexOf(componentOf(t)) });
+  }
+  const beneath = { page: pageBackground(colorIds), parents: parentBackgrounds(placed) };
   const rows = pairs.map((pair) => {
     // Each theme at its own level: enhanced for a high-contrast theme.
-    const seen = Object.fromEntries(VISIONS.map(({ id }) => [id, models.map((m, i) => checkPair(pair, m, s.settings.contrast, id, s.themeModels[i]?.theme.contrast, page))])) as PairRow['seen'];
+    const seen = Object.fromEntries(VISIONS.map(({ id }) => [id, models.map((m, i) => checkPair(pair, m, s.settings.contrast, id, s.themeModels[i]?.theme.contrast, beneath))])) as PairRow['seen'];
     const level = severityOf(policy, contrastRule(pair));
     const measured = passes(seen.normal);
     // A check the policy turns off doesn't fail.
@@ -96,7 +107,7 @@ export function pairsOf(s: AppState): PairsResult {
     const component = tier === 'component' ? componentName(components.fg ? pair.fg : pair.bg) : undefined;
     return { pair, seen, pass, tier, components, tiers: { fg: tierOfId(pair.fg), bg: tierOfId(pair.bg) }, ...(component ? { component } : {}), tone: level ?? 'info', cvdTone: cvdLevel ?? 'info', cvdFails: measured && cvdLevel ? VISIONS.filter(({ id }) => !passes(seen[id])).map((v) => v.id) : [] };
   });
-  const siblings = detectSiblings(colorIds).map((group) => ({
+  const siblings = detectSiblings(placedIds).map((group) => ({
     group,
     tier: group.members.some(isComponent) ? ('component' as const) : ('semantic' as const),
     ...(group.members.some(isComponent) ? { component: componentName(group.members.find(isComponent)!) } : {}),

@@ -67,6 +67,15 @@ describe('JSON5', () => {
     expect(serialize(doc)).toBe(jsonc);
     expect(serialize(setIn(doc, ['a', '$description'], 'White'))).toContain('"$description": "White"');
   });
+
+  it("takes the indent from the document, not a block comment's ' * ' lines before it", () => {
+    // As Primer's base/color/dark/dark.json5 starts: a JSDoc comment, then two-space levels.
+    const text = `/**\n * Default dark mode\n * @description Also used as a base\n */\n{\n  base: {\n    inset: {\n      $value: '#010409',\n    },\n  },\n}\n`;
+    const { doc } = parseJson(text, { json5: true });
+    expect(doc.style.indent).toBe('  ');
+    const out = serialize(setIn(doc, ['base', 'inset', '$value'], { colorSpace: 'srgb', components: [0, 0.02, 0.04] }));
+    expect(out).toContain(`      $value: {\n        colorSpace: 'srgb',\n        components: [\n          0,\n`);
+  });
 });
 
 describe('loading JSON5 and JSONC files', () => {
