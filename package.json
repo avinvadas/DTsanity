@@ -33,6 +33,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "wide": "node scripts/wide.mjs",
     "test:samples": "SAMPLES_REPORT=1 vitest run tests/samples tests/fix-safety tests/planted tests/remedy tests/output-files tests/output-edge tests/output-prompt",
     "typecheck": "tsc --noEmit",
     "compare": "node scripts/compare.mjs",

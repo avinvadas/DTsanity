@@ -309,7 +309,7 @@ if (command === 'summary') {
         }
       : undefined;
   const p = report(scope);
-  if (json) console.log(JSON.stringify({ build: __VERSION__, ...(part ? { part } : {}), count: p.count, more: p.more, findings: p.entries.map((e, i) => ({ no: i + 1, ...e })) }, null, 2));
+  if (json) console.log(JSON.stringify({ build: __VERSION__, ...(part ? { part } : {}), files: store.get().files.length, tokens: store.get().model.tokens.size, count: p.count, more: p.more, findings: p.entries.map((e, i) => ({ no: i + 1, ...e })) }, null, 2));
   else if (summaryOnly) console.log(`${p.count} counted + ${p.more} others\n${rulesOf(p.text).map((x) => `${x.rule} ${x.n}`).join('\n') || 'nothing found'}`);
   else console.log(p.text);
   process.exitCode = p.count ? 1 : 0;

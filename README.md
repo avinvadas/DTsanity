@@ -73,6 +73,7 @@ DTsanity is tested against the token files of open-source design systems. Every 
 - [The maturity record](corpus/README.md): how verdicts and grades work, and when a rule may be added
 - [The current grades](corpus/report.md), and [the decisions](corpus/decisions.md) behind each change
 - `npm run corpus` re-checks every sample system and refreshes the grades
+- `npm run wide` checks many more token libraries for breadth, on your own machine: it fetches permissively licensed ones into `wide/`, which git ignores, and flags sets where the check fails, reads nothing, or a rule fires on more than half the tokens. See [development](docs/development.md#the-wide-set)
 
 ## Make it yours
 
