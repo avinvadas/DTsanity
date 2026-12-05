@@ -40,7 +40,7 @@ export const FLAG_PRINCIPLES: readonly Principle[] = [
   },
   {
     title: 'Used where you work',
-    text: 'Copy the findings as a prompt for your AI assistant, run the offline check in your own scripts, or file them as tickets. The changes are made in your environment, by your rules.',
+    text: 'Copy the findings as a prompt for your AI assistant, run the same check on the command line, in your own scripts or by an AI agent, or file them as tickets. The changes are made in your environment, by your rules.',
   },
 ];
 
@@ -161,6 +161,19 @@ export const PROMPT_RULES: readonly PromptRule[] = [
     text: 'End with a report that lists every finding by its number (#1, #2…): done, or declined and why. Then every token whose resolved value changed, in which theme and why, and your questions.',
   },
 ];
+
+/** The same checks on the command line, for the page. */
+export const COMMAND_LINE = {
+  package: '@avinvadas/dtsanity',
+  about:
+    'The same checks run on your own machine, with nothing sent anywhere. It starts with a summary of the findings by part and the commands for what’s next. Nothing more happens unless you ask:',
+  commands: [
+    ['report [part]', 'the findings report, as above: every part, or one of format, tiers, contrast, vision, scales, typography'],
+    ['fix [part]', 'the safe fixes, those that never change what a token means; with --dry-run, what they would change, writing nothing'],
+  ] as const,
+  agents:
+    'An AI agent, such as Claude Code, can run it on your files, apply the safe fixes, ask you about the design decisions and check again until it passes. It exits with 0 when nothing counted is found, 1 while findings remain and 2 when it can’t run or finds no token files, so it suits a script or CI too. Installed, the command is just dtsanity. It needs Node.js 18 or later.',
+};
 
 /** Why the findings report describes findings instead of prescribing fixes, for the page. */
 export const PROMPT_WHY =

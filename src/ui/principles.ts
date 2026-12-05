@@ -1,4 +1,4 @@
-import { COMPONENT_PAIRS, FIX_EXCEPTIONS, FIX_PRINCIPLES, FLAG_PRINCIPLES, PAIR_PRINCIPLES, PRINCIPLE, PRINCIPLE_ABOUT, PROMPT_RULES, PROMPT_WHY, type Principle } from '../policy/principles';
+import { COMMAND_LINE, COMPONENT_PAIRS, FIX_EXCEPTIONS, FIX_PRINCIPLES, FLAG_PRINCIPLES, PAIR_PRINCIPLES, PRINCIPLE, PRINCIPLE_ABOUT, PROMPT_RULES, PROMPT_WHY, type Principle } from '../policy/principles';
 import { REMEDY, RULES, type Remedy } from '../policy/rules';
 import { h, plural, viewHead } from './dom';
 
@@ -57,6 +57,12 @@ export class TTPrinciples extends HTMLElement {
         h('p', null, 'The findings report (Copy all as prompt) lists every finding for an AI assistant, your design system’s own tooling or a ticket: by rule, required first, then advice, each with its source, the problem, the evidence and what must be true when it is done. It opens by saying its findings are flags and your system’s rules prevail, never says how to fix them, and gives these rules with it:'),
         h('ul', { class: 'principles rules' }, PROMPT_RULES.map((r) => h('li', null, h('span', null, r.text)))),
         h('p', null, PROMPT_WHY),
+
+        h('h2', { id: 'principles-command-line' }, 'On the command line'),
+        h('p', null, COMMAND_LINE.about),
+        h('pre', { class: 'principles-cmd' }, h('code', null, `npx ${COMMAND_LINE.package} path/to/tokens`)),
+        h('ul', { class: 'principles' }, COMMAND_LINE.commands.map(([c, what]) => h('li', null, h('strong', null, h('code', null, c)), h('span', null, what)))),
+        h('p', null, COMMAND_LINE.agents, ' ', h('a', { href: `https://www.npmjs.com/package/${COMMAND_LINE.package}`, target: '_blank', rel: 'noopener' }, 'The package on npm'), ' lists every option.'),
 
         h('h2', null, 'Using the results'),
         h('p', null, 'DTsanity is free and open source, under the ', h('a', { href: 'https://github.com/avinvadas/DTsanity/blob/main/LICENSE', target: '_blank', rel: 'noopener' }, 'MIT License'), '. It is provided as is, without warranty of any kind.'),

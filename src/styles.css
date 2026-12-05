@@ -1596,6 +1596,7 @@ body.has-files .workspace .vh-actions .reload-status:empty { display: none; }
 .principles .meta { font-size: var(--font-sm); }
 .principles.rules { list-style: disc; padding-left: 1.25em; gap: var(--space-2); }
 .principles.rules li { display: list-item; }
+.principles-cmd { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius, 6px); background: var(--surface-2, rgba(127, 127, 127, 0.1)); overflow-x: auto; }
 
 /* Closing the loop: take the edits back, and hand over what is left to fix. Drawn in the workspace; gone where the sidebar is. */
 body:not(.has-files) .loop-host, body.page-only .loop-host { display: none; }
