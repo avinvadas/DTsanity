@@ -78,7 +78,7 @@ Options:
                    Default: dtsanity.config.json in the folder, if there is one.
   --version, --help
 
-Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it can't run.
+Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it can't run or finds no token files.
 The same checks run in the browser at https://dtsanity.com.`;
 
 const args = process.argv.slice(2);
@@ -90,6 +90,7 @@ if (args.includes('--version') || args.includes('-v')) {
   console.log(__VERSION__);
   process.exit(0);
 }
+const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 const fail = (message: string): never => {
   console.error(`dtsanity: ${message}\nRun dtsanity --help for how to use it.`);
   process.exit(2);
@@ -137,11 +138,14 @@ const walk = (d: string): string[] =>
 // Legacy formats are accepted unless the configuration says otherwise.
 const settings = settingsFrom({ ...DEFAULT_SETTINGS, acceptLegacy: true, ...(configPath ? JSON.parse(readFileSync(configPath, 'utf8')) : {}) });
 let unreadable: LoadError[] = [];
+let read = 0;
 /** Read the folder's files, as the page loads them. */
 function load() {
   const files: SourceFile[] = [];
   unreadable = [];
+  read = 0;
   for (const p of walk(dir)) {
+    read++;
     const name = relative(dir, p);
     const r = parseSource({ name, text: readFileSync(p, 'utf8'), origin: 'file' }, settings);
     // A file with no design tokens in it is set aside, as on the page: not a finding.
@@ -155,6 +159,11 @@ function load() {
   addFiles(files, unreadable);
 }
 load();
+// No token files is not a pass: the check ran on nothing, likely the wrong folder.
+if (!store.get().files.length && !unreadable.length) {
+  const shownDir = shown === 'this folder' ? 'this folder' : dir;
+  fail(read ? `no design tokens in ${shownDir}: ${plural(read, 'JSON file')} read, ${read === 1 ? 'not a token file' : 'none of them token files'}; name the folder that holds them` : `no token files in ${shownDir}: no .json, .json5 or .jsonc files, in it or its subfolders (node_modules and folders starting with "." are skipped)`);
+}
 
 /** Issues across every theme, as the page lists them. */
 const issuesNow = (): Issue[] => {
@@ -176,7 +185,6 @@ const rewritten = (): string[] => {
 const report = (scope?: PromptScope) => fixPrompt(store.get(), scope, { appendix: false });
 /** The rules a report lists, by title, with how many findings each. */
 const rulesOf = (text: string) => [...text.matchAll(/^## (.+) \[([a-z0-9-]+)\] \((\d+)\)$/gm)].map((m) => ({ title: m[1]!, rule: m[2]!, n: Number(m[3]) }));
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 /** A command to run next, for the folder as it was given. */
 const next = (...words: string[]) => ['dtsanity', ...words, ...(given ? [given.includes(' ') ? JSON.stringify(given) : given] : [])].join(' ');
 

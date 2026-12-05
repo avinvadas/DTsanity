@@ -91,6 +91,23 @@ describe('offline check', () => {
     expect(spawnSync('node', [cli, '--summary'], { cwd: project, encoding: 'utf8' }).stdout).toMatch(/^0 counted \+ 0 others/);
   });
 
+  it('fails, not passes, on a folder with no token files', () => {
+    // A project root with other JSON: read, but nothing to check.
+    const project = mkdtempSync(join(tmpdir(), 'dtsanity-none-'));
+    writeFileSync(join(project, 'package.json'), JSON.stringify({ name: 'app', version: '1.0.0' }));
+    const r = run(project);
+    expect(r.status).toBe(2);
+    expect(r.stdout).not.toContain('Nothing found');
+    expect(r.stderr).toMatch(/no design tokens in .+: 1 JSON file read, not a token file/);
+    // An empty folder, for every command.
+    const empty = mkdtempSync(join(tmpdir(), 'dtsanity-empty-'));
+    for (const c of [[], ['report'], ['fix']]) {
+      const e = run(...c, empty);
+      expect(e.status).toBe(2);
+      expect(e.stderr).toMatch(/no token files in .+: no \.json, \.json5 or \.jsonc files/);
+    }
+  });
+
   it('names the folder in plain words when it is given as dots', () => {
     const at = (arg: string) => spawnSync('node', [cli, arg], { cwd: join(SAMPLES, 'backpack'), encoding: 'utf8' }).stdout.split('\n')[0];
     expect(at('.')).toBe('DTsanity checked this folder.');

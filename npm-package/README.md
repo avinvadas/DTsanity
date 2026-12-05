@@ -35,7 +35,7 @@ The parts: `format` (DTCG format), `tiers` (tier references), `contrast` (color 
 | `--config file` | Settings: contrast target, legacy formats, each rule's level. By default, `dtsanity.config.json` in the folder, if there is one. |
 | `--version`, `--help` | The version, and how to use it. |
 
-Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it can't run. A script, CI or an assistant can run it again after each change until it passes.
+Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it can't run or finds no token files. A script, CI or an assistant can run it again after each change until it passes.
 
 `fix` writes a Tokens Studio or Style Dictionary file it changes in the DTCG format, whole, as the page's fixed files are. The summary names those files before you run anything, and `fix --dry-run` lists every file it would write.
 
