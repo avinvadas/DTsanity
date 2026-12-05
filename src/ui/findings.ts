@@ -139,10 +139,10 @@ export function findingCards(f: Findings, go: (kind: FindingKind) => void, href:
   const vision = f.vision.length + f.groups.length;
   const tone = findingTones(f);
   const kinds: [FindingKind, string, number, Severity][] = [
-    ['format', 'Format', f.format.length, tone.format ?? 'warning'],
-    ['tiers', 'Tiers', f.tiers.length, tone.tiers ?? 'warning'],
-    ['contrast', 'Contrast', f.contrast.length, tone.contrast ?? 'warning'],
-    ['vision', 'Color blindness', vision, tone.vision ?? 'warning'],
+    ['format', 'DTCG format', f.format.length, tone.format ?? 'warning'],
+    ['tiers', 'Tier references', f.tiers.length, tone.tiers ?? 'warning'],
+    ['contrast', 'Color contrast', f.contrast.length, tone.contrast ?? 'warning'],
+    ['vision', 'Color-blind accessibility', vision, tone.vision ?? 'warning'],
   ];
   const total = findingTotal(f);
   const card = ([kind, title, n, tone]: (typeof kinds)[number]) =>

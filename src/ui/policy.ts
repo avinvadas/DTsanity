@@ -27,10 +27,10 @@ interface Row {
  * turned off as a whole, to work on one kind of finding at a time.
  */
 const SECTIONS: { id: string; title: string; about: string; groups: RuleGroup[] }[] = [
-  { id: 'format', title: 'Format', about: 'The code against the DTCG format: file formats, structure, references, types and values, metadata.', groups: ['Format', 'Structure', 'References', 'Types and values', 'Metadata'] },
-  { id: 'tiers', title: 'Tiers', about: 'Which tokens hold values, and what the others may point at.', groups: ['Tiers'] },
-  { id: 'contrast', title: 'Contrast', about: 'Text, UI parts and borders against their background, in every theme.', groups: ['Contrast'] },
-  { id: 'vision', title: 'Color blindness', about: 'Pairs and status colors as people with color-vision deficiencies see them.', groups: ['Color blindness'] },
+  { id: 'format', title: 'DTCG format', about: 'The code against the DTCG format: file formats, structure, references, types and values, metadata.', groups: ['Format', 'Structure', 'References', 'Types and values', 'Metadata'] },
+  { id: 'tiers', title: 'Tier references', about: 'Which tokens hold values, and what the others may point at.', groups: ['Tiers'] },
+  { id: 'contrast', title: 'Color contrast', about: 'Text, UI parts and borders against their background, in every theme.', groups: ['Contrast'] },
+  { id: 'vision', title: 'Color-blind accessibility', about: 'Pairs and status colors as people with color-vision deficiencies see them.', groups: ['Color blindness'] },
   { id: 'scales', title: 'Color scales', about: 'The order, spacing, hue and gamut of each color scale.', groups: ['Color scales'] },
   { id: 'typography', title: 'Typography', about: 'Type styles that look the same, sizes too close or too small, fallback fonts.', groups: ['Typography'] },
 ];

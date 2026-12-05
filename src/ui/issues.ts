@@ -186,7 +186,7 @@ export class TTIssues extends HTMLElement {
     return [
       this.group(
         'issues-contrast',
-        'Contrast',
+        'Color contrast',
         undefined,
         f.contrast.length,
         [...this.tierLinks(f.contrast.map((r) => r.tier)), f.contrast.length ? promptButton(pairsScope(f.contrast)) : null],
@@ -196,7 +196,7 @@ export class TTIssues extends HTMLElement {
       ),
       this.group(
         'issues-vision',
-        'Color blindness',
+        'Color-blind accessibility',
         undefined,
         f.vision.length + f.groups.length,
         [...this.tierLinks([...f.vision.map((r) => r.tier), ...f.groups.map((g) => g.tier)], true), f.vision.length + f.groups.length ? promptButton(pairsScope(f.vision, f.groups)) : null],
@@ -279,7 +279,7 @@ export class TTIssues extends HTMLElement {
         { class: 'issue-groups' },
         this.group(
           'issues-format',
-          'Format',
+          'DTCG format',
           undefined,
           formatCount,
           // Each category applies its own fixes; one button up here would repeat them.
@@ -314,7 +314,7 @@ export class TTIssues extends HTMLElement {
         ),
         this.group(
           'issues-tiers',
-          'Tiers',
+          'Tier references',
           undefined,
           this.live(tierIssues).length,
           [this.fixGroup('issues:tiers', tierIssues, 'tier')],

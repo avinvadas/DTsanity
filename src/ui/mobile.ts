@@ -273,10 +273,10 @@ export class TTMobile extends HTMLElement {
     ];
     return [
       fixButton('m:fixall', { fixes: f.fixable, label: `Fix ${plural(f.fixable.length, 'safe issue')}`, class: 'm-fixall', apply: (fx) => this.fixAll(fx) }),
-      section('m-format', 'Format', clustered(f.format), 'Follows the DTCG format.', f.format.length),
-      section('m-tiers', 'Tiers', clustered(f.tiers), 'Each tier points the right way.', f.tiers.length),
-      section('m-contrast', 'Contrast', contrast, 'Every pair passes.', f.contrast.length),
-      section('m-vision', 'Color blindness', vision, 'Pairs and status colors stay apart.', f.vision.length + f.groups.length),
+      section('m-format', 'DTCG format', clustered(f.format), 'Follows the DTCG format.', f.format.length),
+      section('m-tiers', 'Tier references', clustered(f.tiers), 'Each tier points the right way.', f.tiers.length),
+      section('m-contrast', 'Color contrast', contrast, 'Every pair passes.', f.contrast.length),
+      section('m-vision', 'Color-blind accessibility', vision, 'Pairs and status colors stay apart.', f.vision.length + f.groups.length),
       h('p', { class: 'm-note' }, 'Palette curves, re-aliasing and themes are available on a larger screen.'),
     ];
   }
