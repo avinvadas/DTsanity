@@ -1,0 +1,956 @@
+{
+ "set": "primer",
+ "source": "https://github.com/primer/primitives/blob/%40primer/primitives%4011.10.0/scripts/colorContrast.config.ts",
+ "version": "11.10.0",
+ "read": "2026-12-06",
+ "note": "Primer’s own contrast test (run in its CI, .github/workflows/a11y-contrast.yml): every pair must reach its ratio in every theme listed. Names are its CSS variable names; WCAG 2 contrast.",
+ "levels": {
+  "default": {
+   "text": 4.5,
+   "border": 3
+  },
+  "highContrast": {
+   "text": 7,
+   "border": 4.5
+  }
+ },
+ "themes": {
+  "light": "default",
+  "light-high-contrast": "highContrast",
+  "dark": "default",
+  "dark-dimmed": "default",
+  "dark-high-contrast": "highContrast"
+ },
+ "pairs": [
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-muted",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-muted",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-muted",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "control-fgColor-rest",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "control-fgColor-rest",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "control-fgColor-rest",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "control-fgColor-rest",
+   "bg": "control-bgColor-rest"
+  },
+  {
+   "kind": "text",
+   "fg": "control-fgColor-placeholder",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "control-fgColor-rest",
+   "bg": "control-bgColor-active"
+  },
+  {
+   "kind": "text",
+   "fg": "control-fgColor-rest",
+   "bg": "control-bgColor-hover"
+  },
+  {
+   "kind": "text",
+   "fg": "control-fgColor-rest",
+   "bg": "control-bgColor-selected"
+  },
+  {
+   "kind": "text",
+   "fg": "button-invisible-fgColor-rest",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "button-invisible-fgColor-hover",
+   "bg": "button-invisible-bgColor-hover"
+  },
+  {
+   "kind": "text",
+   "fg": "button-invisible-iconColor-rest",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "button-invisible-iconColor-hover",
+   "bg": "button-invisible-bgColor-hover"
+  },
+  {
+   "kind": "text",
+   "fg": "button-danger-fgColor-rest",
+   "bg": "button-danger-bgColor-rest"
+  },
+  {
+   "kind": "text",
+   "fg": "button-danger-fgColor-hover",
+   "bg": "button-danger-bgColor-hover"
+  },
+  {
+   "kind": "text",
+   "fg": "button-danger-fgColor-active",
+   "bg": "button-danger-bgColor-active"
+  },
+  {
+   "kind": "text",
+   "fg": "button-danger-iconColor-rest",
+   "bg": "button-danger-bgColor-rest"
+  },
+  {
+   "kind": "text",
+   "fg": "button-danger-iconColor-hover",
+   "bg": "button-danger-bgColor-hover"
+  },
+  {
+   "kind": "text",
+   "fg": "button-primary-fgColor-rest",
+   "bg": "button-primary-bgColor-rest"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-neutral-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-accent-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-success-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-open-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-danger-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-closed-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-attention-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-severe-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-done-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-default",
+   "bg": "bgColor-sponsors-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-neutral",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-neutral",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-neutral",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-accent",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-accent",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-accent",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-success",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-success",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-success",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-open",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-open",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-open",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-danger",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-danger",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-danger",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-closed",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-closed",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-closed",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-attention",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-attention",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-attention",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-severe",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-severe",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-severe",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-done",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-done",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-done",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-upsell",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-upsell",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-upsell",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-sponsors",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-sponsors",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-sponsors",
+   "bg": "bgColor-inset"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-neutral",
+   "bg": "bgColor-neutral-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-accent",
+   "bg": "bgColor-accent-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-success",
+   "bg": "bgColor-success-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-open",
+   "bg": "bgColor-open-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-danger",
+   "bg": "bgColor-danger-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-closed",
+   "bg": "bgColor-closed-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-attention",
+   "bg": "bgColor-attention-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-severe",
+   "bg": "bgColor-severe-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-done",
+   "bg": "bgColor-done-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-upsell",
+   "bg": "bgColor-upsell-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-sponsors",
+   "bg": "bgColor-sponsors-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "bgColor-neutral-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "bgColor-accent-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "bgColor-success-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "bgColor-open-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "bgColor-danger-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "bgColor-closed-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "bgColor-attention-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "bgColor-severe-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "bgColor-done-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "bgColor-upsell-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "bgColor-sponsors-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "control-borderColor-emphasis",
+   "bg": "bgColor-default"
+  },
+  {
+   "kind": "border",
+   "fg": "control-borderColor-emphasis",
+   "bg": "bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-gray-fgColor",
+   "bg": "display-gray-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-indigo-fgColor",
+   "bg": "display-indigo-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-blue-fgColor",
+   "bg": "display-blue-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-cyan-fgColor",
+   "bg": "display-cyan-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-teal-fgColor",
+   "bg": "display-teal-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-pine-fgColor",
+   "bg": "display-pine-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-green-fgColor",
+   "bg": "display-green-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-lime-fgColor",
+   "bg": "display-lime-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-olive-fgColor",
+   "bg": "display-olive-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-lemon-fgColor",
+   "bg": "display-lemon-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-yellow-fgColor",
+   "bg": "display-yellow-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-orange-fgColor",
+   "bg": "display-orange-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-red-fgColor",
+   "bg": "display-red-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-coral-fgColor",
+   "bg": "display-coral-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-pink-fgColor",
+   "bg": "display-pink-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-plum-fgColor",
+   "bg": "display-plum-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-purple-fgColor",
+   "bg": "display-purple-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-brown-fgColor",
+   "bg": "display-brown-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "display-auburn-fgColor",
+   "bg": "display-auburn-bgColor-muted"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-gray-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-indigo-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-blue-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-cyan-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-teal-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-pine-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-green-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-lime-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-olive-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-lemon-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-yellow-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-orange-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-red-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-coral-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-pink-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-plum-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-purple-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-brown-bgColor-emphasis"
+  },
+  {
+   "kind": "text",
+   "fg": "fgColor-onEmphasis",
+   "bg": "display-auburn-bgColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-gray-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-indigo-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-blue-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-cyan-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-teal-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-pine-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-green-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-lime-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-olive-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-lemon-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-yellow-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-orange-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-red-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-coral-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-pink-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-plum-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-purple-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-brown-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-default",
+   "bg": "display-auburn-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-gray-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-indigo-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-blue-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-cyan-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-teal-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-pine-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-green-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-lime-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-olive-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-lemon-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-yellow-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-orange-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-red-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-coral-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-pink-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-plum-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-purple-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-brown-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "bgColor-muted",
+   "bg": "display-auburn-borderColor-emphasis"
+  },
+  {
+   "kind": "border",
+   "fg": "display-gray-borderColor-emphasis",
+   "bg": "display-gray-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-indigo-borderColor-emphasis",
+   "bg": "display-indigo-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-blue-borderColor-emphasis",
+   "bg": "display-blue-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-cyan-borderColor-emphasis",
+   "bg": "display-cyan-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-teal-borderColor-emphasis",
+   "bg": "display-teal-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-pine-borderColor-emphasis",
+   "bg": "display-pine-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-green-borderColor-emphasis",
+   "bg": "display-green-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-lime-borderColor-emphasis",
+   "bg": "display-lime-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-olive-borderColor-emphasis",
+   "bg": "display-olive-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-lemon-borderColor-emphasis",
+   "bg": "display-lemon-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-yellow-borderColor-emphasis",
+   "bg": "display-yellow-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-orange-borderColor-emphasis",
+   "bg": "display-orange-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-red-borderColor-emphasis",
+   "bg": "display-red-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-coral-borderColor-emphasis",
+   "bg": "display-coral-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-pink-borderColor-emphasis",
+   "bg": "display-pink-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-plum-borderColor-emphasis",
+   "bg": "display-plum-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-purple-borderColor-emphasis",
+   "bg": "display-purple-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-brown-borderColor-emphasis",
+   "bg": "display-brown-bgColor-muted"
+  },
+  {
+   "kind": "border",
+   "fg": "display-auburn-borderColor-emphasis",
+   "bg": "display-auburn-bgColor-muted"
+  }
+ ]
+}

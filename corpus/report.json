@@ -1,5 +1,5 @@
 {
-  "build": "76efbdd (offline check)",
+  "build": "7bdf5ae+changes (offline check)",
   "systems": 15,
   "checks": 63,
   "grades": [
@@ -66,8 +66,8 @@
     {
       "rule": "cvd-pair",
       "systems": 5,
-      "foundIn": 8,
-      "found": 64,
+      "foundIn": 9,
+      "found": 88,
       "reviewed": 30,
       "right": 28,
       "misreading": 2,
@@ -82,7 +82,7 @@
       "rule": "contrast-text",
       "systems": 4,
       "foundIn": 9,
-      "found": 196,
+      "found": 269,
       "reviewed": 27,
       "right": 20,
       "misreading": 7,
@@ -567,9 +567,9 @@
   "sets": [
     {
       "set": "atlassian",
-      "findings": 83,
+      "findings": 147,
       "reviewed": 47,
-      "waiting": 7
+      "waiting": 22
     },
     {
       "set": "backpack",
@@ -603,9 +603,9 @@
     },
     {
       "set": "gitlab",
-      "findings": 154,
+      "findings": 156,
       "reviewed": 110,
-      "waiting": 23
+      "waiting": 25
     },
     {
       "set": "helios",
@@ -621,9 +621,9 @@
     },
     {
       "set": "paste",
-      "findings": 48,
+      "findings": 41,
       "reviewed": 0,
-      "waiting": 48
+      "waiting": 41
     },
     {
       "set": "patternfly",
@@ -633,9 +633,9 @@
     },
     {
       "set": "primer",
-      "findings": 294,
+      "findings": 332,
       "reviewed": 142,
-      "waiting": 11
+      "waiting": 16
     },
     {
       "set": "sap-horizon",

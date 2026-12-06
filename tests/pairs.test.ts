@@ -257,6 +257,11 @@ describe('pairing needs evidence of use', () => {
     expect(describedSurface('Use for links on inverse or dark surfaces.')).toEqual([['inverse'], ['dark']]);
     expect(describedSurface('Border color for tiles on layer 01')).toEqual([['layer', '01']]);
     expect(describedSurface('Used for the label text color on a dark background color.')).toEqual([['dark']]);
+    // Two surfaces sharing a noun (Atlassian).
+    expect(describedSurface('Use for blue text on subtlest and subtler blue accent backgrounds when there is no meaning tied to the color.')).toEqual([
+      ['subtlest', 'blue', 'accent'],
+      ['subtler', 'blue', 'accent'],
+    ]);
     // What it isn't on, or no surface at all: nothing to require.
     expect(describedSurface('Use for blue borders on non-bold backgrounds.')).toBeUndefined();
     expect(describedSurface('Use for links in a default or hovered state.')).toBeUndefined();
@@ -265,8 +270,10 @@ describe('pairing needs evidence of use', () => {
   it('pairs a foreground only with a background of the surface its description names', () => {
     const tokens = ['color.background.accent.blue.bolder', 'color.background.accent.blue.subtle', 'color.text.accent.blue.bolder', 'color.text.accent.blue.subtle'];
     const subtle = new Map([['color.text.accent.blue.bolder', 'Use for blue text on subtle blue accent backgrounds.']]);
-    // By name alone, "bolder" text goes with the "bolder" background; its description says otherwise.
-    expect(ids(detectPairs(tokens))).toContain('color.text.accent.blue.bolder on color.background.accent.blue.bolder');
+    // By name alone, "bolder" text no longer goes with the "bolder" fill (the same intensity word isn't a pair);
+    // it sits on its role's subtle background.
+    expect(ids(detectPairs(tokens))).not.toContain('color.text.accent.blue.bolder on color.background.accent.blue.bolder');
+    expect(ids(detectPairs(tokens))).toContain('color.text.accent.blue.bolder on color.background.accent.blue.subtle');
     expect(ids(detectPairs(tokens, new Set(), subtle))).not.toContain('color.text.accent.blue.bolder on color.background.accent.blue.bolder');
     // Described for a surface that isn't among its candidates: not checked at all.
     const dark = new Map([['label.dark.text.color', 'Used for the label text color on a dark background color.']]);
@@ -274,6 +281,44 @@ describe('pairing needs evidence of use', () => {
     // A described surface the background does have keeps the pair.
     const inverse = new Map([['link-inverse', 'Use for links on inverse or dark surfaces.']]);
     expect(ids(detectPairs(['background-inverse', 'link-inverse'], new Set(), inverse))).toEqual(['link-inverse on background-inverse']);
+  });
+
+  it('puts a system’s text on the page’s surfaces and its role’s low backgrounds, as Primer declares', () => {
+    const tokens = ['bgColor.default', 'bgColor.muted', 'bgColor.inset', 'bgColor.emphasis', 'bgColor.accent.muted', 'bgColor.accent.emphasis', 'fgColor.default', 'fgColor.accent', 'fgColor.onEmphasis'];
+    const got = ids(detectPairs(tokens));
+    for (const bg of ['bgColor.default', 'bgColor.muted', 'bgColor.inset', 'bgColor.accent.muted']) expect(got).toContain(`fgColor.accent on ${bg}`);
+    // Not on a strong fill: that carries text of its own.
+    expect(got).not.toContain('fgColor.accent on bgColor.accent.emphasis');
+    expect(got).not.toContain('fgColor.accent on bgColor.emphasis');
+    expect(got).toContain('fgColor.default on bgColor.muted');
+  });
+
+  it('keeps text tied to a fill of its own, or named for a component, where it is named', () => {
+    // Its role has a fill with no intensity word: the text is for that fill (Helios, Atlassian).
+    const tied = ids(detectPairs(['surface.color.primary', 'surface.color.faint', 'surface.color.critical', 'foreground.color.critical']));
+    expect(tied).toEqual(['foreground.color.critical on surface.color.critical']);
+    // A component's text sits where the component puts it, not on the page's surfaces.
+    const comp = ids(detectPairs(['bgColor.default', 'bgColor.muted', 'codeMirror.bgColor', 'codeMirror.syntax.fgColor.comment', 'tooltip.text.color.subtle']));
+    expect(comp.filter((p) => p.endsWith('bgColor.muted'))).toEqual([]);
+  });
+
+  it('adds no surfaces where a description speaks of ones it can’t name (Atlassian)', () => {
+    const tokens = ['color.background.accent.blue.subtlest', 'color.background.accent.blue.subtle', 'color.icon.accent.blue'];
+    expect(ids(detectPairs(tokens))).toContain('color.icon.accent.blue on color.background.accent.blue.subtle');
+    const nonBold = new Map([['color.icon.accent.blue', 'Use for blue icons on non-bold backgrounds.']]);
+    expect(ids(detectPairs(tokens, new Set(), nonBold)).filter((p) => p.includes('accent.blue.subtl'))).toEqual([]);
+    const named = new Map([['color.icon.accent.blue', 'Use for blue icons on subtlest blue accent backgrounds.']]);
+    expect(ids(detectPairs(tokens, new Set(), named))).toEqual(['color.icon.accent.blue on color.background.accent.blue.subtlest']);
+  });
+
+  it('doesn’t pair a strong text with a strong fill of the same name (Paste, Atlassian)', () => {
+    const got = ids(detectPairs(['color-background', 'color-background-error-weakest', 'color-background-error-strong', 'color-text-error-strong']));
+    expect(got).not.toContain('color-text-error-strong on color-background-error-strong');
+    expect(got).toContain('color-text-error-strong on color-background-error-weakest');
+    expect(got).toContain('color-text-error-strong on color-background');
+    // Before the role word, "strong" names what the token belongs to, not its intensity (GitLab).
+    const gitlab = ids(detectPairs(['background.color.default', 'action.strong.confirm.background.color.default', 'action.strong.confirm.foreground.color.default']));
+    expect(gitlab).toContain('action.strong.confirm.foreground.color.default on action.strong.confirm.background.color.default');
   });
 
   it('lists subtle, muted and decorative lines as exempt, not required (WCAG 1.4.11)', () => {

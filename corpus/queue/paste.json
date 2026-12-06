@@ -1,22 +1,7 @@
 {
   "set": "paste",
-  "build": "76efbdd (offline check)",
+  "build": "7bdf5ae+changes (offline check)",
   "waiting": [
-    {
-      "key": "contrast-text · `props.color-text-destructive-strong` on `props.color-background-destructive-strong` (text)",
-      "rule": "contrast-text",
-      "line": "`props.color-text-destructive-strong` on `props.color-background-destructive-strong` (text): below AA text (4.5) in evergreen (has 1.13, #ad1111 on #a73636), sendgrid (has 1.58, #ad1111 on #750c0c) and twilio (has 1.58, #ad1111 on #750c0c)."
-    },
-    {
-      "key": "contrast-text · `props.color-text-destructive-stronger` on `props.color-background-destructive-stronger` (text)",
-      "rule": "contrast-text",
-      "line": "`props.color-text-destructive-stronger` on `props.color-background-destructive-stronger` (text): below AA text (4.5) in dark (has 1.23, #feecec on #fccfcf), evergreen (has 1.64, #4a0b0b on #7d2828) and twilio-dark (has 1.26, #f6b1b1 on #fccfcf)."
-    },
-    {
-      "key": "contrast-text · `props.color-text-destructive-strongest` on `props.color-background-destructive-strongest` (text)",
-      "rule": "contrast-text",
-      "line": "`props.color-text-destructive-strongest` on `props.color-background-destructive-strongest` (text): below AA text (4.5) in dark (has 1.14, #ffffff on #feecec), evergreen (has 1.22, #310c0c on #4f1515) and twilio-dark (has 1.14, #ffffff on #feecec)."
-    },
     {
       "key": "contrast-text · `props.color-text-destructive-weak` on `props.color-background-destructive-weak` (text)",
       "rule": "contrast-text",
@@ -28,34 +13,9 @@
       "line": "`props.color-text-destructive` on `props.color-background-destructive` (text): below AA text (4.5) in dark (has 1.50, #ec5b5b on #db132a), evergreen (has 1.24, #c72323 on #d14343) and twilio-dark (has 1.50, #ec5b5b on #db132a)."
     },
     {
-      "key": "contrast-text · `props.color-text-error-strong` on `props.color-background-error-strong` (text)",
-      "rule": "contrast-text",
-      "line": "`props.color-text-error-strong` on `props.color-background-error-strong` (text): below AA text (4.5) in dark (has 1.33, #f6b1b1 on #f58a8a), evergreen (has 1.46, #7d2828 on #a73636), sendgrid (has 1.58, #ad1111 on #750c0c) and twilio-dark (has 1.33, #f6b1b1 on #f58a8a)."
-    },
-    {
-      "key": "contrast-text · `props.color-text-error-stronger` on `props.color-background-error-stronger` (text)",
-      "rule": "contrast-text",
-      "line": "`props.color-text-error-stronger` on `props.color-background-error-stronger` (text): below AA text (4.5) in dark (has 1.23, #feecec on #fccfcf), evergreen (has 1.86, #310c0c on #7d2828) and twilio-dark (has 1.23, #feecec on #fccfcf)."
-    },
-    {
       "key": "contrast-text · `props.color-text-error` on `props.color-background-error` (text)",
       "rule": "contrast-text",
       "line": "`props.color-text-error` on `props.color-background-error` (text): below AA text (4.5) in dark (has 1.50, #ec5b5b on #db132a), evergreen (has 1.43, #a73636 on #d14343) and twilio-dark (has 1.50, #ec5b5b on #db132a)."
-    },
-    {
-      "key": "contrast-text · `props.color-text-primary-strong` on `props.color-background-primary-strong` (text)",
-      "rule": "contrast-text",
-      "line": "`props.color-text-primary-strong` on `props.color-background-primary-strong` (text): below AA text (4.5) in evergreen (has 2.17, #001489 on #2952cc)."
-    },
-    {
-      "key": "contrast-text · `props.color-text-primary-stronger` on `props.color-background-primary-stronger` (text)",
-      "rule": "contrast-text",
-      "line": "`props.color-text-primary-stronger` on `props.color-background-primary-stronger` (text): below AA text (4.5) in dark (has 1.29, #99cdff on #cce4ff), evergreen (has 1.81, #030b5d on #1f3d99) and twilio-dark (has 1.29, #99cdff on #cce4ff)."
-    },
-    {
-      "key": "contrast-text · `props.color-text-primary-strongest` on `props.color-background-primary-strongest` (text)",
-      "rule": "contrast-text",
-      "line": "`props.color-text-primary-strongest` on `props.color-background-primary-strongest` (text): below AA text (4.5) in dark (has 1.11, #ffffff on #ebf4ff), evergreen (has 1.23, #06033a on #0c1e56) and twilio-dark (has 1.11, #ffffff on #ebf4ff)."
     },
     {
       "key": "contrast-text · `props.color-text-primary-weak` on `props.color-background-primary-weak` (text)",
@@ -81,6 +41,11 @@
       "key": "contrast-text · `props.color-text-weaker` on `props.color-background-weaker` (text)",
       "rule": "contrast-text",
       "line": "`props.color-text-weaker` on `props.color-background-weaker` (text): below AA text (4.5) in dark (has 1.83, #394762 on #121c2d), evergreen (has 2.95, #8f95b2 on #ffffff), sendgrid (has 3.06, #8b93aa on #ffffff), twilio (has 3.06, #8b93aa on #ffffff) and twilio-dark (has 1.83, #394762 on #121c2d)."
+    },
+    {
+      "key": "cvd-pair · `props.color-text-decorative-10` on `props.color-background-decorative-10-weakest` drops below its contrast level with Protanopia (red-blind) (evergreen).",
+      "rule": "cvd-pair",
+      "line": "`props.color-text-decorative-10` on `props.color-background-decorative-10-weakest` drops below its contrast level with Protanopia (red-blind) (evergreen)."
     },
     {
       "key": "cvd-siblings · Status colors `props.color-background-destructive-stronger`, `props.color-background-error-stronger` (`props.color.background.*.stronger`) are too close to tell apart in every theme with typical vision (0.000), Protanopia (red-blind) (0.000), Deuteranopia (green-blind) (0.000), Tritanopia (blue-blind) (0.000); the distance needed is 0.1 (ΔE OKLab).",

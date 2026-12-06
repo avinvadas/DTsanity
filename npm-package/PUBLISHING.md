@@ -5,10 +5,11 @@ The package is DTsanity's offline check (`src/cli/check.ts`) as one file, `dtsan
 ## Each release
 
 1. Set the version in `npm-package/package.json` (0.1.0, then 0.1.1 for fixes, 0.2.0 for new checks or changed output).
-2. Build and test:
+2. Build and test, and run the cross-checks ([Before a release](../docs/development.md#before-a-release)):
 
    ```bash
    npm test
+   npm run crosscheck:all
    npm run build:npm
    ```
 

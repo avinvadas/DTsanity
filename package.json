@@ -42,10 +42,20 @@
     "build:cli": "node scripts/build-cli.mjs",
     "build:npm": "tsc --noEmit && node scripts/build-cli.mjs --npm",
     "serve": "node scripts/serve.mjs",
-    "corpus": "npm run build:cli && node scripts/corpus.mjs"
+    "corpus": "npm run build:cli && node scripts/corpus.mjs",
+    "crosscheck": "CROSSCHECK=1 vitest run tests/crosscheck.test.ts --silent=false --reporter=dot",
+    "crosscheck:color": "CROSSCHECK=1 vitest run tests/crosscheck-color.test.ts --silent=false --reporter=dot",
+    "crosscheck:references": "CROSSCHECK=1 vitest run tests/crosscheck-references.test.ts --silent=false --reporter=dot",
+    "crosscheck:declared": "CROSSCHECK=1 vitest run tests/crosscheck-declared.test.ts --silent=false --reporter=dot",
+    "crosscheck:all": "npm run crosscheck && npm run crosscheck:color && npm run crosscheck:references && npm run crosscheck:declared"
   },
   "devDependencies": {
+    "@terrazzo/parser": "^2.11.0",
+    "@types/culori": "^4.0.1",
     "@types/node": "^26.6.5",
+    "apca-w3": "^0.1.9",
+    "culori": "^4.0.2",
+    "style-dictionary": "^5.8.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.7",
     "vite-plugin-singlefile": "^2.3.4",

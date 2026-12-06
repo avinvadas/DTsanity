@@ -1,0 +1,3256 @@
+{
+ "primer": {
+  "declared": 930,
+  "present": 930,
+  "checked": 495,
+  "reaches": 899,
+  "below": [
+   "light · `button-invisible-fgColor-hover` on `button-invisible-bgColor-hover` (text): DTsanity measures 4.23, declared 4.5",
+   "light · `button-invisible-iconColor-hover` on `button-invisible-bgColor-hover` (text): DTsanity measures 1.77, declared 4.5",
+   "dark-dimmed · `button-danger-fgColor-rest` on `button-danger-bgColor-rest` (text): DTsanity measures 3.85, declared 4.5",
+   "dark-dimmed · `button-danger-iconColor-rest` on `button-danger-bgColor-rest` (text): DTsanity measures 3.85, declared 4.5",
+   "dark-dimmed · `fgColor-accent` on `bgColor-default` (text): DTsanity measures 4.32, declared 4.5",
+   "dark-dimmed · `fgColor-accent` on `bgColor-muted` (text): DTsanity measures 4.09, declared 4.5",
+   "dark-dimmed · `fgColor-danger` on `bgColor-default` (text): DTsanity measures 4.02, declared 4.5",
+   "dark-dimmed · `fgColor-danger` on `bgColor-muted` (text): DTsanity measures 3.79, declared 4.5",
+   "dark-dimmed · `fgColor-closed` on `bgColor-default` (text): DTsanity measures 4.02, declared 4.5",
+   "dark-dimmed · `fgColor-closed` on `bgColor-muted` (text): DTsanity measures 3.79, declared 4.5",
+   "dark-dimmed · `fgColor-severe` on `bgColor-default` (text): DTsanity measures 4.04, declared 4.5",
+   "dark-dimmed · `fgColor-severe` on `bgColor-muted` (text): DTsanity measures 3.81, declared 4.5",
+   "dark-dimmed · `fgColor-done` on `bgColor-default` (text): DTsanity measures 4.01, declared 4.5",
+   "dark-dimmed · `fgColor-done` on `bgColor-muted` (text): DTsanity measures 3.79, declared 4.5",
+   "dark-dimmed · `fgColor-upsell` on `bgColor-default` (text): DTsanity measures 4.01, declared 4.5",
+   "dark-dimmed · `fgColor-upsell` on `bgColor-muted` (text): DTsanity measures 3.79, declared 4.5",
+   "dark-dimmed · `fgColor-sponsors` on `bgColor-default` (text): DTsanity measures 4.00, declared 4.5",
+   "dark-dimmed · `fgColor-sponsors` on `bgColor-muted` (text): DTsanity measures 3.78, declared 4.5",
+   "dark-dimmed · `fgColor-neutral` on `bgColor-neutral-muted` (text): DTsanity measures 4.22, declared 4.5, translucent background",
+   "dark-dimmed · `fgColor-accent` on `bgColor-accent-muted` (text): DTsanity measures 3.82, declared 4.5, translucent background",
+   "dark-dimmed · `fgColor-success` on `bgColor-success-muted` (text): DTsanity measures 4.32, declared 4.5, translucent background",
+   "dark-dimmed · `fgColor-open` on `bgColor-open-muted` (text): DTsanity measures 4.32, declared 4.5, translucent background",
+   "dark-dimmed · `fgColor-danger` on `bgColor-danger-muted` (text): DTsanity measures 3.63, declared 4.5, translucent background",
+   "dark-dimmed · `fgColor-closed` on `bgColor-closed-muted` (text): DTsanity measures 3.63, declared 4.5, translucent background",
+   "dark-dimmed · `fgColor-attention` on `bgColor-attention-muted` (text): DTsanity measures 4.38, declared 4.5, translucent background",
+   "dark-dimmed · `fgColor-severe` on `bgColor-severe-muted` (text): DTsanity measures 3.61, declared 4.5, translucent background",
+   "dark-dimmed · `fgColor-done` on `bgColor-done-muted` (text): DTsanity measures 3.32, declared 4.5, translucent background",
+   "dark-dimmed · `fgColor-upsell` on `bgColor-upsell-muted` (text): DTsanity measures 3.32, declared 4.5, translucent background",
+   "dark-dimmed · `fgColor-sponsors` on `bgColor-sponsors-muted` (text): DTsanity measures 3.56, declared 4.5, translucent background",
+   "dark-dimmed · `control-borderColor-emphasis` on `bgColor-default` (border): DTsanity measures 2.80, declared 3",
+   "dark-dimmed · `control-borderColor-emphasis` on `bgColor-muted` (border): DTsanity measures 2.65, declared 3 (pair not detected)"
+  ],
+  "unmeasured": 0,
+  "detected": 441,
+  "undeclared": 342,
+  "undeclaredBoth": [
+   {
+    "fg": "display-blue-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-green-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-orange-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-purple-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-plum-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-red-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-coral-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-yellow-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-gray-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-auburn-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-brown-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-lemon-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-olive-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-lime-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-pine-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-teal-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-cyan-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-indigo-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "display-pink-fgColor",
+    "bg": "bgColor-default",
+    "kind": "text",
+    "reported": false
+   }
+  ],
+  "missed": [
+   {
+    "pair": "`control-fgColor-rest` on `bgColor-default`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`control-fgColor-rest` on `bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`control-fgColor-rest` on `bgColor-inset`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`control-fgColor-rest` on `control-bgColor-active`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`control-fgColor-rest` on `control-bgColor-hover`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`control-fgColor-rest` on `control-bgColor-selected`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`button-invisible-fgColor-rest` on `bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`button-invisible-iconColor-rest` on `bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-default` on `bgColor-neutral-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-default` on `bgColor-accent-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-default` on `bgColor-success-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-default` on `bgColor-open-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-default` on `bgColor-danger-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-default` on `bgColor-closed-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-default` on `bgColor-attention-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-default` on `bgColor-severe-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-default` on `bgColor-done-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-default` on `bgColor-sponsors-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `bgColor-neutral-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `bgColor-accent-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `bgColor-success-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `bgColor-open-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `bgColor-danger-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `bgColor-closed-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `bgColor-attention-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `bgColor-severe-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `bgColor-done-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `bgColor-upsell-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `bgColor-sponsors-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`control-borderColor-emphasis` on `bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-gray-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-indigo-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-blue-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-cyan-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-teal-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-pine-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-green-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-lime-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-olive-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-lemon-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-yellow-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-orange-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-red-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-coral-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-pink-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-plum-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-purple-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-brown-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`fgColor-onEmphasis` on `display-auburn-bgColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-gray-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-indigo-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-blue-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-cyan-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-teal-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-pine-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-green-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-lime-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-olive-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-lemon-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-yellow-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-orange-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-red-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-coral-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-pink-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-plum-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-purple-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-brown-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`bgColor-muted` on `display-auburn-borderColor-emphasis`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-gray-borderColor-emphasis` on `display-gray-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-indigo-borderColor-emphasis` on `display-indigo-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-blue-borderColor-emphasis` on `display-blue-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-cyan-borderColor-emphasis` on `display-cyan-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-teal-borderColor-emphasis` on `display-teal-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-pine-borderColor-emphasis` on `display-pine-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-green-borderColor-emphasis` on `display-green-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-lime-borderColor-emphasis` on `display-lime-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-olive-borderColor-emphasis` on `display-olive-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-lemon-borderColor-emphasis` on `display-lemon-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-yellow-borderColor-emphasis` on `display-yellow-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-orange-borderColor-emphasis` on `display-orange-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-red-borderColor-emphasis` on `display-red-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-coral-borderColor-emphasis` on `display-coral-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-pink-borderColor-emphasis` on `display-pink-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-plum-borderColor-emphasis` on `display-plum-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-purple-borderColor-emphasis` on `display-purple-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-brown-borderColor-emphasis` on `display-brown-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   },
+   {
+    "pair": "`display-auburn-borderColor-emphasis` on `display-auburn-bgColor-muted`",
+    "themes": [
+     "light",
+     "light-high-contrast",
+     "dark",
+     "dark-dimmed",
+     "dark-high-contrast"
+    ]
+   }
+  ],
+  "absent": []
+ },
+ "paste": {
+  "declared": 478,
+  "present": 478,
+  "checked": 4,
+  "reaches": 478,
+  "below": [],
+  "unmeasured": 0,
+  "detected": 21,
+  "undeclared": 17,
+  "undeclaredBoth": [
+   {
+    "fg": "color-text-new",
+    "bg": "color-background-new",
+    "kind": "text",
+    "reported": false
+   },
+   {
+    "fg": "color-text-destructive",
+    "bg": "color-background-destructive",
+    "kind": "text",
+    "reported": true
+   }
+  ],
+  "missed": [
+   {
+    "pair": "`color-border-primary-stronger` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-new`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-primary-weak`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-primary-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-destructive-weak`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-destructive-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-stronger` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-new`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-primary-weak`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-primary-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-destructive-weak`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-destructive-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-stronger` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-inverse-strong` on `color-background-body-inverse`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-strong`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-new`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-primary-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-destructive-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-strong` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-inverse-stronger` on `color-background-body-inverse`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-new`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-primary-weak`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-primary-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-destructive-weak`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-destructive-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-primary-strong` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-inverse` on `color-background-body-inverse`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-new`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-primary-weak`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-primary-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-destructive-weak`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-destructive-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-destructive-strong` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-border-inverse-strongest` on `color-background-body-inverse`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-10` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-10` on `color-data-visualization-9`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-10` on `color-data-visualization-1`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-1` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-1` on `color-data-visualization-10`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-1` on `color-data-visualization-2`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-2` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-2` on `color-data-visualization-1`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-2` on `color-data-visualization-3`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-3` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-3` on `color-data-visualization-2`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-3` on `color-data-visualization-4`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-4` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-4` on `color-data-visualization-3`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-4` on `color-data-visualization-5`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-5` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-5` on `color-data-visualization-4`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-5` on `color-data-visualization-6`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-6` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-6` on `color-data-visualization-5`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-6` on `color-data-visualization-7`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-7` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-7` on `color-data-visualization-6`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-7` on `color-data-visualization-8`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-8` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-8` on `color-data-visualization-7`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-8` on `color-data-visualization-9`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-9` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-9` on `color-data-visualization-8`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-data-visualization-9` on `color-data-visualization-10`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-stronger` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-stronger` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-stronger` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-stronger` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-stronger` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-stronger` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-stronger` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-stronger` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-stronger` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-stronger` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-stronger` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-stronger` on `color-background`",
+    "themes": [
+     "twilio",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-stronger` on `color-background-body`",
+    "themes": [
+     "twilio",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-stronger` on `color-background-subaccount`",
+    "themes": [
+     "twilio",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-stronger` on `color-background-trial`",
+    "themes": [
+     "twilio",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-stronger` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-stronger` on `color-background-success-weakest`",
+    "themes": [
+     "twilio",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-stronger` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-stronger` on `color-background-error-weakest`",
+    "themes": [
+     "twilio",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-stronger` on `color-background-row-striped`",
+    "themes": [
+     "twilio",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-stronger` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-stronger` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-offline` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-offline` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-offline` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-offline` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-warning` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-warning` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-warning` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-warning` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strongest` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strongest` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strongest` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strongest` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strongest` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strongest` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strongest` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strongest` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strongest` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strongest` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strongest` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-new` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-new` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-new` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-new` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-new` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-new` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-new` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-new` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-new` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-new` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-new` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-inverse-weak` on `color-background-body-inverse`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-inverse-weak` on `color-background-brand`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-available` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-available` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-available` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-available` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-stronger` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-stronger` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-stronger` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-stronger` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-stronger` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-stronger` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-stronger` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-stronger` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-stronger` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-stronger` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-stronger` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-brand-inverse` on `color-background-body-inverse`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strongest` on `color-background`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strongest` on `color-background-body`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strongest` on `color-background-subaccount`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strongest` on `color-background-trial`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strongest` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strongest` on `color-background-success-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strongest` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strongest` on `color-background-error-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strongest` on `color-background-row-striped`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strongest` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strongest` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-weak` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weak` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weak` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weak` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weak` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weak` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weak` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weak` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-strong`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-new`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-primary-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon` on `color-background-destructive-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-strong`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-new`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-primary-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link` on `color-background-destructive-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-brand-highlight` on `color-background`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-brand-highlight` on `color-background-body`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-brand` on `color-background-brand-10`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-brand` on `color-background-brand-20`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-brand` on `color-background-brand-30`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strongest` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strongest` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strongest` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strongest` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strongest` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strongest` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strongest` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strongest` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strongest` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strongest` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strongest` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-inverse` on `color-background-body-inverse`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-unavailable` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-unavailable` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-unavailable` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-unavailable` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-decorative-40` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-decorative-40` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strong` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strong` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strong` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strong` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strong` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strong` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strong` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strong` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strong` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strong` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-strong` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-brand-inverse` on `color-background-body-inverse`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-brand-inverse` on `color-background-brand`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-decorative-20` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-decorative-20` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-decorative-10` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-decorative-10` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-strong`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-stronger`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-user`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-new`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-primary-weak`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-primary-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-destructive-weak`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-destructive-weaker`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-busy` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-busy` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-busy` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-icon-busy` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weakest` on `color-background-primary-strong`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weakest` on `color-background-primary-stronger`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weakest` on `color-background-primary-strongest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weakest` on `color-background-destructive-strong`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weakest` on `color-background-destructive-stronger`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-weakest` on `color-background-destructive-strongest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-brand-highlight` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strong` on `color-background`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strong` on `color-background-body`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strong` on `color-background-subaccount`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strong` on `color-background-trial`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strong` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strong` on `color-background-success-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strong` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strong` on `color-background-error-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strong` on `color-background-row-striped`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strong` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive-strong` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-inverse` on `color-background-body-inverse`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-inverse` on `color-background-brand`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-inverse` on `color-background-error`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-inverse` on `color-background-primary`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-inverse` on `color-background-destructive`",
+    "themes": [
+     "twilio",
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-warning-strong` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-warning-strong` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-warning-strong` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-warning-strong` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-error-stronger` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-error-stronger` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-error-stronger` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-error-stronger` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-error-stronger` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-error-stronger` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-error-stronger` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-error-stronger` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-error-stronger` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-error-stronger` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-error-stronger` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strong` on `color-background`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strong` on `color-background-body`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strong` on `color-background-subaccount`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strong` on `color-background-trial`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strong` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strong` on `color-background-success-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strong` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strong` on `color-background-error-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strong` on `color-background-row-striped`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strong` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-link-destructive-strong` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive` on `color-background`",
+    "themes": [
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive` on `color-background-body`",
+    "themes": [
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive` on `color-background-neutral-weakest`",
+    "themes": [
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive` on `color-background-warning-weakest`",
+    "themes": [
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive` on `color-background-row-striped`",
+    "themes": [
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive` on `color-background-primary-weakest`",
+    "themes": [
+     "twilio-dark",
+     "dark"
+    ]
+   },
+   {
+    "pair": "`color-text-destructive` on `color-background-destructive-weakest`",
+    "themes": [
+     "twilio-dark",
+     "dark"
+    ]
+   }
+  ],
+  "absent": []
+ }
+}

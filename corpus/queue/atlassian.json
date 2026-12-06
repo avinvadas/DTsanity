@@ -1,41 +1,116 @@
 {
   "set": "atlassian",
-  "build": "76efbdd (offline check)",
+  "build": "7bdf5ae+changes (offline check)",
   "waiting": [
     {
-      "key": "contrast-text · `tokens.Dark/color.text.danger` on `tokens.Dark/color.background.danger` (text)",
+      "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.blue.bolder` on `tokens.Dark increased-contrast/color.background.accent.blue.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Dark/color.text.danger` on `tokens.Dark/color.background.danger` (text): below AAA text (7) in dark-increased-contrast (has 6.81, #fd9891 on #42221f)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.blue.bolder` on `tokens.Dark increased-contrast/color.background.accent.blue.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.90, #e9f2fe on #1558bc)."
     },
     {
-      "key": "contrast-text · `tokens.Dark/color.text.discovery` on `tokens.Dark/color.background.discovery` (text)",
+      "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.gray.bolder` on `tokens.Dark increased-contrast/color.background.accent.gray.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Dark/color.text.discovery` on `tokens.Dark/color.background.discovery` (text): below AAA text (7) in dark-increased-contrast (has 6.98, #d8a0f7 on #35243f)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.gray.bolder` on `tokens.Dark increased-contrast/color.background.accent.gray.subtle` (text): below AAA text (7) in dark-increased-contrast (has 6.59, #e2e3e4 on #4b4d51)."
     },
     {
-      "key": "contrast-text · `tokens.Light/color.text.danger` on `tokens.Light/color.background.danger` (text)",
+      "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.green.bolder` on `tokens.Dark increased-contrast/color.background.accent.green.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Light/color.text.danger` on `tokens.Light/color.background.danger` (text): below AAA text (7) in light-increased-contrast (has 5.74, #ae2e24 on #ffeceb)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.green.bolder` on `tokens.Dark increased-contrast/color.background.accent.green.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.76, #dcfff1 on #216e4e)."
     },
     {
-      "key": "contrast-text · `tokens.Light/color.text.discovery` on `tokens.Light/color.background.discovery` (text)",
+      "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.lime.bolder` on `tokens.Dark increased-contrast/color.background.accent.lime.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Light/color.text.discovery` on `tokens.Light/color.background.discovery` (text): below AAA text (7) in light-increased-contrast (has 5.88, #803fa5 on #f8eefe)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.lime.bolder` on `tokens.Dark increased-contrast/color.background.accent.lime.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.82, #efffd6 on #4c6b1f)."
     },
     {
-      "key": "contrast-text · `tokens.Light/color.text.information` on `tokens.Light/color.background.information` (text)",
+      "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.magenta.bolder` on `tokens.Dark increased-contrast/color.background.accent.magenta.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Light/color.text.information` on `tokens.Light/color.background.information` (text): below AAA text (7) in light-increased-contrast (has 5.90, #1558bc on #e9f2fe)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.magenta.bolder` on `tokens.Dark increased-contrast/color.background.accent.magenta.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.86, #ffecf8 on #943d73)."
     },
     {
-      "key": "contrast-text · `tokens.Light/color.text.success` on `tokens.Light/color.background.success` (text)",
+      "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.orange.bolder` on `tokens.Dark increased-contrast/color.background.accent.orange.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Light/color.text.success` on `tokens.Light/color.background.success` (text): below AAA text (7) in light-increased-contrast (has 5.82, #4c6b1f on #efffd6)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.orange.bolder` on `tokens.Dark increased-contrast/color.background.accent.orange.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.54, #fff5db on #9e4c00)."
     },
     {
-      "key": "contrast-text · `tokens.Light/color.text.warning` on `tokens.Light/color.background.warning` (text)",
+      "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.purple.bolder` on `tokens.Dark increased-contrast/color.background.accent.purple.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Light/color.text.warning` on `tokens.Light/color.background.warning` (text): below AAA text (7) in light-increased-contrast (has 5.54, #9e4c00 on #fff5db)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.purple.bolder` on `tokens.Dark increased-contrast/color.background.accent.purple.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.88, #f8eefe on #803fa5)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.red.bolder` on `tokens.Dark increased-contrast/color.background.accent.red.subtle` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark increased-contrast/color.text.accent.red.bolder` on `tokens.Dark increased-contrast/color.background.accent.red.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.74, #ffeceb on #ae2e24)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.teal.bolder` on `tokens.Dark increased-contrast/color.background.accent.teal.subtle` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark increased-contrast/color.text.accent.teal.bolder` on `tokens.Dark increased-contrast/color.background.accent.teal.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.62, #e7f9ff on #206a83)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.yellow.bolder` on `tokens.Dark increased-contrast/color.background.accent.yellow.subtle` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark increased-contrast/color.text.accent.yellow.bolder` on `tokens.Dark increased-contrast/color.background.accent.yellow.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.47, #fef7c8 on #7f5f01)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark/color.text.accent.blue.bolder` on `tokens.Dark/color.background.accent.blue.subtle` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark/color.text.accent.blue.bolder` on `tokens.Dark/color.background.accent.blue.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.02, #cfe1fd on #1558bc)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark/color.text.accent.blue` on `tokens.Dark/color.background.accent.blue.subtler` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark/color.text.accent.blue` on `tokens.Dark/color.background.accent.blue.subtler` (text): below AAA text (7) in dark-increased-contrast (has 6.23, #8fb8f6 on #123263)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark/color.text.accent.gray.bolder` on `tokens.Dark/color.background.accent.gray.subtle` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark/color.text.accent.gray.bolder` on `tokens.Dark/color.background.accent.gray.subtle` (text): below AA text (4.5) in dark (has 4.49, #e2e3e4 on #63666b); below AAA text (7) in dark-increased-contrast (has 4.49, #e2e3e4 on #63666b)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark/color.text.accent.green.bolder` on `tokens.Dark/color.background.accent.green.subtle` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark/color.text.accent.green.bolder` on `tokens.Dark/color.background.accent.green.subtle` (text): below AAA text (7) in dark-increased-contrast (has 4.97, #baf3db on #216e4e)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark/color.text.accent.green` on `tokens.Dark/color.background.accent.green.subtler` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark/color.text.accent.green` on `tokens.Dark/color.background.accent.green.subtler` (text): below AAA text (7) in dark-increased-contrast (has 6.43, #7ee2b8 on #164b35)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark/color.text.accent.lime.bolder` on `tokens.Dark/color.background.accent.lime.subtle` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark/color.text.accent.lime.bolder` on `tokens.Dark/color.background.accent.lime.subtle` (text): below AAA text (7) in dark-increased-contrast (has 4.93, #d3f1a7 on #4c6b1f)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark/color.text.accent.lime` on `tokens.Dark/color.background.accent.lime.subtler` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark/color.text.accent.lime` on `tokens.Dark/color.background.accent.lime.subtler` (text): below AAA text (7) in dark-increased-contrast (has 6.58, #b3df72 on #37471f)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark/color.text.accent.magenta.bolder` on `tokens.Dark/color.background.accent.magenta.subtle` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark/color.text.accent.magenta.bolder` on `tokens.Dark/color.background.accent.magenta.subtle` (text): below AAA text (7) in dark-increased-contrast (has 4.85, #fdd0ec on #943d73)."
+    },
+    {
+      "key": "contrast-text · `tokens.Dark/color.text.accent.magenta` on `tokens.Dark/color.background.accent.magenta.subtler` (text)",
+      "rule": "contrast-text",
+      "line": "`tokens.Dark/color.text.accent.magenta` on `tokens.Dark/color.background.accent.magenta.subtler` (text): below AAA text (7) in dark-increased-contrast (has 6.15, #f797d2 on #50253f)."
+    },
+    {
+      "key": "cvd-pair · `tokens.Dark/color.text.accent.blue` on `tokens.Dark/color.background.accent.blue.subtlest` drops below its contrast level with Deuteranopia (green-blind) (dark-increased-contrast).",
+      "rule": "cvd-pair",
+      "line": "`tokens.Dark/color.text.accent.blue` on `tokens.Dark/color.background.accent.blue.subtlest` drops below its contrast level with Deuteranopia (green-blind) (dark-increased-contrast)."
+    },
+    {
+      "key": "cvd-pair · `tokens.Dark/color.text.accent.magenta` on `tokens.Dark/color.background.accent.magenta.subtlest` drops below its contrast level with Protanopia (red-blind) (dark-increased-contrast) and Tritanopia (blue-blind) (dark-increased-contrast).",
+      "rule": "cvd-pair",
+      "line": "`tokens.Dark/color.text.accent.magenta` on `tokens.Dark/color.background.accent.magenta.subtlest` drops below its contrast level with Protanopia (red-blind) (dark-increased-contrast) and Tritanopia (blue-blind) (dark-increased-contrast)."
+    },
+    {
+      "key": "cvd-pair · `tokens.Light increased-contrast/color.text.accent.blue.bolder` on `tokens.Light increased-contrast/color.background.accent.blue.subtle` drops below its contrast level with Deuteranopia (green-blind) (light-increased-contrast).",
+      "rule": "cvd-pair",
+      "line": "`tokens.Light increased-contrast/color.text.accent.blue.bolder` on `tokens.Light increased-contrast/color.background.accent.blue.subtle` drops below its contrast level with Deuteranopia (green-blind) (light-increased-contrast)."
     }
   ]
 }

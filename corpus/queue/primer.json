@@ -1,6 +1,6 @@
 {
   "set": "primer",
-  "build": "76efbdd (offline check)",
+  "build": "7bdf5ae+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `border.sponsors.emphasis` on `bgColor.default` (UI part)",
@@ -56,6 +56,31 @@
       "key": "contrast-text · `color.prettylights.syntax.markup.inserted.text` on `color.prettylights.syntax.markup.inserted.bg` (text)",
       "rule": "contrast-text",
       "line": "`color.prettylights.syntax.markup.inserted.text` on `color.prettylights.syntax.markup.inserted.bg` (text): below AAA text (7) in dark-high-contrast (has 4.57, #acf7b6 on #007728). References: `color.prettylights.syntax.markup.inserted.text` → `prettylights.syntax.markup.inserted.text` → `base.color.green.0`; `color.prettylights.syntax.markup.inserted.bg` → `prettylights.syntax.markup.inserted.bg` → `base.color.green.8`."
+    },
+    {
+      "key": "cvd-pair · `display.blue.fgColor` on `display.blue.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light) and Tritanopia (blue-blind) (light).",
+      "rule": "cvd-pair",
+      "line": "`display.blue.fgColor` on `display.blue.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light) and Tritanopia (blue-blind) (light)."
+    },
+    {
+      "key": "cvd-pair · `display.coral.fgColor` on `display.coral.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light).",
+      "rule": "cvd-pair",
+      "line": "`display.coral.fgColor` on `display.coral.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light)."
+    },
+    {
+      "key": "cvd-pair · `display.indigo.fgColor` on `display.indigo.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast) and Tritanopia (blue-blind) (light and light-high-contrast).",
+      "rule": "cvd-pair",
+      "line": "`display.indigo.fgColor` on `display.indigo.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast) and Tritanopia (blue-blind) (light and light-high-contrast)."
+    },
+    {
+      "key": "cvd-pair · `display.pink.fgColor` on `display.pink.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light).",
+      "rule": "cvd-pair",
+      "line": "`display.pink.fgColor` on `display.pink.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light)."
+    },
+    {
+      "key": "cvd-pair · `display.purple.fgColor` on `display.purple.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast).",
+      "rule": "cvd-pair",
+      "line": "`display.purple.fgColor` on `display.purple.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast)."
     }
   ]
 }

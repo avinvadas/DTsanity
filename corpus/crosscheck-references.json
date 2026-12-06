@@ -1,0 +1,188 @@
+{
+ "total": {
+  "themes": 64,
+  "compared": 28,
+  "modes": 9,
+  "skipped": 36,
+  "agreed": 156,
+  "chained": 179,
+  "onlySd": 4,
+  "onlyDt": 0,
+  "collisions": 3594
+ },
+ "sets": {
+  "atlassian": {
+   "themes": 4,
+   "compared": 4,
+   "modes": 0,
+   "skipped": 0,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  },
+  "backpack": {
+   "themes": 1,
+   "compared": 0,
+   "modes": 0,
+   "skipped": 1,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  },
+  "carbon": {
+   "themes": 4,
+   "compared": 4,
+   "modes": 0,
+   "skipped": 0,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  },
+  "cloudscape": {
+   "themes": 2,
+   "compared": 2,
+   "modes": 2,
+   "skipped": 0,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  },
+  "designsystemet": {
+   "themes": 12,
+   "compared": 0,
+   "modes": 0,
+   "skipped": 12,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  },
+  "equinor": {
+   "themes": 2,
+   "compared": 2,
+   "modes": 0,
+   "skipped": 0,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 4,
+   "onlyDt": 0,
+   "collisions": 1834
+  },
+  "gitlab": {
+   "themes": 2,
+   "compared": 2,
+   "modes": 2,
+   "skipped": 0,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  },
+  "helios": {
+   "themes": 1,
+   "compared": 1,
+   "modes": 0,
+   "skipped": 0,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  },
+  "open-props": {
+   "themes": 1,
+   "compared": 1,
+   "modes": 0,
+   "skipped": 0,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  },
+  "paste": {
+   "themes": 5,
+   "compared": 0,
+   "modes": 0,
+   "skipped": 5,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  },
+  "patternfly": {
+   "themes": 3,
+   "compared": 3,
+   "modes": 0,
+   "skipped": 0,
+   "agreed": 156,
+   "chained": 179,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 1492
+  },
+  "primer": {
+   "themes": 5,
+   "compared": 5,
+   "modes": 5,
+   "skipped": 0,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 268
+  },
+  "sap-horizon": {
+   "themes": 4,
+   "compared": 4,
+   "modes": 0,
+   "skipped": 0,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  },
+  "spectrum": {
+   "themes": 3,
+   "compared": 0,
+   "modes": 0,
+   "skipped": 3,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  },
+  "swisspost": {
+   "themes": 15,
+   "compared": 0,
+   "modes": 0,
+   "skipped": 15,
+   "agreed": 0,
+   "chained": 0,
+   "onlySd": 0,
+   "onlyDt": 0,
+   "collisions": 0
+  }
+ },
+ "onlyStyleDictionary": [
+  "equinor · Dark · broken · `Stroke`",
+  "equinor · Dark · broken · `Generic.Stroke width`",
+  "equinor · Light · broken · `Stroke`",
+  "equinor · Light · broken · `Generic.Stroke width`"
+ ],
+ "onlyDtsanity": [],
+ "failed": []
+}

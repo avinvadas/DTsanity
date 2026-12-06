@@ -1,0 +1,204 @@
+{
+ "atlassian": {
+  "files": 4,
+  "terrazzoTokens": 0,
+  "agreed": 0,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 0,
+  "setAside": {
+   "terrazzo": 16,
+   "dtsanity": 0
+  },
+  "notReadByTerrazzo": 0,
+  "failed": [
+   "atlassian-dark-increased-contrast.json: resolverSource.resolutionOrder is not iterable",
+   "atlassian-dark.json: resolverSource.resolutionOrder is not iterable",
+   "atlassian-light-increased-contrast.json: resolverSource.resolutionOrder is not iterable",
+   "atlassian-light.json: resolverSource.resolutionOrder is not iterable"
+  ]
+ },
+ "backpack": {
+  "files": 1,
+  "terrazzoTokens": 0,
+  "agreed": 0,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 0,
+  "setAside": {
+   "terrazzo": 0,
+   "dtsanity": 0
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "carbon": {
+  "files": 26,
+  "terrazzoTokens": 2042,
+  "agreed": 0,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 0,
+  "setAside": {
+   "terrazzo": 1044,
+   "dtsanity": 0
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "cloudscape": {
+  "files": 1,
+  "terrazzoTokens": 5139,
+  "agreed": 5139,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 0,
+  "setAside": {
+   "terrazzo": 0,
+   "dtsanity": 0
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "designsystemet": {
+  "files": 24,
+  "terrazzoTokens": 835,
+  "agreed": 274,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 82,
+  "setAside": {
+   "terrazzo": 77,
+   "dtsanity": 12
+  },
+  "notReadByTerrazzo": 0,
+  "failed": [
+   "$themes.json: not an object"
+  ]
+ },
+ "equinor": {
+  "files": 120,
+  "terrazzoTokens": 2466,
+  "agreed": 214,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 4,
+  "setAside": {
+   "terrazzo": 1261,
+   "dtsanity": 4
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "gitlab": {
+  "files": 60,
+  "terrazzoTokens": 972,
+  "agreed": 54,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 6,
+  "setAside": {
+   "terrazzo": 995,
+   "dtsanity": 320
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "helios": {
+  "files": 100,
+  "terrazzoTokens": 2984,
+  "agreed": 1901,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 339,
+  "setAside": {
+   "terrazzo": 123,
+   "dtsanity": 367
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "open-props": {
+  "files": 2,
+  "terrazzoTokens": 484,
+  "agreed": 403,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 81,
+  "setAside": {
+   "terrazzo": 0,
+   "dtsanity": 0
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "paste": {
+  "files": 5,
+  "terrazzoTokens": 0,
+  "agreed": 0,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 0,
+  "setAside": {
+   "terrazzo": 0,
+   "dtsanity": 0
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "patternfly": {
+  "files": 39,
+  "terrazzoTokens": 0,
+  "agreed": 0,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 0,
+  "setAside": {
+   "terrazzo": 0,
+   "dtsanity": 0
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "primer": {
+  "files": 61,
+  "terrazzoTokens": 2028,
+  "agreed": 0,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 15,
+  "setAside": {
+   "terrazzo": 167,
+   "dtsanity": 77
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "sap-horizon": {
+  "files": 4,
+  "terrazzoTokens": 0,
+  "agreed": 0,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 0,
+  "setAside": {
+   "terrazzo": 0,
+   "dtsanity": 0
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "spectrum": {
+  "files": 3,
+  "terrazzoTokens": 0,
+  "agreed": 0,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 0,
+  "setAside": {
+   "terrazzo": 0,
+   "dtsanity": 0
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ },
+ "swisspost": {
+  "files": 1,
+  "terrazzoTokens": 3225,
+  "agreed": 133,
+  "onlyTerrazzo": 0,
+  "onlyDtsanity": 38,
+  "setAside": {
+   "terrazzo": 51,
+   "dtsanity": 1113
+  },
+  "notReadByTerrazzo": 0,
+  "failed": []
+ }
+}

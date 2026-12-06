@@ -1,0 +1,8 @@
+{
+ "set": "paste",
+ "source": "https://github.com/twilio-labs/paste/blob/main/packages/paste-color-contrast-utils/__tests__/themeContrast.spec.ts",
+ "read": "2026-12-06",
+ "note": "Paste writes each color token's pairings beside it (text_contrast_pairing, uicontrol_contrast_pairing, data_visualization_contrast_pairing) and its theme contrast test requires text pairs at 4.5, UI control pairs at 3 and data visualization pairs at 2.25 (WCAG 2), in its default, dark, Twilio and Twilio dark themes. The pairings are read from the sample's own files; this file gives the levels and the tested themes the sample has (its default theme isn't in the sample; Evergreen and SendGrid aren't tested).",
+ "levels": { "text_contrast_pairing": 4.5, "uicontrol_contrast_pairing": 3, "data_visualization_contrast_pairing": 2.25 },
+ "themes": ["twilio", "twilio-dark", "dark"]
+}

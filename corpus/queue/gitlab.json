@@ -1,6 +1,6 @@
 {
   "set": "gitlab",
-  "build": "76efbdd (offline check)",
+  "build": "7bdf5ae+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `alert.info.border.color` on `background.color.default` (UI part)",
@@ -101,6 +101,16 @@
       "key": "contrast-border · `broadcast.banner.border.color.green` on `background.color.default` (UI part)",
       "rule": "contrast-border",
       "line": "`broadcast.banner.border.color.green` on `background.color.default` (UI part): below AA large text & UI (3) in dark (has 1.57, #0e4328 on #18171d). References: `background.color.default` → `color.neutral.950`."
+    },
+    {
+      "key": "contrast-text · `text.tertiary` on `background.color.subtle` (text)",
+      "rule": "contrast-text",
+      "line": "`text.tertiary` on `background.color.subtle` (text): below AA text (4.5) in default (has 3.29, #8a8888 on #f7f7f5) and dark (has 4.20, #8a8888 on #28272d). References: default: `text.tertiary` → `text.color.disabled` → `color.neutral.400`; `background.color.subtle` → `color.neutral.10` | dark: `text.tertiary` → `text.color.disabled` → `color.neutral.400`; `background.color.subtle` → `color.neutral.900`."
+    },
+    {
+      "key": "cvd-pair · `text.color.danger` on `background.color.subtle` drops below its contrast level with Deuteranopia (green-blind) (default).",
+      "rule": "cvd-pair",
+      "line": "`text.color.danger` on `background.color.subtle` drops below its contrast level with Deuteranopia (green-blind) (default)."
     },
     {
       "key": "cvd-siblings · Status colors `alert.info.border.top.color`, `alert.success.border.top.color`, `alert.warning.border.top.color`, `alert.danger.border.top.color` (`alert.*.border.top.color`) are too close to tell apart in default with typical vision (0.000), Protanopia (red-blind) (0.000), Deuteranopia (green-blind) (0.000), Tritanopia (blue-blind) (0.000); in dark with typical vision (0.084), Protanopia (red-blind) (0.091), Deuteranopia (green-blind) (0.063), Tritanopia (blue-blind) (0.019); the distance needed is 0.1 (ΔE OKLab).",

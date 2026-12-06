@@ -60,6 +60,125 @@ Not every finding of a big system is reviewed: each check's sample is its
 first 20 findings on that system, in key order, so it stays the same from run
 to run.
 
+## Cross-checks with other tools
+
+Verdicts come from our own review, so DTsanity is also compared with sources
+we didn't write. Each check runs only when asked (commands in
+[development.md](../docs/development.md#the-cross-checks)), on the sample
+sets, and is run before each release. A difference isn't a score: one side is
+wrong, and the standard or the system's own data decides which. What a
+difference teaches goes through the rules below like any misreading.
+
+### Format, type and value: Terrazzo
+
+The format, type and value checks are read against an independent tool: `npm run crosscheck` runs
+[Terrazzo](https://terrazzo.app)'s DTCG parser and its recommended lint rules
+(plus `required-type`) on every sample set and matches both tools' findings
+token by token (`crosscheck.md`, `crosscheck.json`). A difference isn't a
+score: one of the two is wrong, and the standard decides which.
+
+It compares what one file says. Terrazzo reads the files one at a time, so its
+findings on a token whose value holds a reference are set aside (unresolved,
+it reads `{a.b}` as the value), and so are DTsanity's on the same tokens.
+Contrast, tiers, scales and references have no counterpart there.
+
+First run (2026-12-06, build 7bdf5ae, Terrazzo 2.11):
+
+- **Terrazzo flags no token DTsanity misses.** It and DTsanity agree on 8,118
+  tokens, mostly CSS-string colors and dimensions and missing types.
+- **Six sets give Terrazzo no DTCG tokens to read** (Atlassian, Backpack,
+  Paste, PatternFly, SAP Horizon, Spectrum: Style Dictionary or Tokens Studio
+  formats, which DTsanity reads as legacy). Carbon's values are cross-file
+  `$ref`s, all set aside.
+- **Only DTsanity flags 565 tokens** (1,465 findings, counted below).
+  Checked against the 2025.10 reports:
+  - unknown `$type` (438): “every design token MUST use one of these types”
+    (Format §8). Terrazzo doesn't check type names.
+  - `em` units and 3-digit `hex` (3): the reports allow only `px` and `rem`
+    (§8.2) and a 6-digit hex (Color §4.1). Terrazzo accepts both.
+  - a CSS font stack in one string (4, Primer): a string is a single font
+    name (§8.3).
+  - CSS-string colors in Primer's dark overrides (6): DTsanity reads
+    `org.primer.overrides` as the dark theme; Terrazzo doesn't read it.
+  - keys without `$` beside `$value` (984 token-has-children, 30
+    legacy-property): a token with child tokens or groups is an error (§6.1),
+    so DTsanity is right where the key holds an object. Most of these hold a
+    plain value (`"private": true`, `"unit": "px"`), which the reports don't
+    cover; DTsanity's message calls them child tokens, which overstates it.
+    Listed under [still open](decisions.md#still-open).
+
+### The color math: culori, apca-w3 and DaltonLens
+
+`npm run crosscheck:color` measures every pair and status-color group DTsanity
+checks again, in every theme and vision type, from the colors as written:
+culori maps them into sRGB, blends translucent colors and measures WCAG;
+apca-w3, APCA's reference code, measures APCA; DaltonLens simulates color
+blindness with Machado's model (the one DTsanity uses) and with Brettel's.
+culori's own color-blindness filters aren't used: they apply Machado's
+matrices to gamma-encoded values, where the model is defined on linear RGB.
+
+First run (2026-12-06, legacy formats accepted, WCAG and APCA on):
+
+- **29,425 pair checks and 2,935 group checks, no verdict differs.** The
+  largest differences are WCAG 0.0009 and APCA Lc 0.008.
+- **Machado in DaltonLens:** 62 of 19,416 verdicts differ, all with both
+  values on the threshold (DaltonLens rounds colors to 8 bits).
+- **Brettel 1997 instead of Machado** changes 91 of DTsanity's 719
+  color-blindness findings (by pair or group and deficiency): 66 wouldn't be
+  reported, 25 others would; tritanopia and protanopia most. The math is right;
+  which findings are robust depends on the model. Listed under
+  [still open](decisions.md#still-open).
+
+### References, theme by theme: Style Dictionary
+
+`npm run crosscheck:references` gives each theme's files, in DTsanity's order,
+to Style Dictionary and matches broken and circular references by token.
+
+First run: 28 of 64 themes compared (36 are Tokens Studio sets inside one
+file, or Theo or Spectrum formats, which Style Dictionary doesn't read).
+
+- **No reference only DTsanity reports.** 156 both report; for 179 more,
+  Style Dictionary names every token along a broken chain and DTsanity the
+  one whose reference is missing.
+- **4 only Style Dictionary reports**, all in Equinor, and **3,594 tokens
+  defined twice within a theme** (Equinor, PatternFly, Primer). Both come from
+  which files DTsanity puts in a theme. Listed under
+  [still open](decisions.md#still-open).
+
+### The pairs systems declare
+
+`npm run crosscheck:declared` takes the contrast pairs a system tests itself,
+with the ratio each must reach (`declared/<set>.json`, each with its source):
+Primer's CI contrast test at the sample's version (186 pairs in 5 themes) and
+the pairings Paste writes beside its tokens, at the levels its theme test
+requires (3 tested themes). It measures what reviewing findings can't: what
+DTsanity misses.
+
+First run:
+
+- **Recall is low.** DTsanity checks 215 of Primer's 930 declared pairs by
+  theme (23%) and 1 of Paste's 478. It misses the basic ones: text on the
+  page's other surfaces (`fgColor-muted` on `bgColor-default`, Paste's text on
+  every background it lists). DTsanity pairs a text token with the background
+  of the same name, and components' own parts.
+- **The measurement holds.** Paste: all 478 reach their ratio by DTsanity's
+  measurement. Primer: 899 of 930. Of the 31 below, 29 are in dark-dimmed,
+  where DTsanity is right (`#478be6` on `#212830` is 4.32:1) and Primer's later
+  config no longer requires them; 2 are the open alpha misreading (Primer
+  writes a translucent hover's alpha beside `$value`).
+- **Pairs the systems don't declare.** 24 of DTsanity's 25 Paste pairs aren't
+  among Paste's pairings; 4 of them are reported as contrast findings:
+  `color-text-destructive*` on `color-background-destructive*`, red text
+  meant for light surfaces, paired with the red fill. Paste declares a
+  pairing on every color token, so these are misreadings. Listed under
+  [still open](decisions.md#still-open).
+
+After [pairing by surfaces and intensity](decisions.md#5-text-sits-on-the-pages-surfaces-and-intensity-words-say-which)
+(2026-12-06): Primer 495 of 930 (53%), Paste 4 of 478; no Primer pair DTsanity
+reports is outside Primer's list; 2 of the Paste misreadings remain. The color
+cross-check then: 32,000 pair checks, still no verdict differs; Brettel changes
+93 of 723 color-blindness findings.
+
 ## The score
 
 For each check:

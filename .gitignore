@@ -17,3 +17,6 @@ npm-package/LICENSE
 npm-package/THIRD-PARTY-NOTICES.txt
 
 *.tgz
+
+# Python tools for npm run crosscheck:color (DaltonLens)
+.crosscheck/

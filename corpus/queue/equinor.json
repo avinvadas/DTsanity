@@ -1,6 +1,6 @@
 {
   "set": "equinor",
-  "build": "76efbdd (offline check)",
+  "build": "7bdf5ae+changes (offline check)",
   "waiting": [
     {
       "key": "cvd-siblings · Status colors `Bg.Success.Fill Muted.Active`, `Bg.Warning.Fill Muted.Active`, `Bg.Danger.Fill Muted.Active`, `Bg.Info.Fill Muted.Active` (`bg.*.fill.muted.active`) are too close to tell apart in Dark with Protanopia (red-blind) (0.078), Deuteranopia (green-blind) (0.016), Tritanopia (blue-blind) (0.037); in Light with typical vision (0.068), Protanopia (red-blind) (0.051), Deuteranopia (green-blind) (0.009), Tritanopia (blue-blind) (0.038); the distance needed is 0.1 (ΔE OKLab).",

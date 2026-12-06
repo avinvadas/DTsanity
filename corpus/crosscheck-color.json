@@ -1,0 +1,789 @@
+{
+ "stats": {
+  "pairs": 2121,
+  "checks": 32000,
+  "wcagMax": 0.0012964226580507443,
+  "apcaMax": 0.007570344997020584,
+  "groups": 208,
+  "groupChecks": 2935,
+  "distMax": 0.000011705739912937219
+ },
+ "flips": [],
+ "near": 0,
+ "findings": {
+  "ours": 723,
+  "machadoOnly": [
+   "atlassian · protan · group `tokens.light/color.background.*.bold.hovered`",
+   "carbon · protan · `ai-border-strong` on `background`",
+   "carbon · tritan · `ai-border-strong` on `background`",
+   "gitlab · tritan · `avatar.fallback.text.color.red` on `avatar.fallback.background.color.red`",
+   "gitlab · tritan · `avatar.fallback.text.color.orange` on `avatar.fallback.background.color.orange`",
+   "gitlab · tritan · `badge.warning.icon.color.default` on `badge.warning.background.color.default`",
+   "gitlab · tritan · `badge.warning.icon.color.hover` on `badge.warning.background.color.hover`",
+   "gitlab · tritan · `badge.warning.icon.color.focus` on `badge.warning.background.color.focus`",
+   "gitlab · protan · `broadcast.banner.text.color.lightblue` on `broadcast.banner.background.color.lightblue`",
+   "gitlab · tritan · `icon.color.warning` on `background.color.subtle`",
+   "gitlab · protan · group `alert.*.border.color`",
+   "gitlab · protan · group `feedback.*.border.color`",
+   "helios · protan · `badge.foreground.color.highlight.filled` on `badge.surface.color.highlight.filled`",
+   "helios · protan · `badge.foreground.color.highlight.inverted` on `badge.surface.color.highlight.inverted`",
+   "helios · tritan · `badge.foreground.color.highlight.inverted` on `badge.surface.color.highlight.inverted`",
+   "helios · tritan · `badge.foreground.color.success.inverted` on `badge.surface.color.success.inverted`",
+   "helios · tritan · `badge.foreground.color.critical.inverted` on `badge.surface.color.critical.inverted`",
+   "helios · protan · `button.foreground.color.primary.default` on `button.surface.color.primary.default`",
+   "helios · tritan · `button.foreground.color.primary.default` on `button.surface.color.primary.default`",
+   "helios · protan · `button.foreground.color.primary.focus` on `button.surface.color.primary.focus`",
+   "helios · tritan · `button.foreground.color.primary.focus` on `button.surface.color.primary.focus`",
+   "helios · protan · `button.foreground.color.tertiary.active` on `button.surface.color.tertiary.active`",
+   "helios · tritan · `product.boundary.foreground.color` on `product.boundary.surface.color`",
+   "helios · tritan · `product.consul.foreground.color` on `product.consul.surface.color`",
+   "helios · protan · `product.vagrant.foreground.color` on `product.vagrant.surface.color`",
+   "helios · protan · `filter-bar.tabs.tab.foreground.color.selected.hover` on `filter-bar.tabs.tab.surface.color.selected.hover`",
+   "helios · protan · `reveal.foreground.color.active` on `reveal.surface.color.active`",
+   "helios · protan · `tag.link.foreground.color.primary.default` on `tag.link.surface.color.primary.default`",
+   "helios · tritan · `tag.link.foreground.color.primary.default` on `tag.link.surface.color.primary.default`",
+   "helios · protan · `tag.link.foreground.color.primary.hover` on `tag.link.surface.color.primary.hover`",
+   "helios · tritan · `tag.link.foreground.color.primary.hover` on `tag.link.surface.color.primary.hover`",
+   "helios · protan · `tag.link.foreground.color.primary.active` on `tag.link.surface.color.primary.active`",
+   "paste · protan · `props.color-text-decorative-10` on `props.color-background-decorative-10-weakest`",
+   "patternfly · protan · `global.icon.color.status.on-warning.default` on `global.color.status.warning.default`",
+   "patternfly · tritan · `global.icon.color.status.on-warning.default` on `global.color.status.warning.default`",
+   "patternfly · protan · `global.icon.color.status.on-info.default` on `global.color.status.info.default`",
+   "patternfly · tritan · `global.icon.color.status.on-info.default` on `global.color.status.info.default`",
+   "patternfly · protan · `global.icon.color.nonstatus.on-orange.default` on `global.color.nonstatus.orange.default`",
+   "patternfly · protan · `global.icon.color.nonstatus.on-yellow.hover` on `global.color.nonstatus.yellow.hover`",
+   "patternfly · tritan · `global.icon.color.nonstatus.on-yellow.hover` on `global.color.nonstatus.yellow.hover`",
+   "patternfly · protan · `global.icon.color.nonstatus.on-yellow.clicked` on `global.color.nonstatus.yellow.clicked`",
+   "patternfly · tritan · `global.icon.color.nonstatus.on-yellow.clicked` on `global.color.nonstatus.yellow.clicked`",
+   "patternfly · tritan · `global.icon.color.nonstatus.on-green.hover` on `global.color.nonstatus.green.hover`",
+   "patternfly · tritan · `global.icon.color.nonstatus.on-green.clicked` on `global.color.nonstatus.green.clicked`",
+   "patternfly · protan · `global.text.color.on-highlight` on `global.background.color.highlight.default`",
+   "patternfly · tritan · `global.text.color.on-highlight` on `global.background.color.highlight.default`",
+   "patternfly · protan · `global.text.color.status.on-warning.default` on `global.color.status.warning.default`",
+   "patternfly · tritan · `global.text.color.status.on-warning.default` on `global.color.status.warning.default`",
+   "patternfly · protan · `global.text.color.status.on-info.default` on `global.color.status.info.default`",
+   "patternfly · tritan · `global.text.color.status.on-info.default` on `global.color.status.info.default`",
+   "patternfly · tritan · `global.text.color.nonstatus.on-orangered.default` on `global.color.nonstatus.orangered.default`",
+   "patternfly · protan · `global.text.color.nonstatus.on-yellow.hover` on `global.color.nonstatus.yellow.hover`",
+   "patternfly · tritan · `global.text.color.nonstatus.on-yellow.hover` on `global.color.nonstatus.yellow.hover`",
+   "patternfly · protan · `global.text.color.nonstatus.on-yellow.clicked` on `global.color.nonstatus.yellow.clicked`",
+   "patternfly · tritan · `global.text.color.nonstatus.on-yellow.clicked` on `global.color.nonstatus.yellow.clicked`",
+   "patternfly · protan · group `global.icon.color.status.*.default`",
+   "patternfly · protan · group `global.border.color.status.*.default`",
+   "patternfly · protan · group `global.text.color.status.*.default`",
+   "primer · tritan · `button.danger.fgColor.hover` on `button.danger.bgColor.hover`",
+   "primer · tritan · `button.danger.fgColor.active` on `button.danger.bgColor.active`",
+   "primer · tritan · `diffBlob.deletionWord.fgColor` on `diffBlob.deletionWord.bgColor`",
+   "primer · protan · `diffBlob.hunkNum.fgColor.hover` on `diffBlob.hunkNum.bgColor.hover`",
+   "primer · protan · `control.checked.fgColor.rest` on `control.checked.bgColor.rest`",
+   "swisspost · tritan · `post.scheme.color.interactive.notification.warning.icon` on `post.scheme.color.interactive.notification.warning.bg`",
+   "swisspost · tritan · `post.banner.warning.icon.color` on `post.banner.warning.bg`",
+   "swisspost · tritan · `post.snackbar.color.warning-icon` on `post.snackbar.color.warning-bg`",
+   "swisspost · tritan · `post.tag.warning.color.icon` on `post.tag.warning.color.bg`",
+   "swisspost · tritan · `post.toast.color.warning-icon` on `post.toast.color.warning-bg`"
+  ],
+  "brettelOnly": [
+   "atlassian · tritan · group `tokens.light/color.background.*.bold`",
+   "atlassian · tritan · group `tokens.light/color.icon.*`",
+   "carbon · tritan · `link-inverse-hover` on `background-inverse-hover`",
+   "gitlab · protan · `avatar.fallback.text.color.purple` on `avatar.fallback.background.color.purple`",
+   "gitlab · deutan · `status.neutral.icon.color` on `status.neutral.background.color`",
+   "gitlab · tritan · `status.neutral.icon.color` on `status.neutral.background.color`",
+   "helios · tritan · `carbon.themes.white.linkInverseHover` on `carbon.themes.white.backgroundInverseHover`",
+   "helios · tritan · `carbon.themes.g10.linkInverseHover` on `carbon.themes.g10.backgroundInverseHover`",
+   "helios · deutan · `foreground.color.action` on `surface.color.action`",
+   "helios · deutan · `foreground.color.highlight-on-surface` on `surface.color.highlight`",
+   "helios · deutan · `badge.foreground.color.highlight.filled` on `badge.surface.color.highlight.filled`",
+   "helios · deutan · `button.foreground.color.primary.default` on `button.surface.color.primary.default`",
+   "helios · deutan · `button.foreground.color.primary.focus` on `button.surface.color.primary.focus`",
+   "helios · deutan · `product.vagrant.foreground.color` on `product.vagrant.surface.color`",
+   "helios · deutan · `tag.link.foreground.color.primary.default` on `tag.link.surface.color.primary.default`",
+   "patternfly · deutan · `global.text.color.nonstatus.on-green.hover` on `global.color.nonstatus.green.hover`",
+   "patternfly · deutan · `global.text.color.nonstatus.on-green.clicked` on `global.color.nonstatus.green.clicked`",
+   "primer · protan · `diffBlob.additionWord.fgColor` on `diffBlob.additionWord.bgColor`",
+   "primer · deutan · `diffBlob.hunkNum.fgColor.hover` on `diffBlob.hunkNum.bgColor.hover`",
+   "primer · deutan · `control.checked.fgColor.rest` on `control.checked.bgColor.rest`",
+   "primer · tritan · group `progress.bar.bg.color.*`",
+   "primer · tritan · group `border.*.emphasis`",
+   "primer · tritan · group `bg.color.*.emphasis`",
+   "primer · tritan · group `border.color.*.emphasis`",
+   "primer · tritan · group `control.border.color.*`"
+  ]
+ },
+ "daltonlens": {
+  "machado": {
+   "checks": 20961,
+   "flips": [
+    {
+     "set": "atlassian",
+     "theme": "light-increased-contrast",
+     "vision": "tritan",
+     "what": "`tokens.Light/color.text.accent.green` on `tokens.Light/color.background.accent.green.subtlest`",
+     "ours": "75.14 (pass)",
+     "theirs": "74.86 (fail) at 75"
+    },
+    {
+     "set": "atlassian",
+     "theme": "dark",
+     "vision": "tritan",
+     "what": "`tokens.Dark/color.text.accent.gray.bolder` on `tokens.Dark/color.background.accent.gray.subtle`",
+     "ours": "4.48 (fail)",
+     "theirs": "4.52 (pass) at 4.5"
+    },
+    {
+     "set": "carbon",
+     "theme": "g100",
+     "vision": "tritan",
+     "what": "`border-interactive` on `background`",
+     "ours": "45.21 (pass)",
+     "theirs": "44.89 (fail) at 45"
+    },
+    {
+     "set": "carbon",
+     "theme": "g10",
+     "vision": "protan",
+     "what": "`link-primary` on `background`",
+     "ours": "59.94 (fail)",
+     "theirs": "60.05 (pass) at 60"
+    },
+    {
+     "set": "carbon",
+     "theme": "g90",
+     "vision": "protan",
+     "what": "`link-inverse` on `background-inverse`",
+     "ours": "59.94 (fail)",
+     "theirs": "60.05 (pass) at 60"
+    },
+    {
+     "set": "carbon",
+     "theme": "g100",
+     "vision": "protan",
+     "what": "`link-inverse` on `background-inverse`",
+     "ours": "59.94 (fail)",
+     "theirs": "60.05 (pass) at 60"
+    },
+    {
+     "set": "carbon",
+     "theme": "g10",
+     "vision": "protan",
+     "what": "`syntax-label-name` on `background`",
+     "ours": "59.94 (fail)",
+     "theirs": "60.05 (pass) at 60"
+    },
+    {
+     "set": "carbon",
+     "theme": "g10",
+     "vision": "protan",
+     "what": "`syntax-link` on `background`",
+     "ours": "59.94 (fail)",
+     "theirs": "60.05 (pass) at 60"
+    },
+    {
+     "set": "carbon",
+     "theme": "g100",
+     "vision": "tritan",
+     "what": "`ai-border-end` on `background`",
+     "ours": "45.21 (pass)",
+     "theirs": "44.89 (fail) at 45"
+    },
+    {
+     "set": "carbon",
+     "theme": "g100",
+     "vision": "tritan",
+     "what": "`tag-border-blue` on `background`",
+     "ours": "45.21 (pass)",
+     "theirs": "44.89 (fail) at 45"
+    },
+    {
+     "set": "carbon",
+     "theme": "white",
+     "vision": "tritan",
+     "what": "`tag-border-purple` on `background`",
+     "ours": "45.18 (pass)",
+     "theirs": "44.76 (fail) at 45"
+    },
+    {
+     "set": "gitlab",
+     "theme": "default",
+     "vision": "tritan",
+     "what": "`badge.danger.text.color.active` on `badge.danger.background.color.active`",
+     "ours": "60.04 (pass)",
+     "theirs": "59.57 (fail) at 60"
+    },
+    {
+     "set": "gitlab",
+     "theme": "dark",
+     "vision": "tritan",
+     "what": "`status.neutral.icon.color` on `status.neutral.background.color`",
+     "ours": "45.12 (pass)",
+     "theirs": "44.92 (fail) at 45"
+    },
+    {
+     "set": "gitlab",
+     "theme": "default",
+     "vision": "deutan",
+     "what": "group `control.text.color.*` (closest: control.text.color.error, control.text.color.valid)",
+     "ours": "0.099 (fail)",
+     "theirs": "0.100 (pass) at 0.1"
+    },
+    {
+     "set": "helios",
+     "theme": "(no themes)",
+     "vision": "protan",
+     "what": "`carbon.themes.g90.linkInverse` on `carbon.themes.g90.backgroundInverse`",
+     "ours": "59.94 (fail)",
+     "theirs": "60.05 (pass) at 60"
+    },
+    {
+     "set": "helios",
+     "theme": "(no themes)",
+     "vision": "protan",
+     "what": "`carbon.themes.g100.linkInverse` on `carbon.themes.g100.backgroundInverse`",
+     "ours": "59.94 (fail)",
+     "theirs": "60.05 (pass) at 60"
+    },
+    {
+     "set": "helios",
+     "theme": "(no themes)",
+     "vision": "protan",
+     "what": "`button.foreground.color.tertiary.active` on `button.surface.color.tertiary.active`",
+     "ours": "59.96 (fail)",
+     "theirs": "60.08 (pass) at 60"
+    },
+    {
+     "set": "helios",
+     "theme": "(no themes)",
+     "vision": "deutan",
+     "what": "`product.waypoint.foreground.color` on `product.waypoint.surface.color`",
+     "ours": "4.51 (pass)",
+     "theirs": "4.50 (fail) at 4.5"
+    },
+    {
+     "set": "helios",
+     "theme": "(no themes)",
+     "vision": "protan",
+     "what": "`filter-bar.tabs.tab.foreground.color.selected.hover` on `filter-bar.tabs.tab.surface.color.selected.hover`",
+     "ours": "59.96 (fail)",
+     "theirs": "60.08 (pass) at 60"
+    },
+    {
+     "set": "helios",
+     "theme": "(no themes)",
+     "vision": "protan",
+     "what": "`reveal.foreground.color.active` on `reveal.surface.color.active`",
+     "ours": "59.96 (fail)",
+     "theirs": "60.08 (pass) at 60"
+    },
+    {
+     "set": "helios",
+     "theme": "(no themes)",
+     "vision": "protan",
+     "what": "`tag.link.foreground.color.primary.active` on `tag.link.surface.color.primary.active`",
+     "ours": "59.96 (fail)",
+     "theirs": "60.08 (pass) at 60"
+    },
+    {
+     "set": "paste",
+     "theme": "evergreen",
+     "vision": "protan",
+     "what": "`props.color-text-decorative-10` on `props.color-background-decorative-10-weakest`",
+     "ours": "4.47 (fail)",
+     "theirs": "4.50 (pass) at 4.5"
+    },
+    {
+     "set": "paste",
+     "theme": "dark",
+     "vision": "tritan",
+     "what": "group `props.color.background.*.strong` (closest: props.color-background-error-strong, props.color-background-destructive-strong)",
+     "ours": "0.100 (pass)",
+     "theirs": "0.099 (fail) at 0.1"
+    },
+    {
+     "set": "paste",
+     "theme": "twilio-dark",
+     "vision": "tritan",
+     "what": "group `props.color.background.*.strong` (closest: props.color-background-error-strong, props.color-background-destructive-strong)",
+     "ours": "0.100 (pass)",
+     "theirs": "0.099 (fail) at 0.1"
+    },
+    {
+     "set": "paste",
+     "theme": "twilio-dark",
+     "vision": "tritan",
+     "what": "group `props.color.border.*.strong` (closest: props.color-border-error-strong, props.color-border-destructive-strong)",
+     "ours": "0.100 (pass)",
+     "theirs": "0.099 (fail) at 0.1"
+    },
+    {
+     "set": "patternfly",
+     "theme": "dark",
+     "vision": "protan",
+     "what": "`global.icon.color.nonstatus.on-orange.hover` on `global.color.nonstatus.orange.hover`",
+     "ours": "60.09 (pass)",
+     "theirs": "59.85 (fail) at 60"
+    },
+    {
+     "set": "patternfly",
+     "theme": "dark",
+     "vision": "protan",
+     "what": "`global.icon.color.nonstatus.on-orange.clicked` on `global.color.nonstatus.orange.clicked`",
+     "ours": "60.09 (pass)",
+     "theirs": "59.85 (fail) at 60"
+    },
+    {
+     "set": "patternfly",
+     "theme": "highcontrast",
+     "vision": "tritan",
+     "what": "`global.icon.color.nonstatus.on-green.hover` on `global.color.nonstatus.green.hover`",
+     "ours": "74.91 (fail)",
+     "theirs": "75.04 (pass) at 75"
+    },
+    {
+     "set": "patternfly",
+     "theme": "highcontrast",
+     "vision": "tritan",
+     "what": "`global.icon.color.nonstatus.on-green.clicked` on `global.color.nonstatus.green.clicked`",
+     "ours": "74.91 (fail)",
+     "theirs": "75.04 (pass) at 75"
+    },
+    {
+     "set": "primer",
+     "theme": "light-high-contrast",
+     "vision": "tritan",
+     "what": "`button.outline.fgColor.rest` on `button.outline.bgColor.rest`",
+     "ours": "6.98 (fail)",
+     "theirs": "7.00 (pass) at 7"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "protan",
+     "what": "`button.outline.fgColor.hover` on `button.outline.bgColor.hover`",
+     "ours": "4.50 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "light-high-contrast",
+     "vision": "tritan",
+     "what": "`button.outline.fgColor.disabled` on `button.outline.bgColor.disabled`",
+     "ours": "6.98 (fail)",
+     "theirs": "7.00 (pass) at 7"
+    },
+    {
+     "set": "primer",
+     "theme": "dark",
+     "vision": "protan",
+     "what": "`buttonKeybindingHint.default.fgColor.rest` on `buttonKeybindingHint.default.bgColor.rest`",
+     "ours": "4.49 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "dark-dimmed",
+     "vision": "protan",
+     "what": "`buttonKeybindingHint.default.fgColor.rest` on `buttonKeybindingHint.default.bgColor.rest`",
+     "ours": "4.49 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "dark",
+     "vision": "protan",
+     "what": "`buttonKeybindingHint.invisible.fgColor.rest` on `buttonKeybindingHint.invisible.bgColor.rest`",
+     "ours": "4.49 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "dark-dimmed",
+     "vision": "protan",
+     "what": "`buttonKeybindingHint.invisible.fgColor.rest` on `buttonKeybindingHint.invisible.bgColor.rest`",
+     "ours": "4.49 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "dark",
+     "vision": "protan",
+     "what": "`buttonKeybindingHint.danger.fgColor.rest` on `buttonKeybindingHint.danger.bgColor.rest`",
+     "ours": "4.49 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "dark-dimmed",
+     "vision": "protan",
+     "what": "`buttonKeybindingHint.danger.fgColor.rest` on `buttonKeybindingHint.danger.bgColor.rest`",
+     "ours": "4.49 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "dark",
+     "vision": "protan",
+     "what": "`buttonKeybindingHint.inactive.fgColor` on `buttonKeybindingHint.inactive.bgColor`",
+     "ours": "4.49 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "dark",
+     "vision": "tritan",
+     "what": "`codeMirror.syntax.fgColor.variable` on `bgColor.default`",
+     "ours": "60.19 (pass)",
+     "theirs": "59.76 (fail) at 60"
+    },
+    {
+     "set": "primer",
+     "theme": "dark-high-contrast",
+     "vision": "deutan",
+     "what": "`codeMirror.syntax.fgColor.variable` on `bgColor.default`",
+     "ours": "75.36 (pass)",
+     "theirs": "74.93 (fail) at 75"
+    },
+    {
+     "set": "primer",
+     "theme": "dark-dimmed",
+     "vision": "protan",
+     "what": "`diffBlob.hunkLine.fgColor` on `diffBlob.hunkLine.bgColor`",
+     "ours": "4.45 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "dark-dimmed",
+     "vision": "tritan",
+     "what": "`diffBlob.hunkLine.fgColor` on `diffBlob.hunkLine.bgColor`",
+     "ours": "4.50 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "protan",
+     "what": "`diffBlob.hunkNum.fgColor.hover` on `diffBlob.hunkNum.bgColor.hover`",
+     "ours": "4.50 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`label.indigo.fgColor.rest` on `label.indigo.bgColor.rest`",
+     "ours": "4.49 (fail)",
+     "theirs": "4.52 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "protan",
+     "what": "`label.blue.fgColor.rest` on `label.blue.bgColor.rest`",
+     "ours": "4.48 (fail)",
+     "theirs": "4.52 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "dark",
+     "vision": "deutan",
+     "what": "`label.coral.fgColor.active` on `label.coral.bgColor.active`",
+     "ours": "60.06 (pass)",
+     "theirs": "59.72 (fail) at 60"
+    },
+    {
+     "set": "primer",
+     "theme": "dark-dimmed",
+     "vision": "deutan",
+     "what": "`label.coral.fgColor.active` on `label.coral.bgColor.active`",
+     "ours": "60.06 (pass)",
+     "theirs": "59.72 (fail) at 60"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`border.success.muted` on `bgColor.default`",
+     "ours": "45.06 (pass)",
+     "theirs": "44.70 (fail) at 45"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`border.open.muted` on `bgColor.default`",
+     "ours": "45.06 (pass)",
+     "theirs": "44.70 (fail) at 45"
+    },
+    {
+     "set": "primer",
+     "theme": "dark",
+     "vision": "deutan",
+     "what": "`border.done.muted` on `bgColor.default`",
+     "ours": "44.99 (fail)",
+     "theirs": "45.08 (pass) at 45"
+    },
+    {
+     "set": "primer",
+     "theme": "dark",
+     "vision": "deutan",
+     "what": "`border.upsell.muted` on `bgColor.default`",
+     "ours": "44.99 (fail)",
+     "theirs": "45.08 (pass) at 45"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`borderColor.success.muted` on `bgColor.default`",
+     "ours": "45.06 (pass)",
+     "theirs": "44.70 (fail) at 45"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`borderColor.open.muted` on `bgColor.default`",
+     "ours": "45.06 (pass)",
+     "theirs": "44.70 (fail) at 45"
+    },
+    {
+     "set": "primer",
+     "theme": "dark",
+     "vision": "deutan",
+     "what": "`borderColor.done.muted` on `bgColor.default`",
+     "ours": "44.99 (fail)",
+     "theirs": "45.08 (pass) at 45"
+    },
+    {
+     "set": "primer",
+     "theme": "dark",
+     "vision": "deutan",
+     "what": "`borderColor.upsell.muted` on `bgColor.default`",
+     "ours": "44.99 (fail)",
+     "theirs": "45.08 (pass) at 45"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`control.danger.fgColor.hover` on `control.danger.bgColor.hover`",
+     "ours": "60.13 (pass)",
+     "theirs": "59.96 (fail) at 60"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "protan",
+     "what": "`control.checked.fgColor.rest` on `control.checked.bgColor.rest`",
+     "ours": "4.50 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "protan",
+     "what": "`display.blue.fgColor` on `display.blue.bgColor.muted`",
+     "ours": "4.48 (fail)",
+     "theirs": "4.52 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`display.indigo.fgColor` on `display.indigo.bgColor.muted`",
+     "ours": "4.49 (fail)",
+     "theirs": "4.52 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "protan",
+     "what": "`fgColor.link` on `bgColor.default`",
+     "ours": "4.50 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "protan",
+     "what": "`fgColor.accent` on `bgColor.default`",
+     "ours": "4.50 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "dark-dimmed",
+     "vision": "protan",
+     "what": "`fgColor.success` on `bgColor.success.muted`",
+     "ours": "4.48 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "dark-dimmed",
+     "vision": "protan",
+     "what": "`fgColor.open` on `bgColor.open.muted`",
+     "ours": "4.48 (fail)",
+     "theirs": "4.51 (pass) at 4.5"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`fgColor.danger` on `bgColor.danger.muted`",
+     "ours": "60.13 (pass)",
+     "theirs": "59.96 (fail) at 60"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`fgColor.closed` on `bgColor.closed.muted`",
+     "ours": "60.13 (pass)",
+     "theirs": "59.96 (fail) at 60"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`prettylights.syntax.invalidIllegal.text` on `prettylights.syntax.invalidIllegal.bg`",
+     "ours": "60.13 (pass)",
+     "theirs": "59.96 (fail) at 60"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`prettylights.syntax.invalidIllegal.text` on `prettylights.syntax.invalid.illegal.bg`",
+     "ours": "60.13 (pass)",
+     "theirs": "59.96 (fail) at 60"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`prettylights.syntax.invalid.illegal.text` on `prettylights.syntax.invalidIllegal.bg`",
+     "ours": "60.13 (pass)",
+     "theirs": "59.96 (fail) at 60"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`prettylights.syntax.invalid.illegal.text` on `prettylights.syntax.invalid.illegal.bg`",
+     "ours": "60.13 (pass)",
+     "theirs": "59.96 (fail) at 60"
+    },
+    {
+     "set": "primer",
+     "theme": "light",
+     "vision": "tritan",
+     "what": "`color.prettylights.syntax.invalid.illegal.text` on `color.prettylights.syntax.invalid.illegal.bg`",
+     "ours": "60.13 (pass)",
+     "theirs": "59.96 (fail) at 60"
+    }
+   ],
+   "max": {
+    "wcag": 0.177958057723405,
+    "apca": 0.6931810361692499
+   }
+  },
+  "brettel": {
+   "checks": 20961,
+   "flips": 612,
+   "byVision": "protan 245, tritan 240, deutan 127"
+  }
+ },
+ "perSet": {
+  "atlassian": {
+   "pairs": 176,
+   "checks": 1320,
+   "groups": 60,
+   "flips": 0
+  },
+  "backpack": {
+   "pairs": 10,
+   "checks": 40,
+   "groups": 4,
+   "flips": 0
+  },
+  "carbon": {
+   "pairs": 55,
+   "checks": 1045,
+   "groups": 1,
+   "flips": 0
+  },
+  "cloudscape": {
+   "pairs": 0,
+   "checks": 0,
+   "groups": 0,
+   "flips": 0
+  },
+  "designsystemet": {
+   "pairs": 94,
+   "checks": 5640,
+   "groups": 11,
+   "flips": 0
+  },
+  "equinor": {
+   "pairs": 4,
+   "checks": 40,
+   "groups": 15,
+   "flips": 0
+  },
+  "gitlab": {
+   "pairs": 416,
+   "checks": 3285,
+   "groups": 31,
+   "flips": 0
+  },
+  "helios": {
+   "pairs": 156,
+   "checks": 690,
+   "groups": 22,
+   "flips": 0
+  },
+  "open-props": {
+   "pairs": 0,
+   "checks": 0,
+   "groups": 0,
+   "flips": 0
+  },
+  "paste": {
+   "pairs": 21,
+   "checks": 400,
+   "groups": 18,
+   "flips": 0
+  },
+  "patternfly": {
+   "pairs": 125,
+   "checks": 1255,
+   "groups": 15,
+   "flips": 0
+  },
+  "primer": {
+   "pairs": 441,
+   "checks": 10710,
+   "groups": 9,
+   "flips": 0
+  },
+  "sap-horizon": {
+   "pairs": 0,
+   "checks": 0,
+   "groups": 0,
+   "flips": 0
+  },
+  "spectrum": {
+   "pairs": 0,
+   "checks": 0,
+   "groups": 0,
+   "flips": 0
+  },
+  "swisspost": {
+   "pairs": 623,
+   "checks": 7575,
+   "groups": 22,
+   "flips": 0
+  }
+ }
+}

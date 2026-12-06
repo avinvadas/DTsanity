@@ -37,3 +37,42 @@ npm run wide -- run [name …]    # check every set: wide/report.md, flagged set
 - **Sources.** An entry is `{ "name", "npm", "path" }` or `{ "name", "github": "owner/repo", "ref", "path" }`; `path` keeps only the files under that folder. Many npm packages ship only built files (flat JSON, CSS); their token sources are often in the project's GitHub repository.
 - **From flag to fix.** A flagged set is worth a look. When it shows a misreading that holds across systems, it's fixed the usual way: a test, the general rule, and the corpus to confirm nothing reviewed as right is lost.
 
+## The cross-checks
+
+Our own review judges our own findings, so four checks compare DTsanity with
+sources we didn't write. They run only when asked, on this machine, against
+the sample sets; `npm test` skips them, and none of their tools ships in the
+app or the npm package. How to read them is in
+[corpus/README.md](../corpus/README.md#cross-checks-with-other-tools).
+
+| Command | Compares DTsanity with | Report |
+|---|---|---|
+| `npm run crosscheck` | Terrazzo's DTCG parser and lint rules: format, type and value, token by token | `corpus/crosscheck.md` |
+| `npm run crosscheck:color` | culori (gamut mapping, blending, WCAG), apca-w3 (APCA's reference code) and DaltonLens (color-blindness simulation, Machado and Brettel) on every pair and group, in every theme | `corpus/crosscheck-color.md` |
+| `npm run crosscheck:references` | Style Dictionary, resolving each theme's files: broken and circular references, tokens defined twice | `corpus/crosscheck-references.md` |
+| `npm run crosscheck:declared` | the contrast pairs the systems declare themselves (`corpus/declared/`): what DTsanity misses, and whether its measurement reaches their ratios | `corpus/crosscheck-declared.md` |
+| `npm run crosscheck:all` | all four | |
+
+`CROSSCHECK_SETS=primer,helios` limits a check to some sets.
+
+- **DaltonLens** is Python. Set it up once; without it, the color check runs
+  and leaves the color-blindness models out:
+
+  ```bash
+  python3 -m venv .crosscheck/venv && .crosscheck/venv/bin/pip install daltonlens==0.1.5
+  ```
+
+- **apca-w3** is under the W3 limited license, not MIT: fine as a development
+  reference on this machine, never bundled.
+- **A declared list** is added as `corpus/declared/<set>.json`, with a link to
+  where it comes from and the sample's version of it, and a reader for it in
+  `tests/crosscheck-declared.test.ts`.
+
+## Before a release
+
+Run `npm run crosscheck:all` (and `npm run corpus -- --check`) and read what
+changed in the reports since the last release. A change to contrast, themes,
+references or format checks shouldn't ship without having been compared once
+against the outside tools. A new difference is reviewed like a misreading:
+fixed by the usual rules, or written down in
+[corpus/decisions.md](../corpus/decisions.md).

@@ -55,6 +55,18 @@ const INVERSE = new Set(['inverse', 'inverted']);
 const STATES = new Set(['hover', 'hovered', 'active', 'pressed', 'focus', 'focused', 'visited', 'selected']);
 /** Roles that also tell variants apart, so they stay in the modifiers: primary-container is not primary. */
 const KEPT = new Set(['container']);
+/**
+ * Intensity words. On a background they say how strong it is, and every
+ * system has a scale of its own: Primer and Equinor muted / emphasis,
+ * Atlassian subtle / bold, Paste weak / strong. A low one is a surface text
+ * sits on; a high one is a fill, which carries text of its own (inverse,
+ * on-emphasis). On a foreground the same word says how strong the text is,
+ * so it doesn't name the background it sits on: strong text is for weak
+ * backgrounds, not for strong fills. (Primer's and Paste's declared pairs;
+ * Atlassian's bolder text on its bolder fills, reviewed as misreadings.)
+ */
+const LOW = new Set(['muted', 'subtle', 'subtler', 'subtlest', 'weak', 'weaker', 'weakest', 'faint', 'inset']);
+const HIGH = new Set(['emphasis', 'bold', 'bolder', 'boldest', 'strong', 'stronger', 'strongest']);
 
 /** A token name as lowercase words: path segments split on "-", "_" and camelCase. */
 export const words = (id: string) =>
@@ -73,6 +85,11 @@ export interface Parsed {
   key: string;
   /** A line around a shape (border, outline): it must stand out from what is around the shape, not from its own fill. */
   edge: boolean;
+  /**
+   * Its intensity words (LOW, HIGH) after the role word, where they qualify the token itself
+   * (`bgColor.accent.emphasis`). Before it they name what it belongs to (`action.strong.confirm.background`).
+   */
+  level: string[];
 }
 
 /** Foreground words for a line around a shape rather than a mark on it. */
@@ -129,7 +146,8 @@ export function parse(id: string): Parsed {
   if (on) role = 'fg';
   // An "on-" name drops every role word, as it pairs with what it sits on; any other drops only its own.
   const key = ws.filter((x, i) => !NOISE.has(x) && (KEPT.has(x) || (on ? !isRole(x) : i !== at))).sort().join(' ');
-  return { id, role, kind, on, key, edge: !on && w !== undefined && EDGE.has(w) };
+  const level = on || at < 0 ? [] : ws.slice(at + 1).filter((x) => LOW.has(x) || HIGH.has(x));
+  return { id, role, kind, on, key, edge: !on && w !== undefined && EDGE.has(w), level };
 }
 
 /** A name with its role word blanked out, e.g. "color.*.default" for `color.bg.default` and `color.fg.default`. */
@@ -153,13 +171,17 @@ export function describedSurface(description: string | undefined): string[][] | 
   const d = description.toLowerCase();
   const layer = d.match(/\bon (?:the )?layer[- ]?(\d+)\b/);
   if (layer) return [['layer', layer[1]!.padStart(2, '0')]];
-  const m = d.match(/\bon (?:a |an |the )?((?:[a-z0-9-]+ ){0,4}?)(?:backgrounds?|surfaces?|fills?)\b/);
+  const m = d.match(/\bon (?:a |an |the )?((?:[a-z0-9-]+ ){0,5}?)(?:backgrounds?|surfaces?|fills?)\b/);
   if (!m) return undefined;
   const skip = new Set(['a', 'an', 'the', 'color', 'colour', 'colors', 'any', 'all', 'default']);
   const options = m[1]!
     .trim()
-    .split(/\s+or\s+/)
+    .split(/\s+(?:or|and)\s+/)
     .map((o) => o.split(/\s+/).filter((w) => w && !skip.has(w)));
+  // "subtlest and subtler blue accent backgrounds": a lone word shares the last option's noun, so it is
+  // [subtlest, blue, accent] or [subtler, blue, accent]. (Atlassian.)
+  const last = options[options.length - 1]!;
+  for (const o of options.slice(0, -1)) if (o.length === 1 && last.length > 1) o.push(...last.slice(1));
   // "non-bold backgrounds" says what it isn't on; nothing to require.
   if (options.some((o) => o.some((w) => w.startsWith('non-')))) return undefined;
   const real = options.filter((o) => o.length);
@@ -178,6 +200,41 @@ export function detectPairs(ids: readonly string[], backgrounds: ReadonlySet<str
   const bgs = parsed.filter((p) => p.role === 'bg');
   const byKey = (list: Parsed[], key: string) => list.filter((p) => p.key === key);
   const defaults = byKey(bgs, '');
+  const high = (p: Parsed) => p.level.some((w) => HIGH.has(w));
+  /** The key without the token's own intensity words: what it is a background or foreground of. */
+  const core = (p: Parsed) => {
+    const left = [...p.level];
+    return p.key
+      .split(' ')
+      .filter((w) => {
+        const i = left.indexOf(w);
+        if (w && i < 0) return true;
+        if (i >= 0) left.splice(i, 1);
+        return false;
+      })
+      .join(' ');
+  };
+  const lowOnly = (p: Parsed) => p.level.length > 0 && !high(p);
+  // The page's surfaces: the default background and its low-intensity variants (`bgColor.muted`, `bgColor.inset`).
+  const pageSurfaces = bgs.filter((b) => b.key === '' || (core(b) === '' && lowOnly(b)));
+  /**
+   * Where a foreground not tied to a fill of its own also sits: the page's surfaces and its own
+   * role's low-intensity backgrounds. Tied: its role has a background with no intensity word
+   * (`surface.color.critical` for `foreground.color.critical`), or it is for inverse surfaces.
+   * None then: it pairs as named.
+   */
+  const surfacesOf = (fg: Parsed): Parsed[] => {
+    const c = core(fg);
+    const own = c.split(' ');
+    if (own.some((w) => INVERSE.has(w) || STATES.has(w))) return [];
+    if (c && bgs.some((b) => !b.level.length && core(b) === c)) return [];
+    const low = c ? bgs.filter((b) => core(b) === c && lowOnly(b)) : [];
+    // A foreground named for a component (words before its role word: `tooltip.text.color.subtle`,
+    // `codeMirror.syntax.fgColor.comment`) sits where that component puts it, not on the page's surfaces.
+    const ws = words(fg.id);
+    if (ws.slice(0, roleAt(ws)).some((w) => !NOISE.has(w))) return low;
+    return [...pageSurfaces, ...low];
+  };
   const pairs = new Map<string, Pair>();
   for (const fg of parsed.filter((p) => p.role === 'fg')) {
     // A border shows a shape's edge against what surrounds it (WCAG 1.4.11), so it is checked on the
@@ -206,6 +263,22 @@ export function detectPairs(ids: readonly string[], backgrounds: ReadonlySet<str
     if (same.length) match = same;
     // A description that puts the foreground on a surface keeps only backgrounds of that surface;
     // with none of them, the pair isn't one DTsanity can tell, so it isn't checked.
+    // The same high-intensity word on both sides doesn't make a pair: a strong text is not for a strong fill.
+    if (!fg.on && high(fg)) match = match.filter((bg) => !high(bg));
+    if (!match.length && !fg.on) match = defaults;
+    // Text and icons not tied to a fill of their own sit on the page's surfaces (the default background and its
+    // low-intensity variants), and on the low-intensity backgrounds of their own role: `fgColor.accent` on
+    // `bgColor.default`, `bgColor.muted` and `bgColor.accent.muted`. (Primer's and Paste's declared pairs.)
+    // Not where a description speaks of surfaces DTsanity can't name ("on non-bold backgrounds"): it governs.
+    const unnamed = /\bon (?:a |an |the )?(?:[a-z0-9-]+ ){0,5}?(?:backgrounds?|surfaces?|fills?)\b/.test(descriptions.get(fg.id)?.toLowerCase() ?? '') && !describedSurface(descriptions.get(fg.id));
+    if (!fg.on && !fg.edge && !unnamed) {
+      // Of several default backgrounds, the one named in the foreground's own shape, as above.
+      const more = surfacesOf(fg);
+      const plain = more.filter((bg) => bg.key === '');
+      const own = plain.filter((bg) => shape(bg.id) === shape(fg.id));
+      const keep = own.length ? more.filter((bg) => bg.key !== '' || own.includes(bg)) : more;
+      match = [...match, ...keep.filter((bg) => !match.includes(bg))];
+    }
     const surface = describedSurface(descriptions.get(fg.id));
     if (surface) match = match.filter((bg) => fits(surface, bg.id, descriptions.get(bg.id)));
     for (const bg of match) {

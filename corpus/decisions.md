@@ -139,6 +139,54 @@ reviewed as right was lost.
 **What it gives up.** A nested component shown on a parent of another variant
 or state is still measured over the parent of its own.
 
+## 5. Text sits on the page's surfaces, and intensity words say which
+
+*2026-12-06 · contrast-text, contrast-ui, cvd-pair*
+
+Pairing went by the same name: a text token with the background named like
+it. The pairs systems test themselves (see
+[the cross-check](README.md#the-pairs-systems-declare)) show two things that
+misses.
+
+- **Text not tied to a fill of its own also sits on the page's surfaces**
+  and on its role's low backgrounds: `fgColor.accent` on `bgColor.default`,
+  `bgColor.muted`, `bgColor.inset` and `bgColor.accent.muted`. Low means an
+  intensity word after the role word (muted, subtle, subtler, subtlest, weak,
+  weaker, weakest, faint, inset). Tied means its role has a background with no
+  intensity word (`surface.color.critical` for `foreground.color.critical`),
+  or it is for inverse surfaces. A foreground named for a component (words
+  before its role word, `tooltip.text.color.subtle`) gets only its role's low
+  backgrounds, never the page's: the component decides where it is drawn.
+  *Primer's and Paste's declared pairs; Atlassian's descriptions.*
+- **The same high intensity word on both sides is not a pair.** On a
+  background, emphasis, bold, bolder, strong… name a fill that carries text of
+  its own (inverse, on-emphasis); on a text it says how strong the text is.
+  Strong text is for weak backgrounds. *Paste's declared pairs; Atlassian's
+  bolder text on bolder fills, reviewed as misreadings.* Before the role word
+  the same words name what a token belongs to (`action.strong.confirm`), so
+  they don't count. *GitLab.*
+
+A description still wins over the name, and now also when it names two
+surfaces sharing a noun ("on subtlest and subtler blue accent backgrounds").
+Where a description speaks of surfaces DTsanity can't name ("on non-bold
+backgrounds"), no surface is added to what the name gives. *Atlassian.*
+
+**Numbers.** Primer's declared pairs DTsanity checks: 23% to 53% (495 of
+930). Paste: 1 to 4 of 478. 8 Paste findings of strong text on the strong
+fill of the same name are gone. No finding reviewed as right was lost; no
+Primer pair DTsanity reports is outside Primer's own list. The new findings
+are pairs the systems state themselves: Atlassian's accent text on the
+backgrounds its descriptions name, Primer's `display.*.fgColor` on its own
+`display.*.bgColor.muted`, GitLab's `text.tertiary` on `background.color.subtle`.
+
+**What it gives up.** Component text that does sit on the page
+(`control.fgColor.rest` on `bgColor.default`, declared by Primer) isn't
+checked there. Paste's plain role backgrounds (`color-background-error`) are
+fills in Paste but would be surfaces by name elsewhere; still paired by name.
+A Tokens Studio theme's set name before a token's path (`Dark/color.text…`)
+reads as a component name, so Atlassian's text gets its role's low
+backgrounds but not the page's.
+
 ## Smaller corrections, from the standards
 
 Not rules of DTsanity's own: places where the files were read against what
@@ -167,5 +215,27 @@ standard before they become rules:
 - GitLab's `text.tertiary` is disabled through a deprecated alias; its tooltip
   text sits on a fixed dark surface no name or description states.
 - Backpack's “ON” means selected, not “on top of” (the segmented control).
-- Helios's units and `$modes` keys are read as child tokens.
+- Helios's units and `$modes` keys are read as child tokens. The cross-check
+  with Terrazzo (see [README](README.md#cross-check-with-another-validator))
+  shows the wider case: a key without `$` beside `$value` that holds a plain
+  value (`"private": true`, `"group": "cds-colors"`) is reported as a child
+  token, while the reports only make child tokens and groups an error (§6.1).
 
+Found by the cross-checks (2026-12-06, see
+[README](README.md#cross-checks-with-other-tools)):
+
+- **Pairing by the same name.** Partly settled by
+  [§5](#5-text-sits-on-the-pages-surfaces-and-intensity-words-say-which). Left:
+  `color-text-destructive` on `color-background-destructive` in Paste (red
+  text for light surfaces, paired with the red fill: 2 contrast findings that
+  are misreadings), and the recall Primer's and Paste's lists still show (53%,
+  4 of 478).
+- **The color-blindness model.** With Brettel 1997 instead of Machado 2009,
+  93 of 723 color-blindness findings change (after §5). Reporting only what
+  both models find would keep 655.
+- **Files in a theme.** Equinor's Figma export has one file per mode of each
+  collection (`Box.Container`, `Box.Generic`; `Stroke.Thin`, `Stroke.None`);
+  DTsanity reads them all into each theme, so 917 tokens are defined twice and
+  `Stroke` is both a token and a group. PatternFly's high-contrast themes also
+  read the glass, light and dark files; Primer's every theme reads both the
+  coarse and the fine size files.
