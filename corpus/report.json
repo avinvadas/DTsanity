@@ -1,13 +1,13 @@
 {
-  "build": "7cecc59+changes (offline check)",
-  "systems": 10,
-  "checks": 62,
+  "build": "76efbdd (offline check)",
+  "systems": 15,
+  "checks": 63,
   "grades": [
     {
       "rule": "legacy-value",
       "systems": 4,
-      "foundIn": 4,
-      "found": 550,
+      "foundIn": 7,
+      "found": 57,
       "reviewed": 76,
       "right": 76,
       "misreading": 0,
@@ -21,8 +21,8 @@
     {
       "rule": "cvd-siblings",
       "systems": 3,
-      "foundIn": 6,
-      "found": 112,
+      "foundIn": 11,
+      "found": 203,
       "reviewed": 60,
       "right": 32,
       "misreading": 16,
@@ -36,8 +36,8 @@
     {
       "rule": "invalid-value",
       "systems": 5,
-      "foundIn": 5,
-      "found": 108,
+      "foundIn": 6,
+      "found": 27,
       "reviewed": 49,
       "right": 49,
       "misreading": 0,
@@ -51,8 +51,8 @@
     {
       "rule": "tier-hardcoded",
       "systems": 7,
-      "foundIn": 8,
-      "found": 53,
+      "foundIn": 11,
+      "found": 38,
       "reviewed": 48,
       "right": 27,
       "misreading": 15,
@@ -66,8 +66,8 @@
     {
       "rule": "cvd-pair",
       "systems": 5,
-      "foundIn": 5,
-      "found": 32,
+      "foundIn": 8,
+      "found": 64,
       "reviewed": 30,
       "right": 28,
       "misreading": 2,
@@ -81,16 +81,16 @@
     {
       "rule": "contrast-text",
       "systems": 4,
-      "foundIn": 5,
-      "found": 119,
-      "reviewed": 25,
+      "foundIn": 9,
+      "found": 196,
+      "reviewed": 27,
       "right": 20,
-      "misreading": 5,
+      "misreading": 7,
       "depends": 0,
       "contested": 0,
       "human": 0,
       "misses": 1,
-      "precision": 0.7622549019607843,
+      "precision": 0.7390350877192982,
       "grade": "Experimental"
     },
     {
@@ -111,7 +111,7 @@
     {
       "rule": "tier-reference",
       "systems": 1,
-      "foundIn": 3,
+      "foundIn": 5,
       "found": 24,
       "reviewed": 24,
       "right": 1,
@@ -126,8 +126,8 @@
     {
       "rule": "unknown-type",
       "systems": 6,
-      "foundIn": 6,
-      "found": 22,
+      "foundIn": 11,
+      "found": 46,
       "reviewed": 22,
       "right": 22,
       "misreading": 0,
@@ -141,8 +141,8 @@
     {
       "rule": "missing-type",
       "systems": 5,
-      "foundIn": 5,
-      "found": 17,
+      "foundIn": 7,
+      "found": 23,
       "reviewed": 17,
       "right": 17,
       "misreading": 0,
@@ -171,8 +171,8 @@
     {
       "rule": "contrast-border",
       "systems": 2,
-      "foundIn": 3,
-      "found": 146,
+      "foundIn": 4,
+      "found": 183,
       "reviewed": 16,
       "right": 15,
       "misreading": 1,
@@ -186,8 +186,8 @@
     {
       "rule": "unsupported-format",
       "systems": 6,
-      "foundIn": 6,
-      "found": 16,
+      "foundIn": 7,
+      "found": 97,
       "reviewed": 16,
       "right": 16,
       "misreading": 0,
@@ -201,8 +201,8 @@
     {
       "rule": "tier-base-reference",
       "systems": 2,
-      "foundIn": 4,
-      "found": 12,
+      "foundIn": 8,
+      "found": 46,
       "reviewed": 12,
       "right": 2,
       "misreading": 3,
@@ -214,25 +214,10 @@
       "grade": "Experimental"
     },
     {
-      "rule": "scale-near-duplicate",
-      "systems": 2,
-      "foundIn": 4,
-      "found": 12,
-      "reviewed": 11,
-      "right": 1,
-      "misreading": 2,
-      "depends": 8,
-      "contested": 0.7272727272727273,
-      "human": 0,
-      "misses": 0,
-      "precision": 0.5,
-      "grade": "Experimental"
-    },
-    {
       "rule": "type-same",
       "systems": 1,
-      "foundIn": 2,
-      "found": 11,
+      "foundIn": 3,
+      "found": 14,
       "reviewed": 11,
       "right": 0,
       "misreading": 5,
@@ -244,10 +229,25 @@
       "grade": "Experimental"
     },
     {
+      "rule": "scale-near-duplicate",
+      "systems": 2,
+      "foundIn": 5,
+      "found": 13,
+      "reviewed": 11,
+      "right": 1,
+      "misreading": 2,
+      "depends": 8,
+      "contested": 0.7272727272727273,
+      "human": 0,
+      "misses": 0,
+      "precision": 0.5,
+      "grade": "Experimental"
+    },
+    {
       "rule": "token-has-children",
       "systems": 1,
-      "foundIn": 1,
-      "found": 10,
+      "foundIn": 2,
+      "found": 3,
       "reviewed": 10,
       "right": 10,
       "misreading": 0,
@@ -261,8 +261,8 @@
     {
       "rule": "scale-uneven-lightness",
       "systems": 2,
-      "foundIn": 2,
-      "found": 9,
+      "foundIn": 3,
+      "found": 16,
       "reviewed": 9,
       "right": 1,
       "misreading": 8,
@@ -274,9 +274,24 @@
       "grade": "Experimental"
     },
     {
+      "rule": "scale-inversion",
+      "systems": 1,
+      "foundIn": 2,
+      "found": 15,
+      "reviewed": 8,
+      "right": 0,
+      "misreading": 8,
+      "depends": 0,
+      "contested": 0,
+      "human": 0,
+      "misses": 0,
+      "precision": 0,
+      "grade": "Experimental"
+    },
+    {
       "rule": "legacy-conversion",
       "systems": 3,
-      "foundIn": 3,
+      "foundIn": 4,
       "found": 8,
       "reviewed": 8,
       "right": 8,
@@ -289,25 +304,10 @@
       "grade": "Experimental"
     },
     {
-      "rule": "scale-inversion",
-      "systems": 1,
-      "foundIn": 1,
-      "found": 8,
-      "reviewed": 8,
-      "right": 0,
-      "misreading": 8,
-      "depends": 0,
-      "contested": 0,
-      "human": 0,
-      "misses": 0,
-      "precision": 0,
-      "grade": "Experimental"
-    },
-    {
       "rule": "alias-type-mismatch",
       "systems": 2,
-      "foundIn": 2,
-      "found": 5,
+      "foundIn": 4,
+      "found": 9,
       "reviewed": 5,
       "right": 5,
       "misreading": 0,
@@ -321,8 +321,8 @@
     {
       "rule": "contrast-ui",
       "systems": 2,
-      "foundIn": 2,
-      "found": 4,
+      "foundIn": 3,
+      "found": 6,
       "reviewed": 4,
       "right": 3,
       "misreading": 1,
@@ -336,68 +336,8 @@
     {
       "rule": "embedded-reference",
       "systems": 2,
-      "foundIn": 2,
-      "found": 4,
-      "reviewed": 4,
-      "right": 4,
-      "misreading": 0,
-      "depends": 0,
-      "contested": 0,
-      "human": 0,
-      "misses": 0,
-      "precision": 1,
-      "grade": "Experimental"
-    },
-    {
-      "rule": "empty-group",
-      "systems": 1,
-      "foundIn": 1,
-      "found": 4,
-      "reviewed": 4,
-      "right": 4,
-      "misreading": 0,
-      "depends": 0,
-      "contested": 0,
-      "human": 0,
-      "misses": 0,
-      "precision": 1,
-      "grade": "Experimental"
-    },
-    {
-      "rule": "font-fallback",
-      "systems": 1,
-      "foundIn": 1,
-      "found": 4,
-      "reviewed": 4,
-      "right": 0,
-      "misreading": 4,
-      "depends": 0,
-      "contested": 0,
-      "human": 0,
-      "misses": 0,
-      "precision": 0,
-      "grade": "Experimental"
-    },
-    {
-      "rule": "invalid-name",
-      "systems": 1,
-      "foundIn": 1,
-      "found": 4,
-      "reviewed": 4,
-      "right": 4,
-      "misreading": 0,
-      "depends": 0,
-      "contested": 0,
-      "human": 0,
-      "misses": 0,
-      "precision": 1,
-      "grade": "Experimental"
-    },
-    {
-      "rule": "invalid-node",
-      "systems": 1,
-      "foundIn": 1,
-      "found": 4,
+      "foundIn": 3,
+      "found": 5,
       "reviewed": 4,
       "right": 4,
       "misreading": 0,
@@ -439,10 +379,70 @@
       "grade": "Experimental"
     },
     {
+      "rule": "empty-group",
+      "systems": 1,
+      "foundIn": 1,
+      "found": 1,
+      "reviewed": 4,
+      "right": 4,
+      "misreading": 0,
+      "depends": 0,
+      "contested": 0,
+      "human": 0,
+      "misses": 0,
+      "precision": 1,
+      "grade": "Experimental"
+    },
+    {
+      "rule": "font-fallback",
+      "systems": 1,
+      "foundIn": 1,
+      "found": 1,
+      "reviewed": 4,
+      "right": 0,
+      "misreading": 4,
+      "depends": 0,
+      "contested": 0,
+      "human": 0,
+      "misses": 0,
+      "precision": 0,
+      "grade": "Experimental"
+    },
+    {
+      "rule": "invalid-name",
+      "systems": 1,
+      "foundIn": 1,
+      "found": 1,
+      "reviewed": 4,
+      "right": 4,
+      "misreading": 0,
+      "depends": 0,
+      "contested": 0,
+      "human": 0,
+      "misses": 0,
+      "precision": 1,
+      "grade": "Experimental"
+    },
+    {
+      "rule": "invalid-node",
+      "systems": 1,
+      "foundIn": 1,
+      "found": 1,
+      "reviewed": 4,
+      "right": 4,
+      "misreading": 0,
+      "depends": 0,
+      "contested": 0,
+      "human": 0,
+      "misses": 0,
+      "precision": 1,
+      "grade": "Experimental"
+    },
+    {
       "rule": "tier-name-mismatch",
       "systems": 2,
       "foundIn": 2,
-      "found": 3,
+      "found": 2,
       "reviewed": 3,
       "right": 1,
       "misreading": 2,
@@ -456,8 +456,8 @@
     {
       "rule": "unknown-property",
       "systems": 1,
-      "foundIn": 1,
-      "found": 3,
+      "foundIn": 2,
+      "found": 2,
       "reviewed": 3,
       "right": 3,
       "misreading": 0,
@@ -485,8 +485,8 @@
     {
       "rule": "duplicate-path",
       "systems": 1,
-      "foundIn": 1,
-      "found": 2,
+      "foundIn": 4,
+      "found": 137,
       "reviewed": 1,
       "right": 0,
       "misreading": 1,
@@ -526,24 +526,60 @@
       "misses": 0,
       "precision": 0,
       "grade": "Experimental"
+    },
+    {
+      "rule": "unresolved-reference",
+      "systems": 0,
+      "foundIn": 2,
+      "found": 3,
+      "reviewed": 0,
+      "right": 0,
+      "misreading": 0,
+      "depends": 0,
+      "misses": 0,
+      "grade": "Experimental"
+    },
+    {
+      "rule": "token-group-conflict",
+      "systems": 0,
+      "foundIn": 2,
+      "found": 2,
+      "reviewed": 0,
+      "right": 0,
+      "misreading": 0,
+      "depends": 0,
+      "misses": 0,
+      "grade": "Experimental"
+    },
+    {
+      "rule": "legacy-property",
+      "systems": 0,
+      "foundIn": 1,
+      "found": 1,
+      "reviewed": 0,
+      "right": 0,
+      "misreading": 0,
+      "depends": 0,
+      "misses": 0,
+      "grade": "Experimental"
     }
   ],
   "sets": [
     {
       "set": "atlassian",
-      "findings": 95,
+      "findings": 83,
       "reviewed": 47,
-      "waiting": 10
+      "waiting": 7
     },
     {
       "set": "backpack",
-      "findings": 22,
+      "findings": 18,
       "reviewed": 19,
       "waiting": 3
     },
     {
       "set": "carbon",
-      "findings": 32,
+      "findings": 25,
       "reviewed": 20,
       "waiting": 12
     },
@@ -555,39 +591,69 @@
     },
     {
       "set": "designsystemet",
-      "findings": 282,
+      "findings": 51,
       "reviewed": 78,
-      "waiting": 0
+      "waiting": 3
+    },
+    {
+      "set": "equinor",
+      "findings": 140,
+      "reviewed": 0,
+      "waiting": 59
     },
     {
       "set": "gitlab",
-      "findings": 174,
+      "findings": 154,
       "reviewed": 110,
-      "waiting": 21
+      "waiting": 23
+    },
+    {
+      "set": "helios",
+      "findings": 205,
+      "reviewed": 0,
+      "waiting": 128
     },
     {
       "set": "open-props",
-      "findings": 392,
+      "findings": 29,
       "reviewed": 64,
-      "waiting": 1
+      "waiting": 5
+    },
+    {
+      "set": "paste",
+      "findings": 48,
+      "reviewed": 0,
+      "waiting": 48
+    },
+    {
+      "set": "patternfly",
+      "findings": 92,
+      "reviewed": 0,
+      "waiting": 79
     },
     {
       "set": "primer",
-      "findings": 309,
-      "reviewed": 140,
-      "waiting": 13
+      "findings": 294,
+      "reviewed": 142,
+      "waiting": 11
     },
     {
       "set": "sap-horizon",
-      "findings": 40,
+      "findings": 13,
       "reviewed": 40,
       "waiting": 0
     },
     {
       "set": "spectrum",
-      "findings": 17,
+      "findings": 15,
       "reviewed": 17,
       "waiting": 0
+    },
+    {
+      "set": "swisspost",
+      "findings": 134,
+      "reviewed": 0,
+      "waiting": 108
     }
   ],
   "regressions": [],
@@ -1016,16 +1082,6 @@
       "set": "primer",
       "key": "contrast-border · `border.open.muted` on `bgColor.default` (UI part)",
       "verdict": "depends"
-    },
-    {
-      "set": "primer",
-      "key": "contrast-text · `buttonCounter.danger.fgColor.hover` on `buttonCounter.danger.bgColor.hover` (text)",
-      "verdict": "misreading"
-    },
-    {
-      "set": "primer",
-      "key": "contrast-text · `buttonCounter.outline.fgColor.hover` on `buttonCounter.outline.bgColor.hover` (text)",
-      "verdict": "misreading"
     },
     {
       "set": "primer",

@@ -14,7 +14,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { keyOf } from './corpus-key.mjs';
+import { fileOfKey, idsOfKey, keyOf, placesOf } from './corpus-key.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SAMPLES = join(ROOT, 'samples');
@@ -73,31 +73,61 @@ for (const r of results) {
   const record = read(r.set);
   const found = new Map();
   for (const f of r.findings) found.set(keyOf(f.rule, f.line), f);
-  // Each check's sample: the first SAMPLE findings by key, so it stays the same run to run.
-  const byRule = new Map();
-  for (const [key, f] of [...found].sort(([a], [b]) => a.localeCompare(b))) byRule.set(f.rule, [...(byRule.get(f.rule) ?? []), [key, f]]);
-  const queue = [];
-  for (const [rule, xs] of byRule) {
-    const s = stat(rule, r.set);
-    s.found = xs.length;
-    for (const [key, f] of xs) {
-      const v = record.verdicts[key];
-      if (v) {
-        s.reviewed++;
-        s[v.verdict]++;
-        if (v.by === 'human') s.human++;
-      }
+  // Each check's lines now, with the tokens each names (grouped places written out).
+  const lines = new Map();
+  for (const [key, f] of [...found].sort(([a], [b]) => a.localeCompare(b))) lines.set(f.rule, [...(lines.get(f.rule) ?? []), { key, f, places: placesOf(f.line) }]);
+  /**
+   * Whether a reviewed finding is still found: the same check naming the same tokens, however the
+   * report now groups or words them. A pair, a group of siblings or a scale is found together, on
+   * one line; tokens flagged one by one may now be listed across several.
+   */
+  const stillFound = (vkey) => {
+    if (found.has(vkey)) return true;
+    const rule = vkey.split(' · ')[0];
+    const xs = lines.get(rule) ?? [];
+    const ids = idsOfKey(vkey);
+    if (!ids.length) {
+      const file = fileOfKey(vkey);
+      return file ? xs.some((x) => x.f.line.includes(file)) : false;
     }
-    for (const [key, f] of xs.slice(0, SAMPLE)) if (!record.verdicts[key]) queue.push({ key, rule, line: f.line });
+    // A key reported everywhere in a file is summed up as “every “$schema” key” in that file.
+    const file = fileOfKey(vkey);
+    const tails = new Set(ids.map((id) => id.split('.').at(-1)));
+    if (file && tails.size === 1 && xs.some((x) => x.f.line.includes(file) && x.f.line.includes(`every “${[...tails][0]}” key`))) return true;
+    return /^(contrast|cvd|scale|type)-/.test(rule) ? xs.some((x) => ids.every((id) => x.places.has(id))) : ids.every((id) => xs.some((x) => x.places.has(id)));
+  };
+  const matched = Object.entries(record.verdicts).filter(([k]) => stillFound(k));
+  // What the matched verdicts cover, so a regrouped line they already judged isn't queued again.
+  const covered = new Map();
+  const coveredFiles = new Set();
+  for (const [k] of matched) {
+    const rule = k.split(' · ')[0];
+    const ids = idsOfKey(k);
+    if (!covered.has(rule)) covered.set(rule, new Set());
+    for (const id of ids) covered.get(rule).add(id);
+    if (fileOfKey(k)) coveredFiles.add(`${rule} ${fileOfKey(k)}`);
+  }
+  const judged = (x) =>
+    !!record.verdicts[x.key] || (x.places.size ? [...x.places].every((id) => covered.get(x.f.rule)?.has(id)) : [...coveredFiles].some((c) => c.startsWith(`${x.f.rule} `) && x.f.line.includes(c.slice(x.f.rule.length + 1))));
+  const queue = [];
+  for (const [rule, xs] of lines) {
+    stat(rule, r.set).found = xs.length;
+    for (const x of xs.slice(0, SAMPLE)) if (!judged(x)) queue.push({ key: x.key, rule, line: x.f.line });
+  }
+  for (const [k, v] of matched) {
+    const s = stat(k.split(' · ')[0], r.set);
+    s.reviewed++;
+    s[v.verdict]++;
+    if (v.by === 'human') s.human++;
   }
   for (const m of record.misses ?? []) stat(m.rule, r.set).misses++;
   // Verdicts whose finding is gone: a misreading fixed, or something right lost.
   for (const [key, v] of Object.entries(record.verdicts)) {
-    if (found.has(key)) continue;
+    if (stillFound(key)) continue;
     (v.verdict === 'right' ? regressions : fixed).push({ set: r.set, key, verdict: v.verdict });
   }
   writeFileSync(join(CORPUS, 'queue', `${r.set}.json`), JSON.stringify({ set: r.set, build: r.build, waiting: queue }, null, 2) + '\n');
-  setRows.push({ set: r.set, findings: found.size, reviewed: Object.keys(record.verdicts).filter((k) => found.has(k)).length, waiting: queue.length });
+  setRows.push({ set: r.set, findings: found.size, reviewed: matched.length, waiting: queue.length });
 }
 
 const pct = (x) => (x === undefined ? '–' : `${Math.round(x * 100)}%`);

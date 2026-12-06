@@ -184,4 +184,16 @@ describe('the maturity record', () => {
     const c = keyOf('tier-hardcoded', 'themes/white/button.tokens.json:59 › `button-danger-hover` (white only): Component token with a raw value.');
     expect(c).toBe(keyOf('tier-hardcoded', 'themes/white/button.tokens.json:61 › `button-danger-hover` (white only): A component token with a raw value; point it at a base token.'));
   });
+
+  it('finds the tokens a verdict names in a line that groups its places', async () => {
+    // @ts-expect-error: a plain .mjs script
+    const { placesOf, idsOfKey } = await import('../scripts/corpus-key.mjs');
+    // Shared parents are written once, as groups, and may nest; a theme prefix doesn't make another token.
+    const line = 'a.json: Set “$type”. In 4 places: `{tokens, contexts.alert.tokens}.{size-s, size-m}`. Also `Dark/color.text`.';
+    expect([...placesOf(line)].sort()).toEqual(['color.text', 'contexts.alert.tokens.size-m', 'contexts.alert.tokens.size-s', 'tokens.size-m', 'tokens.size-s']);
+    // A verdict's tokens: quoted in its subject, or listed last; a theme list in the subject isn't a list of tokens.
+    expect(idsOfKey('missing-type · a.json · tokens.size-s, tokens.size-m')).toEqual(['tokens.size-s', 'tokens.size-m']);
+    expect(idsOfKey('legacy-value · b.json › `x.1` (medium · Primary · Dark, Light only)')).toEqual(['x.1']);
+    expect(idsOfKey('missing-type · tokens.Dark/a.json · tokens.Dark/color.text')).toEqual(['color.text']);
+  });
 });

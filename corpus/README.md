@@ -34,7 +34,10 @@ Each finding the offline check lists gets one verdict:
 
 A finding is named by its rule and what it is about (its tokens, file and
 themes), not by line numbers, measured values or wording, so a verdict
-survives edits elsewhere and rewording.
+survives edits elsewhere and rewording. A verdict still counts when the report
+groups its tokens differently (`a.{b, c}`, one line for several files, theme
+names written another way): it is matched by the check and the tokens it
+names, and a pair or a group of siblings must still be found together.
 
 ```json
 {

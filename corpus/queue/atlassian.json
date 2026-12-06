@@ -1,12 +1,7 @@
 {
   "set": "atlassian",
-  "build": "7cecc59+changes (offline check)",
+  "build": "76efbdd (offline check)",
   "waiting": [
-    {
-      "key": "contrast-text · `tokens.Dark/color.text.code.gutter` on `tokens.Dark/color.background.code.gutter` (text)",
-      "rule": "contrast-text",
-      "line": "`tokens.Dark/color.text.code.gutter` on `tokens.Dark/color.background.code.gutter` (text): below AAA text (7) in dark-increased-contrast (has 5.36, #96999e on #242528)."
-    },
     {
       "key": "contrast-text · `tokens.Dark/color.text.danger` on `tokens.Dark/color.background.danger` (text)",
       "rule": "contrast-text",
@@ -16,16 +11,6 @@
       "key": "contrast-text · `tokens.Dark/color.text.discovery` on `tokens.Dark/color.background.discovery` (text)",
       "rule": "contrast-text",
       "line": "`tokens.Dark/color.text.discovery` on `tokens.Dark/color.background.discovery` (text): below AAA text (7) in dark-increased-contrast (has 6.98, #d8a0f7 on #35243f)."
-    },
-    {
-      "key": "contrast-text · `tokens.Light increased-contrast/color.text.code.gutter` on `tokens.Light increased-contrast/color.background.code.gutter` (text)",
-      "rule": "contrast-text",
-      "line": "`tokens.Light increased-contrast/color.text.code.gutter` on `tokens.Light increased-contrast/color.background.code.gutter` (text): below AAA text (7) in light-increased-contrast (has 4.51, #6b6e76 on #f0f1f2)."
-    },
-    {
-      "key": "contrast-text · `tokens.Light/color.text.code.gutter` on `tokens.Light/color.background.code.gutter` (text)",
-      "rule": "contrast-text",
-      "line": "`tokens.Light/color.text.code.gutter` on `tokens.Light/color.background.code.gutter` (text): below AAA text (7) in light-increased-contrast (has 4.51, #6b6e76 on #f0f1f2)."
     },
     {
       "key": "contrast-text · `tokens.Light/color.text.danger` on `tokens.Light/color.background.danger` (text)",

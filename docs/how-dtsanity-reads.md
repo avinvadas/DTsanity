@@ -199,8 +199,10 @@ together:
   drawn, or what is under it isn't known.
 - A color **the same as its background** isn't a pair: it is hidden on purpose,
   or two roles share a color.
-- A **translucent** background is blended over the page background first, as a
-  screen shows it.
+- A **translucent** background is blended over what is under it first, as a
+  screen shows it: the page background, or, for a component nested in another
+  (`buttonCounter` in `button`), its parent's background of the same variant
+  and state.
 
 **Exempt pairs.** A disabled or inactive state, or a line named subtle, muted,
 faint or decorative (a divider, a separator), is listed as “Low contrast,

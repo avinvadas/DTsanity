@@ -1,0 +1,301 @@
+{
+  "set": "equinor",
+  "build": "76efbdd (offline check)",
+  "waiting": [
+    {
+      "key": "cvd-siblings · Status colors `Bg.Success.Fill Muted.Active`, `Bg.Warning.Fill Muted.Active`, `Bg.Danger.Fill Muted.Active`, `Bg.Info.Fill Muted.Active` (`bg.*.fill.muted.active`) are too close to tell apart in Dark with Protanopia (red-blind) (0.078), Deuteranopia (green-blind) (0.016), Tritanopia (blue-blind) (0.037); in Light with typical vision (0.068), Protanopia (red-blind) (0.051), Deuteranopia (green-blind) (0.009), Tritanopia (blue-blind) (0.038); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Bg.Success.Fill Muted.Active`, `Bg.Warning.Fill Muted.Active`, `Bg.Danger.Fill Muted.Active`, `Bg.Info.Fill Muted.Active` (`bg.*.fill.muted.active`) are too close to tell apart in Dark with Protanopia (red-blind) (0.078), Deuteranopia (green-blind) (0.016), Tritanopia (blue-blind) (0.037); in Light with typical vision (0.068), Protanopia (red-blind) (0.051), Deuteranopia (green-blind) (0.009), Tritanopia (blue-blind) (0.038); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Bg.Warning.Canvas`, `Bg.Danger.Canvas`, `Bg.Success.Canvas`, `Bg.Info.Canvas` (`bg.*.canvas`) are too close to tell apart in Dark with typical vision (0.004), Protanopia (red-blind) (0.003), Deuteranopia (green-blind) (0.001), Tritanopia (blue-blind) (0.003); in Light with typical vision (0.019), Protanopia (red-blind) (0.018), Deuteranopia (green-blind) (0.008), Tritanopia (blue-blind) (0.009); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Bg.Warning.Canvas`, `Bg.Danger.Canvas`, `Bg.Success.Canvas`, `Bg.Info.Canvas` (`bg.*.canvas`) are too close to tell apart in Dark with typical vision (0.004), Protanopia (red-blind) (0.003), Deuteranopia (green-blind) (0.001), Tritanopia (blue-blind) (0.003); in Light with typical vision (0.019), Protanopia (red-blind) (0.018), Deuteranopia (green-blind) (0.008), Tritanopia (blue-blind) (0.009); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Bg.Warning.Fill Emphasis.Active`, `Bg.Danger.Fill Emphasis.Active`, `Bg.Success.Fill Emphasis.Active`, `Bg.Info.Fill Emphasis.Active` (`bg.*.fill.emphasis.active`) are too close to tell apart in Dark with typical vision (0.044), Protanopia (red-blind) (0.044), Deuteranopia (green-blind) (0.015), Tritanopia (blue-blind) (0.007); in Light with typical vision (0.088), Protanopia (red-blind) (0.062), Deuteranopia (green-blind) (0.011), Tritanopia (blue-blind) (0.026); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Bg.Warning.Fill Emphasis.Active`, `Bg.Danger.Fill Emphasis.Active`, `Bg.Success.Fill Emphasis.Active`, `Bg.Info.Fill Emphasis.Active` (`bg.*.fill.emphasis.active`) are too close to tell apart in Dark with typical vision (0.044), Protanopia (red-blind) (0.044), Deuteranopia (green-blind) (0.015), Tritanopia (blue-blind) (0.007); in Light with typical vision (0.088), Protanopia (red-blind) (0.062), Deuteranopia (green-blind) (0.011), Tritanopia (blue-blind) (0.026); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Bg.Warning.Fill Emphasis.Default`, `Bg.Danger.Fill Emphasis.Default`, `Bg.Success.Fill Emphasis.Default`, `Bg.Info.Fill Emphasis.Default` (`bg.*.fill.emphasis.default`) are too close to tell apart in Dark with typical vision (0.086), Protanopia (red-blind) (0.080), Deuteranopia (green-blind) (0.029), Tritanopia (blue-blind) (0.014); in Light with Protanopia (red-blind) (0.075), Deuteranopia (green-blind) (0.017), Tritanopia (blue-blind) (0.037); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Bg.Warning.Fill Emphasis.Default`, `Bg.Danger.Fill Emphasis.Default`, `Bg.Success.Fill Emphasis.Default`, `Bg.Info.Fill Emphasis.Default` (`bg.*.fill.emphasis.default`) are too close to tell apart in Dark with typical vision (0.086), Protanopia (red-blind) (0.080), Deuteranopia (green-blind) (0.029), Tritanopia (blue-blind) (0.014); in Light with Protanopia (red-blind) (0.075), Deuteranopia (green-blind) (0.017), Tritanopia (blue-blind) (0.037); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Bg.Warning.Fill Emphasis.Hover`, `Bg.Danger.Fill Emphasis.Hover`, `Bg.Success.Fill Emphasis.Hover`, `Bg.Info.Fill Emphasis.Hover` (`bg.*.fill.emphasis.hover`) are too close to tell apart in Dark with typical vision (0.066), Protanopia (red-blind) (0.065), Deuteranopia (green-blind) (0.030), Tritanopia (blue-blind) (0.010); in Light with typical vision (0.095), Protanopia (red-blind) (0.064), Deuteranopia (green-blind) (0.015), Tritanopia (blue-blind) (0.030); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Bg.Warning.Fill Emphasis.Hover`, `Bg.Danger.Fill Emphasis.Hover`, `Bg.Success.Fill Emphasis.Hover`, `Bg.Info.Fill Emphasis.Hover` (`bg.*.fill.emphasis.hover`) are too close to tell apart in Dark with typical vision (0.066), Protanopia (red-blind) (0.065), Deuteranopia (green-blind) (0.030), Tritanopia (blue-blind) (0.010); in Light with typical vision (0.095), Protanopia (red-blind) (0.064), Deuteranopia (green-blind) (0.015), Tritanopia (blue-blind) (0.030); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Bg.Warning.Fill Muted.Default`, `Bg.Danger.Fill Muted.Default`, `Bg.Success.Fill Muted.Default`, `Bg.Info.Fill Muted.Default` (`bg.*.fill.muted.default`) are too close to tell apart in Dark with typical vision (0.073), Protanopia (red-blind) (0.048), Deuteranopia (green-blind) (0.010), Tritanopia (blue-blind) (0.034); in Light with typical vision (0.036), Protanopia (red-blind) (0.026), Deuteranopia (green-blind) (0.010), Tritanopia (blue-blind) (0.020); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Bg.Warning.Fill Muted.Default`, `Bg.Danger.Fill Muted.Default`, `Bg.Success.Fill Muted.Default`, `Bg.Info.Fill Muted.Default` (`bg.*.fill.muted.default`) are too close to tell apart in Dark with typical vision (0.073), Protanopia (red-blind) (0.048), Deuteranopia (green-blind) (0.010), Tritanopia (blue-blind) (0.034); in Light with typical vision (0.036), Protanopia (red-blind) (0.026), Deuteranopia (green-blind) (0.010), Tritanopia (blue-blind) (0.020); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Bg.Warning.Fill Muted.Hover`, `Bg.Danger.Fill Muted.Hover`, `Bg.Success.Fill Muted.Hover`, `Bg.Info.Fill Muted.Hover` (`bg.*.fill.muted.hover`) are too close to tell apart in Dark with typical vision (0.095), Protanopia (red-blind) (0.064), Deuteranopia (green-blind) (0.011), Tritanopia (blue-blind) (0.033); in Light with typical vision (0.049), Protanopia (red-blind) (0.036), Deuteranopia (green-blind) (0.010), Tritanopia (blue-blind) (0.028); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Bg.Warning.Fill Muted.Hover`, `Bg.Danger.Fill Muted.Hover`, `Bg.Success.Fill Muted.Hover`, `Bg.Info.Fill Muted.Hover` (`bg.*.fill.muted.hover`) are too close to tell apart in Dark with typical vision (0.095), Protanopia (red-blind) (0.064), Deuteranopia (green-blind) (0.011), Tritanopia (blue-blind) (0.033); in Light with typical vision (0.049), Protanopia (red-blind) (0.036), Deuteranopia (green-blind) (0.010), Tritanopia (blue-blind) (0.028); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Bg.Warning.Surface`, `Bg.Danger.Surface`, `Bg.Success.Surface`, `Bg.Info.Surface` (`bg.*.surface`) are too close to tell apart in Dark with typical vision (0.012), Protanopia (red-blind) (0.007), Deuteranopia (green-blind) (0.002), Tritanopia (blue-blind) (0.005); in Light with typical vision (0.013), Protanopia (red-blind) (0.007), Deuteranopia (green-blind) (0.007), Tritanopia (blue-blind) (0.004); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Bg.Warning.Surface`, `Bg.Danger.Surface`, `Bg.Success.Surface`, `Bg.Info.Surface` (`bg.*.surface`) are too close to tell apart in Dark with typical vision (0.012), Protanopia (red-blind) (0.007), Deuteranopia (green-blind) (0.002), Tritanopia (blue-blind) (0.005); in Light with typical vision (0.013), Protanopia (red-blind) (0.007), Deuteranopia (green-blind) (0.007), Tritanopia (blue-blind) (0.004); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Border.Success.Medium`, `Border.Warning.Medium`, `Border.Danger.Medium`, `Border.Info.Medium` (`border.*.medium`) are too close to tell apart in Dark with Protanopia (red-blind) (0.084), Deuteranopia (green-blind) (0.017), Tritanopia (blue-blind) (0.038); in Light with Protanopia (red-blind) (0.070), Deuteranopia (green-blind) (0.005), Tritanopia (blue-blind) (0.054); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Border.Success.Medium`, `Border.Warning.Medium`, `Border.Danger.Medium`, `Border.Info.Medium` (`border.*.medium`) are too close to tell apart in Dark with Protanopia (red-blind) (0.084), Deuteranopia (green-blind) (0.017), Tritanopia (blue-blind) (0.038); in Light with Protanopia (red-blind) (0.070), Deuteranopia (green-blind) (0.005), Tritanopia (blue-blind) (0.054); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Border.Success.Strong`, `Border.Warning.Strong`, `Border.Danger.Strong`, `Border.Info.Strong` (`border.*.strong`) are too close to tell apart in Dark with Protanopia (red-blind) (0.090), Deuteranopia (green-blind) (0.022), Tritanopia (blue-blind) (0.035); in Light with Protanopia (red-blind) (0.079), Deuteranopia (green-blind) (0.018), Tritanopia (blue-blind) (0.038); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Border.Success.Strong`, `Border.Warning.Strong`, `Border.Danger.Strong`, `Border.Info.Strong` (`border.*.strong`) are too close to tell apart in Dark with Protanopia (red-blind) (0.090), Deuteranopia (green-blind) (0.022), Tritanopia (blue-blind) (0.035); in Light with Protanopia (red-blind) (0.079), Deuteranopia (green-blind) (0.018), Tritanopia (blue-blind) (0.038); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Border.Warning.Subtle`, `Border.Danger.Subtle`, `Border.Success.Subtle`, `Border.Info.Subtle` (`border.*.subtle`) are too close to tell apart in Dark with typical vision (0.073), Protanopia (red-blind) (0.048), Deuteranopia (green-blind) (0.010), Tritanopia (blue-blind) (0.034); in Light with typical vision (0.049), Protanopia (red-blind) (0.036), Deuteranopia (green-blind) (0.010), Tritanopia (blue-blind) (0.028); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Border.Warning.Subtle`, `Border.Danger.Subtle`, `Border.Success.Subtle`, `Border.Info.Subtle` (`border.*.subtle`) are too close to tell apart in Dark with typical vision (0.073), Protanopia (red-blind) (0.048), Deuteranopia (green-blind) (0.010), Tritanopia (blue-blind) (0.034); in Light with typical vision (0.049), Protanopia (red-blind) (0.036), Deuteranopia (green-blind) (0.010), Tritanopia (blue-blind) (0.028); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Text.Warning.Strong on emphasis`, `Text.Danger.Strong on emphasis`, `Text.Success.Strong on emphasis`, `Text.Info.Strong on emphasis` (`text.*.strong.on.emphasis`) are too close to tell apart in every theme with typical vision (0.000), Protanopia (red-blind) (0.000), Deuteranopia (green-blind) (0.000), Tritanopia (blue-blind) (0.000); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Text.Warning.Strong on emphasis`, `Text.Danger.Strong on emphasis`, `Text.Success.Strong on emphasis`, `Text.Info.Strong on emphasis` (`text.*.strong.on.emphasis`) are too close to tell apart in every theme with typical vision (0.000), Protanopia (red-blind) (0.000), Deuteranopia (green-blind) (0.000), Tritanopia (blue-blind) (0.000); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Text.Warning.Strong`, `Text.Danger.Strong`, `Text.Success.Strong`, `Text.Info.Strong` (`text.*.strong`) are too close to tell apart in Dark with typical vision (0.021), Protanopia (red-blind) (0.012), Deuteranopia (green-blind) (0.004), Tritanopia (blue-blind) (0.004); in Light with typical vision (0.026), Protanopia (red-blind) (0.017), Deuteranopia (green-blind) (0.003), Tritanopia (blue-blind) (0.012); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Text.Warning.Strong`, `Text.Danger.Strong`, `Text.Success.Strong`, `Text.Info.Strong` (`text.*.strong`) are too close to tell apart in Dark with typical vision (0.021), Protanopia (red-blind) (0.012), Deuteranopia (green-blind) (0.004), Tritanopia (blue-blind) (0.004); in Light with typical vision (0.026), Protanopia (red-blind) (0.017), Deuteranopia (green-blind) (0.003), Tritanopia (blue-blind) (0.012); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Text.Warning.Subtle on emphasis`, `Text.Danger.Subtle on emphasis`, `Text.Success.Subtle on emphasis`, `Text.Info.Subtle on emphasis` (`text.*.subtle.on.emphasis`) are too close to tell apart in Dark with typical vision (0.026), Protanopia (red-blind) (0.014), Deuteranopia (green-blind) (0.006), Tritanopia (blue-blind) (0.013); in Light with typical vision (0.038), Protanopia (red-blind) (0.029), Deuteranopia (green-blind) (0.011), Tritanopia (blue-blind) (0.022); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Text.Warning.Subtle on emphasis`, `Text.Danger.Subtle on emphasis`, `Text.Success.Subtle on emphasis`, `Text.Info.Subtle on emphasis` (`text.*.subtle.on.emphasis`) are too close to tell apart in Dark with typical vision (0.026), Protanopia (red-blind) (0.014), Deuteranopia (green-blind) (0.006), Tritanopia (blue-blind) (0.013); in Light with typical vision (0.038), Protanopia (red-blind) (0.029), Deuteranopia (green-blind) (0.011), Tritanopia (blue-blind) (0.022); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "cvd-siblings · Status colors `Text.Warning.Subtle`, `Text.Danger.Subtle`, `Text.Success.Subtle`, `Text.Info.Subtle` (`text.*.subtle`) are too close to tell apart in Dark with typical vision (0.052), Protanopia (red-blind) (0.051), Deuteranopia (green-blind) (0.019), Tritanopia (blue-blind) (0.009); in Light with typical vision (0.100), Protanopia (red-blind) (0.071), Deuteranopia (green-blind) (0.015), Tritanopia (blue-blind) (0.032); the distance needed is 0.1 (ΔE OKLab).",
+      "rule": "cvd-siblings",
+      "line": "Status colors `Text.Warning.Subtle`, `Text.Danger.Subtle`, `Text.Success.Subtle`, `Text.Info.Subtle` (`text.*.subtle`) are too close to tell apart in Dark with typical vision (0.052), Protanopia (red-blind) (0.051), Deuteranopia (green-blind) (0.019), Tritanopia (blue-blind) (0.009); in Light with typical vision (0.100), Protanopia (red-blind) (0.071), Deuteranopia (green-blind) (0.015), Tritanopia (blue-blind) (0.032); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "duplicate-path · cpNchKjiIM19dPqTxE0fqg/👾 Primitives.Value.json › `Documentation`",
+      "rule": "duplicate-path",
+      "line": "cpNchKjiIM19dPqTxE0fqg/👾 Primitives.Value.json › `Documentation`: In FQQqyumcpPQoiFRCjdS9GM/🪐 Vertical space.XS.json and cpNchKjiIM19dPqTxE0fqg/👾 Primitives.Value.json; cpNchKjiIM19dPqTxE0fqg/👾 Primitives.Value.json wins."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/〰️ Stroke.Thick.json › `Stroke.thickness`",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/〰️ Stroke.Thick.json › `Stroke.thickness`: In FQQqyumcpPQoiFRCjdS9GM/〰️ Stroke.None.json and FQQqyumcpPQoiFRCjdS9GM/〰️ Stroke.Thick.json; FQQqyumcpPQoiFRCjdS9GM/〰️ Stroke.Thick.json wins."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/〰️ Stroke.Thin.json › `Stroke.thickness`",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/〰️ Stroke.Thin.json › `Stroke.thickness`: In FQQqyumcpPQoiFRCjdS9GM/〰️ Stroke.Thick.json and FQQqyumcpPQoiFRCjdS9GM/〰️ Stroke.Thin.json; FQQqyumcpPQoiFRCjdS9GM/〰️ Stroke.Thin.json wins."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/⭕️ Border radius.Pill.json › `Border.radius`",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/⭕️ Border radius.Pill.json › `Border.radius`: In FQQqyumcpPQoiFRCjdS9GM/⭕️ Border radius.None.json and FQQqyumcpPQoiFRCjdS9GM/⭕️ Border radius.Pill.json; FQQqyumcpPQoiFRCjdS9GM/⭕️ Border radius.Pill.json wins."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/⭕️ Border radius.Rounded.json › `Border.radius`",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/⭕️ Border radius.Rounded.json › `Border.radius`: In FQQqyumcpPQoiFRCjdS9GM/⭕️ Border radius.Pill.json and FQQqyumcpPQoiFRCjdS9GM/⭕️ Border radius.Rounded.json; FQQqyumcpPQoiFRCjdS9GM/⭕️ Border radius.Rounded.json wins."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/💎 Density.Comfortable.json › `Documentation`",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/💎 Density.Comfortable.json › `Documentation`: In FQQqyumcpPQoiFRCjdS9GM/🅰️ Tracking.Wide.json and FQQqyumcpPQoiFRCjdS9GM/💎 Density.Comfortable.json; FQQqyumcpPQoiFRCjdS9GM/💎 Density.Comfortable.json wins."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/💎 Density.Spacious.json · Documentation, sizing.icon.{xs, xs-container, sm, sm-container, md, md-container, lg, lg-container, xl, xl-container, 2xl, 2xl-container, 3xl, 3xl-container, 4xl, 4xl-container, 5xl, 5xl-container, 6xl, 6xl-container}, sizing.selectable.{xs, sm, md, lg, xl, 2xl}, sizing.stroke.{thin, thick, none}, spacing.border-radius.{rounded, pill, none}, spacing.icon.{xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl, 6xl}.{gap-horizontal, gap-vertical}, spacing.inset.{xs, sm, md, lg, xl}.{horizontal, vertical-squished, vertical-squared, vertical-stretched}, spacing.{horizontal, vertical}.{4xs, 3xs, 2xs, xs, sm, md, lg, xl, 2xl, 3xl}, typography.{ui-body, header}.font-family, typography.{ui-body.xs, ui-body.sm, ui-body.md, ui-body.lg, ui-body.xl, ui-body.2xl, ui-body.3xl, ui-body.4xl, ui-body.5xl, ui-body.6xl, header.xs, header.sm, header.md, header.lg, header.xl, header.2xl, header.3xl, header.4xl, header.5xl, header.6xl}.{font-size, padding-centred, padding-baselined, cap-rounded, tracking-tight, tracking-normal, tracking-wide, font-weight-lighter, font-weight-normal, font-weight-bolder, line-height-default, line-height-squished}",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/💎 Density.Spacious.json: In FQQqyumcpPQoiFRCjdS9GM/💎 Density.Comfortable.json and FQQqyumcpPQoiFRCjdS9GM/💎 Density.Spacious.json; FQQqyumcpPQoiFRCjdS9GM/💎 Density.Spacious.json wins. In 335 places: `sizing.icon.{xs, xs-container, sm, sm-container, md, md-container, lg, lg-container, xl, xl-container, 2xl, 2xl-container, 3xl, 3xl-container, 4xl, 4xl-container, 5xl, 5xl-container, 6xl, 6xl-container}`, `sizing.selectable.{xs, sm, md, lg, xl, 2xl}`, `sizing.stroke.{thin, thick, none}`, `spacing.icon.{xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl, 6xl}.{gap-horizontal, gap-vertical}`, `spacing.border-radius.{rounded, pill, none}`, `spacing.inset.{xs, sm, md, lg, xl}.{horizontal, vertical-squished, vertical-squared, vertical-stretched}`, `spacing.{horizontal, vertical}.{4xs, 3xs, 2xs, xs, sm, md, lg, xl, 2xl, 3xl}`, `Documentation`, `typography.{ui-body.xs, ui-body.sm, ui-body.md, ui-body.lg, ui-body.xl, ui-body.2xl, ui-body.3xl, ui-body.4xl, ui-body.5xl, ui-body.6xl, header.xs, header.sm, header.md, header.lg, header.xl, header.2xl, header.3xl, header.4xl, header.5xl, header.6xl}.{font-size, padding-centred, padding-baselined, cap-rounded, tracking-tight, tracking-normal, tracking-wide, font-weight-lighter, font-weight-normal, font-weight-bolder, line-height-default, line-height-squished}`, `typography.{ui-body, header}.font-family`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/📐 Size.2XL.json › `Documentation`",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/📐 Size.2XL.json › `Documentation`: In FQQqyumcpPQoiFRCjdS9GM/💎 Density.Spacious.json and FQQqyumcpPQoiFRCjdS9GM/📐 Size.2XL.json; FQQqyumcpPQoiFRCjdS9GM/📐 Size.2XL.json wins."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/📐 Size.LG.json · Documentation, Size.Selectables.Size",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/📐 Size.LG.json: In FQQqyumcpPQoiFRCjdS9GM/📐 Size.2XL.json and FQQqyumcpPQoiFRCjdS9GM/📐 Size.LG.json; FQQqyumcpPQoiFRCjdS9GM/📐 Size.LG.json wins. In 2 places: `Documentation`, `Size.Selectables.Size`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/📐 Size.MD.json · Documentation, Size.Selectables.Size",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/📐 Size.MD.json: In FQQqyumcpPQoiFRCjdS9GM/📐 Size.LG.json and FQQqyumcpPQoiFRCjdS9GM/📐 Size.MD.json; FQQqyumcpPQoiFRCjdS9GM/📐 Size.MD.json wins. In 2 places: `Documentation`, `Size.Selectables.Size`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/📐 Size.SM.json · Documentation, Size.Selectables.Size",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/📐 Size.SM.json: In FQQqyumcpPQoiFRCjdS9GM/📐 Size.MD.json and FQQqyumcpPQoiFRCjdS9GM/📐 Size.SM.json; FQQqyumcpPQoiFRCjdS9GM/📐 Size.SM.json wins. In 2 places: `Documentation`, `Size.Selectables.Size`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/📐 Size.XL.json · Documentation, Size.Selectables.Size",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/📐 Size.XL.json: In FQQqyumcpPQoiFRCjdS9GM/📐 Size.SM.json and FQQqyumcpPQoiFRCjdS9GM/📐 Size.XL.json; FQQqyumcpPQoiFRCjdS9GM/📐 Size.XL.json wins. In 2 places: `Documentation`, `Size.Selectables.Size`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/📐 Size.XS.json · Documentation, Size.Selectables.Size",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/📐 Size.XS.json: In FQQqyumcpPQoiFRCjdS9GM/📐 Size.XL.json and FQQqyumcpPQoiFRCjdS9GM/📐 Size.XS.json; FQQqyumcpPQoiFRCjdS9GM/📐 Size.XS.json wins. In 2 places: `Documentation`, `Size.Selectables.Size`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/📦 Box.Generic.json · Border radius, Gap horisontal, Gap vertical, Horisontal padding, Icon container width, Icon width, Min height, Min width, Size (fixed), Stroke, Vertical padding",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/📦 Box.Generic.json: In FQQqyumcpPQoiFRCjdS9GM/📦 Box.Container.json and FQQqyumcpPQoiFRCjdS9GM/📦 Box.Generic.json; FQQqyumcpPQoiFRCjdS9GM/📦 Box.Generic.json wins. In 11 places: `Horisontal padding`, `Vertical padding`, `Gap horisontal`, `Gap vertical`, `Icon width`, `Icon container width`, `Min height`, `Min width`, `Size (fixed)`, `Stroke`, `Border radius`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/📦 Box.Page.json · Border radius, Gap horisontal, Gap vertical, Horisontal padding, Icon container width, Icon width, Min height, Min width, Size (fixed), Stroke, Vertical padding",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/📦 Box.Page.json: In FQQqyumcpPQoiFRCjdS9GM/📦 Box.Generic.json and FQQqyumcpPQoiFRCjdS9GM/📦 Box.Page.json; FQQqyumcpPQoiFRCjdS9GM/📦 Box.Page.json wins. In 11 places: `Horisontal padding`, `Vertical padding`, `Gap horisontal`, `Gap vertical`, `Icon width`, `Icon container width`, `Min height`, `Min width`, `Size (fixed)`, `Stroke`, `Border radius`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/📦 Box.Selectable.json · Border radius, Gap horisontal, Gap vertical, Horisontal padding, Icon container width, Icon width, Min height, Min width, Size (fixed), Stroke, Vertical padding",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/📦 Box.Selectable.json: In FQQqyumcpPQoiFRCjdS9GM/📦 Box.Page.json and FQQqyumcpPQoiFRCjdS9GM/📦 Box.Selectable.json; FQQqyumcpPQoiFRCjdS9GM/📦 Box.Selectable.json wins. In 11 places: `Horisontal padding`, `Vertical padding`, `Gap horisontal`, `Gap vertical`, `Icon width`, `Icon container width`, `Min height`, `Min width`, `Size (fixed)`, `Stroke`, `Border radius`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.Follow font size.json · Icon.{Size, Container size}",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.Follow font size.json: In FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.2XL.json and FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.Follow font size.json; FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.Follow font size.json wins. In 2 places: `Icon.{Size, Container size}`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.LG.json · Icon.{Size, Container size}",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.LG.json: In FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.Follow font size.json and FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.LG.json; FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.LG.json wins. In 2 places: `Icon.{Size, Container size}`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.MD.json · Icon.{Size, Container size}",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.MD.json: In FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.LG.json and FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.MD.json; FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.MD.json wins. In 2 places: `Icon.{Size, Container size}`."
+    },
+    {
+      "key": "duplicate-path · FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.SM.json · Icon.{Size, Container size}",
+      "rule": "duplicate-path",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.SM.json: In FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.MD.json and FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.SM.json; FQQqyumcpPQoiFRCjdS9GM/🖼️ Icon size.SM.json wins. In 2 places: `Icon.{Size, Container size}`."
+    },
+    {
+      "key": "legacy-value · GnovDpL3UV6X51Ot7Kv6Im/Color Dark.Mode 1.json (Dark only), GnovDpL3UV6X51Ot7Kv6Im/Color Light.Mode 1.json (Light only) and GnovDpL3UV6X51Ot7Kv6Im/Elevation.Mode 1.json · Dark.Blue.1, Dark.Blue.10, Dark.Blue.11, Dark.Blue.12, Dark.Blue.13, Dark.Blue.14, Dark.Blue.15, Dark.Blue.2, Dark.Blue.4, Dark.Blue.5, Dark.Blue.7, Dark.Blue.8, Dark.Blue.9, Dark.Blue.{3, 6}, Dark.Gray.10, Dark.Gray.11, Dark.Gray.12, Dark.Gray.13, Dark.Gray.14, Dark.Gray.2, Dark.Gray.4, Dark.Gray.5, Dark.Gray.7, Dark.Gray.8, Dark.Gray.9, Dark.Gray.{3, 6}, Dark.Green.1, Dark.Green.10, Dark.Green.11, Dark.Green.12, Dark.Green.13, Dark.Green.14, Dark.Green.2, Dark.Green.4, Dark.Green.5, Dark.Green.7, Dark.Green.8, Dark.Green.9, Dark.Green.{3, 6}, Dark.Moss Green.1, Dark.Moss Green.10, Dark.Moss Green.11, Dark.Moss Green.12, Dark.Moss Green.13, Dark.Moss Green.14, Dark.Moss Green.2, Dark.Moss Green.4, Dark.Moss Green.5, Dark.Moss Green.7, Dark.Moss Green.8, Dark.Moss Green.9, Dark.Moss Green.{3, 6}, Dark.North sea.10, Dark.North sea.11, Dark.North sea.12, Dark.North sea.13, Dark.North sea.14, Dark.North sea.2, Dark.North sea.4, Dark.North sea.5, Dark.North sea.7, Dark.North sea.8, Dark.North sea.9, Dark.North sea.{3, 6}, Dark.Orange.1, Dark.Orange.10, Dark.Orange.11, Dark.Orange.12, Dark.Orange.13, Dark.Orange.14, Dark.Orange.2, Dark.Orange.4, Dark.Orange.5, Dark.Orange.7, Dark.Orange.8, Dark.Orange.9, Dark.Orange.{3, 6}, Dark.Red.1, Dark.Red.10, Dark.Red.11, Dark.Red.12, Dark.Red.13, Dark.Red.14, Dark.Red.2, Dark.Red.4, Dark.Red.5, Dark.Red.7, Dark.Red.8, Dark.Red.9, Dark.Red.{3, 6}, Dark.{Gray, North sea}.1, Dark.{Moss Green, Gray, North sea, Green}.15, Dark.{Orange, Red}.15, Light.Blue.1, Light.Blue.10, Light.Blue.11, Light.Blue.12, Light.Blue.13, Light.Blue.14, Light.Blue.2, Light.Blue.3, Light.Blue.5, Light.Blue.7, Light.Blue.8, Light.Blue.9, Light.Blue.{4, 6}, Light.Gray.1, Light.Gray.10, Light.Gray.11, Light.Gray.12, Light.Gray.13, Light.Gray.14, Light.Gray.3, Light.Gray.5, Light.Gray.7, Light.Gray.8, Light.Gray.9, Light.Gray.{2, 15}, Light.Gray.{4, 6}, Light.Green.1, Light.Green.10, Light.Green.11, Light.Green.12, Light.Green.13, Light.Green.14, Light.Green.2, Light.Green.3, Light.Green.5, Light.Green.7, Light.Green.8, Light.Green.9, Light.Green.{4, 6}, Light.Moss Green.1, Light.Moss Green.10, Light.Moss Green.11, Light.Moss Green.12, Light.Moss Green.13, Light.Moss Green.14, Light.Moss Green.2, Light.Moss Green.3, Light.Moss Green.5, Light.Moss Green.7, Light.Moss Green.8, Light.Moss Green.9, Light.Moss Green.{4, 6}, Light.North sea.1, Light.North sea.10, Light.North sea.11, Light.North sea.12, Light.North sea.13, Light.North sea.14, Light.North sea.2, Light.North sea.3, Light.North sea.5, Light.North sea.7, Light.North sea.8, Light.North sea.9, Light.North sea.{4, 6}, Light.Orange.1, Light.Orange.10, Light.Orange.11, Light.Orange.12, Light.Orange.13, Light.Orange.14, Light.Orange.2, Light.Orange.3, Light.Orange.5, Light.Orange.7, Light.Orange.8, Light.Orange.9, Light.Orange.{4, 6}, Light.Red.1, Light.Red.10, Light.Red.11, Light.Red.12, Light.Red.13, Light.Red.14, Light.Red.2, Light.Red.3, Light.Red.5, Light.Red.7, Light.Red.8, Light.Red.9, Light.Red.{4, 6}, Light.{Moss Green, North sea, Green, Blue, Orange, Red}.15, Shadow.{Low.Ambient, High.Ambient}.color, Shadow.{Low.Key, High.Key}.color",
+      "rule": "legacy-value",
+      "line": "GnovDpL3UV6X51Ot7Kv6Im/Color Dark.Mode 1.json (Dark only), GnovDpL3UV6X51Ot7Kv6Im/Color Light.Mode 1.json (Light only) and GnovDpL3UV6X51Ot7Kv6Im/Elevation.Mode 1.json: $value is a CSS color string, “…”; DTCG colors are objects with a color space and components. In 214 places: only in GnovDpL3UV6X51Ot7Kv6Im/Color Dark.Mode 1.json, “#0a0b0b” at `Dark.Moss Green.1`; “#1e2323” at `Dark.Moss Green.2`; “#3c6266” (2) at `Dark.Moss Green.{3, 6}`; “#3e7378” at `Dark.Moss Green.4`; “#41878e” at `Dark.Moss Green.5`; “#439199” at `Dark.Moss Green.7`; “#6ec0c9” at `Dark.Moss Green.8`; “#8cd2da” at `Dark.Moss Green.9`; “#ace3e9” at `Dark.Moss Green.10`; “#c7f1f6” at `Dark.Moss Green.11`; “#bcebf1” at `Dark.Moss Green.12`; “#e6ffff” at `Dark.Moss Green.13`; “#2c3839” at `Dark.Moss Green.14`; “#030303” (4) at `Dark.{Moss Green, Gray, North sea, Green}.15`; “#0b0b0b” (2) at `Dark.{Gray, North sea}.1`; “#222222” at `Dark.Gray.2`; “#5b5b5b” (2) at `Dark.Gray.{3, 6}`; “#696969” at `Dark.Gray.4`; “#7a7a7a” at `Dark.Gray.5`; “#838383” at `Dark.Gray.7`; “#b1b1b1” at `Dark.Gray.8`; “#c4c4c4” at `Dark.Gray.9`; “#d7d7d7” at `Dark.Gray.10`; “#e8e8e8” at `Dark.Gray.11`; “#e1e1e1” at `Dark.Gray.12`; “#fcfcfc” at `Dark.Gray.13`; “#353535” at `Dark.Gray.14`; “#202223” at `Dark.North sea.2`; “#525c65” (2) at `Dark.North sea.{3, 6}`; “#5d6b76” at `Dark.North sea.4`; “#6b7d8b” at `Dark.North sea.5`; “#738696” at `Dark.North sea.7`; “#9fb4c6” at `Dark.North sea.8`; “#b4c7d7” at `Dark.North sea.9`; “#cadae7” at `Dark.North sea.10`; “#deeaf4” at `Dark.North sea.11`; “#d6e3ee” at `Dark.North sea.12`; “#f5fdff” at `Dark.North sea.13`; “#333639” at `Dark.North sea.14`; “#0a0c0a” at `Dark.Green.1`; “#1e231e” at `Dark.Green.2`; “#3c673a” (2) at `Dark.Green.{3, 6}`; “#3e793c” at `Dark.Green.4`; “#418e3e” at `Dark.Green.5`; “#439941” at `Dark.Green.7`; “#6eca6a” at `Dark.Green.8`; “#8cdb87” at `Dark.Green.9`; “#aceba8” at `Dark.Green.10`; “#c7f7c3” at `Dark.Green.11`; “#bcf2b8” at `Dark.Green.12`; “#e6ffe3” at `Dark.Green.13`; “#2c392b” at `Dark.Green.14`; “#0a0b0c” at `Dark.Blue.1`; “#1d2226” at `Dark.Blue.2`; “#33607e” (2) at `Dark.Blue.{3, 6}`; “#316f98” at `Dark.Blue.4`; “#2e82b7” at `Dark.Blue.5`; “#2d8bc5” at `Dark.Blue.7`; “#5abbfb” at `Dark.Blue.8`; “#7dceff” at `Dark.Blue.9`; “#a2e0ff” at `Dark.Blue.10`; “#c4eeff” at `Dark.Blue.11`; “#b7e8ff” at `Dark.Blue.12`; “#ecffff” at `Dark.Blue.13`; “#2a3741” at `Dark.Blue.14`; “#030304” at `Dark.Blue.15`; “#0c0b0a” at `Dark.Orange.1`; “#27201b” at `Dark.Orange.2`; “#7e4e25” (2) at `Dark.Orange.{3, 6}`; “#97571b” at `Dark.Orange.4`; “#b46201” at `Dark.Orange.5`; “#c36800” at `Dark.Orange.7`; “#f99539” at `Dark.Orange.8`; “#ffad63” at `Dark.Orange.9`; “#ffc791” at `Dark.Orange.10`; “#ffddb9” at `Dark.Orange.11`; “#ffd4aa” at `Dark.Orange.12`; “#fff7e6” at `Dark.Orange.13`; “#413226” at `Dark.Orange.14`; “#040303” (2) at `Dark.{Orange, Red}.15`; “#0d0a0a” at `Dark.Red.1`; “#2a1e1e” at `Dark.Red.2`; “#923a3c” (2) at `Dark.Red.{3, 6}`; “#b03940” at `Dark.Red.4`; “#d43745” at `Dark.Red.5`; “#e53748” at `Dark.Red.7`; “#ff8082” at `Dark.Red.8`; “#ffa3a1” at `Dark.Red.9`; “#ffc1bf” at `Dark.Red.10`; “#ffd9d7” at `Dark.Red.11`; “#ffd0ce” at `Dark.Red.12`; “#fff5f4” at `Dark.Red.13`; “#492d2c” at `Dark.Red.14` | only in GnovDpL3UV6X51Ot7Kv6Im/Color Light.Mode 1.json, “#eaf8fa” at `Light.Moss Green.1`; “#f6ffff” at `Light.Moss Green.2`; “#cfe7e9” at `Light.Moss Green.3`; “#bbdbdf” (2) at `Light.Moss Green.{4, 6}`; “#a2cdd2” at `Light.Moss Green.5`; “#7cbac1” at `Light.Moss Green.7`; “#21767e” at `Light.Moss Green.8`; “#206f77” at `Light.Moss Green.9`; “#205c62” at `Light.Moss Green.10`; “#20565c” at `Light.Moss Green.11`; “#1f6369” at `Light.Moss Green.12`; “#141f20” at `Light.Moss Green.13`; “#cae4e7” at `Light.Moss Green.14`; “#ffffff” (8) at `Light.{Moss Green, North sea, Green, Blue, Orange, Red}.15`, `Light.Gray.{2, 15}`; “#f5f5f5” at `Light.Gray.1`; “#e1e1e1” at `Light.Gray.3`; “#d4d4d4” (2) at `Light.Gray.{4, 6}`; “#c4c4c4” at `Light.Gray.5`; “#aeaeae” at `Light.Gray.7`; “#696969” at `Light.Gray.8`; “#636363” at `Light.Gray.9`; “#525252” at `Light.Gray.10`; “#4d4d4d” at `Light.Gray.11`; “#585858” at `Light.Gray.12`; “#1d1d1d” at `Light.Gray.13`; “#dedede” at `Light.Gray.14`; “#f1f6f9” at `Light.North sea.1`; “#fcffff” at `Light.North sea.2`; “#dbe2e8” at `Light.North sea.3`; “#ccd6dd” (2) at `Light.North sea.{4, 6}`; “#bac6d0” at `Light.North sea.5`; “#a0b0be” at `Light.North sea.7`; “#596c7b” at `Light.North sea.8`; “#546674” at `Light.North sea.9`; “#465560” at `Light.North sea.10`; “#424f59” at `Light.North sea.11`; “#4b5a67” at `Light.North sea.12`; “#1a1d20” at `Light.North sea.13`; “#d8dfe5” at `Light.North sea.14`; “#eafbe8” at `Light.Green.1`; “#f6fff5” at `Light.Green.2`; “#cfeacc” at `Light.Green.3`; “#bbe0b8” (2) at `Light.Green.{4, 6}`; “#a2d49e” at `Light.Green.5`; “#7cc278” at `Light.Green.7`; “#227e22” at `Light.Green.8`; “#207720” at `Light.Green.9`; “#20621f” at `Light.Green.10`; “#215c1f” at `Light.Green.11`; “#20691f” at `Light.Green.12`; “#142114” at `Light.Green.13`; “#cae8c7” at `Light.Green.14`; “#e7f8ff” at `Light.Blue.1`; “#f4ffff” at `Light.Blue.2`; “#cae6fa” at `Light.Blue.3`; “#b5daf5” (2) at `Light.Blue.{4, 6}`; “#99cbf0” at `Light.Blue.5`; “#6fb6e9” at `Light.Blue.7`; “#0070a9” at `Light.Blue.8`; “#006aa0” at `Light.Blue.9`; “#085883” at `Light.Blue.10`; “#0e5279” at `Light.Blue.11`; “#015e8d” at `Light.Blue.12`; “#121e27” at `Light.Blue.13`; “#c5e3f9” at `Light.Blue.14`; “#fff1e2” at `Light.Orange.1`; “#fffcf0” at `Light.Orange.2`; “#fbdac1” at `Light.Orange.3`; “#f6caaa” (2) at `Light.Orange.{4, 6}`; “#f0b689” at `Light.Orange.5`; “#e89959” at `Light.Orange.7`; “#a34e00” at `Light.Orange.8`; “#9b4900” at `Light.Orange.9`; “#813e00” at `Light.Orange.10`; “#773a00” at `Light.Orange.11`; “#8a4100” at `Light.Orange.12`; “#27190e” at `Light.Orange.13`; “#fad6bc” at `Light.Orange.14`; “#ffecea” at `Light.Red.1`; “#fff9f8” at `Light.Red.2`; “#ffd0ce” at `Light.Red.3`; “#ffbcba” (2) at `Light.Red.{4, 6}`; “#ffa3a1” at `Light.Red.5`; “#ff7a7d” at `Light.Red.7`; “#c6002d” at `Light.Red.8`; “#bc002a” at `Light.Red.9`; “#9a1026” at `Light.Red.10`; “#8e1525” at `Light.Red.11`; “#a50827” at `Light.Red.12`; “#2e1414” at `Light.Red.13`; “#ffcbc9” at `Light.Red.14` | only in GnovDpL3UV6X51Ot7Kv6Im/Elevation.Mode 1.json, “#00000033” (2) at `Shadow.{Low.Key, High.Key}.color`; “#0000001f” (2) at `Shadow.{Low.Ambient, High.Ambient}.color`."
+    },
+    {
+      "key": "scale-inversion · `Dark.Blue`",
+      "rule": "scale-inversion",
+      "line": "`Dark.Blue`: Lightness goes the wrong way from 14 to 15 (L 32.9 → 9.8); the scale otherwise runs dark to light."
+    },
+    {
+      "key": "scale-inversion · `Dark.Gray`",
+      "rule": "scale-inversion",
+      "line": "`Dark.Gray`: Lightness goes the wrong way from 14 to 15 (L 32.9 → 9.7); the scale otherwise runs dark to light."
+    },
+    {
+      "key": "scale-inversion · `Dark.Green`",
+      "rule": "scale-inversion",
+      "line": "`Dark.Green`: Lightness goes the wrong way from 14 to 15 (L 32.8 → 9.7); the scale otherwise runs dark to light."
+    },
+    {
+      "key": "scale-inversion · `Dark.Moss Green`",
+      "rule": "scale-inversion",
+      "line": "`Dark.Moss Green`: Lightness goes the wrong way from 14 to 15 (L 33.0 → 9.7); the scale otherwise runs dark to light."
+    },
+    {
+      "key": "scale-inversion · `Dark.North sea`",
+      "rule": "scale-inversion",
+      "line": "`Dark.North sea`: Lightness goes the wrong way from 14 to 15 (L 33.1 → 9.7); the scale otherwise runs dark to light."
+    },
+    {
+      "key": "scale-inversion · `Dark.Orange`",
+      "rule": "scale-inversion",
+      "line": "`Dark.Orange`: Lightness goes the wrong way from 14 to 15 (L 33.0 → 10.0); the scale otherwise runs dark to light."
+    },
+    {
+      "key": "scale-inversion · `Dark.Red`",
+      "rule": "scale-inversion",
+      "line": "`Dark.Red`: Lightness goes the wrong way from 14 to 15 (L 33.1 → 10.0); the scale otherwise runs dark to light."
+    },
+    {
+      "key": "scale-uneven-lightness · `Dark.Blue`",
+      "rule": "scale-uneven-lightness",
+      "line": "`Dark.Blue`: Lightness steps are uneven: 13 → 14 jumps ΔL 65.7, while a typical step is ΔL 10.0."
+    },
+    {
+      "key": "scale-uneven-lightness · `Dark.Gray`",
+      "rule": "scale-uneven-lightness",
+      "line": "`Dark.Gray`: Lightness steps are uneven: 13 → 14 jumps ΔL 66.2, while a typical step is ΔL 10.2."
+    },
+    {
+      "key": "scale-uneven-lightness · `Dark.Green`",
+      "rule": "scale-uneven-lightness",
+      "line": "`Dark.Green`: Lightness steps are uneven: 13 → 14 jumps ΔL 64.6, while a typical step is ΔL 9.8."
+    },
+    {
+      "key": "scale-uneven-lightness · `Dark.Moss Green`",
+      "rule": "scale-uneven-lightness",
+      "line": "`Dark.Moss Green`: Lightness steps are uneven: 13 → 14 jumps ΔL 65.2, while a typical step is ΔL 10.3."
+    },
+    {
+      "key": "scale-uneven-lightness · `Dark.North sea`",
+      "rule": "scale-uneven-lightness",
+      "line": "`Dark.North sea`: Lightness steps are uneven: 13 → 14 jumps ΔL 65.8, while a typical step is ΔL 10.1."
+    },
+    {
+      "key": "scale-uneven-lightness · `Dark.Orange`",
+      "rule": "scale-uneven-lightness",
+      "line": "`Dark.Orange`: Lightness steps are uneven: 13 → 14 jumps ΔL 64.8, while a typical step is ΔL 9.9."
+    },
+    {
+      "key": "scale-uneven-lightness · `Dark.Red`",
+      "rule": "scale-uneven-lightness",
+      "line": "`Dark.Red`: Lightness steps are uneven: 13 → 14 jumps ΔL 64.6, while a typical step is ΔL 10.1."
+    },
+    {
+      "key": "tier-base-reference · cpNchKjiIM19dPqTxE0fqg/👾 Primitives.Value.json · primitives.lineheight-scale.100.{default, lineheight-squished}, primitives.lineheight-scale.1000.default, primitives.lineheight-scale.1000.lineheight-squished, primitives.lineheight-scale.1100.default, primitives.lineheight-scale.1100.squished, primitives.lineheight-scale.400.default, primitives.lineheight-scale.400.lineheight-squished, primitives.lineheight-scale.700.default, primitives.lineheight-scale.700.lineheight-squished, primitives.lineheight-scale.{200, 300}.default, primitives.lineheight-scale.{200, 300}.lineheight-squished, primitives.lineheight-scale.{500, 600}.default, primitives.lineheight-scale.{500, 600}.lineheight-squished, primitives.lineheight-scale.{800, 900}.default, primitives.lineheight-scale.{800, 900}.lineheight-squished",
+      "rule": "tier-base-reference",
+      "line": "cpNchKjiIM19dPqTxE0fqg/👾 Primitives.Value.json: Points at {…}; number hold raw values. Placed at primitives: its group is named “…”. In 22 places: {primitives.spacing.75}, “primitives” (4) at `primitives.lineheight-scale.100.{default, lineheight-squished}`, `primitives.lineheight-scale.{200, 300}.lineheight-squished`; {primitives.spacing.100}, “primitives” (3) at `primitives.lineheight-scale.{200, 300}.default`, `primitives.lineheight-scale.400.lineheight-squished`; {primitives.spacing.125}, “primitives” (3) at `primitives.lineheight-scale.400.default`, `primitives.lineheight-scale.{500, 600}.lineheight-squished`; {primitives.spacing.150}, “primitives” (3) at `primitives.lineheight-scale.{500, 600}.default`, `primitives.lineheight-scale.700.lineheight-squished`; {primitives.spacing.175}, “primitives” (3) at `primitives.lineheight-scale.700.default`, `primitives.lineheight-scale.{800, 900}.lineheight-squished`; {primitives.spacing.200}, “primitives” (3) at `primitives.lineheight-scale.{800, 900}.default`, `primitives.lineheight-scale.1000.lineheight-squished`; {primitives.spacing.225}, “primitives” (2) at `primitives.lineheight-scale.1000.default`, `primitives.lineheight-scale.1100.squished`; {primitives.spacing.250}, “primitives” at `primitives.lineheight-scale.1100.default`."
+    },
+    {
+      "key": "tier-base-reference · GnovDpL3UV6X51Ot7Kv6Im/🌗 Color scheme.Dark.json (Dark only) · Accent.1, Accent.10, Accent.11, Accent.12, Accent.13, Accent.14, Accent.15, Accent.2, Accent.3, Accent.4, Accent.5, Accent.6, Accent.7, Accent.8, Accent.9, Danger.1, Danger.10, Danger.11, Danger.12, Danger.13, Danger.14, Danger.15, Danger.2, Danger.3, Danger.4, Danger.5, Danger.6, Danger.7, Danger.8, Danger.9, Info.1, Info.10, Info.11, Info.12, Info.13, Info.14, Info.15, Info.2, Info.3, Info.4, Info.5, Info.6, Info.7, Info.8, Info.9, Neutral.1, Neutral.10, Neutral.11, Neutral.12, Neutral.13, Neutral.14, Neutral.15, Neutral.2, Neutral.3, Neutral.4, Neutral.5, Neutral.6, Neutral.7, Neutral.8, Neutral.9, Success.1, Success.10, Success.11, Success.12, Success.13, Success.14, Success.15, Success.2, Success.3, Success.4, Success.5, Success.6, Success.7, Success.8, Success.9, Warning.1, Warning.10, Warning.11, Warning.12, Warning.13, Warning.14, Warning.15, Warning.2, Warning.3, Warning.4, Warning.5, Warning.6, Warning.7, Warning.8, Warning.9",
+      "rule": "tier-base-reference",
+      "line": "GnovDpL3UV6X51Ot7Kv6Im/🌗 Color scheme.Dark.json (Dark only): Points at {…}; color hold raw values. Treated as primitives: it is a numbered step of a scale; no tier name. In 90 places: {Dark.Moss Green.1} at `Accent.1`; {Dark.Moss Green.2} at `Accent.2`; {Dark.Moss Green.3} at `Accent.3`; {Dark.Moss Green.4} at `Accent.4`; {Dark.Moss Green.5} at `Accent.5`; {Dark.Moss Green.6} at `Accent.6`; {Dark.Moss Green.7} at `Accent.7`; {Dark.Moss Green.8} at `Accent.8`; {Dark.Moss Green.9} at `Accent.9`; {Dark.Moss Green.10} at `Accent.10`; {Dark.Moss Green.11} at `Accent.11`; {Dark.Moss Green.12} at `Accent.12`; {Dark.Moss Green.13} at `Accent.13`; {Dark.Moss Green.14} at `Accent.14`; {Dark.Moss Green.15} at `Accent.15`; {Dark.North sea.1} at `Neutral.1`; {Dark.North sea.2} at `Neutral.2`; {Dark.North sea.3} at `Neutral.3`; {Dark.North sea.4} at `Neutral.4`; {Dark.North sea.5} at `Neutral.5`; {Dark.North sea.6} at `Neutral.6`; {Dark.North sea.7} at `Neutral.7`; {Dark.North sea.8} at `Neutral.8`; {Dark.North sea.9} at `Neutral.9`; {Dark.North sea.10} at `Neutral.10`; {Dark.North sea.11} at `Neutral.11`; {Dark.North sea.12} at `Neutral.12`; {Dark.North sea.13} at `Neutral.13`; {Dark.North sea.14} at `Neutral.14`; {Dark.North sea.15} at `Neutral.15`; {Dark.Blue.1} at `Info.1`; {Dark.Blue.2} at `Info.2`; {Dark.Blue.3} at `Info.3`; {Dark.Blue.4} at `Info.4`; {Dark.Blue.5} at `Info.5`; {Dark.Blue.6} at `Info.6`; {Dark.Blue.7} at `Info.7`; {Dark.Blue.8} at `Info.8`; {Dark.Blue.9} at `Info.9`; {Dark.Blue.10} at `Info.10`; {Dark.Blue.11} at `Info.11`; {Dark.Blue.12} at `Info.12`; {Dark.Blue.13} at `Info.13`; {Dark.Blue.14} at `Info.14`; {Dark.Blue.15} at `Info.15`; {Dark.Green.1} at `Success.1`; {Dark.Green.2} at `Success.2`; {Dark.Green.3} at `Success.3`; {Dark.Green.4} at `Success.4`; {Dark.Green.5} at `Success.5`; {Dark.Green.6} at `Success.6`; {Dark.Green.7} at `Success.7`; {Dark.Green.8} at `Success.8`; {Dark.Green.9} at `Success.9`; {Dark.Green.10} at `Success.10`; {Dark.Green.11} at `Success.11`; {Dark.Green.12} at `Success.12`; {Dark.Green.13} at `Success.13`; {Dark.Green.14} at `Success.14`; {Dark.Green.15} at `Success.15`; {Dark.Orange.1} at `Warning.1`; {Dark.Orange.2} at `Warning.2`; {Dark.Orange.3} at `Warning.3`; {Dark.Orange.4} at `Warning.4`; {Dark.Orange.5} at `Warning.5`; {Dark.Orange.6} at `Warning.6`; {Dark.Orange.7} at `Warning.7`; {Dark.Orange.8} at `Warning.8`; {Dark.Orange.9} at `Warning.9`; {Dark.Orange.10} at `Warning.10`; {Dark.Orange.11} at `Warning.11`; {Dark.Orange.12} at `Warning.12`; {Dark.Orange.13} at `Warning.13`; {Dark.Orange.14} at `Warning.14`; {Dark.Orange.15} at `Warning.15`; {Dark.Red.1} at `Danger.1`; {Dark.Red.2} at `Danger.2`; {Dark.Red.3} at `Danger.3`; {Dark.Red.4} at `Danger.4`; {Dark.Red.5} at `Danger.5`; {Dark.Red.6} at `Danger.6`; {Dark.Red.7} at `Danger.7`; {Dark.Red.8} at `Danger.8`; {Dark.Red.9} at `Danger.9`; {Dark.Red.10} at `Danger.10`; {Dark.Red.11} at `Danger.11`; {Dark.Red.12} at `Danger.12`; {Dark.Red.13} at `Danger.13`; {Dark.Red.14} at `Danger.14`; {Dark.Red.15} at `Danger.15`."
+    },
+    {
+      "key": "tier-base-reference · GnovDpL3UV6X51Ot7Kv6Im/🌗 Color scheme.Light.json (Light only) · Accent.1, Accent.10, Accent.11, Accent.12, Accent.13, Accent.14, Accent.15, Accent.2, Accent.3, Accent.4, Accent.5, Accent.6, Accent.7, Accent.8, Accent.9, Danger.1, Danger.10, Danger.11, Danger.12, Danger.13, Danger.14, Danger.15, Danger.2, Danger.3, Danger.4, Danger.5, Danger.6, Danger.7, Danger.8, Danger.9, Info.1, Info.10, Info.11, Info.12, Info.13, Info.14, Info.15, Info.2, Info.3, Info.4, Info.5, Info.6, Info.7, Info.8, Info.9, Neutral.1, Neutral.10, Neutral.11, Neutral.12, Neutral.13, Neutral.14, Neutral.15, Neutral.2, Neutral.3, Neutral.4, Neutral.5, Neutral.6, Neutral.7, Neutral.8, Neutral.9, Success.1, Success.10, Success.11, Success.12, Success.13, Success.14, Success.15, Success.2, Success.3, Success.4, Success.5, Success.6, Success.7, Success.8, Success.9, Warning.1, Warning.10, Warning.11, Warning.12, Warning.13, Warning.14, Warning.15, Warning.2, Warning.3, Warning.4, Warning.5, Warning.6, Warning.7, Warning.8, Warning.9",
+      "rule": "tier-base-reference",
+      "line": "GnovDpL3UV6X51Ot7Kv6Im/🌗 Color scheme.Light.json (Light only): Points at {…}; color hold raw values. Treated as primitives: it is a numbered step of a scale; no tier name. In 90 places: {Light.Moss Green.1} at `Accent.1`; {Light.Moss Green.2} at `Accent.2`; {Light.Moss Green.3} at `Accent.3`; {Light.Moss Green.4} at `Accent.4`; {Light.Moss Green.5} at `Accent.5`; {Light.Moss Green.6} at `Accent.6`; {Light.Moss Green.7} at `Accent.7`; {Light.Moss Green.8} at `Accent.8`; {Light.Moss Green.9} at `Accent.9`; {Light.Moss Green.10} at `Accent.10`; {Light.Moss Green.11} at `Accent.11`; {Light.Moss Green.12} at `Accent.12`; {Light.Moss Green.13} at `Accent.13`; {Light.Moss Green.14} at `Accent.14`; {Light.Moss Green.15} at `Accent.15`; {Light.Gray.1} at `Neutral.1`; {Light.Gray.2} at `Neutral.2`; {Light.Gray.3} at `Neutral.3`; {Light.Gray.4} at `Neutral.4`; {Light.Gray.5} at `Neutral.5`; {Light.Gray.6} at `Neutral.6`; {Light.Gray.7} at `Neutral.7`; {Light.Gray.8} at `Neutral.8`; {Light.Gray.9} at `Neutral.9`; {Light.Gray.10} at `Neutral.10`; {Light.Gray.11} at `Neutral.11`; {Light.Gray.12} at `Neutral.12`; {Light.Gray.13} at `Neutral.13`; {Light.Gray.14} at `Neutral.14`; {Light.Gray.15} at `Neutral.15`; {Light.Blue.1} at `Info.1`; {Light.Blue.2} at `Info.2`; {Light.Blue.3} at `Info.3`; {Light.Blue.4} at `Info.4`; {Light.Blue.5} at `Info.5`; {Light.Blue.6} at `Info.6`; {Light.Blue.7} at `Info.7`; {Light.Blue.8} at `Info.8`; {Light.Blue.9} at `Info.9`; {Light.Blue.10} at `Info.10`; {Light.Blue.11} at `Info.11`; {Light.Blue.12} at `Info.12`; {Light.Blue.13} at `Info.13`; {Light.Blue.14} at `Info.14`; {Light.Blue.15} at `Info.15`; {Light.Green.1} at `Success.1`; {Light.Green.2} at `Success.2`; {Light.Green.3} at `Success.3`; {Light.Green.4} at `Success.4`; {Light.Green.5} at `Success.5`; {Light.Green.6} at `Success.6`; {Light.Green.7} at `Success.7`; {Light.Green.8} at `Success.8`; {Light.Green.9} at `Success.9`; {Light.Green.10} at `Success.10`; {Light.Green.11} at `Success.11`; {Light.Green.12} at `Success.12`; {Light.Green.13} at `Success.13`; {Light.Green.14} at `Success.14`; {Light.Green.15} at `Success.15`; {Light.Orange.1} at `Warning.1`; {Light.Orange.2} at `Warning.2`; {Light.Orange.3} at `Warning.3`; {Light.Orange.4} at `Warning.4`; {Light.Orange.5} at `Warning.5`; {Light.Orange.6} at `Warning.6`; {Light.Orange.7} at `Warning.7`; {Light.Orange.8} at `Warning.8`; {Light.Orange.9} at `Warning.9`; {Light.Orange.10} at `Warning.10`; {Light.Orange.11} at `Warning.11`; {Light.Orange.12} at `Warning.12`; {Light.Orange.13} at `Warning.13`; {Light.Orange.14} at `Warning.14`; {Light.Orange.15} at `Warning.15`; {Light.Red.1} at `Danger.1`; {Light.Red.2} at `Danger.2`; {Light.Red.3} at `Danger.3`; {Light.Red.4} at `Danger.4`; {Light.Red.5} at `Danger.5`; {Light.Red.6} at `Danger.6`; {Light.Red.7} at `Danger.7`; {Light.Red.8} at `Danger.8`; {Light.Red.9} at `Danger.9`; {Light.Red.10} at `Danger.10`; {Light.Red.11} at `Danger.11`; {Light.Red.12} at `Danger.12`; {Light.Red.13} at `Danger.13`; {Light.Red.14} at `Danger.14`; {Light.Red.15} at `Danger.15`."
+    },
+    {
+      "key": "token-group-conflict · FQQqyumcpPQoiFRCjdS9GM/📦 Box.Selectable.json › `Stroke`",
+      "rule": "token-group-conflict",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/📦 Box.Selectable.json › `Stroke`: A token in FQQqyumcpPQoiFRCjdS9GM/📦 Box.Selectable.json, a group in FQQqyumcpPQoiFRCjdS9GM/〰️ Stroke.None.json; references to it are ambiguous."
+    },
+    {
+      "key": "unknown-type · cpNchKjiIM19dPqTxE0fqg/⛔️ Figma.Value.json › `figma.Documentation`",
+      "rule": "unknown-type",
+      "line": "cpNchKjiIM19dPqTxE0fqg/⛔️ Figma.Value.json › `figma.Documentation`: “string” isn't a DTCG type. The value goes unchecked."
+    },
+    {
+      "key": "unknown-type · cpNchKjiIM19dPqTxE0fqg/👾 Primitives.Value.json · Documentation, primitives.font-family.{inter, equinor}",
+      "rule": "unknown-type",
+      "line": "cpNchKjiIM19dPqTxE0fqg/👾 Primitives.Value.json: “string” isn't a DTCG type. The value goes unchecked. In 3 places: `Documentation`, `primitives.font-family.{inter, equinor}`."
+    },
+    {
+      "key": "unknown-type · FQQqyumcpPQoiFRCjdS9GM/💎 Density.Spacious.json",
+      "rule": "unknown-type",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/💎 Density.Spacious.json: “string” isn't a DTCG type. The value goes unchecked. In 2 places: every “font-family” key (2)."
+    },
+    {
+      "key": "unknown-type · FQQqyumcpPQoiFRCjdS9GM/🗣️ Semantic.Mode 1.json › `Typography.Font family`",
+      "rule": "unknown-type",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/🗣️ Semantic.Mode 1.json › `Typography.Font family`: “string” isn't a DTCG type. The value goes unchecked."
+    },
+    {
+      "key": "unknown-type · FQQqyumcpPQoiFRCjdS9GM/🅰️ Font family.UI and Body.json › `typography.font-family`",
+      "rule": "unknown-type",
+      "line": "FQQqyumcpPQoiFRCjdS9GM/🅰️ Font family.UI and Body.json › `typography.font-family`: “string” isn't a DTCG type. The value goes unchecked."
+    }
+  ]
+}

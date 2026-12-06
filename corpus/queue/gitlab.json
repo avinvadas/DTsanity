@@ -1,6 +1,6 @@
 {
   "set": "gitlab",
-  "build": "7cecc59+changes (offline check)",
+  "build": "76efbdd (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `alert.info.border.color` on `background.color.default` (UI part)",
@@ -106,6 +106,16 @@
       "key": "cvd-siblings · Status colors `alert.info.border.top.color`, `alert.success.border.top.color`, `alert.warning.border.top.color`, `alert.danger.border.top.color` (`alert.*.border.top.color`) are too close to tell apart in default with typical vision (0.000), Protanopia (red-blind) (0.000), Deuteranopia (green-blind) (0.000), Tritanopia (blue-blind) (0.000); in dark with typical vision (0.084), Protanopia (red-blind) (0.091), Deuteranopia (green-blind) (0.063), Tritanopia (blue-blind) (0.019); the distance needed is 0.1 (ΔE OKLab).",
       "rule": "cvd-siblings",
       "line": "Status colors `alert.info.border.top.color`, `alert.success.border.top.color`, `alert.warning.border.top.color`, `alert.danger.border.top.color` (`alert.*.border.top.color`) are too close to tell apart in default with typical vision (0.000), Protanopia (red-blind) (0.000), Deuteranopia (green-blind) (0.000), Tritanopia (blue-blind) (0.000); in dark with typical vision (0.084), Protanopia (red-blind) (0.091), Deuteranopia (green-blind) (0.063), Tritanopia (blue-blind) (0.019); the distance needed is 0.1 (ΔE OKLab)."
+    },
+    {
+      "key": "legacy-value · contextual/illustration.tokens.json (dark only) · illustration.{stroke.width, isometric.stroke.width}.default",
+      "rule": "legacy-value",
+      "line": "contextual/illustration.tokens.json (dark only): $value is written as “1.5”; DTCG dimensions are objects like {\"value\": 1.5, \"unit\": \"px\"}. In 2 places: `illustration.{stroke.width, isometric.stroke.width}.default`."
+    },
+    {
+      "key": "legacy-value · contextual/illustration.tokens.json (default only) · illustration.{stroke.width, isometric.stroke.width}.default",
+      "rule": "legacy-value",
+      "line": "contextual/illustration.tokens.json (default only): $value is written as “2”; DTCG dimensions are objects like {\"value\": 2, \"unit\": \"px\"}. In 2 places: `illustration.{stroke.width, isometric.stroke.width}.default`."
     }
   ]
 }
