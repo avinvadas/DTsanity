@@ -83,6 +83,8 @@ export class TTIssues extends HTMLElement {
       class: 'small fix-all',
       tip: fixes.length === 1 ? TIP.fix : TIP.fixAll,
       wrench: 'end',
+      // At the end of a section's or a check's head: Undo leads it.
+      undo: 'before',
       apply: (fx) => applyFixes(fx, fx.length === 1 ? undefined : `Fix ${fx.length} ${what} issues`),
     });
   }

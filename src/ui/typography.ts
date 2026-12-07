@@ -1,12 +1,12 @@
 import { tierNames, type Tier } from '../model/tiers';
-import type { Issue, Model } from '../model/types';
+import type { Fix, Issue, Model } from '../model/types';
 import { formatPart, MIN_PX, orderStyles, partCandidates, PARTS, pointPart, rangeNotes, sizePx, styleCss, typeStyle, typographyIdsIn, type PartKey, type RangeNote, type StylePart, type TypeStyle } from '../semantic/typography';
 import { allModels, applyFixes, store } from '../state/app';
-import { applyWithToast, editWithToast } from './toasts';
-import { appliedKeys, fixButton, issueKey } from './fix-button';
+import { editWithToast } from './toasts';
+import { appliedKeys, editUndo, fixButton, fixedIssues, issueKey, trackEdit } from './fix-button';
 import { withPolicy } from '../policy/rules';
 import { disclosure, isOpen } from './collapsible';
-import { h, masked, plural, severityIcon } from './dom';
+import { h, icon, masked, plural, severityIcon } from './dom';
 import { promptButton } from './prompt-link';
 import { TIP } from './tips';
 import { tokenField, type FieldStatus } from './token-field';
@@ -90,6 +90,9 @@ export function typographySection(tier: Tier, onlyIssues: boolean, issues: reado
     const rows = ordered.filter((x) => !onlyIssues || flagged(x.e));
     const system = systemMarks(rows, notes);
     const counts = { styles: shown.filter(({ e }) => e.issues.length || refAlerts(e).length || ownValue(e)).length };
+    // What the view's head counts for this section: the styles to check and the range alerts, at the worst severity.
+    host.dataset.issues = String(counts.styles + system.counts.families + system.counts.groups + system.counts.close + system.counts.small);
+    host.dataset.severity = shown.some(({ e }) => [...e.issues, ...refAlerts(e)].some((i) => i.severity === 'error')) ? 'error' : 'warning';
     host.replaceChildren(
       h(
         'div',
@@ -282,9 +285,23 @@ function row(e: Entry, st: TypeStyle, at: number, models: Model[], names: (strin
       ? h(
           'div',
           { class: 'type-edit', id: panelId },
-          h('div', { class: 'type-parts' }, st.aliasOf ? partRows(e.id, undefined, present(e, models, names, at), tier, e.issues) : null, PARTS.map((p) => partRows(e.id, p.key, present(e, models, names, at), tier, e.issues, e.refs.get(p.key) ?? []))), e.issues.some((i) => !namesPart(i)) || ownValue ? h('ul', { class: 'type-issues' }, e.issues.filter((i) => !namesPart(i)).map((i) => issueRow(i)), ownValue ? ownRow(st) : null) : null,
+          h('div', { class: 'type-parts' }, st.aliasOf ? partRows(e.id, undefined, present(e, models, names, at), tier, e.issues) : null, PARTS.map((p) => partRows(e.id, p.key, present(e, models, names, at), tier, e.issues, e.refs.get(p.key) ?? []))), issueList(e, st, ownValue),
         )
       : null,
+  );
+}
+
+/** The style's issues that aren't about one part; those fixed here stay, marked fixed, with Undo. */
+function issueList(e: Entry, st: TypeStyle, ownValue: boolean) {
+  const open = e.issues.filter((i) => !namesPart(i));
+  const fixed = [...fixedIssues(`type-issue:${e.id}:`, e.issues)];
+  if (!open.length && !fixed.length && !ownValue) return null;
+  return h(
+    'ul',
+    { class: 'type-issues' },
+    open.map((i) => issueRow(i, e.id)),
+    fixed.map(([i, key]) => h('li', { class: 'type-issue fixed' }, icon('check'), h('span', null, i.message), fixButton(key, { fixes: [], label: '', class: 'small fix-all', apply: () => 0 }))),
+    ownValue ? ownRow(st) : null,
   );
 }
 
@@ -321,18 +338,21 @@ function partRows(id: string, key: PartKey | undefined, present: { st: TypeStyle
  * The alert a part's field shows: the worst issue on the style that names
  * this part (`$value.lineHeight …`), or a warning for a value of its own.
  */
-/** Whether an issue is about parts of the style (`$value.lineHeight …`): it is then shown under those parts' fields. */
-const namesPart = (i: Issue) => i.severity !== 'info' && PARTS.some((p) => i.message.includes(`$value.${p.key}`));
+/** Whether an issue's message names a part: `$value.lineHeight …`, or the part quoted (`$value is missing “letterSpacing”`). */
+const names = (message: string, key: PartKey) => message.includes(`$value.${key}`) || message.includes(`“${key}”`);
+
+/** Whether an issue is about parts of the style: it is then shown under those parts' fields, which it marks. */
+const namesPart = (i: Issue) => i.severity !== 'info' && PARTS.some((p) => names(i.message, p.key));
 
 /** The sentences of an issue's message about one part: one issue can cover several parts, a sentence each. */
 const sentencesAbout = (i: Issue, key: PartKey) =>
   i.message
     .split(/(?<=\.)\s+(?=\$value\.)/)
-    .filter((x) => x.includes(`$value.${key}`))
+    .filter((x) => names(x, key))
     .join(' ');
 
 function partStatus(issues: readonly Issue[], key: PartKey | undefined, own: boolean, onRef: readonly Issue[] = []): FieldStatus | undefined {
-  const named = [...(key ? issues.filter((i) => i.severity !== 'info' && i.message.includes(`$value.${key}`)) : []), ...onRef];
+  const named = [...(key ? issues.filter((i) => i.severity !== 'info' && names(i.message, key)) : []), ...onRef];
   if (named.some((i) => i.severity === 'error')) return 'error';
   return named.length || own ? 'warning' : undefined;
 }
@@ -352,13 +372,13 @@ function picker(id: string, key: PartKey | undefined, part: StylePart, group: { 
     );
     if (!edits.length) return;
     refocus = focusKey;
-    editWithToast(`Point ${id}${key ? ` ${key}` : ''} at ${target}${theme ? ` in ${theme}` : ''}`, edits);
+    trackEdit(`type-edit:${focusKey}`, () => editWithToast(`Point ${id}${key ? ` ${key}` : ''} at ${target}${theme ? ` in ${theme}` : ''}`, edits));
   };
   const same = part.literal !== undefined ? cands.flatMap((g) => g.tokens.filter((c) => c.same)) : [];
   const own = part.literal !== undefined && tier !== 'base' && !inherited;
   // A note about the token a part references belongs only where the part references that token (themes can differ).
   const refNamed = (i: Issue) => new RegExp(`\\$value\\.${key} references \\{([^}]+)\\}`).exec(i.message)?.[1];
-  const about = key ? issues.filter((i) => namesPart(i) && i.message.includes(`$value.${key}`) && (refNamed(i) === undefined || refNamed(i) === part.ref)) : [];
+  const about = key ? issues.filter((i) => namesPart(i) && names(i.message, key) && (refNamed(i) === undefined || refNamed(i) === part.ref)) : [];
   const field = tokenField({
     label: `${label} of ${id}${theme ? ` in ${theme}` : ''}`,
     groups: cands.map((g) => ({ label: g.label, options: g.tokens.map((c) => ({ value: c.id, label: c.id, ...(key ? { meta: `${formatPart(c.value)}${c.same ? ' (same value)' : ''}` } : {}) })) })),
@@ -372,7 +392,25 @@ function picker(id: string, key: PartKey | undefined, part: StylePart, group: { 
     focusKey,
     onPick: point,
   });
-  const uses = editable ? same.slice(0, 2).map((c) => h('button', { type: 'button', class: 'small', 'data-tip': TIP.typeUseSame, onclick: () => point(c.id) }, `Use ${c.id}`)) : [];
+  // Pointing at a token of the same value is a fix too: once clicked it stays, with Undo.
+  const useKey = `type-use:${focusKey}:`;
+  const uses = editable
+    ? same.slice(0, 2).map((c) =>
+        fixButton(useKey + c.id, {
+          fixes: [{ label: `Use ${c.id}` } as Fix],
+          label: `Use ${c.id}`,
+          class: 'small',
+          tip: TIP.typeUseSame,
+          wrench: 'none',
+          apply: () => (point(c.id), 1),
+        }),
+      )
+    : [];
+  // Once applied the raw value is gone, and with it these buttons: keep the one clicked, saying so.
+  const usedKeys = new Set(same.slice(0, 2).map((c) => useKey + c.id));
+  const used = appliedKeys(useKey)
+    .filter((k) => !usedKeys.has(k))
+    .map((k) => fixButton(k, { fixes: [], label: '', class: 'small', apply: () => 0 }));
   // Fixes sit beside the field; messages about it sit beneath it.
   // Once clicked, a fix's button stays beside the field, saying it was applied, though its note is gone.
   const fixKey = `type:${focusKey}:`;
@@ -385,7 +423,7 @@ function picker(id: string, key: PartKey | undefined, part: StylePart, group: { 
   return h(
     'span',
     { class: 'type-pick' },
-    h('span', { class: 'field-row' }, field, fixes, uses),
+    h('span', { class: 'field-row' }, field, editUndo(`type-edit:${focusKey}`), fixes, uses, used),
     about.map((i) => h('span', { class: `field-note ${i.severity}` }, severityIcon(i.severity), h('span', { class: 'field-note-text' }, sentencesAbout(i, key!)))),
     // The referenced token's own alerts, named, since they are about that token rather than this style.
     onRef.map((i) => h('span', { class: `field-note ${i.severity}` }, severityIcon(i.severity), h('span', { class: 'field-note-text' }, `${part.ref}: ${i.message}`))),
@@ -393,12 +431,12 @@ function picker(id: string, key: PartKey | undefined, part: StylePart, group: { 
   );
 }
 
-function issueRow(i: Issue) {
+function issueRow(i: Issue, id: string) {
   return h(
     'li',
     { class: `type-issue ${i.severity}` },
     severityIcon(i.severity),
     h('span', null, i.message),
-    i.fix ? h('button', { type: 'button', class: 'small', onclick: () => applyWithToast([i.fix!]) }, i.fix.label) : null,
+    i.fix ? fixButton(`type-issue:${id}:${issueKey(i)}`, { fixes: [i.fix], issues: [i], label: i.fix.label, class: 'small fix-all', tip: TIP.fix, wrench: 'end', apply: (fx) => applyFixes(fx) }) : null,
   );
 }

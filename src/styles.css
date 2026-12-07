@@ -478,6 +478,9 @@ body.has-files .workspace { padding-top: 0; }
 .chip.error { background: var(--error-soft); color: var(--error); }
 .chip.warning { background: var(--warn-soft); color: var(--warn); }
 .chip.info { background: var(--info-soft); color: var(--info); }
+/* A count in a view's head that leads to its section. */
+a.chip.section-link { text-decoration: none; }
+a.chip.section-link:hover, a.chip.section-link:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
 
 .segmented { display: inline-flex; padding: 2px; gap: 2px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); }
 .segmented button { min-height: 1.5rem; border: 0; border-radius: var(--radius-sm); padding: 0 var(--space-2); background: transparent; color: var(--muted); font-size: var(--font-sm); }
@@ -1127,7 +1130,7 @@ button.pin-btn .icon { width: 0.8125rem; height: 0.8125rem; }
 }
 /* The first rail cell of a pass-point row leaves room for its label. */
 .rail-cell.labelled { padding-left: 3.5rem; }
-.rail-label.delta { font-family: var(--mono); font-size: var(--font-sm); font-weight: 600; color: var(--text); }
+.rail-label.delta { font-weight: 600; color: var(--text); }
 .rail-cell { position: relative; min-height: 1.75rem; display: flex; align-items: center; gap: 0.1875rem; padding: 0 0.375rem; border-bottom: 1px solid var(--border); font-size: var(--font-2xs); }
 /* Where each level is first reached: a quiet edge and label, the arrow pointing along the passing steps. */
 .rail-cell.mark .lvl { display: inline-flex; align-items: baseline; gap: 2px; font-weight: 500; font-size: var(--font-2xs); color: var(--muted); white-space: nowrap; }
@@ -1491,6 +1494,9 @@ button.case-result:hover, button.case-result:focus-visible { background: var(--s
 button.case-result .case-part { text-decoration: underline dotted; text-underline-offset: 2px; }
 .nearest-btn { grid-column: 2; justify-self: start; display: block; white-space: normal; max-width: 100%; min-width: 0; text-align: left; height: auto; line-height: 1.35; padding-block: var(--space-1); }
 .alias-side .nearest-btn .token-id { white-space: normal; overflow-wrap: anywhere; }
+.alias-side .fix-applied-group { grid-column: 2; justify-self: start; min-width: 0; }
+.alias-side > .field-row { min-width: 0; flex-wrap: nowrap; }
+.alias-side > .field-row > .token-field { flex: 0 1 auto; min-width: 0; }
 .case-results .case-part { color: var(--text); }
 .case-results .case-value { font-family: var(--mono); }
 .case-results .icon { width: 0.75rem; height: 0.75rem; flex: none; }
@@ -2116,6 +2122,9 @@ section.type-styles { display: flex; flex-direction: column; gap: var(--space-2)
 .type-issue.info .sev-icon { color: var(--info); }
 .type-issue .sev-icon { margin-top: 0.2em; }
 .type-issue button { grid-column: 2; justify-self: start; }
+.type-issue .fix-applied-group { grid-column: 2; justify-self: start; }
+.type-issue.fixed { color: var(--muted); }
+.type-issue.fixed > .icon { width: 1rem; height: 1rem; margin-top: 0.2em; color: var(--ok); }
 
 /* Token pickers lead with the token icon: the field holds a reference to a token, not a typed value. */
 .token-mark { display: inline-flex; flex: none; color: var(--muted); }

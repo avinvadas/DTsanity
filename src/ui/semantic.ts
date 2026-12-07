@@ -2,12 +2,13 @@ import { formatContrast } from '../contrast/metrics';
 import { simulate, VISIONS, type Vision } from '../color/cvd';
 import { distance, type ColorInfo } from '../color/format';
 import { placedAt, tierTitle, type Tier } from '../model/tiers';
-import type { Model, Severity } from '../model/types';
+import type { Fix, Model, Severity } from '../model/types';
 import { aliasCandidates, checkColors, colorRef, colorSlot, glyphOf, parse, pointColor, tokenColor, hasRole, words, type AliasCandidate, type ContrastLevel, type PairKind } from '../semantic/pairs';
 import { addPair, allModels, removePair, resetPairs, setPairKind, store, updateSettings, type AppState } from '../state/app';
 import { pairsOf, siblingFails, type PairRow, type SiblingRow } from '../state/pairs';
+import { severest } from '../policy/rules';
 import { caseCanvas, displayGamut, paintAll } from './canvas';
-import { collapsible, setAll } from './collapsible';
+import { collapsible, expand, setAll } from './collapsible';
 import { viewControls } from './loader';
 import { h, icon, masked, plural, severityIcon, viewHead, type Child } from './dom';
 import { TIP } from './tips';
@@ -15,6 +16,7 @@ import { swatchSelect } from './swatch-select';
 import { tokenField, type FieldStatus, type TokenOption } from './token-field';
 import { typographySection } from './typography';
 import { editWithToast } from './toasts';
+import { editUndo, fixButton, hasApplied, trackEdit } from './fix-button';
 import { diagnosisFor } from './blocked';
 
 const KINDS: { id: PairKind; label: string }[] = [
@@ -159,15 +161,31 @@ export class TTSemantic extends HTMLElement {
     const toolbarAndTable = component || !shown.length ? toolbar : h('div', { class: 'pairs-block' }, toolbar, this.table(rows, themeNames, v));
     // Why there are no pairs, or fewer than the files hold, and where that is handled.
     const diag = diagnosisFor(this.tier, rows.length, component ? 'No component pairs to show' : 'No pairs to show');
+    const typography = typographySection(this.tier, this.onlyFailing, v.model.issues);
+    // The head counts issues by section, each at the worst severity it has, and leads to it.
+    const view = component ? 'components' : 'semantic';
+    const colorIssues = anyFail.length + failSiblings;
+    const colorTone =
+      severest([...failing.map((r) => r.tone), ...rows.filter((r) => r.cvdFails.length).map((r) => r.cvdTone), ...siblings.filter((g) => siblingFails(g)).flatMap((g) => g.tone ?? [])]) ?? 'warning';
+    const colorTip = [
+      failText ? `${failText} text failing` : '',
+      failUi ? `${failUi} UI failing` : '',
+      failCvd ? `${failCvd} failing with CVD` : '',
+      failSiblings ? `${plural(failSiblings, 'status group')} too close` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const typeIssues = Number(typography?.dataset.issues ?? 0);
+    const sections = [
+      { id: 'color', title: 'Color', n: colorIssues, tone: colorTone, tip: colorTip },
+      { id: 'typography', title: 'Typography', n: typeIssues, tone: (typography?.dataset.severity as Severity | undefined) ?? 'warning', tip: TIP.typeStyleAlerts },
+    ].filter((x) => x.n > 0);
     this.replaceChildren(
       viewHead(masked(h('span', null, tierTitle(v.model, component ? 'component' : 'semantic'))), {
         summary: [
           h('span', { class: 'n' }, plural(rows.length, 'pair')),
-          failText ? chip(toneOf(failing.filter((r) => r.pair.kind === 'text').map((r) => r.tone)), TIP.pairFailText, `${failText} text failing`) : null,
-          failUi ? chip(toneOf(failing.filter((r) => r.pair.kind === 'ui').map((r) => r.tone)), TIP.pairFailUi, `${failUi} UI failing`) : null,
-          failCvd ? chip(toneOf(rows.map((r) => r.cvdTone)), TIP.pairFailCvd, `${failCvd} failing with CVD`) : null,
-          failSiblings ? chip(toneOf(siblings.flatMap((g) => g.tone ?? [])), TIP.siblingsFail, `${plural(failSiblings, 'status group')} too close`) : null,
-          rows.length && !anyFail.length && !failSiblings && targets.length ? h('span', { class: 'badge ok' }, icon('check'), ' All pass') : null,
+          sections.map((x) => this.sectionLink(view, x.id, x.tone, x.tip, `${x.title}: ${plural(x.n, 'issue')}`)),
+          (rows.length || typography) && !sections.length && targets.length ? h('span', { class: 'badge ok' }, icon('check'), ' All pass') : null,
         ],
         actions: this.reload.el,
       }),
@@ -202,7 +220,8 @@ export class TTSemantic extends HTMLElement {
             ]),
         colorIds.length ? this.addForm(colorIds) : '',
         ],
-        typographySection(this.tier, this.onlyFailing, v.model.issues),
+        typography,
+        view,
       ),
     );
     requestAnimationFrame(() => paintAll(this));
@@ -218,11 +237,17 @@ export class TTSemantic extends HTMLElement {
    * section of its own that opens and closes under its heading; with one, it
    * shows as it is.
    */
-  private categories(hasColors: boolean, colors: Child[], typography: HTMLElement | null): (Node | string)[] {
+  private categories(hasColors: boolean, colors: Child[], typography: HTMLElement | null, view: string): (Node | string)[] {
     const flat = (c: Child): (Node | string)[] => (Array.isArray(c) ? c.flatMap(flat) : c === null || c === undefined || c === false ? [] : [typeof c === 'number' ? String(c) : c]);
-    if (!hasColors || !typography) return flat([...colors, typography]);
-    const section = (id: string, title: string, content: Child) =>
-      collapsible({
+    if (!hasColors || !typography) {
+      // One category shows as it is; its place is still where the head's count leads.
+      if (typography) typography.id = `${view}-typography`;
+      const out = flat([...colors, typography]);
+      if (hasColors) out.find((n): n is HTMLElement => n instanceof HTMLElement && n.matches('.pairs-block, .toolbar, .component-sections, p.empty'))?.setAttribute('id', `${view}-color`);
+      return out;
+    }
+    const section = (id: string, title: string, content: Child) => {
+      const el = collapsible({
         key: `tier:${this.tier}:${id}`,
         open: true,
         variant: 'row',
@@ -230,7 +255,31 @@ export class TTSemantic extends HTMLElement {
         summary: h('h2', { class: 'tier-category-title' }, title),
         content,
       });
+      el.id = `${view}-${id}`;
+      return el;
+    };
     return [section('color', 'Color', h('div', { class: 'tier-category-body' }, colors)), section('typography', 'Typography', typography)];
+  }
+
+  /** A count in the head that leads to its section (`#semantic/typography`), opening it if closed. */
+  private sectionLink(view: string, id: string, tone: Severity, tip: string, text: string) {
+    return h(
+      'a',
+      {
+        class: `chip section-link ${tone}`,
+        href: `#${view}/${id}`,
+        'data-tip': tip || undefined,
+        onclick: (e: Event) => {
+          e.preventDefault();
+          const target = this.querySelector<HTMLElement>(`#${CSS.escape(`${view}-${id}`)}`);
+          if (!target) return;
+          if (target instanceof HTMLDetailsElement) expand(target);
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        },
+      },
+      severityIcon(tone),
+      text,
+    );
   }
 
   /** The vision type the samples show: a dropdown led by an eye, at the toolbar's end. */
@@ -397,11 +446,12 @@ export class TTSemantic extends HTMLElement {
       status === 'error' || issues.some((i) => i.severity === 'error') ? 'error' : status || issues.length || own ? 'warning' : undefined;
     const file = store.get().files.find((f) => f.id === t.fileId)?.name;
     const candidates = aliasCandidates(model, id);
+    const editKey = `color-edit:${this.tier}:${theme ?? ''}:${id}`;
     const pick = (target: string) => {
       const edit = pointColor(model, id, target, mode);
       if (!edit) return;
       before?.();
-      editWithToast(`Point ${id} at ${target}${theme ? ` in ${theme}` : ''}`, [edit]);
+      trackEdit(editKey, () => editWithToast(`Point ${id} at ${target}${theme ? ` in ${theme}` : ''}`, [edit]));
     };
     // A raw value's first fix: the base color nearest to it, one click away.
     const nearest = own
@@ -423,17 +473,26 @@ export class TTSemantic extends HTMLElement {
       ...(own ? { tip: TIP.pairOwnValue } : {}),
       onPick: pick,
     });
+    // A fix: once clicked it stays, with Undo, though the raw value it replaced (and so the suggestion) is gone.
+    const nearKey = `nearest:${this.tier}:${theme ?? ''}:${id}`;
     const suggest = nearest
-      ? h(
-          'button',
-          { type: 'button', class: 'small nearest-btn', 'data-tip': TIP.pairNearest, onclick: () => pick(nearest.cand.id) },
-          'Point at ',
-          masked(h('span', { class: 'token-id' }, nearest.cand.id)),
-          nearest.d < 0.002 ? ' (the same color)' : ` (ΔE ${nearest.d.toFixed(3)})`,
-          meta(nearest.cand) ? h('small', { class: 'muted' }, ` · ${meta(nearest.cand)}`) : null,
-        )
-      : null;
-    return h('div', { class: 'alias-side' }, h('span', { class: 'label' }, label), field, suggest, h('small', { class: 'muted', 'data-tip': TIP.pairRealiasFile }, `in ${file ?? 'its file'}`));
+      ? fixButton(nearKey, {
+          fixes: [{ label: `Point at ${nearest.cand.id}` } as Fix],
+          label: [
+            'Point at ',
+            masked(h('span', { class: 'token-id' }, nearest.cand.id)),
+            nearest.d < 0.002 ? ' (the same color)' : ` (ΔE ${nearest.d.toFixed(3)})`,
+            meta(nearest.cand) ? h('small', { class: 'muted' }, ` · ${meta(nearest.cand)}`) : null,
+          ],
+          class: 'small nearest-btn',
+          tip: TIP.pairNearest,
+          wrench: 'none',
+          apply: () => (pick(nearest.cand.id), 1),
+        })
+      : hasApplied(nearKey)
+        ? fixButton(nearKey, { fixes: [], label: '', class: 'small nearest-btn', apply: () => 0 })
+        : null;
+    return h('div', { class: 'alias-side' }, h('span', { class: 'label' }, label), h('span', { class: 'field-row' }, field, editUndo(editKey)), suggest, h('small', { class: 'muted', 'data-tip': TIP.pairRealiasFile }, `in ${file ?? 'its file'}`));
   }
 
   /**

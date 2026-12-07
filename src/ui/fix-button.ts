@@ -1,6 +1,6 @@
 import type { Fix, Issue } from '../model/types';
 import { store, undoCommand, type Command } from '../state/app';
-import { h, icon, plural } from './dom';
+import { h, icon, plural, type Child } from './dom';
 
 /**
  * Fix buttons that stay where they were clicked. Applying a fix re-checks the
@@ -84,11 +84,16 @@ function doneMark(at: number | undefined) {
 export interface FixButtonOptions {
   /** The fixes it applies now; with none and no record, there is no button. */
   fixes: Fix[];
-  label: string;
+  label: Child;
   class: string;
   tip?: string;
-  /** The wrench before the label (the default) or after it. */
-  wrench?: 'start' | 'end';
+  /** The wrench before the label (the default), after it, or none. */
+  wrench?: 'start' | 'end' | 'none';
+  /**
+   * Where Undo goes once the fixes are applied: after the button (the default, for a button aligned to
+   * the start, so Undo trails it) or before it (for one aligned to the end, so Undo leads it).
+   */
+  undo?: 'after' | 'before';
   /** The issues these fixes are for, kept to show in place once fixed. */
   issues?: Issue[];
   /** Applies the fixes; returns how many were applied. */
@@ -103,17 +108,14 @@ export function fixButton(key: string, o: FixButtonOptions): HTMLElement | null 
   const r = record(key);
   if (r) {
     // Undo takes back this button's fixes only, whatever was changed since.
-    return h(
-      'span',
-      { class: 'fix-applied-group', 'data-fix-key': key },
-      h('button', { type: 'button', class: 'link fix-undo', 'data-tip': 'Take these fixes back', onclick: () => r.cmd && undoCommand(r.cmd as Command) }, 'Undo'),
-      h(
-        'button',
-        { type: 'button', class: `${o.class} fix-applied`, 'aria-disabled': 'true', 'data-tip': 'Applied' },
-        h('span', { class: 'fix-label' }, appliedLabel(r.n)),
-        doneMark(r.at),
-      ),
+    const undo = h('button', { type: 'button', class: 'link fix-undo', 'data-tip': 'Take these fixes back', onclick: () => r.cmd && undoCommand(r.cmd as Command) }, 'Undo');
+    const applied = h(
+      'button',
+      { type: 'button', class: `${o.class} fix-applied`, 'aria-disabled': 'true', 'data-tip': 'Applied' },
+      h('span', { class: 'fix-label' }, appliedLabel(r.n)),
+      doneMark(r.at),
     );
+    return h('span', { class: 'fix-applied-group', 'data-fix-key': key }, o.undo === 'before' ? [undo, applied] : [applied, undo]);
   }
   if (!o.fixes.length) return null;
   const run = () => {
@@ -147,6 +149,49 @@ export function fixButton(key: string, o: FixButtonOptions): HTMLElement | null 
   return h(
     'button',
     { type: 'button', class: o.class, 'data-tip': o.tip, 'data-fix-key': key, onclick: run },
-    o.wrench === 'end' ? [label, icon('tool')] : [icon('tool'), label],
+    o.wrench === 'none' ? label : o.wrench === 'end' ? [label, icon('tool')] : [icon('tool'), label],
+  );
+}
+
+/**
+ * Edits made from a field (a reference picked in a dropdown), by the field's place: the field shows
+ * Undo beside it while its last edit stands. Pending while the edit is applied, since the view
+ * redraws during it.
+ */
+const PENDING = Symbol('pending');
+const edited = new Map<string, unknown>();
+
+/** Run an edit made from the field at `key`, remembering it so the field offers Undo. */
+export function trackEdit(key: string, run: () => void) {
+  const before = store.get().past.at(-1);
+  edited.set(key, PENDING);
+  run();
+  const after = store.get().past.at(-1);
+  if (after === before) {
+    edited.delete(key);
+    for (const el of document.querySelectorAll(`[data-edit-key="${CSS.escape(key)}"]`)) el.remove();
+  } else edited.set(key, after);
+}
+
+/** Undo for the field at `key`, while its last edit stands; null otherwise. */
+export function editUndo(key: string): HTMLElement | null {
+  const cmd = edited.get(key);
+  if (cmd === undefined || (cmd !== PENDING && !store.get().past.includes(cmd as never))) {
+    edited.delete(key);
+    return null;
+  }
+  return h(
+    'button',
+    {
+      type: 'button',
+      class: 'link fix-undo',
+      'data-edit-key': key,
+      'data-tip': 'Take this change back',
+      onclick: () => {
+        const c = edited.get(key);
+        if (c && c !== PENDING) undoCommand(c as Command);
+      },
+    },
+    'Undo',
   );
 }

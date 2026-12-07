@@ -290,7 +290,7 @@ export class TTNav extends HTMLElement {
           'a',
           { class: 'nav-item nav-settings', href: '#policy', 'data-nav': 'policy', 'aria-current': current === 'policy' ? 'page' : undefined, 'data-tip': TIP.policy },
           icon('settings'),
-          h('span', null, 'Settings'),
+          h('span', null, 'What to check'),
         ),
       ),
     );

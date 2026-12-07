@@ -318,10 +318,10 @@ export class TTPalettes extends HTMLElement {
       row++;
     }
 
-    // ΔL, ΔC, ΔH: the change between neighbouring steps, on the boundary between their columns.
+    // Lightness, Chroma, Hue: the change between neighbouring steps, on the boundary between their columns.
     const pairs = p.flags.filter((f) => PAIR_KINDS.has(f.kind));
     for (const ch of CHANNELS) {
-      cells.push(at(h('span', { class: 'rail-label delta', 'data-tip': TIP.delta[ch] }, `Δ${ch.toUpperCase()}`), row, LABEL_COL));
+      cells.push(at(h('span', { class: 'rail-label delta', 'data-tip': TIP.delta[ch] }, CHANNEL_NAME[ch][0]!.toUpperCase() + CHANNEL_NAME[ch].slice(1)), row, LABEL_COL));
       columns.forEach((_, i) => cells.push(at(h('span', { class: 'rail-cell' }), row, STEP_COL + i)));
       // Each change sits on the left edge of the right-hand unit of the pair.
       const seq = p.swatches.map((s) => ({ info: s.info, step: s.step, at: colOf(s.step) }));
