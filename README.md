@@ -40,7 +40,7 @@ Installed (`npm install -g @avinvadas/dtsanity`, or `--save-dev` in a project), 
 
 ## Privacy
 
-Everything happens on the page: nothing is uploaded or stored. The only request it makes is for a URL you enter. To check, watch the Network tab in your browser's developer tools while you load a file, or run the strict build offline.
+Your files are read and checked on the page: their contents, what DTsanity finds in them and what you change are never uploaded, stored or sent anywhere. The page fetches a file only from a URL you enter. The hosted site may count visits (pages opened, browser and device, country), never anything from your files, and records nothing on the page. To check, watch the Network tab in your browser's developer tools while you load a file. The strict build and the offline check count nothing and send nothing.
 
 ## Run it locally
 

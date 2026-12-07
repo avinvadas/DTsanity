@@ -107,9 +107,10 @@ The findings report reports; the design system decides. It opens by saying its f
 
 ## Privacy
 
-- The build is a single self-contained `index.html`. All scripts and styles are inlined, and a Content Security Policy blocks loading anything external.
+- Your files' contents, what DTsanity finds in them and what you change are never uploaded, stored or sent anywhere.
+- The build is a single self-contained `index.html`. All scripts and styles are inlined, and a Content Security Policy blocks loading anything the page doesn't name.
 - Settings saved in your browser hold only preferences, never token data.
-- Swatches are drawn on `<canvas>`, and every area showing file content is masked from usability-recording tools.
-- **Full isolation**: clone the repository and run the strict build, which has no usability recording and works offline from a file on disk.
+- The hosted site may count visits (pages opened, browser and device, country). Those counts never include file content, and nothing on the page is recorded. Swatches are drawn on `<canvas>`, and every area showing file content is marked to be left out of any analytics tool.
+- **Full isolation**: clone the repository and run the strict build, which counts nothing and works offline from a file on disk.
 
 All color math uses OKLCH, through [Color.js](https://colorjs.io/).

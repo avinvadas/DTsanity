@@ -7,28 +7,26 @@ A single-page, browser-only evaluator for design-token files. All parsing, valid
 ## 0. Privacy model
 
 ### The promise (user-facing wording)
-> Your token files are processed entirely in your browser. Their contents — names, values, structure — are never uploaded, stored or sent anywhere. The hosted version uses masked usability recordings (Hotjar / Clarity) that never capture your token data. For full isolation, clone the repo and run it offline.
+> Your token files are processed entirely in your browser. Their contents — names, values, structure — and what DTsanity finds in them are never uploaded, stored or sent anywhere. The hosted site may count visits (pages opened, browser and device, country); those counts never include file content, and nothing on the page is recorded. For full isolation, clone the repo and run it offline.
+
+The promise is about the user's files, not about the page making no requests at all, so visit analytics can be added without breaking it. No screen or session recording, ever.
 
 ### Two builds, one codebase
 | | Hosted build | Strict build (`npm run build:strict`) |
 |---|---|---|
-| Usability recording (Hotjar / Clarity) | Yes, after consent | Removed at build time (not just disabled) |
+| Visit analytics (pages, browser and device, country) | Optional | Removed at build time (not just disabled) |
 | URL input | Yes | Yes (user-initiated fetch only) |
-| CSP `script-src` | self + inline + recorder domains | self + inline only |
-| CSP `connect-src` | `https:` (URL fetch + recorder) | `https:` only for URL fetch, or `'none'` if `--no-url` |
+| CSP `script-src` | self + inline (+ analytics domain, if added) | self + inline only |
+| CSP `connect-src` | `https:` (URL fetch, + analytics) | `https:` only for URL fetch, or `'none'` if `--no-url` |
 | Runs from `file://` / offline | — | Yes |
 
-The analytics loader lives in a single module (`src/telemetry/`) that is excluded by a build flag (`import.meta.env.STRICT`). A CI check greps the strict output for recorder domains and fails if any are found.
+If analytics is added, its loader lives in a single module (`src/telemetry/`) that is excluded by a build flag (`__STRICT__`). A CI check greps the strict output for the analytics domain and fails if it is found. The offline check (CLI) never has analytics.
 
-### Keeping session recording from leaking token data
-Session replay tools record the DOM. Anything rendered as text or inline style can end up on their servers. Rules:
-
-1. **Mask every user-data region.** Root containers that render file content get both `data-hj-suppress` (Hotjar) and `data-clarity-mask="true"` (Clarity). This covers token names, values, paths, file names, issue messages that quote values, the URL field and the diff view.
-2. **Draw swatches, scale strips, curves and CVD previews on `<canvas>`.** Neither recorder captures canvas pixels, and CSS `background` colors (brand palettes) would otherwise be recorded as inline styles.
-3. **Never put token data in DOM attributes, `title`, `aria-label` outside masked regions, the page title, or the URL/hash.**
-4. **Consent first.** Recorders load only after the user agrees, which also covers GDPR. Declining is remembered.
-5. **Custom events/tags carry only non-identifying counts** (e.g. "validation run: 12 errors"), never names or values.
-6. A "What gets recorded?" panel explains the above and links to the strict build.
+### Keeping analytics away from token data
+1. **Events carry no file content.** Page views and, at most, non-identifying counts (e.g. "check run: 12 errors"), never token names, values, file names, paths or URLs entered.
+2. **Keep token data out of anything analytics reads by default:** the page title, the URL and hash, and DOM attributes outside masked regions.
+3. **Mask every user-data region anyway** (`masked` in `src/ui/dom.ts`), so a tool added later can't capture it.
+4. **Prefer cookieless analytics** so no consent banner is needed; if a tool sets cookies, ask for consent first.
 
 ### Verify-it-yourself panel
 Explains how to confirm no data leaves: DevTools → Network while loading a file, or run the strict build with Wi-Fi off.
@@ -188,11 +186,11 @@ src/
   semantic/    pairing, sibling groups, suggestions
   state/       store, commands (undo/redo), settings
   ui/          custom elements, canvas renderers, masking helpers
-  telemetry/   consent + Hotjar/Clarity loader (excluded in strict build)
+  telemetry/   optional visit analytics loader (excluded in strict build)
 tests/fixtures/  dtcg-clean, dtcg-broken, tokens-studio, style-dictionary, multi-theme
 ```
 
-- **Tests:** Vitest unit tests for rules, alias resolution, scale detection, CVD matrices and contrast math. A round-trip test: load → export with no edits gives an identical file. A strict-build CI check for recorder domains.
+- **Tests:** Vitest unit tests for rules, alias resolution, scale detection, CVD matrices and contrast math. A round-trip test: load → export with no edits gives an identical file. A strict-build CI check for the analytics domain, if one is added.
 
 ---
 
@@ -205,7 +203,7 @@ tests/fixtures/  dtcg-clean, dtcg-broken, tokens-studio, style-dictionary, multi
 5. **Themes:** theme sources, matrix, switcher.
 6. **Curve editor:** anchor, L/C/H curves, batch, live contrast, undo/redo.
 7. **Semantic CVD:** pairing table, simulation, checks, alias suggestions.
-8. **Privacy and ship:** masking audit, consent, telemetry module, strict build + CI check, verify panel, README.
+8. **Privacy and ship:** masking audit, optional analytics module, strict build + CI check, verify panel, README.
 
 ---
 

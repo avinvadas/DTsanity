@@ -10,8 +10,8 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
  * Everything is inlined by vite-plugin-singlefile, so the page needs no
  * external scripts, styles, fonts or images. `connect-src` stays open to
  * https (and local http) only so the user can load a tokens file from a URL.
- * The hosted build will add the usability-recorder domains in milestone 8;
- * the strict build never will.
+ * The hosted build also loads Umami's visit counter (see ANALYTICS); the
+ * strict build never does.
  */
 /**
  * Which build a page is: the commit (with "+changes" when the working tree
@@ -31,10 +31,21 @@ function buildStamp(): string {
   return `${commit}${dirty} ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
 
+/**
+ * Visit counting on the hosted site only (Umami: cookieless, no recording).
+ * It ignores the part of the address after "#", which can name a place taken
+ * from the user's files, and counts only on dtsanity.com, so local copies send
+ * nothing. Its requests go to the same https origin, which connect-src allows.
+ */
+const ANALYTICS = {
+  origin: 'https://cloud.umami.is',
+  tag: '<script defer src="https://cloud.umami.is/script.js" data-website-id="5cb8cc0c-f90f-41f4-8c5b-636b0b995bd2" data-exclude-hash="true" data-domains="dtsanity.com,www.dtsanity.com"></script>',
+};
+
 function csp(strict: boolean, stamp: string): Plugin {
   const policy = [
     "default-src 'none'",
-    "script-src 'unsafe-inline'",
+    strict ? "script-src 'unsafe-inline'" : `script-src 'unsafe-inline' ${ANALYTICS.origin}`,
     "style-src 'unsafe-inline'",
     'font-src data:',
     'img-src data: blob:',
@@ -49,7 +60,8 @@ function csp(strict: boolean, stamp: string): Plugin {
       const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
       const label = `<meta name="tt-build" content="${strict ? 'strict' : 'hosted'}">`;
       const version = `<meta name="tt-version" content="${stamp}">`;
-      return html.replace('<!-- tt:csp -->', `${meta}\n    ${label}\n    ${version}`);
+      const analytics = strict ? '' : `\n    ${ANALYTICS.tag}`;
+      return html.replace('<!-- tt:csp -->', `${meta}\n    ${label}\n    ${version}${analytics}`);
     },
   };
 }

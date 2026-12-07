@@ -45,7 +45,7 @@ export function soft(text: string): Child[] {
 }
 
 /**
- * Exclude an element's content from usability recordings (Hotjar, Clarity).
+ * Keep an element's content out of any analytics or recording tool (the attributes Hotjar and Clarity read).
  * Every region that shows anything from the user's files must be masked.
  */
 export function masked<T extends HTMLElement>(el: T): T {
