@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS } from '../model/defaults';
 import type { Settings } from '../model/types';
 import { acceptsLegacy, cleanPolicy, withLegacy } from '../policy/rules';
+import { CONFIG_KEYS, CONFIG_NAME } from '../model/format';
 
 export { DEFAULT_SETTINGS };
 
@@ -58,5 +59,46 @@ export function saveSettings(s: Settings) {
     storage()?.setItem(KEY, JSON.stringify(s));
   } catch {
     /* storage unavailable: settings last for this session only */
+  }
+}
+
+/** The configuration file's name: the offline check finds it in the folder it checks, and the page reads it when loaded with the tokens. */
+export const CONFIG_FILE = 'dtsanity.config.json';
+
+/**
+ * The settings as a configuration file, in the shape the offline check and the
+ * page read: one contrast target, and only the checks whose level was changed.
+ */
+export function configText(s: Settings): string {
+  return `${JSON.stringify({ contrast: s.contrast[0], cvdDistance: s.cvdDistance, acceptLegacy: s.acceptLegacy, gamut: s.gamut, colorFormat: s.colorFormat, policy: s.policy }, null, 2)}\n`;
+}
+
+/**
+ * The settings a configuration file gives, over `current`: what it states wins, the rest stays.
+ * Undefined when the text isn't a JSON object.
+ */
+export function settingsFromConfig(text: string, current: Settings): Settings | undefined {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  return settingsFrom({ ...current, ...(raw as Record<string, unknown>) });
+}
+
+/**
+ * Whether a file is a configuration file, before it is read as tokens: named like one, or a JSON
+ * object holding only its settings, whatever it is called (a browser saves a second download as
+ * `dtsanity.config (1).json`).
+ */
+export function isConfigSource(f: { name: string; text: string }): boolean {
+  if (CONFIG_NAME.test(f.name)) return true;
+  try {
+    const raw = JSON.parse(f.text) as unknown;
+    return !!raw && typeof raw === 'object' && !Array.isArray(raw) && Object.keys(raw).length > 0 && Object.keys(raw).every((k) => CONFIG_KEYS.has(k));
+  } catch {
+    return false;
   }
 }

@@ -1,7 +1,8 @@
 import { isUnchanged } from '../io/export';
 import { ACCEPT, fetchSource, isLoadError, normalizeUrl, parseSource, pastedSource, pickFiles, readFiles, reloadSource, type RawSource } from '../io/load';
 import type { SourceFile } from '../model/types';
-import { addFiles, adjustments, clearAll, replaceFiles, revertAll, setBusy, store, type LoadError, type SetAside } from '../state/app';
+import { isConfigSource, settingsFromConfig } from '../state/settings';
+import { addFiles, adjustments, clearAll, replaceFiles, revertAll, setBusy, store, updateSettings, type LoadError, type SetAside } from '../state/app';
 import { createStore } from '../state/store';
 import { targetSelect } from './contrast';
 import { h, masked, plural } from './dom';
@@ -48,7 +49,13 @@ export async function ingest(pending: Promise<(RawSource | LoadError)[]>) {
     const files: SourceFile[] = [];
     const errors: LoadError[] = [];
     const setAside: SetAside[] = [];
-    for (const r of await pending) {
+    const sources = await pending;
+    // A configuration file among them (dtsanity.config.json) sets What to check first, so the
+    // token files are read with its settings (legacy formats, for one). It is listed with them too.
+    const config = sources.filter((r): r is RawSource => 'text' in r && isConfigSource(r)).at(-1);
+    const fromConfig = config && settingsFromConfig(config.text, store.get().settings);
+    if (fromConfig) updateSettings(fromConfig);
+    for (const r of sources) {
       const parsed = 'text' in r ? parseSource(r, store.get().settings) : r;
       if (isLoadError(parsed)) (parsed.skipped ? setAside.push({ name: parsed.name, why: parsed.message }) : errors.push(parsed));
       else files.push(parsed);
@@ -63,6 +70,8 @@ export async function ingest(pending: Promise<(RawSource | LoadError)[]>) {
     if (ring) await ring;
     if (view && adding.length) await fadeOut(view);
     if (adding.length || errors.length || setAside.length) addFiles(adding, errors, setAside);
+    // After the move to the results a first load makes, which clears notes.
+    if (fromConfig) setTimeout(() => toast(`Settings read from ${config!.name}`, 'What to check now uses its settings.'));
   } finally {
     zone?.classList.remove('loading');
     view?.classList.remove('fade-out');

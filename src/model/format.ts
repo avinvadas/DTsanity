@@ -63,8 +63,18 @@ export const isStudioMetaFile = (f: { name: string }) => /(^|\/)\$(themes|metada
 export const isResolverFile = (f: { name: string; doc?: JDoc }) =>
   /\.resolver\.json5?$/i.test(f.name) || (f.doc?.root.kind === 'object' && f.doc.root.entries.some((e) => e.key === 'resolutionOrder'));
 
-/** DTsanity's own configuration file, kept beside the tokens for the offline check (docs/how-dtsanity-reads.md). */
-export const isConfigFile = (f: { name: string }) => /(^|\/)dtsanity\.config\.json$/.test(f.name);
+/** The settings a configuration file may hold, as What to check keeps them. */
+export const CONFIG_KEYS: ReadonlySet<string> = new Set(['contrast', 'cvdDistance', 'acceptLegacy', 'gamut', 'colorFormat', 'policy']);
+
+/** A configuration file's name, as saved more than once too (`dtsanity.config (1).json`). */
+export const CONFIG_NAME = /(^|\/)dtsanity\.config[^/]*\.json$/i;
+
+/**
+ * DTsanity's own configuration file, kept beside the tokens (docs/how-dtsanity-reads.md): named
+ * like one, or holding only its settings, whatever it is called.
+ */
+export const isConfigFile = (f: { name: string; doc?: JDoc }) =>
+  CONFIG_NAME.test(f.name) || (f.doc?.root.kind === 'object' && f.doc.root.entries.length > 0 && f.doc.root.entries.every((e) => CONFIG_KEYS.has(e.key)));
 
 /** Files that describe the set rather than hold tokens: Tokens Studio metadata, DTCG resolver documents and DTsanity's configuration. */
 export const isMetaFile = (f: { name: string; doc?: JDoc }) => isStudioMetaFile(f) || isResolverFile(f) || isConfigFile(f);

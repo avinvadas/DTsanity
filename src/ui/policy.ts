@@ -6,6 +6,8 @@ import { collapsible } from './collapsible';
 import { h, plural, severityIcon, viewHead } from './dom';
 import { swatchSelect } from './swatch-select';
 import { TIP } from './tips';
+import { download } from '../io/export';
+import { CONFIG_FILE, configText } from '../state/settings';
 
 const LABEL: Record<Severity, string> = { error: 'Error', warning: 'Warning', info: 'Info' };
 
@@ -56,6 +58,8 @@ export class TTPolicy extends HTMLElement {
   private rows: Row[] = [];
   private sections: Section[] = [];
   private summary = h('span');
+  /** These settings as dtsanity.config.json: for the offline check, or to load with the tokens next time. */
+  private save = h('button', { type: 'button', 'data-tip': TIP.policySave, onclick: () => download(CONFIG_FILE, configText(store.get().settings)) }, 'Save as config file');
   private reset = h('button', { type: 'button', 'data-tip': TIP.policyReset, onclick: resetPolicy }, 'Reset to defaults');
 
   connectedCallback() {
@@ -65,7 +69,7 @@ export class TTPolicy extends HTMLElement {
       viewHead('What to check', { summary: this.summary }),
       h('p', { class: 'meta policy-intro' }, 'Turn a whole section off to work on one kind of finding at a time. Changes apply right away to every file and are kept in this browser.'),
       h('div', { class: 'policy' }, SECTIONS.map((s) => this.section(s))),
-      h('div', { class: 'policy-foot' }, this.reset),
+      h('div', { class: 'policy-foot' }, this.save, this.reset),
     );
     this.unsub = store.select((s) => s.settings.policy, () => this.refresh());
   }
@@ -83,7 +87,8 @@ export class TTPolicy extends HTMLElement {
     const rows = this.rows.filter((x) => def.groups.includes(x.rule.group));
     const id = `policy-section-${def.id}`;
     const on = h('input', { type: 'checkbox', role: 'switch', id, class: 'policy-section-switch', 'aria-label': `${def.title} checks` });
-    // Turning a section on puts back each check that was off at its default level, and keeps the levels set for the rest.
+    // Turning a section on puts back each check that was off at its default level, and keeps the levels set for the rest;
+    // turning it off (from on, or from some on) turns every check off.
     on.addEventListener('change', () =>
       setRuleLevels(Object.fromEntries(rows.map((x) => [x.rule.id, on.checked ? (levelOf(store.get().settings.policy, x.rule.id) === 'off' ? x.rule.level : levelOf(store.get().settings.policy, x.rule.id)) : 'off']))),
     );
@@ -164,9 +169,10 @@ export class TTPolicy extends HTMLElement {
     }
     for (const s of this.sections) {
       const n = s.rows.filter((x) => levelOf(policy, x.rule.id) !== 'off').length;
-      // Some on, some off: shown as mixed, and switching it turns the rest on.
-      s.on.checked = n === s.rows.length;
-      s.on.indeterminate = n > 0 && n < s.rows.length;
+      // A switch is on or off: on while any of its checks is. Some off is said by the count beside it, in a stronger style.
+      const partial = n > 0 && n < s.rows.length;
+      s.on.checked = n > 0;
+      s.state.classList.toggle('partial', partial);
       s.state.textContent = n === s.rows.length ? `${plural(n, 'check')} on` : n ? `${n} of ${s.rows.length} on` : 'Off';
       s.on.closest('.policy-section')?.classList.toggle('off', n === 0);
     }

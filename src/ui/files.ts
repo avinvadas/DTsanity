@@ -12,7 +12,7 @@ const LEGACY_LABEL = { 'tokens-studio': 'Tokens Studio', 'style-dictionary': 'St
 function formatLabel(f: SourceFile): string {
   if (isResolverFile(f)) return 'DTCG resolver: the files of each theme';
   if (isStudioMetaFile(f)) return 'Tokens Studio project metadata';
-  if (isConfigFile(f)) return 'DTsanity configuration (used by the offline check)';
+  if (isConfigFile(f)) return 'DTsanity configuration: its settings are in What to check';
   if (f.format === 'dtcg') return 'DTCG';
   if (f.format === 'unknown') return 'No tokens found';
   const kind = f.legacyKind ? LEGACY_LABEL[f.legacyKind] : 'Legacy format';

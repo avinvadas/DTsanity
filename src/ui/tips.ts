@@ -11,6 +11,7 @@ export const TIP = {
   navFiles: 'Load files and save copies',
   policy: 'Choose what to check, and how it reports',
   policyReset: 'Set every rule back to its built-in level',
+  policySave: 'Download these settings as dtsanity.config.json. Keep it beside your tokens: the offline check uses it, and this page applies it when it is loaded with them',
   policyBack: 'Back to where you were',
   navThemes: 'Which files each theme reads',
   navIssues: 'Problems found, with suggested fixes',

@@ -283,7 +283,11 @@ decides that, and a fresh check confirms it.
 The page keeps your settings in your browser. The offline check reads the
 same settings from a file: `--config <file>`, or `dtsanity.config.json` in the
 folder it checks. Keep it beside your tokens so everyone checks the same way.
-A starting point is [dtsanity.config.example.json](../dtsanity.config.example.json).
+
+On the page, “Save as config file” on What to check downloads the settings as
+`dtsanity.config.json`. Loaded with the tokens, or added later, the page reads
+it too: What to check takes the settings it states, before the token files are
+read. A starting point is [dtsanity.config.example.json](../dtsanity.config.example.json).
 
 | Setting | Values | Default | What it changes |
 |---|---|---|---|

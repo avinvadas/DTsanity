@@ -2160,6 +2160,8 @@ tt-policy { display: block; width: 100%; }
 .policy-section-about { color: var(--muted); font-size: var(--font-sm); font-weight: 400; }
 .policy-section-toggle { display: flex; align-items: center; gap: var(--space-2); flex: none; cursor: default; }
 .policy-section-state { color: var(--muted); font-size: var(--font-sm); white-space: nowrap; }
+/* Some of a section's checks off: the count says so, stronger than "N checks on". */
+.policy-section-state.partial { color: var(--text); font-weight: 600; }
 .policy-section.off .policy-section-head h2 { color: var(--muted); }
 .policy-section-body { padding: 0 0 var(--space-4); }
 .policy-group h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--font-sm); font-weight: 600; }
@@ -2173,7 +2175,6 @@ input[type='checkbox'].policy-section-switch:checked {
   border-color: var(--accent);
   background: var(--accent) radial-gradient(circle, var(--on-accent) 0.3438rem, transparent 0.375rem) right 1px center / 1rem 1rem no-repeat;
 }
-input[type='checkbox'].policy-section-switch:indeterminate { background: radial-gradient(circle, var(--text-soft) 0.3438rem, transparent 0.375rem) center / 1rem 1rem no-repeat; }
 @media (prefers-reduced-motion: reduce) { input[type='checkbox'].policy-section-switch { transition: none; } }
 .policy-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
 .policy-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
@@ -2198,7 +2199,7 @@ input[type='checkbox'].policy-section-switch:indeterminate { background: radial-
 .ss-lead { display: inline-grid; place-items: center; flex: none; }
 .level-select .ss-button:disabled .policy-sev { color: var(--muted); }
 /* Reset to defaults: centered in a 3rem row of its own, clear of the last section's line. */
-.policy-foot { display: flex; align-items: center; min-height: 3rem; margin-top: var(--space-2); }
+.policy-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-height: 3rem; margin-top: var(--space-2); }
 .m-corner { display: flex; align-items: center; gap: var(--space-2); }
 .m-content { display: contents; }
 .m-content[hidden] { display: none; }
