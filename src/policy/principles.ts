@@ -57,7 +57,7 @@ export const PAIR_PRINCIPLES: readonly Principle[] = [
   },
   {
     title: 'At their level, in every theme',
-    text: 'Text needs the text level (AA 4.5 or Lc 60); icons and borders the UI level (3 or Lc 45). Themes set to enhanced contrast need AAA 7 or Lc 75 for text, and 3 or Lc 60 for UI. Each pair is checked in every theme and fails if it fails in any. Disabled states and lines named subtle, muted or decorative are listed as exempt, not counted.',
+    text: 'Text needs the text level (AA 4.5 or Lc 60); icons and borders the UI level (3 or Lc 45). At the enhanced level (WCAG 2.2 AAA or APCA Lc 75, chosen for every theme or raised for one) text needs AAA 7 or Lc 75, and UI 3 or Lc 60. Each pair is checked in every theme and fails if it fails in any. Disabled states and lines named subtle, muted or decorative are listed as exempt, not counted.',
   },
   {
     title: 'Yours to adjust',

@@ -345,6 +345,9 @@ export function applyPairEdits(detected: readonly Pair[], edits: PairEdits): Pai
  */
 export type ContrastLevel = 'standard' | 'enhanced';
 
+/** The level a theme must meet: the project's, or the theme's own when it raises it. */
+export const levelOf = (project: ContrastLevel, theme?: ContrastLevel): ContrastLevel => (project === 'enhanced' || theme === 'enhanced' ? 'enhanced' : 'standard');
+
 /** The level each target requires of a pair: the text level, or the non-text one for UI parts. */
 const REQUIRED: Record<ContrastLevel, Record<PairKind, Record<ContrastTarget, string>>> = {
   // WCAG passes at AA; AAA is shown as a level reached, not required.

@@ -1,5 +1,5 @@
 import { VISIONS } from '../color/cvd';
-import { TARGETS } from '../contrast/levels';
+import { TARGETS, targetLabel } from '../contrast/levels';
 import { formatContrast } from '../contrast/metrics';
 import { ruleTitle } from '../model/rules';
 import type { Issue } from '../model/types';
@@ -621,8 +621,9 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
   if (advice.length) listed.add('advice');
   if (placeSections.length) listed.add('places');
 
-  const targets = TARGETS.filter((t) => s.settings.contrast.includes(t.id)).map((t) => t.label);
-  const enhanced = s.themes.filter((t) => t.contrast === 'enhanced').map((t) => t.name);
+  const targets = TARGETS.filter((t) => s.settings.contrast.includes(t.id)).map((t) => targetLabel(t.id, s.settings.contrastLevel));
+  // Themes raised above the project's level; with the project at enhanced, every theme already is.
+  const enhanced = s.settings.contrastLevel === 'enhanced' ? [] : s.themes.filter((t) => t.contrast === 'enhanced').map((t) => t.name);
   const text = [
     '# Findings in design token files',
     '',
@@ -635,7 +636,7 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
       `Files: ${s.files.map((f) => f.name).join(', ')}`,
       `Checked with: DTsanity build ${__VERSION__}, ${s.settings.acceptLegacy ? 'legacy formats accepted' : 'DTCG 2025.10 only'}`,
       themeNames.length ? `Themes: ${themeNames.join(', ')}` : '',
-      targets.length ? `Contrast targets: ${targets.join(', ')}` : '',
+      targets.length ? `Contrast target: ${targets.join(', ')}${s.settings.contrastLevel === 'enhanced' ? ' in every theme' : ''}` : '',
       enhanced.length ? `Enhanced contrast (AAA text, or APCA Lc 75 text and Lc 60 UI) in: ${enhanced.join(', ')}` : '',
       // Read once: the form a token path takes when several share a parent.
       ...(() => {

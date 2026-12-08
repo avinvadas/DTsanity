@@ -215,19 +215,25 @@ export class TTNav extends HTMLElement {
     const issueTone: Tone | undefined = !found || !issueCount ? undefined : severest(Object.values(findingTones(found)).filter((t): t is Tone => t !== undefined));
     const included = has ? palettesOf(store.get()).palettes.filter((p) => p.included) : [];
     const pairs = has ? pairsOf(store.get()) : undefined;
-    /** The count and tone for one tier's pairs view: the severest of its contrast, CVD and status-color failures, by the policy. */
+    /**
+     * The count and tone for one tier's pairs view: its color issues, as the view's head counts them (pairs failing
+     * contrast or a color-vision check, and status groups too close), so they follow the contrast choice; the tone is
+     * the severest of them, by the policy. A check when it has pairs and none fail.
+     */
     const tierCount = (tier: 'semantic' | 'component') => {
       const rows = pairs?.rows.filter((r) => r.tier === tier) ?? [];
       if (!rows.length) return undefined;
+      const siblings = pairs?.siblings.filter((g) => g.tier === tier && siblingFails(g)) ?? [];
       const tone = severest([
         ...rows.filter((r) => !r.pass).map((r) => r.tone),
         ...rows.filter((r) => r.cvdFails.length).map((r) => r.cvdTone),
-        ...(pairs?.siblings.filter((g) => g.tier === tier && siblingFails(g)).map((g) => g.tone!) ?? []),
+        ...siblings.map((g) => g.tone!),
       ]);
-      return { n: rows.length, tone };
+      const n = rows.filter((r) => !r.pass || r.cvdFails.length).length + siblings.length;
+      return { n, tone, clean: n === 0, label: n ? `${n} color ${n === 1 ? 'issue' : 'issues'}` : 'no color issues' };
     };
     // Each count is led by the severest indication active in that view.
-    const counts: Partial<Record<ViewId, { n: number; tone?: Tone }>> = has
+    const counts: Partial<Record<ViewId, { n: number; tone?: Tone; clean?: boolean; label?: string }>> = has
       ? {
           files: { n: v.files.length, tone: v.loadErrors.length ? 'error' : undefined },
           themes: v.themes.length ? { n: v.themes.length, tone: severest(v.themeModels.flatMap((m) => m.model.issues.map((i) => i.severity))) } : undefined,
@@ -252,12 +258,12 @@ export class TTNav extends HTMLElement {
       const disabled = d.soon || (d.needsFiles && !has);
       const c = counts[d.id];
       // The issue count is in the label, so the badge shows only its severity, or a check when there are none.
-      const badge = clean
-        ? h('span', { class: 'count ok', 'aria-label': 'none' }, icon('check'))
+      const badge = clean || c?.clean
+        ? h('span', { class: 'count ok', 'aria-label': c?.label ?? 'none' }, icon('check'))
         : d.id === 'issues' && c?.tone
           ? h('span', { class: `count ${c.tone}`, 'aria-label': c.tone }, severityIcon(c.tone))
           : c && (c.n > 0 || c.tone)
-            ? h('span', { class: `count${c.tone ? ` ${c.tone}` : ''}`, 'aria-label': c.tone ? `${c.n}, ${c.tone}` : undefined }, c.tone ? severityIcon(c.tone) : null, c.n > 0 ? String(c.n) : null)
+            ? h('span', { class: `count${c.tone ? ` ${c.tone}` : ''}`, 'aria-label': c.label ? `${c.label}${c.tone ? `, ${c.tone}` : ''}` : c.tone ? `${c.n}, ${c.tone}` : undefined }, c.tone ? severityIcon(c.tone) : null, c.n > 0 ? String(c.n) : null)
             : null;
       return h(
         'a',

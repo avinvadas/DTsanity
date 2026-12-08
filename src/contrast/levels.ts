@@ -27,6 +27,31 @@ export const TARGETS: { id: ContrastTarget; label: string }[] = [
   { id: 'apca', label: 'APCA' },
 ];
 
+/** How much contrast is required: standard, or enhanced for low vision. */
+export type Strictness = 'standard' | 'enhanced';
+
+/**
+ * The contrast choices offered: a method and the level it requires, named as each method names it.
+ * WCAG 2.2 has AA and AAA; APCA has no such levels, so its two are named by the text level they ask.
+ */
+export const TARGET_CHOICES: { target: ContrastTarget; level: Strictness; label: string }[] = [
+  { target: 'wcag', level: 'standard', label: 'WCAG 2.2 AA' },
+  { target: 'wcag', level: 'enhanced', label: 'WCAG 2.2 AAA' },
+  { target: 'apca', level: 'standard', label: 'APCA Lc 60' },
+  { target: 'apca', level: 'enhanced', label: 'APCA Lc 75' },
+];
+
+/** A method and level as offered, e.g. "WCAG 2.2 AAA". */
+export const targetLabel = (target: ContrastTarget, level: Strictness): string =>
+  TARGET_CHOICES.find((c) => c.target === target && c.level === level)?.label ?? target;
+
+/**
+ * The WCAG 2.2 level a ratio reaches for text or a UI part: AAA (7, 1.4.6) and AA (4.5, 1.4.3) for text;
+ * AA (3, 1.4.11) for UI parts, where WCAG has no AAA. Text is taken as normal size: token files don't say.
+ */
+export const wcagGrade = (ratio: number, kind: 'text' | 'ui'): 'AAA' | 'AA' | 'Below AA' =>
+  kind === 'text' ? (ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : 'Below AA') : ratio >= 3 ? 'AA' : 'Below AA';
+
 const LEVELS: Record<ContrastTarget, Level[]> = {
   // AAA large text needs 4.5, the same as AA text, so it isn't listed apart.
   wcag: [

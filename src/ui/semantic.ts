@@ -1,9 +1,10 @@
+import { wcagGrade } from '../contrast/levels';
 import { formatContrast } from '../contrast/metrics';
 import { simulate, VISIONS, type Vision } from '../color/cvd';
 import { distance, type ColorInfo } from '../color/format';
 import { placedAt, tierTitle, type Tier } from '../model/tiers';
 import type { Fix, Model, Severity } from '../model/types';
-import { aliasCandidates, checkColors, colorRef, colorSlot, glyphOf, parse, pointColor, tokenColor, hasRole, words, type AliasCandidate, type ContrastLevel, type PairKind } from '../semantic/pairs';
+import { aliasCandidates, checkColors, levelOf, colorRef, colorSlot, glyphOf, parse, pointColor, tokenColor, hasRole, words, type AliasCandidate, type ContrastLevel, type PairKind } from '../semantic/pairs';
 import { addPair, allModels, removePair, resetPairs, setPairKind, store, updateSettings, type AppState } from '../state/app';
 import { pairsOf, siblingFails, type PairRow, type SiblingRow } from '../state/pairs';
 import { severest } from '../policy/rules';
@@ -200,6 +201,7 @@ export class TTSemantic extends HTMLElement {
               { class: 'meta tier-intro' },
               component ? 'Each is one component’s own use of a color. ' : 'Pairs are found from token names. ',
               'Each pair is checked in every theme and fails if it fails in any.',
+              targets.includes('wcag') ? wcagLevels(rows) : null,
               h('span', { class: 'foot-sep', 'aria-hidden': 'true' }, ' · '),
               h('a', { href: component ? '#principles/component-pairs' : '#principles/pairs' }, 'How DTsanity works'),
             )
@@ -401,12 +403,13 @@ export class TTSemantic extends HTMLElement {
               check.pass ? (cvd.length ? severityIcon('warning') : icon('check')) : severityIcon(tone),
               h('span', { class: 'case-part' }, LABEL[part]),
               first ? h('span', { class: 'case-value' }, formatContrast(first.value, first.level.metric)) : null,
+              first?.level.metric === 'wcag' ? h('small', { class: 'case-grade', 'data-tip': TIP.wcagGrade }, wcagGrade(first.value, r.pair.kind)) : null,
               cvd.length ? h('small', { class: 'cvd-miss', 'data-tip': TIP.pairCvdMiss }, cvd.map((x) => x.short).join(', ')) : null,
             ];
             // A line with a problem opens its token's fix, for this theme.
             if (!check.pass || cvd.length) return this.realiasButton(r, 'fg', v, { face, cls: `case-result ${cls}`, theme: i });
             const fixed = isResolved(r);
-            return h('span', { class: `case-result ${cls}${fixed ? ' resolved' : ''}`, 'data-tip': first ? `${LABEL[part]}: ${first.level.label}, passes${fixed ? '; resolved since it failed' : ''}` : undefined }, face, fixed ? h('small', { class: 'resolved-note' }, 'Resolved') : null);
+            return h('span', { class: `case-result ${cls}${fixed ? ' resolved' : ''}`, 'data-tip': first ? `${LABEL[part]}: ${first.level.label}, passes${first.level.metric === 'wcag' && r.pair.kind === 'text' && first.value >= 7 && first.level.id !== 'aaa' ? '; reaches AAA' : ''}${fixed ? '; resolved since it failed' : ''}` : undefined }, face, fixed ? h('small', { class: 'resolved-note' }, 'Resolved') : null);
           }),
         ),
       );
@@ -536,7 +539,7 @@ export class TTSemantic extends HTMLElement {
             const rowLabel = item?.theme !== undefined ? label : names[i] ?? label;
             if (!c) return h('div', { class: 'alias-side' }, h('span', { class: 'label' }, rowLabel), h('span', { class: 'muted' }, 'This pair is not in this theme'));
             return this.aliasField(model, id, rowLabel, names[i] ?? null, role === 'fg' ? c.fg : c.bg, (cand) => {
-              const level = store.get().themeModels[i]?.theme.contrast;
+              const level = levelOf(store.get().settings.contrastLevel, store.get().themeModels[i]?.theme.contrast);
               return role === 'fg' ? meta(cand.info, c.bg, level) : meta(c.fg, cand.info, level);
             }, v, () => (this.keepOpen = key), c.pass || r.tone === 'info' ? undefined : r.tone, ownMode(i, id));
           }),
@@ -768,3 +771,28 @@ export class TTSemantic extends HTMLElement {
   }
 }
 
+
+/**
+ * The WCAG 2.2 level each pair reaches at worst across themes, counted: text at AAA, AA or below;
+ * icons and borders at AA or below, since WCAG has no AAA for them. For information: what counts
+ * as an issue is the level the contrast choice requires.
+ */
+function wcagLevels(rows: readonly PairRow[]): HTMLElement | null {
+  const count = (kind: PairRow['pair']['kind']) => {
+    const n = { AAA: 0, AA: 0, 'Below AA': 0 };
+    for (const r of rows) {
+      if (r.pair.kind !== kind) continue;
+      const values = r.seen.normal.flatMap((c) => (c?.values.wcag !== undefined ? [c.values.wcag] : []));
+      if (values.length) n[wcagGrade(Math.min(...values), kind)]++;
+    }
+    return n;
+  };
+  const text = count('text');
+  const ui = count('ui');
+  const part = (label: string, n: Record<string, number>, grades: string[]) => {
+    const shown = grades.filter((g) => n[g]).map((g) => `${n[g]} ${g === 'Below AA' ? 'below AA' : `at ${g}`}`);
+    return shown.length ? `${label} ${shown.join(', ')}` : '';
+  };
+  const parts = [part('Text pairs:', text, ['AAA', 'AA', 'Below AA']), part('icons and borders:', ui, ['AA', 'Below AA'])].filter(Boolean);
+  return parts.length ? h('span', { class: 'wcag-levels', 'data-tip': TIP.wcagGrade }, ` WCAG 2.2 levels reached in every theme: ${parts.join('; ')}.`) : null;
+}

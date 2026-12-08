@@ -1,6 +1,6 @@
 import type { EndId, PaletteContrast, ParityRow } from '../contrast/analyze';
 import { endCandidates } from '../contrast/ends';
-import { TARGETS, type ContrastTarget } from '../contrast/levels';
+import { TARGET_CHOICES, TARGETS, type ContrastTarget, type Strictness } from '../contrast/levels';
 import type { Settings } from '../model/types';
 import type { Palette, PaletteSet } from '../palette/detect';
 import { setContrastEnd, updateSettings } from '../state/app';
@@ -15,15 +15,27 @@ import { tokenField } from './token-field';
 
 const END_LABEL: Record<EndId, string> = { light: 'Light end', dark: 'Dark end' };
 
-/** The compliance target: one at a time, as a dropdown. */
+/** The value of a contrast choice in the dropdown: its method and level, e.g. "wcag:enhanced". */
+export const choiceValue = (s: Pick<Settings, 'contrast' | 'contrastLevel'>) => `${s.contrast[0] ?? 'wcag'}:${s.contrastLevel}`;
+
+/** The compliance target and the level every theme must meet: one choice, grouped by method. */
 export function targetSelect(settings: Settings, id: string) {
-  const current = settings.contrast[0];
+  const current = choiceValue(settings);
   const select = h(
     'select',
-    { id, 'data-tip': current ? TIP.targets[current] : undefined },
-    TARGETS.map((t) => h('option', { value: t.id, selected: t.id === current }, t.label)),
+    { id, 'data-tip': TIP.targets[current] },
+    TARGETS.map((t) =>
+      h(
+        'optgroup',
+        { label: t.label },
+        TARGET_CHOICES.filter((c) => c.target === t.id).map((c) => h('option', { value: `${c.target}:${c.level}`, selected: `${c.target}:${c.level}` === current }, c.label)),
+      ),
+    ),
   );
-  select.addEventListener('change', () => updateSettings({ contrast: [select.value as ContrastTarget] }));
+  select.addEventListener('change', () => {
+    const [target, level] = select.value.split(':') as [ContrastTarget, Strictness];
+    updateSettings({ contrast: [target], contrastLevel: level });
+  });
   return select;
 }
 

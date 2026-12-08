@@ -18,7 +18,7 @@ npx --yes @avinvadas/dtsanity fix path/to/tokens                # apply them (or
 - Only `fix` writes, and only when asked. Its safe fixes never change what a token means; a Tokens Studio or Style Dictionary file it changes is written in the DTCG format. Ask the user before running `fix` on their files.
 - Exit code 0 when nothing counted is found, 1 when findings remain, 2 when it can't run or finds no token files. Run it again after each change until it passes.
 - Each finding says what is wrong, where (file and token path) and when it's done. It never prescribes the fix: choices such as which color a token should point at belong to the design system's owners, so ask them rather than guess.
-- `report --json` gives each finding as data. Settings (contrast target, legacy formats, each rule's level) come from `--config file`, or `dtsanity.config.json` in the folder.
+- `report --json` gives each finding as data. Settings (contrast target and level, legacy formats, each rule's level) come from `--config file`, or `dtsanity.config.json` in the folder.
 - The web page needs a person to load files; prefer the command line.
 
 ## What it checks

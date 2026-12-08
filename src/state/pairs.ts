@@ -1,5 +1,5 @@
 import { VISIONS, type Vision } from '../color/cvd';
-import { applyPairEdits, checkPair, parentBackgrounds, colorTokenIds, describedBackgrounds, detectPairs, glyphOf, isInactive, pageBackground, type Pair, type PairCheck } from '../semantic/pairs';
+import { applyPairEdits, checkPair, parentBackgrounds, colorTokenIds, describedBackgrounds, detectPairs, glyphOf, isInactive, levelOf, pageBackground, type Pair, type PairCheck } from '../semantic/pairs';
 import { checkSiblings, detectSiblings, type SiblingCheck, type SiblingGroup } from '../semantic/siblings';
 import { componentOf, tiersOf, type Tier } from '../model/tiers';
 import { severityOf } from '../policy/rules';
@@ -66,7 +66,7 @@ const passes = (checks: (PairCheck | undefined)[]) => checks.every((c) => !c || 
 
 /** Pairs and sibling groups for the current state, checked in every theme and vision type; recomputed only when their inputs change. */
 export function pairsOf(s: AppState): PairsResult {
-  const key = [s.model, s.themeModels, s.pairEdits, s.settings.contrast, s.settings.cvdDistance, s.settings.policy];
+  const key = [s.model, s.themeModels, s.pairEdits, s.settings.contrast, s.settings.contrastLevel, s.settings.cvdDistance, s.settings.policy];
   const policy = s.settings.policy;
   const cvdLevel = severityOf(policy, 'cvd-pair');
   const siblingLevel = severityOf(policy, 'cvd-siblings');
@@ -97,7 +97,7 @@ export function pairsOf(s: AppState): PairsResult {
   const beneath = { page: pageBackground(colorIds), parents: parentBackgrounds(placed) };
   const rows = pairs.map((pair) => {
     // Each theme at its own level: enhanced for a high-contrast theme.
-    const seen = Object.fromEntries(VISIONS.map(({ id }) => [id, models.map((m, i) => checkPair(pair, m, s.settings.contrast, id, s.themeModels[i]?.theme.contrast, beneath))])) as PairRow['seen'];
+    const seen = Object.fromEntries(VISIONS.map(({ id }) => [id, models.map((m, i) => checkPair(pair, m, s.settings.contrast, id, levelOf(s.settings.contrastLevel, s.themeModels[i]?.theme.contrast), beneath))])) as PairRow['seen'];
     const level = severityOf(policy, contrastRule(pair));
     const measured = passes(seen.normal);
     // A check the policy turns off doesn't fail.

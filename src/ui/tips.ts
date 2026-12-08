@@ -79,7 +79,9 @@ export const TIP = {
   // Issues
   reload: 'Read the files again and re-check',
   themeCombo: 'Checked with each other group’s first theme',
-  themeContrast: 'Contrast level this theme must meet',
+  themeContrast: 'Contrast level this theme must meet: raise it for a high-contrast theme',
+  wcagGrade: 'The WCAG 2.2 level reached: text AAA 7, AA 4.5; icons and borders AA 3. Text is taken as normal size',
+  themeContrastAll: 'Every theme meets the enhanced level, set under Contrast',
   dropzone: 'JSON, JSON5, JSONC or .tokens, or folders',
   addMoreFiles: 'Add or remove files',
   closeDialog: 'Close without changes (Esc)',
@@ -149,9 +151,11 @@ export const TIP = {
 
   // Contrast
   targets: {
-    wcag: 'WCAG 2.2 AA: text 4.5, UI parts 3',
-    apca: 'APCA: contrast as Lc, higher is clearer',
-  },
+    'wcag:standard': 'WCAG 2.2 AA: text 4.5, icons and borders 3',
+    'wcag:enhanced': 'WCAG 2.2 AAA: text 7; icons and borders stay at 3, WCAG has no AAA for them',
+    'apca:standard': 'APCA: text Lc 60, icons and borders Lc 45',
+    'apca:enhanced': 'APCA: text Lc 75, icons and borders Lc 60',
+  } as Record<string, string>,
   endPicker: 'The neutral that bounds every row',
   rangeOn: 'Where each contrast level starts to pass',
   pastEnds: 'Left out: past the light or dark end',

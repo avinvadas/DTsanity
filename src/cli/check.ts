@@ -24,7 +24,7 @@ import { mergeModels } from '../themes/merge';
  * which never change what a token means.
  *
  * Settings come from a configuration file: --config, or dtsanity.config.json in the folder (the
- * same settings the page keeps: contrast target, the color-vision distance, legacy formats, and
+ * same settings the page keeps: contrast target and level, the color-vision distance, legacy formats, and
  * each check's level). See docs/how-dtsanity-reads.md. Nothing is sent anywhere; only `fix`
  * writes, and only the files its fixes change. Legacy formats are accepted, as in the round tests.
  */
@@ -80,7 +80,7 @@ Options:
   --summary        report: only the counts, by rule.
   --rules a,b      report: only these rules' findings.
   --dry-run        fix: say what would change, and write nothing.
-  --config file    Settings (contrast target, legacy formats, each rule's level).
+  --config file    Settings (contrast target and level, legacy formats, each rule's level).
                    Default: dtsanity.config.json in the folder, if there is one.
   --version, --help
 

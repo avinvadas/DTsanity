@@ -5,7 +5,7 @@
 ## What it checks
 
 - **DTCG format**: structure, types, values, references and metadata (spec 2025.10), with one-click fixes you can undo.
-- **Color contrast**: every text and UI pair against WCAG 2.2 AA, AAA or APCA, in every theme.
+- **Color contrast**: every text and UI pair against WCAG 2.2 AA or AAA, or APCA Lc 60 or Lc 75, in every theme, with the level each pair reaches.
 - **Color-blind accessibility**: pairs and status colors (danger, success…) simulated for protanopia, deuteranopia, tritanopia and achromatopsia.
 - **Tier references**: which tokens hold raw values, and whether each points at the right tier.
 - **Color scales**: lightness order, near-duplicates, hue drift, gamut (sRGB, P3), with a curve editor to reshape them.

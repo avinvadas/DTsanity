@@ -208,14 +208,20 @@ together:
 faint or decorative (a divider, a separator), is listed as “Low contrast,
 exempt”, not counted: WCAG doesn't require contrast of them.
 
-**Levels**, in every theme:
+**Levels.** The contrast choice sets a method and the level every theme must
+meet; a theme can be raised to the enhanced level on its own (high-contrast
+themes are), never lowered:
 
-| | Text | UI parts and borders |
+| Choice | Text | UI parts and borders |
 |---|---|---|
-| WCAG 2.2, standard | 4.5:1 (AA) | 3:1 |
-| WCAG 2.2, enhanced (high-contrast themes) | 7:1 (AAA) | 3:1 |
-| APCA, standard | Lc 60 | Lc 45 |
-| APCA, enhanced | Lc 75 | Lc 60 |
+| WCAG 2.2 AA | 4.5:1 | 3:1 |
+| WCAG 2.2 AAA | 7:1 | 3:1 (WCAG has no AAA for them) |
+| APCA Lc 60 | Lc 60 | Lc 45 |
+| APCA Lc 75 | Lc 75 | Lc 60 |
+
+APCA has no AA or AAA; its two choices are named by the text level they ask.
+With WCAG, each pair also shows the level it reaches (AAA, AA or below AA),
+for information: text is taken as normal size, since token files don't say.
 
 APCA is the method proposed for WCAG 3, not yet a standard, so with APCA
 selected contrast findings are advice. You can add, remove or retype any pair

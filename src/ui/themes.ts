@@ -1,5 +1,7 @@
 import { isMetaFile } from '../model/format';
 import type { ContrastLevel } from '../semantic/pairs';
+import { targetLabel } from '../contrast/levels';
+import type { Settings } from '../model/types';
 import type { Theme, ThemeSource } from '../themes/detect';
 import {
   addTheme,
@@ -25,7 +27,7 @@ const SOURCE: Record<ThemeSource, string> = {
   manual: 'Set up by you.',
 };
 
-type View = Pick<AppState, 'files' | 'themes' | 'themesCustomized' | 'activeTheme' | 'themeModels'>;
+type View = Pick<AppState, 'files' | 'themes' | 'themesCustomized' | 'activeTheme' | 'themeModels' | 'settings'>;
 
 /** Themes: a switcher for the active theme and a files × themes matrix to edit what each theme reads. */
 export class TTThemes extends HTMLElement {
@@ -36,7 +38,7 @@ export class TTThemes extends HTMLElement {
     this.unsub = store.select(
       (s): View => s,
       (v) => this.render(v),
-      (a, b) => a.files === b.files && a.themes === b.themes && a.activeTheme === b.activeTheme && a.themeModels === b.themeModels,
+      (a, b) => a.files === b.files && a.themes === b.themes && a.activeTheme === b.activeTheme && a.themeModels === b.themeModels && a.settings.contrastLevel === b.settings.contrastLevel && a.settings.contrast === b.settings.contrast,
     );
   }
 
@@ -120,7 +122,7 @@ export class TTThemes extends HTMLElement {
                     // The other themes it is checked with, one per group (the all-first one names them all already).
                     t.combo && t.group ? h('small', { class: 'theme-combo', 'data-tip': TIP.themeCombo }, `with ${t.combo.filter((c) => c.group !== t.group).map((c) => c.name).join(' · ')}`) : null,
                     t.scope.mode !== undefined ? h('small', { 'data-tip': TIP.themeMode }, `mode “${t.scope.mode}”`) : null,
-                    contrastPick(t),
+                    contrastPick(t, v.settings),
                   );
                 }),
               ),
@@ -161,13 +163,18 @@ export class TTThemes extends HTMLElement {
   }
 }
 
-/** How much contrast a theme's pairs must have: standard, or enhanced (AAA text) for a high-contrast theme. */
-function contrastPick(t: Theme): HTMLElement {
+/**
+ * How much contrast a theme's pairs must have: the project's level, or enhanced for a high-contrast theme.
+ * A theme can raise the project's level, never lower it: with the project at enhanced, every theme is.
+ */
+function contrastPick(t: Theme, settings: Settings): HTMLElement {
+  const target = settings.contrast[0] ?? 'wcag';
+  const all = settings.contrastLevel === 'enhanced';
   const select = h(
     'select',
-    { class: 'theme-contrast', 'aria-label': `Contrast required in ${t.name}`, 'data-tip': TIP.themeContrast },
-    h('option', { value: 'standard', selected: t.contrast !== 'enhanced' }, 'Standard contrast'),
-    h('option', { value: 'enhanced', selected: t.contrast === 'enhanced' }, 'Enhanced contrast'),
+    { class: 'theme-contrast', 'aria-label': `Contrast required in ${t.name}`, 'data-tip': all ? TIP.themeContrastAll : TIP.themeContrast, disabled: all },
+    h('option', { value: 'standard', selected: !all && t.contrast !== 'enhanced' }, targetLabel(target, 'standard')),
+    h('option', { value: 'enhanced', selected: all || t.contrast === 'enhanced' }, `${targetLabel(target, 'enhanced')}${all ? ', all themes' : ''}`),
   );
   select.addEventListener('change', () => setThemeContrast(t.id, select.value as ContrastLevel));
   return select;

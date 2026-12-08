@@ -14,6 +14,11 @@ export interface Settings {
   gamut: 'srgb' | 'p3';
   /** Contrast compliance targets checked in the palette view. */
   contrast: ('wcag' | 'apca')[];
+  /**
+   * The contrast every theme must meet: standard (WCAG AA, APCA Lc 60 text) or enhanced (WCAG AAA,
+   * APCA Lc 75 text). A theme can be raised above it on its own (Theme.contrast), never lowered.
+   */
+  contrastLevel: 'standard' | 'enhanced';
   /** The smallest OKLab difference at which sibling colors (danger, success…) count as told apart. */
   cvdDistance: number;
   /** Severity policy: rules whose level the user changed from the default (see policy/rules.ts). */

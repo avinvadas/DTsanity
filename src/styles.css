@@ -44,8 +44,10 @@
   --ref-tone-250: #c9c8c3;
   --ref-tone-400: #9f9e9b; /* 4.5:1 on every dark surface: quiet text */
   --ref-tone-450: #999895;
+  --ref-tone-475: #929290; /* 4.5:1 on the dark page, sidebar and cards: disabled labels */
   --ref-tone-500: #80807e; /* 3:1 on every dark surface: control edges */
   --ref-tone-550: #737372; /* 3:1 on every light surface: control edges */
+  --ref-tone-575: #646463; /* 4.5:1 on the light page, sidebar and cards: disabled labels */
   --ref-tone-600: #595a59; /* 4.5:1 on every light surface, selected rows included: quiet text */
   --ref-tone-650: #414343;
   --ref-tone-700: #38393a;
@@ -96,9 +98,9 @@
   --text: var(--ref-tone-800);
   --text-soft: var(--ref-tone-700); /* secondary lines set in a lighter weight rather than a lighter color */
   --muted: var(--ref-tone-600);
-  /* Labels of controls that can't be used yet: readable (about 4:1) but clearly quieter than text (13:1) and
-     muted text (5.8:1); with a faint border and no hover, they read as not available. */
-  --disabled: var(--ref-tone-550);
+  /* Labels of controls that can't be used yet: 4.5:1 (WCAG AA) wherever they sit, yet quieter than text (13:1)
+     and muted text (5.8:1); with a faint border and no hover, they read as not available. */
+  --disabled: var(--ref-tone-575);
   --subtle: var(--ref-tone-600);
   --border: var(--ref-tone-200);
   --border-strong: var(--ref-tone-250);
@@ -217,7 +219,7 @@
     --line-strong: rgb(255 255 255 / 0.15);
     --shadow-soft: 0 0 3rem rgb(8 10 12 / 0.4);
     --muted: var(--ref-tone-400);
-    --disabled: var(--ref-tone-500); /* about 3.7–4:1 on the dark surfaces */
+    --disabled: var(--ref-tone-475); /* 4.7–5.6:1 on the dark surfaces, under muted text's 5.5–6.5:1 */
     --subtle: var(--ref-tone-450);
     --control-border: var(--ref-tone-500);
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239f9e9b' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E");
@@ -326,7 +328,7 @@ input[type='checkbox'] { appearance: none; flex: none; padding: 0; border: 1.5px
 input[type='checkbox']:hover:not(:disabled) { border-color: var(--text-soft); }
 input[type='checkbox']:checked { background-color: var(--accent); background-image: var(--check-mark); border-color: var(--accent); }
 input[type='checkbox']:disabled { opacity: 0.45; cursor: default; }
-input::placeholder { color: var(--subtle); }
+input::placeholder, textarea::placeholder { color: var(--subtle); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 details > summary { cursor: pointer; }
@@ -1499,6 +1501,8 @@ button.case-result .case-part { text-decoration: underline dotted; text-underlin
 .alias-side > .field-row > .token-field { flex: 0 1 auto; min-width: 0; }
 .case-results .case-part { color: var(--text); }
 .case-results .case-value { font-family: var(--mono); }
+.case-results .case-grade { font-size: var(--font-2xs); color: var(--muted); }
+.case-results .miss .case-grade { color: inherit; }
 .case-results .icon { width: 0.75rem; height: 0.75rem; flex: none; }
 .case-results .pass .icon { color: var(--ok); }
 .case-results .miss.error { color: var(--error); }

@@ -64,7 +64,7 @@ export const isResolverFile = (f: { name: string; doc?: JDoc }) =>
   /\.resolver\.json5?$/i.test(f.name) || (f.doc?.root.kind === 'object' && f.doc.root.entries.some((e) => e.key === 'resolutionOrder'));
 
 /** The settings a configuration file may hold, as What to check keeps them. */
-export const CONFIG_KEYS: ReadonlySet<string> = new Set(['contrast', 'cvdDistance', 'acceptLegacy', 'gamut', 'colorFormat', 'policy']);
+export const CONFIG_KEYS: ReadonlySet<string> = new Set(['contrast', 'contrastLevel', 'cvdDistance', 'acceptLegacy', 'gamut', 'colorFormat', 'policy']);
 
 /** A configuration file's name, as saved more than once too (`dtsanity.config (1).json`). */
 export const CONFIG_NAME = /(^|\/)dtsanity\.config[^/]*\.json$/i;

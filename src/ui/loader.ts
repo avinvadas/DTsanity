@@ -4,7 +4,7 @@ import type { SourceFile } from '../model/types';
 import { isConfigSource, settingsFromConfig } from '../state/settings';
 import { addFiles, adjustments, clearAll, replaceFiles, revertAll, setBusy, store, updateSettings, type LoadError, type SetAside } from '../state/app';
 import { createStore } from '../state/store';
-import { targetSelect } from './contrast';
+import { choiceValue, targetSelect } from './contrast';
 import { h, masked, plural } from './dom';
 import { moreMenu, type MenuItem } from './menu';
 import { promptButton } from './prompt-link';
@@ -161,9 +161,9 @@ export async function reloadAll(): Promise<void> {
 export function contrastControl(className = 'contrast-pick'): { el: HTMLElement; unsub: () => void } {
   const pickId = `contrast-pick-${++pickCount}`;
   const target = targetSelect(store.get().settings, pickId);
-  const unsub = store.select((s) => s.settings.contrast, (c) => {
-    target.value = c[0] ?? 'wcag';
-    target.dataset.tip = TIP.targets[c[0] ?? 'wcag'];
+  const unsub = store.select((s) => choiceValue(s.settings), (value) => {
+    target.value = value;
+    target.dataset.tip = TIP.targets[value];
   });
   return { el: h('div', { class: className }, h('label', { class: 'pick-label', for: pickId }, 'Contrast'), target), unsub };
 }

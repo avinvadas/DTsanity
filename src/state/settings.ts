@@ -46,8 +46,13 @@ export function settingsFrom(raw: unknown): Settings {
     colorFormat: oneOf(parsed.colorFormat, ['oklch', 'hex', 'rgb'] as const, DEFAULT_SETTINGS.colorFormat),
     gamut: oneOf(parsed.gamut, ['srgb', 'p3'] as const, DEFAULT_SETTINGS.gamut),
     // One target at a time; preferences saved when several could be on keep the first of them.
-    // WCAG AA and AAA were separate targets once; both are now the one WCAG 2.2 target.
+    // WCAG AA and AAA were separate targets once; both are now the one WCAG 2.2 target, and AAA its enhanced level.
     contrast: [oneOf(Array.isArray(parsed.contrast) ? String(parsed.contrast[0]).replace(/^wcag-aa?a$/, 'wcag') : undefined, ['wcag', 'apca'] as const, DEFAULT_SETTINGS.contrast[0]!)],
+    contrastLevel: oneOf(
+      parsed.contrastLevel ?? (Array.isArray(parsed.contrast) && parsed.contrast[0] === 'wcag-aaa' ? 'enhanced' : undefined),
+      ['standard', 'enhanced'] as const,
+      DEFAULT_SETTINGS.contrastLevel,
+    ),
     cvdDistance:
       typeof parsed.cvdDistance === 'number' && parsed.cvdDistance > 0 && parsed.cvdDistance <= 1 ? parsed.cvdDistance : DEFAULT_SETTINGS.cvdDistance,
     policy: withLegacy(policy, acceptLegacy),
@@ -67,10 +72,10 @@ export const CONFIG_FILE = 'dtsanity.config.json';
 
 /**
  * The settings as a configuration file, in the shape the offline check and the
- * page read: one contrast target, and only the checks whose level was changed.
+ * page read: one contrast target and its level, and only the checks whose level was changed.
  */
 export function configText(s: Settings): string {
-  return `${JSON.stringify({ contrast: s.contrast[0], cvdDistance: s.cvdDistance, acceptLegacy: s.acceptLegacy, gamut: s.gamut, colorFormat: s.colorFormat, policy: s.policy }, null, 2)}\n`;
+  return `${JSON.stringify({ contrast: s.contrast[0], contrastLevel: s.contrastLevel, cvdDistance: s.cvdDistance, acceptLegacy: s.acceptLegacy, gamut: s.gamut, colorFormat: s.colorFormat, policy: s.policy }, null, 2)}\n`;
 }
 
 /**
