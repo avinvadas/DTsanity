@@ -100,7 +100,7 @@ gives themes, in this order:
 5. **Per-mode values in `$extensions`** (`mode`, or `<vendor>.modes`).
 
 A theme named high or increased contrast (`hc`, `hcb`, `hcw` too) is checked at
-the enhanced contrast level. You can change any of this on the Themes page.
+the stricter contrast level, AAA or Lc 75. You can change any of this on the Themes page.
 
 *Code: `src/themes/detect.ts`. Tunable: `THEME_WORD`, `HIGH_CONTRAST`,
 `SAME_TOKENS`, `MIN_TOKENS`.*
@@ -209,8 +209,8 @@ faint or decorative (a divider, a separator), is listed as “Low contrast,
 exempt”, not counted: WCAG doesn't require contrast of them.
 
 **Levels.** The contrast choice sets a method and the level every theme must
-meet; a theme can be raised to the enhanced level on its own (high-contrast
-themes are), never lowered:
+meet; a theme can be raised to the stricter level (AAA or Lc 75) on its own
+(high-contrast themes are), never lowered:
 
 | Choice | Text | UI parts and borders |
 |---|---|---|
@@ -220,6 +220,8 @@ themes are), never lowered:
 | APCA Lc 75 | Lc 75 | Lc 60 |
 
 APCA has no AA or AAA; its two choices are named by the text level they ask.
+In a configuration file the choice is `"contrast"` (`"wcag"` or `"apca"`) and
+`"contrastLevel"`: `"AA"`, `"AAA"`, `"Lc 60"` or `"Lc 75"`.
 With WCAG, each pair also shows the level it reaches (AAA, AA or below AA),
 for information: text is taken as normal size, since token files don't say.
 

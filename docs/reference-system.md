@@ -71,7 +71,7 @@ Choose a contrast fix in this order:
   `divider`, `separator`, `subtle` or `muted` are decorative: decline those
   findings.
 - Disabled and inactive states are exempt.
-- A high-contrast theme is held to the enhanced level. A fix in one theme
+- A high-contrast theme is held to the stricter level (AAA or Lc 75). A fix in one theme
   must keep the pair passing in every other theme.
 - Status colors (danger, warning, success, info) differ in lightness as well
   as hue. Every use of a status color also shows an icon, so a sibling

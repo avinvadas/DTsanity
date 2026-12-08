@@ -81,7 +81,7 @@ export const TIP = {
   themeCombo: 'Checked with each other group’s first theme',
   themeContrast: 'Contrast level this theme must meet: raise it for a high-contrast theme',
   wcagGrade: 'The WCAG 2.2 level reached: text AAA 7, AA 4.5; icons and borders AA 3. Text is taken as normal size',
-  themeContrastAll: 'Every theme meets the enhanced level, set under Contrast',
+  themeContrastAll: 'Every theme meets the stricter level, set under Contrast',
   dropzone: 'JSON, JSON5, JSONC or .tokens, or folders',
   addMoreFiles: 'Add or remove files',
   closeDialog: 'Close without changes (Esc)',

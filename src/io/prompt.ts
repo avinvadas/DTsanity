@@ -637,7 +637,7 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
       `Checked with: DTsanity build ${__VERSION__}, ${s.settings.acceptLegacy ? 'legacy formats accepted' : 'DTCG 2025.10 only'}`,
       themeNames.length ? `Themes: ${themeNames.join(', ')}` : '',
       targets.length ? `Contrast target: ${targets.join(', ')}${s.settings.contrastLevel === 'enhanced' ? ' in every theme' : ''}` : '',
-      enhanced.length ? `Enhanced contrast (AAA text, or APCA Lc 75 text and Lc 60 UI) in: ${enhanced.join(', ')}` : '',
+      enhanced.length ? `${TARGETS.filter((t) => s.settings.contrast.includes(t.id)).map((t) => targetLabel(t.id, 'enhanced')).join(', ')} in: ${enhanced.join(', ')}` : '',
       // Read once: the form a token path takes when several share a parent.
       ...(() => {
         const all = [...required, ...advice, ...(tabled ? table : []), ...placeSections];

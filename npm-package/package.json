@@ -1,6 +1,6 @@
 {
   "name": "@avinvadas/dtsanity",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Check design token files offline: DTCG format, tier references, color contrast (WCAG 2.2, APCA) and color-blind accessibility. Prints a findings report an assistant can fix from. Reads files only; sends nothing.",
   "license": "MIT",
   "type": "module",

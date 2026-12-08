@@ -45,6 +45,29 @@ export const TARGET_CHOICES: { target: ContrastTarget; level: Strictness; label:
 export const targetLabel = (target: ContrastTarget, level: Strictness): string =>
   TARGET_CHOICES.find((c) => c.target === target && c.level === level)?.label ?? target;
 
+/** The level as its method names it, as the configuration file states it: "AA", "AAA", "Lc 60" or "Lc 75". */
+export const levelName = (target: ContrastTarget, level: Strictness): string =>
+  target === 'apca' ? (level === 'enhanced' ? 'Lc 75' : 'Lc 60') : level === 'enhanced' ? 'AAA' : 'AA';
+
+/**
+ * A level as a configuration file states it, and the method it names: "AA", "AAA", "Lc 60" or "Lc 75",
+ * in any case and with or without the space; "standard" and "enhanced", as version 0.2.0 wrote them,
+ * name no method. Undefined for anything else.
+ */
+export function levelFromName(v: unknown): { level: Strictness; target?: ContrastTarget } | undefined {
+  if (typeof v !== 'string') return undefined;
+  const k = v.replace(/\s+/g, '').toLowerCase();
+  const known: Record<string, { level: Strictness; target?: ContrastTarget }> = {
+    aa: { level: 'standard', target: 'wcag' },
+    aaa: { level: 'enhanced', target: 'wcag' },
+    lc60: { level: 'standard', target: 'apca' },
+    lc75: { level: 'enhanced', target: 'apca' },
+    standard: { level: 'standard' },
+    enhanced: { level: 'enhanced' },
+  };
+  return known[k];
+}
+
 /**
  * The WCAG 2.2 level a ratio reaches for text or a UI part: AAA (7, 1.4.6) and AA (4.5, 1.4.3) for text;
  * AA (3, 1.4.11) for UI parts, where WCAG has no AAA. Text is taken as normal size: token files don't say.

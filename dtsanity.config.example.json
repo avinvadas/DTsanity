@@ -1,6 +1,6 @@
 {
   "contrast": "wcag",
-  "contrastLevel": "standard",
+  "contrastLevel": "AA",
   "cvdDistance": 0.1,
   "acceptLegacy": true,
   "gamut": "srgb",

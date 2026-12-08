@@ -14,10 +14,21 @@ describe('the contrast level every theme must meet', () => {
     expect(settingsFrom({ contrastLevel: 'max' }).contrastLevel).toBe('standard');
   });
 
-  it('is saved in the configuration file and read back', () => {
+  it('is saved in the configuration file as its method names it, and read back', () => {
     const s = settingsFrom({ contrast: 'apca', contrastLevel: 'enhanced' });
-    expect(JSON.parse(configText(s))).toMatchObject({ contrast: 'apca', contrastLevel: 'enhanced' });
+    expect(JSON.parse(configText(s))).toMatchObject({ contrast: 'apca', contrastLevel: 'Lc 75' });
     expect(settingsFromConfig(configText(s), DEFAULT_SETTINGS)).toEqual(s);
+    expect(JSON.parse(configText(DEFAULT_SETTINGS))).toMatchObject({ contrast: 'wcag', contrastLevel: 'AA' });
+  });
+
+  it('reads AA, AAA, Lc 60 and Lc 75, in any case and spacing, and the level names its method', () => {
+    expect(settingsFrom({ contrast: 'wcag', contrastLevel: 'AAA' })).toMatchObject({ contrast: ['wcag'], contrastLevel: 'enhanced' });
+    expect(settingsFrom({ contrastLevel: 'aa' })).toMatchObject({ contrast: ['wcag'], contrastLevel: 'standard' });
+    expect(settingsFrom({ contrastLevel: 'Lc60' })).toMatchObject({ contrast: ['apca'], contrastLevel: 'standard' });
+    expect(settingsFrom({ contrast: 'wcag', contrastLevel: 'LC 75' })).toMatchObject({ contrast: ['apca'], contrastLevel: 'enhanced' });
+    // As version 0.2.0 wrote it: the level only, the method from contrast.
+    expect(settingsFrom({ contrast: 'apca', contrastLevel: 'enhanced' })).toMatchObject({ contrast: ['apca'], contrastLevel: 'enhanced' });
+    expect(settingsFromConfig('{"contrastLevel":"Lc 75"}', DEFAULT_SETTINGS)).toMatchObject({ contrast: ['apca'], contrastLevel: 'enhanced' });
   });
 
   it('can be raised by a theme, never lowered', () => {
