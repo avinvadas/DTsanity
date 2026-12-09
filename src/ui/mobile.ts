@@ -40,7 +40,7 @@ export class TTMobile extends HTMLElement {
   private undoable = false;
   private media = matchMedia(NARROW);
   // A fixed skeleton; renders update only its parts, so the loader (and a half-typed link) is never rebuilt.
-  private lede = h('p', { class: 'm-lede' }, 'DTsanity helps you check your design tokens JSON files for ', h('a', { href: 'https://www.w3.org/community/design-tokens/', target: '_blank', rel: 'noopener' }, 'W3C compliance'), ' and accessibility.');
+  private lede = h('p', { class: 'm-lede' }, 'DTsanity helps you check your design tokens JSON files for ', h('a', { href: 'https://www.w3.org/community/design-tokens/', target: '_blank', rel: 'noopener' }, 'DTCG compliance'), ' and accessibility.');
   private navSlot = h('div', null);
   private fileSlot = h('div', null);
   private loadSection = h('section', { class: 'm-load' }, document.createElement('tt-loader'));
