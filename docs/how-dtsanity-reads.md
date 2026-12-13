@@ -267,8 +267,10 @@ Each check reports at a level: **error** (breaks the DTCG format, or text
 fails contrast), **warning** (valid but likely wrong, or a non-text
 accessibility failure) or **info** (listed apart, not counted). Each check
 also says what it stands on: **required** (a standard: DTCG, WCAG, JSON) or
-**advice** (a convention). You can change any check's level, or turn it off,
-on the What to check page (the cog) or in the configuration file.
+**advice** (a convention). Text and icon contrast say **required if used
+together**: WCAG requires the ratio, but the pairing is read from names. You can
+change any check's level, or turn it off, on the What to check page (the cog) or
+in the configuration file.
 
 *Code: `src/policy/rules.ts` (every check, its level and fix), `src/policy/basis.ts`
 (what it stands on), `src/policy/criteria.ts` (problem, done when, decline if).*

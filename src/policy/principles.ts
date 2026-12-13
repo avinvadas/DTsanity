@@ -28,7 +28,7 @@ export const FLAG_PRINCIPLES: readonly Principle[] = [
   },
   {
     title: 'Required, or advice',
-    text: 'Required findings come from a standard (DTCG 2025.10, WCAG 2.2, JSON); advice comes from common conventions. Either can be declined for a reason. Declining a required one names your rule and the standard it departs from.',
+    text: 'Required findings come from a standard (DTCG 2025.10, WCAG 2.2, JSON); advice comes from common conventions. “Required if” names a condition the files can’t confirm, such as two tokens being used together. Either can be declined for a reason. Declining a required one names your rule and the standard it departs from.',
   },
   {
     title: 'What, not how',
@@ -129,7 +129,7 @@ export const PROMPT_RULES: readonly PromptRule[] = [
   },
   {
     when: 'always',
-    text: 'Required findings come from a standard (DTCG 2025.10, WCAG 2.2, JSON): they are done when their check passes. Where your system departs from the standard on purpose, decline it, and name your rule and the standard it departs from. A file that can’t be read is the exception: no tool can use it until it is valid.',
+    text: 'Required findings come from a standard (DTCG 2025.10, WCAG 2.2, JSON): they are done when their check passes. “Required if…” applies only where its condition holds: your system knows, the files can’t tell. Where your system departs from the standard on purpose, decline it, and name your rule and the standard it departs from. A file that can’t be read is the exception: no tool can use it until it is valid.',
   },
   {
     when: 'advice',

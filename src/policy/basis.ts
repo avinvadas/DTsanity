@@ -3,7 +3,8 @@
  * or advice, and why:
  * - a standard: the DTCG Format or Color Module 2025.10 (by section), WCAG 2.2
  *   (by success criterion) or JSON (RFC 8259). Its findings are required,
- *   unless the standard only recommends.
+ *   unless the standard only recommends. Where it depends on something the files
+ *   don't say (that two tokens are used together), it is required if that holds.
  * - a DTsanity convention: a practice DTsanity checks for (tiers, scales,
  *   typography). Its findings are advice: a design system's own rules may
  *   decide otherwise, and declining one with a reason settles it.
@@ -23,10 +24,14 @@ export interface Basis {
   /** The section, criterion or practice, e.g. "Format 5.1.1 Character restrictions". */
   ref: string;
   standing: Standing;
+  /** What a requirement depends on that DTsanity can't tell from the files, worded to follow "Required", e.g. "if used together". */
+  when?: string;
 }
 
 const dtcg = (ref: string, standing: Standing = 'required'): Basis => ({ source: 'DTCG', ref, standing });
 const wcag = (ref: string, standing: Standing = 'required'): Basis => ({ source: 'WCAG', ref, standing });
+/** Contrast of a pair: WCAG requires the ratio, but that the two tokens are used together is read from their names. */
+const wcagPair = (ref: string): Basis => ({ ...wcag(ref), when: 'if used together' });
 const convention = (ref: string): Basis => ({ source: 'DTsanity', ref: `convention: ${ref}`, standing: 'advice' });
 const check = (ref: string): Basis => ({ source: 'DTsanity', ref: `check: ${ref}`, standing: 'advice' });
 
@@ -86,8 +91,8 @@ export const BASIS: Record<string, Basis> = {
   'invalid-extensions': dtcg('Format 5.2.3 Extensions'),
   'extension-naming': dtcg('Format 5.2.3 Extensions (reverse domain names recommended)', 'advice'),
   // Contrast
-  'contrast-text': wcag('1.4.3 Contrast (Minimum); 1.4.6 Contrast (Enhanced) in high-contrast themes'),
-  'contrast-ui': wcag('1.4.11 Non-text Contrast'),
+  'contrast-text': wcagPair('1.4.3 Contrast (Minimum); 1.4.6 Contrast (Enhanced) in high-contrast themes'),
+  'contrast-ui': wcagPair('1.4.11 Non-text Contrast'),
   // 1.4.11 asks for it only where the border is what shows the component or its state: DTsanity can't tell from the files.
   'contrast-border': wcag('1.4.11 Non-text Contrast, where the border is what identifies the component or its state', 'advice'),
   'contrast-inactive': wcag('1.4.3 and 1.4.11 exempt inactive components and decorative lines', 'advice'),
@@ -109,9 +114,12 @@ export const BASIS: Record<string, Basis> = {
   'type-small': convention('readable text sizes'),
 };
 
+/** "Required", "Required if used together" or "Advice". */
+export const standingLabel = (b: Pick<Basis, 'standing' | 'when'>): string => (b.standing === 'required' ? ['Required', b.when].filter(Boolean).join(' ') : 'Advice');
+
 /** The basis as a short label: "Required · DTCG Format 5.2.2 Type", "Advice · DTsanity convention: token tiers…". */
 export function basisLabel(id: string): string | undefined {
   const b = BASIS[id];
   if (!b) return undefined;
-  return `${b.standing === 'required' ? 'Required' : 'Advice'} · ${b.source} ${b.ref}`;
+  return `${standingLabel(b)} · ${b.source} ${b.ref}`;
 }

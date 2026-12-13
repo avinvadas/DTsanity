@@ -151,6 +151,9 @@ describe('what each rule stands on', () => {
       if (b.source === 'DTsanity') expect(b.standing, `${id}: a DTsanity convention is advice`).toBe('advice');
     }
     expect(basisLabel('missing-type')).toBe('Required · DTCG Format 5.2.2 Type');
+    // WCAG requires the ratio, but that the two tokens are used together is read from their names.
+    expect(basisLabel('contrast-text')).toMatch(/^Required if used together · WCAG 1\.4\.3/);
+    expect(basisLabel('contrast-ui')).toBe('Required if used together · WCAG 1.4.11 Non-text Contrast');
     expect(basisLabel('tier-reference')).toMatch(/^Advice · DTsanity convention: token tiers/);
   });
 });
