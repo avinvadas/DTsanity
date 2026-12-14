@@ -87,11 +87,12 @@ Options:
 For AI agents:
   DTsanity measures; the design system's own rules decide. Run "report --json" before and
   after you change token files, saved outside their folder, and compare by rule and line:
-  what is only in the second comes from your change. Resolve it, or decline it and name the
-  rule that prevails. "Required if used together" holds only if your system uses the two
-  tokens together. Don't rename or delete tokens, or loosen the settings, to make a finding
-  go away. Ask before "fix" and before any design decision. No findings means these checks
-  pass, not that the design is right.
+  what is only in the second comes from your change. If the first has the same rule for the
+  same tokens, see whether it got worse or better: better needs no fix. Resolve the others,
+  or decline them and name the rule that prevails. "Required if used together" holds only
+  if your system uses the two tokens together. Don't rename or delete tokens, or loosen the
+  settings, to make a finding go away. Ask before "fix" and before any design decision. No
+  findings means these checks pass, not that the design is right.
 
 Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it can't run or finds no token files.
 The same checks run in the browser at https://dtsanity.com.`;

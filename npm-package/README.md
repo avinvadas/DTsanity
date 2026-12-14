@@ -65,9 +65,10 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 1. Before the change, save the findings, outside the token folder (every JSON file in it is read):
    `npx --yes @avinvadas/dtsanity report path/to/tokens --json > /tmp/before.json`
 2. Make the change by the design system's own rules.
-3. Run the same command into `/tmp/after.json` and compare the findings by `rule` and `line`. A finding only in the second file comes from your change, also where a pair that already failed now fails in more themes. Don't compare totals: they can stay the same while a new problem replaces an old one.
-4. Resolve each of those, or decline it and name the rule of the system that prevails. Leave the earlier ones, unless you were asked to fix them.
-5. Say what you resolved, what you declined and why, and what needs a person's decision.
+3. Run the same command into `/tmp/after.json` and compare the findings by `rule` and `line`. A finding only in the second file comes from your change. Don't compare totals: they can stay the same while a new problem replaces an old one.
+4. Check whether the first file has the same rule for the same tokens. If it does, your change altered that finding: worse if it now fails in more themes or by more, better if in fewer or by less. One that only got better needs no fix.
+5. Resolve each of the others, or decline it and name the rule of the system that prevails. Leave the earlier ones, unless you were asked to fix them.
+6. Say what you resolved, what you declined and why, and what needs a person's decision.
 
 **When you're asked to clean up a system that already has findings**
 

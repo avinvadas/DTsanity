@@ -22,7 +22,7 @@ Use it to check every change to token files, whether an agent or a person made i
   <img src="images/agent-pull-request-light.png" title="Gate a pull request. An agent opens a pull request, and DTsanity checks the tokens before and after it. A human approves it from the findings, or returns what needs fixing to the agent." alt="Gate a pull request. An agent opens a pull request, and DTsanity checks the tokens before and after it. A human approves it from the findings, or returns what needs fixing to the agent. Diagram: One loop. The pull request goes from the agent to DTsanity, the findings, before and after, go to a human, and what needs fixing goes back to the agent.">
 </picture>
 
-If your system has no findings, the command's exit code is enough: 0 passes, 1 stops. If it already has some, have your CI or the agent compare the findings before and after, or every pull request will stop.
+If your system has no findings, the command's exit code is enough: 0 passes, 1 stops. If it already has some, have your CI or the agent compare the findings before and after, or every pull request will stop. A finding that got better, such as one that now fails in one theme and not two, also shows up as changed, so have the comparison point it out and let a person see both versions.
 
 ## Give a reviewer evidence
 
