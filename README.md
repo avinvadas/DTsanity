@@ -38,6 +38,17 @@ Installed (`npm install -g @avinvadas/dtsanity`, or `--save-dev` in a project), 
 
 `npx @avinvadas/dtsanity --help` lists every command and option. The [npm package's README](npm-package/README.md) has the details, and [llms.txt](public/llms.txt) tells AI agents how to use it.
 
+This is how an agent checks its own change:
+
+<a href="docs/agent-workflows.md">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/agent-own-change-dark.png">
+  <img width="640" src="docs/images/agent-own-change-light.png" title="Check an agent’s own change. An agent has its tokens checked before and after a change, and again after every fix. Where the rules don’t say what to do, it asks a human and goes on from the decision." alt="Check an agent’s own change. An agent has its tokens checked before and after a change, and again after every fix. Where the rules don’t say what to do, it asks a human and goes on from the decision. Diagram: The agent gives DTsanity the tokens before and after its change and gets the findings back. Open questions go to a human, whose decision returns to the agent.">
+</picture>
+</a>
+
+[DTsanity in agentic workflows](docs/agent-workflows.md) shows three more: gating a pull request, giving a reviewer evidence, and cleaning up an existing system.
+
 ## Privacy
 
 Your files are read and checked on the page: their contents, what DTsanity finds in them and what you change are never uploaded, stored or sent anywhere. The page fetches a file only from a URL you enter. The hosted site may count visits (pages opened, browser and device, country), never anything from your files, and records nothing on the page. To check, watch the Network tab in your browser's developer tools while you load a file. The strict build and the offline check count nothing and send nothing.
