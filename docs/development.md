@@ -21,7 +21,7 @@ src/ui/        custom elements
 tests/         Vitest suites and fixture token files
 ```
 
-The diagrams in [agent-workflows.md](agent-workflows.md) are drawn by `node scripts/workflow-graphs.mjs`, into `docs/images/`.
+The diagrams in [agent-workflows.md](agent-workflows.md) are drawn by `node scripts/workflow-graphs.mjs`, into `docs/images/`. Each image's title and alt text on that page repeat the diagram's title and subtitle: change them together.
 
 ## The wide set
 
