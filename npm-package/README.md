@@ -63,7 +63,7 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 **Steps**
 
 1. Before the change, save the findings, outside the token folder (every JSON file in it is read):
-   `npx --yes @avinvadas/dtsanity report path/to/tokens --json > /tmp/before.json`
+   `npx --yes @avinvadas/dtsanity@latest report path/to/tokens --json > /tmp/before.json`
 2. Make the change by the design system's own rules.
 3. Run the same command into `/tmp/after.json` and compare the findings by `rule` and `line`. A finding only in the second file comes from your change. Don't compare totals: they can stay the same while a new problem replaces an old one.
 4. Check whether the first file has the same rule for the same tokens. If it does, your change altered that finding: worse if it now fails in more themes or by more, better if in fewer or by less. One that only got better needs no fix.
@@ -97,8 +97,9 @@ Other places it fits, such as a pull request gate or a review, are shown with di
 **To make it part of an agent's routine**, add this to your project's `AGENTS.md` or `CLAUDE.md`:
 
 ```markdown
-When you change design token files, check them with `npx --yes @avinvadas/dtsanity report path/to/tokens --json`,
+When you change design token files, check them with `npx --yes @avinvadas/dtsanity@latest report path/to/tokens --json`,
 once before the change and once after. Resolve or decline, with a reason, the findings your change caused.
+Run `npx --yes @avinvadas/dtsanity@latest --help` first: it has instructions for agents.
 Our design system's rules come first. Ask before running `fix`, changing the check's settings or making a design decision.
 ```
 

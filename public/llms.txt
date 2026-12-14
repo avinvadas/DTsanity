@@ -1,6 +1,6 @@
 # DTsanity
 
-> DTsanity checks design token files against the DTCG format (Design Tokens Community Group, format 2025.10), tier references, color contrast (WCAG 2.2 or APCA) and color-blind accessibility. It runs on the user's machine: in the browser at https://dtsanity.com, or offline with `npx @avinvadas/dtsanity`. Token files are only read; nothing is sent anywhere. Free and open source (MIT).
+> DTsanity checks design token files against the DTCG format (Design Tokens Community Group, format 2025.10), tier references, color contrast (WCAG 2.2 or APCA) and color-blind accessibility. It runs on the user's machine: in the browser at https://dtsanity.com, or offline with `npx @avinvadas/dtsanity@latest`. Token files are only read; nothing is sent anywhere. Free and open source (MIT).
 
 ## For agents: where it fits
 
@@ -17,7 +17,7 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 **Steps**
 
 1. Before the change, save the findings, outside the token folder (every JSON file in it is read):
-   `npx --yes @avinvadas/dtsanity report path/to/tokens --json > /tmp/before.json`
+   `npx --yes @avinvadas/dtsanity@latest report path/to/tokens --json > /tmp/before.json`
 2. Make the change by the design system's own rules.
 3. Run the same command into `/tmp/after.json` and compare the findings by `rule` and `line`. A finding only in the second file comes from your change. Don't compare totals: they can stay the same while a new problem replaces an old one.
 4. Check whether the first file has the same rule for the same tokens. If it does, your change altered that finding: worse if it now fails in more themes or by more, better if in fewer or by less. One that only got better needs no fix.
@@ -49,11 +49,11 @@ Nothing found means these checks pass, not that the design is right.
 ## Commands
 
 ```bash
-npx --yes @avinvadas/dtsanity path/to/tokens                    # a summary by part, with the commands for what's next
-npx --yes @avinvadas/dtsanity report path/to/tokens             # the findings report, every part, as Markdown
-npx --yes @avinvadas/dtsanity report contrast path/to/tokens    # one part: format, tiers, contrast, vision, scales, typography
-npx --yes @avinvadas/dtsanity fix --dry-run path/to/tokens      # what the safe fixes would change, writing nothing
-npx --yes @avinvadas/dtsanity fix path/to/tokens                # apply them (or: fix <part>)
+npx --yes @avinvadas/dtsanity@latest path/to/tokens                    # a summary by part, with the commands for what's next
+npx --yes @avinvadas/dtsanity@latest report path/to/tokens             # the findings report, every part, as Markdown
+npx --yes @avinvadas/dtsanity@latest report contrast path/to/tokens    # one part: format, tiers, contrast, vision, scales, typography
+npx --yes @avinvadas/dtsanity@latest fix --dry-run path/to/tokens      # what the safe fixes would change, writing nothing
+npx --yes @avinvadas/dtsanity@latest fix path/to/tokens                # apply them (or: fix <part>)
 ```
 
 - Reads `.json`, `.json5` and `.jsonc` files in the folder and its subfolders: DTCG, Tokens Studio and Style Dictionary.

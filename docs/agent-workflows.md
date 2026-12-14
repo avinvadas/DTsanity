@@ -53,8 +53,9 @@ Use it when a system already has many findings. A part is one of those in DTsani
 Add this to your project's `AGENTS.md` or `CLAUDE.md`:
 
 ```markdown
-When you change design token files, check them with `npx --yes @avinvadas/dtsanity report path/to/tokens --json`,
+When you change design token files, check them with `npx --yes @avinvadas/dtsanity@latest report path/to/tokens --json`,
 once before the change and once after. Resolve or decline, with a reason, the findings your change caused.
+Run `npx --yes @avinvadas/dtsanity@latest --help` first: it has instructions for agents.
 Our design system's rules come first. Ask before running `fix`, changing the check's settings or making a design decision.
 ```
 

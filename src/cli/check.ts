@@ -57,8 +57,10 @@ const ISSUES: Partial<Record<Part, (i: Issue) => boolean>> = { format: (i) => !i
 /**
  * The command as the user can type it again: `dtsanity` once installed; run through npx, `npx dtsanity`
  * from a project that has it, or the package's full name when npx fetched it (into its _npx cache).
+ * That one says @latest: without it, npx can reuse an older version it fetched before.
  */
-const RUN = !__PACKAGE__ || process.env.npm_command !== 'exec' ? 'dtsanity' : /[\\/]_npx[\\/]/.test(process.argv[1] ?? '') ? `npx ${__PACKAGE__}` : 'npx dtsanity';
+const FETCH = `npx ${__PACKAGE__}@latest`;
+const RUN = !__PACKAGE__ || process.env.npm_command !== 'exec' ? 'dtsanity' : /[\\/]_npx[\\/]/.test(process.argv[1] ?? '') ? FETCH : 'npx dtsanity';
 
 const HELP = `DTsanity: checks design token files against the DTCG format, tier references,
 color contrast (WCAG 2.2 or APCA) and color-blind accessibility. Nothing is sent
@@ -71,7 +73,7 @@ Usage:
   dtsanity fix [part] [folder]        Apply the safe fixes: those that never change what a
                                       token means. The rest are left to you.
 
-${__PACKAGE__ ? `  Not installed? Type "npx ${__PACKAGE__}" in place of "dtsanity".\n\n` : ''}  part      ${Object.keys(PARTS).join(', ')}. Without one, every part.
+${__PACKAGE__ ? `  Not installed? Type "${FETCH}" in place of "dtsanity".\n\n` : ''}  part      ${Object.keys(PARTS).join(', ')}. Without one, every part.
   folder    The token files, in any subfolder (default: this folder).
             node_modules and folders starting with "." are skipped.
 

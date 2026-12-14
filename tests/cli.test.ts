@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fixPrompt } from '../src/io/prompt';
 import { addFiles, clearAll, store, updateSettings } from '../src/state/app';
@@ -39,6 +40,34 @@ describe('offline check', () => {
 
   it('says its build and that it ran offline', () => {
     expect(run('report', join(SAMPLES, 'backpack')).stdout).toMatch(/^Checked with: DTsanity build \S+ \(offline check\)/m);
+  });
+
+  it('suggests commands that run the same version: @latest when npx fetched it, the plain name once installed', async () => {
+    const npxDir = join(dir, '_npx', 'abc');
+    mkdirSync(npxDir, { recursive: true });
+    const fetched = join(npxDir, 'dtsanity.mjs');
+    const installed = join(dir, 'dtsanity.mjs');
+    for (const outfile of [fetched, installed]) {
+      await build({
+        entryPoints: [join(ROOT, 'src/cli/check.ts')],
+        bundle: true,
+        platform: 'node',
+        format: 'esm',
+        outfile,
+        define: { __VERSION__: '"test"', __PACKAGE__: '"@avinvadas/dtsanity"' },
+        logLevel: 'error',
+      });
+    }
+    const suggested = (file: string, command: string) => {
+      const r = spawnSync('node', [file, join(SAMPLES, 'backpack')], { encoding: 'utf8', env: { ...process.env, npm_command: command } });
+      return r.stdout.split('What next')[1]!.split('\n').filter((l) => /^ {2}\S/.test(l));
+    };
+    const byNpx = suggested(fetched, 'exec');
+    expect(byNpx.length).toBeGreaterThan(1);
+    for (const line of byNpx) expect(line).toMatch(/^ {2}npx @avinvadas\/dtsanity@latest /);
+    for (const line of suggested(installed, 'exec')) expect(line).toMatch(/^ {2}npx dtsanity /);
+    for (const line of suggested(installed, '')) expect(line).toMatch(/^ {2}dtsanity /);
+    expect(spawnSync('node', [installed, '--help'], { encoding: 'utf8' }).stdout).toContain('Type "npx @avinvadas/dtsanity@latest" in place');
   });
 
   it('counts by rule with --summary', () => {
