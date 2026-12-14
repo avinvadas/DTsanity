@@ -1,0 +1,61 @@
+# DTsanity in agentic workflows
+
+Four ways to use DTsanity where AI agents work on design tokens. Each is optional, and they can be combined. You, your agent or your CI runs it. It measures the token files; your design system's own rules come first, and a person makes the design decisions.
+
+## Check an agent's own change
+
+Use it whenever an agent edits token files.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/agent-own-change-dark.png">
+  <img src="images/agent-own-change-light.png" alt="The agent gives DTsanity the tokens before and after its change and gets the findings back. Open questions go to a human, whose decision returns to the agent.">
+</picture>
+
+The number of findings alone can mislead. In one test, we pointed the text of a danger button at a lighter red: the total didn't change, but the button's text no longer had enough contrast in two themes. That's why the agent compares the findings themselves, before and after.
+
+## Gate a pull request
+
+Use it to check every change to token files, whether an agent or a person made it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/agent-pull-request-dark.png">
+  <img src="images/agent-pull-request-light.png" alt="An agent opens a pull request, DTsanity checks the tokens before and after it, and the findings go to a human, who returns what needs fixing to the agent.">
+</picture>
+
+If your system has no findings, the command's exit code is enough: 0 passes, 1 stops. If it already has some, have your CI or the agent compare the findings before and after, or every pull request will stop.
+
+## Give a reviewer evidence
+
+Use it when one agent reviews another's work, so the review starts from measurements and not only from the author's own account.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/agent-review-dark.png">
+  <img src="images/agent-review-light.png" alt="An author-reviewer agent system encloses an author agent, DTsanity and a reviewer agent. The author agent gives the design tokens set to DTsanity and its explanation to the reviewer agent, DTsanity gives the reviewer agent the findings, and the reviewer agent returns what needs fixing to the author agent. The author agent gives a human the reviewed change, and the human’s response goes back to the author agent.">
+</picture>
+
+## Clean up an existing system
+
+Use it when a system already has many findings. A part is one of those in DTsanity's summary, such as contrast or typography. It doesn't have to reach zero findings for you to approve it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/agent-cleanup-dark.png">
+  <img src="images/agent-cleanup-light.png" alt="Two loops that meet at the agent. The agent gives DTsanity the design tokens set and gets the findings, for as many rounds as the part needs. It then gives a human the refined part, and gets approval, or what to refine. Once approved, it goes on to the next part.">
+</picture>
+
+## Where it doesn't fit
+
+- **Choosing which token to use.** That is intent, and it belongs to your system.
+- **Checking components or CSS.** It reads token files only.
+- **Proving the design is right.** DTsanity checks how your tokens work together, not the design they drive.
+
+## Set up your agent
+
+Add this to your project's `AGENTS.md` or `CLAUDE.md`:
+
+```markdown
+When you change design token files, check them with `npx --yes @avinvadas/dtsanity report path/to/tokens --json`,
+once before the change and once after. Resolve or decline, with a reason, the findings your change caused.
+Our design system's rules come first. Ask before running `fix`, changing the check's settings or making a design decision.
+```
+
+The full instructions for agents are in the [npm package's README](../npm-package/README.md#for-ai-agents).

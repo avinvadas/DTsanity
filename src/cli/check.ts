@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { basename, join, relative, resolve } from 'node:path';
 import { exportText, isUnchanged } from '../io/export';
 import { isLoadError, parseSource } from '../io/load';
-import { fixPrompt, type PromptScope } from '../io/prompt';
+import { basisOf, fixPrompt, type PromptScope } from '../io/prompt';
 import { DEFAULT_SETTINGS } from '../model/defaults';
 import type { Fix, Issue, Severity, SourceFile } from '../model/types';
 import { addFiles, applyFixes, clearAll, store, updateSettings, type LoadError } from '../state/app';
@@ -76,13 +76,22 @@ ${__PACKAGE__ ? `  Not installed? Type "npx ${__PACKAGE__}" in place of "dtsanit
             node_modules and folders starting with "." are skipped.
 
 Options:
-  --json           report: each finding as data (rule, line, places, whether it counts).
+  --json           report: each finding as data (rule, basis, line, places, whether it counts).
   --summary        report: only the counts, by rule.
   --rules a,b      report: only these rules' findings.
   --dry-run        fix: say what would change, and write nothing.
   --config file    Settings (contrast target and level, legacy formats, each rule's level).
                    Default: dtsanity.config.json in the folder, if there is one.
   --version, --help
+
+For AI agents:
+  DTsanity measures; the design system's own rules decide. Run "report --json" before and
+  after you change token files, saved outside their folder, and compare by rule and line:
+  what is only in the second comes from your change. Resolve it, or decline it and name the
+  rule that prevails. "Required if used together" holds only if your system uses the two
+  tokens together. Don't rename or delete tokens, or loosen the settings, to make a finding
+  go away. Ask before "fix" and before any design decision. No findings means these checks
+  pass, not that the design is right.
 
 Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it can't run or finds no token files.
 The same checks run in the browser at https://dtsanity.com.`;
@@ -309,7 +318,7 @@ if (command === 'summary') {
         }
       : undefined;
   const p = report(scope);
-  if (json) console.log(JSON.stringify({ build: __VERSION__, ...(part ? { part } : {}), files: store.get().files.length, tokens: store.get().model.tokens.size, count: p.count, more: p.more, findings: p.entries.map((e, i) => ({ no: i + 1, ...e })) }, null, 2));
+  if (json) console.log(JSON.stringify({ build: __VERSION__, ...(part ? { part } : {}), files: store.get().files.length, tokens: store.get().model.tokens.size, count: p.count, more: p.more, findings: p.entries.map((e, i) => ({ no: i + 1, basis: basisOf(e.rule, settings.contrast.includes('apca')), ...e })) }, null, 2));
   else if (summaryOnly) console.log(`${p.count} counted + ${p.more} others\n${rulesOf(p.text).map((x) => `${x.rule} ${x.n}`).join('\n') || 'nothing found'}`);
   else console.log(p.text);
   process.exitCode = p.count ? 1 : 0;

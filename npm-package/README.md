@@ -38,26 +38,68 @@ The parts: `format` (DTCG format), `tiers` (tier references), `contrast` (color 
 | Option | What it does |
 |---|---|
 | `--dry-run` | With `fix`: say what would change, and write nothing. |
-| `--json` | With `report`: each finding as data (its rule, its line of the report, how many places, whether it counts). |
+| `--json` | With `report`: each finding as data (its rule, what it stands on, its line of the report, how many places, whether it counts). |
 | `--summary` | With `report`: only the counts, by rule. |
 | `--rules a,b` | With `report`: only these rules' findings. |
 | `--config file` | Settings: contrast target and level (`"contrast": "wcag"` or `"apca"`, and `"contrastLevel"`: `"AA"`, `"AAA"`, `"Lc 60"` or `"Lc 75"`), legacy formats, each rule's level. By default, `dtsanity.config.json` in the folder, if there is one. Save one from What to check on dtsanity.com (“Save as config file”). |
 | `--version`, `--help` | The version, and how to use it. |
 
-Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it can't run or finds no token files. A script, CI or an assistant can run it again after each change until it passes.
+Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it can't run or finds no token files. A script or CI can stop on 1; an AI agent should look at what its own change caused (see [For AI agents](#for-ai-agents)).
 
 `fix` writes a Tokens Studio or Style Dictionary file it changes in the DTCG format, whole, as the page's fixed files are. The summary names those files before you run anything, and `fix --dry-run` lists every file it would write.
 
-## With an assistant
+## For AI agents
 
-The report is written for an assistant to act on: each finding says what is wrong, where, and when it's done. One way to work through it:
+DTsanity measures token files. It doesn't know what your design system intends: the system's own rules, docs and owners do, and they come first. Use it to check your work, not to decide it.
 
-1. Run `npx @avinvadas/dtsanity tokens/` for the summary.
-2. Optionally, run `dtsanity fix` for the safe fixes, all at once or one part at a time.
-3. Give the assistant `dtsanity report <part>`, one part at a time, or the whole report.
-4. Run the check again after its changes, until it passes or only design decisions remain.
+**When to run it**
 
-The report never prescribes a fix. Choices such as which color a token should use stay with the design system's owners.
+- Before you change token files: the system may already have findings that aren't yours.
+- After you change them, before you hand the work over.
+- In CI or on a pull request that touches token files.
+
+It doesn't choose tokens for you, and it reads token files only, not components or CSS.
+
+**Steps**
+
+1. Before the change, save the findings, outside the token folder (every JSON file in it is read):
+   `npx --yes @avinvadas/dtsanity report path/to/tokens --json > /tmp/before.json`
+2. Make the change by the design system's own rules.
+3. Run the same command into `/tmp/after.json` and compare the findings by `rule` and `line`. A finding only in the second file comes from your change, also where a pair that already failed now fails in more themes. Don't compare totals: they can stay the same while a new problem replaces an old one.
+4. Resolve each of those, or decline it and name the rule of the system that prevails. Leave the earlier ones, unless you were asked to fix them.
+5. Say what you resolved, what you declined and why, and what needs a person's decision.
+
+**When you're asked to clean up a system that already has findings**
+
+Take one part of the summary at a time, such as `report contrast`.
+
+1. Change the part and run the check again, on the whole system: a fix in one part can cause findings in another.
+2. Compare with the round before, and go as many rounds as the part needs. When a round brings no improvement, stop and bring the part to a person as it is.
+3. Say what changed, what remains and why. Go on to the next part only once a person approves this one. It doesn't have to reach zero findings.
+
+**How to read a finding** (its `basis` in the JSON, "Basis" in the report)
+
+- **Required**: a standard asks for it (DTCG, WCAG, JSON).
+- **Required if used together**: the contrast is measured, but the pairing is read from token names. Check in your system that the two tokens are used together; if they aren't, decline it.
+- **Advice**: a common convention. Your system may do otherwise.
+
+Nothing found means these checks pass, not that the design is right.
+
+**Don't**
+
+- Don't make a finding go away without solving it: by renaming a token "subtle" or "disabled", deleting it, or loosening `dtsanity.config.json`. The settings belong to the system's owners.
+- Don't guess a design decision, such as which color a token should use. Ask.
+- Don't run `fix` without asking. It writes files.
+
+Other places it fits, such as a pull request gate or a review, are shown with diagrams in [DTsanity in agentic workflows](https://github.com/avinvadas/DTsanity/blob/main/docs/agent-workflows.md).
+
+**To make it part of an agent's routine**, add this to your project's `AGENTS.md` or `CLAUDE.md`:
+
+```markdown
+When you change design token files, check them with `npx --yes @avinvadas/dtsanity report path/to/tokens --json`,
+once before the change and once after. Resolve or decline, with a reason, the findings your change caused.
+Our design system's rules come first. Ask before running `fix`, changing the check's settings or making a design decision.
+```
 
 ## Configuration
 

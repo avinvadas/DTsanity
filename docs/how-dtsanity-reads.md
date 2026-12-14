@@ -96,7 +96,7 @@ gives themes, in this order:
    theme file whose name extends another's (`dark.dimmed` on `dark`) builds
    on it.
 4. **Files that define nearly the same tokens** (80% or more, at least 10):
-   alternatives of one set, one theme each (`sap_horizon`, `sap_horizon_dark`).
+   alternatives of one set, one theme each (`brand`, `brand_dark`).
 5. **Per-mode values in `$extensions`** (`mode`, or `<vendor>.modes`).
 
 A theme named high or increased contrast (`hc`, `hcb`, `hcw` too) is checked at

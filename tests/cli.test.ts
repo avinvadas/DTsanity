@@ -171,6 +171,8 @@ describe('the maturity record', () => {
     const out = JSON.parse(run(join(SAMPLES, 'backpack'), '--json').stdout);
     expect(out.findings.length).toBeGreaterThan(0);
     expect(out.findings[0]).toMatchObject({ no: 1, rule: expect.any(String), line: expect.any(String), n: expect.any(Number), counted: expect.any(Boolean) });
+    // What each stands on, as the report says it: an agent reading the data sees a requirement's condition too.
+    expect(out.findings.every((f: { basis: string }) => /^(Required|Required if used together|Advice) · /.test(f.basis))).toBe(true);
     expect(out.count).toBe(out.findings.filter((f: { counted: boolean }) => f.counted).reduce((n: number, f: { n: number }) => n + f.n, 0));
   });
 

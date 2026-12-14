@@ -226,7 +226,8 @@ function besides(xs: Entry[]): Entry[][] {
 const RULE_ORDER = [UNREADABLE, ...RULES.map((r) => r.id)];
 const titleOf = (id: string) => (id === UNREADABLE ? "File couldn't be read" : (RULES.find((r) => r.id === id)?.title ?? ruleTitle(id)));
 const standingOf = (id: string, apca = false) => (id === UNREADABLE ? 'required' : apca && APCA_CRITERIA[id] ? 'advice' : (BASIS[id]?.standing ?? 'advice'));
-const basisOf = (id: string, apca = false) =>
+/** What a rule's findings stand on, as the report says it: "Required if used together · WCAG 1.4.3…". */
+export const basisOf = (id: string, apca = false) =>
   id === UNREADABLE ? 'Required · JSON RFC 8259' : apca && APCA_CRITERIA[id] ? APCA_BASIS : (basisLabel(id) ?? 'Advice · DTsanity check');
 
 /**

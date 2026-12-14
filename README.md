@@ -33,7 +33,7 @@ Installed (`npm install -g @avinvadas/dtsanity`, or `--save-dev` in a project), 
 
 - **It starts with a summary**: findings by part and rule, colored by severity at a terminal and plain when piped, then the commands you may want next. Nothing is written unless you run `fix`.
 - **Safe fixes only**: `fix` applies the fixes that never change what a token means. A Tokens Studio or Style Dictionary file it changes is rewritten in the DTCG format, and the summary says so before you run it.
-- **For AI agents**: the report says, for each finding, what is wrong, where, and when it's done, and never which fix to make. An agent such as Claude Code can run the check, apply the safe fixes, ask you about the design decisions, and run the check again until it passes. The exit code is 0 when nothing counted is found, 1 while findings remain, 2 when it can't run or finds no token files, so it also fits a script or CI.
+- **For AI agents**: the report says, for each finding, what is wrong, where, and when it's done, and never which fix to make. An agent such as Claude Code runs the check before and after it changes token files, resolves or declines what its change caused, and asks you about the design decisions ([how, step by step](npm-package/README.md#for-ai-agents)). The exit code is 0 when nothing counted is found, 1 while findings remain, 2 when it can't run or finds no token files, so it also fits a script or CI.
 - **Settings**: `--config file`, or `dtsanity.config.json` in the folder: the contrast method, legacy formats, each rule's level.
 
 `npx @avinvadas/dtsanity --help` lists every command and option. The [npm package's README](npm-package/README.md) has the details, and [llms.txt](public/llms.txt) tells AI agents how to use it.
@@ -82,6 +82,7 @@ DTsanity is tested against the token files of open-source design systems. Every 
 ## More
 
 - [How DTsanity reads a token system](docs/how-dtsanity-reads.md)
+- [DTsanity in agentic workflows](docs/agent-workflows.md), with diagrams
 - [Features in detail](docs/features.md)
 - [Development: project layout](docs/development.md)
 - [Plan](PLAN.md)

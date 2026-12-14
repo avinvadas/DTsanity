@@ -21,6 +21,8 @@ src/ui/        custom elements
 tests/         Vitest suites and fixture token files
 ```
 
+The diagrams in [agent-workflows.md](agent-workflows.md) are drawn by `node scripts/workflow-graphs.mjs`, into `docs/images/`.
+
 ## The wide set
 
 `samples/` and `corpus/` hold a few systems with exact expected results and reviewed verdicts. The wide set adds breadth: many more token libraries, checked without review. It asks only what holds without one: the check runs, it reads tokens, and no rule fires on more than half of a set's tokens, which most often means DTsanity misread the set.
@@ -53,7 +55,7 @@ app or the npm package. How to read them is in
 | `npm run crosscheck:declared` | the contrast pairs the systems declare themselves (`corpus/declared/`): what DTsanity misses, and whether its measurement reaches their ratios | `corpus/crosscheck-declared.md` |
 | `npm run crosscheck:all` | all four | |
 
-`CROSSCHECK_SETS=primer,helios` limits a check to some sets.
+`CROSSCHECK_SETS=<set>,<set>` limits a check to some sets.
 
 - **DaltonLens** is Python. Set it up once; without it, the color check runs
   and leaves the color-blindness models out:

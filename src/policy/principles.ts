@@ -172,7 +172,7 @@ export const COMMAND_LINE = {
     ['fix [part]', 'the safe fixes, those that never change what a token means; with --dry-run, what they would change, writing nothing'],
   ] as const,
   agents:
-    'An AI agent, such as Claude Code, can run it on your files, apply the safe fixes, ask you about the design decisions and check again until it passes. It exits with 0 when nothing counted is found, 1 while findings remain and 2 when it can’t run or finds no token files, so it suits a script or CI too. Installed, the command is just dtsanity. It needs Node.js 18 or later.',
+    'An AI agent, such as Claude Code, can run it on your files, before and after it changes them, to see what its change caused, and ask you about the design decisions. It exits with 0 when nothing counted is found, 1 while findings remain and 2 when it can’t run or finds no token files, so it suits a script or CI too. Installed, the command is just dtsanity. It needs Node.js 18 or later.',
 };
 
 /** Why the findings report describes findings instead of prescribing fixes, for the page. */
