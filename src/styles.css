@@ -2376,7 +2376,7 @@ details.cl[open] > summary .group-sev { display: none; }
    Landing look (the page before any file is loaded, desktop and phone).
    Calm and tactile: surfaces in the page's own color, shaped by a soft light
    from the top left (a pale edge) and a soft shade to the bottom right. One
-   accent, a signal orange, marks only what can be acted on: never text.
+   accent, a signal orange, marks the drop circle: never text.
    Everything here is scoped to the landing; the loaded views keep their look.
    ============================================================ */
 :root {
@@ -2426,6 +2426,18 @@ body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone.loading {
 /* No travelling light and no fade-in: the circle and its icon stand still. */
 body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone::before { content: none; }
 body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone > .icon.token-file-icon { animation: none; }
+/* Phones: the file icon sits in the very middle of the circle, the line under it hung just below,
+   out of the flow so it doesn't push the icon up. The icon is square, 1.33 × --icon-k of the circle,
+   but on small circles no larger than leaves room under it for the line's two rows (3rem) within 90% of the circle. */
+@media (max-width: 640px) {
+  body:not(.has-files) .m-load .dropzone > .icon,
+  body:not(.has-files) .m-load .dropzone .zone-title { --m-icon: min(calc(var(--zone) * var(--icon-k) * 1.33), calc(var(--zone) * 0.8 - 6rem)); }
+  body:not(.has-files) .m-load .dropzone > .icon { width: var(--m-icon); }
+  body:not(.has-files) .m-load .dropzone .zone-title {
+    position: absolute; left: 50%; top: calc(50% + var(--m-icon) / 2);
+    transform: translateX(-50%); width: max-content;
+  }
+}
 /* The file icon at nearly full ink, full on hover. */
 body:not(.has-files) :is(.view[data-empty], .m-load) .token-file-icon > .tf-ink { opacity: 0.9; }
 body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone:hover:not(:disabled) > .token-file-icon > .tf-ink { opacity: 1; }
@@ -2449,7 +2461,7 @@ body:not(.has-files) :is(.view[data-empty], .m-load) .load-actions button:not(:d
 }
 body:not(.has-files) :is(.view[data-empty], .m-load) .load-actions button:active:not(:disabled) { box-shadow: inset 0.125rem 0.125rem 0.3125rem rgb(0 0 0 / 0.25); }
 
-/* Type: the title in bold with slightly closer letters; the link in it underlined in the accent. */
+/* Type: the title in bold with slightly closer letters; its link underlined in the text's own color. */
 body:not(.has-files) .view[data-empty] .landing-intro { font-weight: 700; letter-spacing: -0.012em; }
 /* Desktop, side by side: the title fills its column's width in three lines. Its widest line, "JSON for DTCG compliance",
    is 11.28em at this weight and spacing (measured), so the size is the column's width over 11.3. Wrapped line by line, not
@@ -2460,7 +2472,7 @@ body:not(.has-files) .view[data-empty] .landing-intro { font-weight: 700; letter
     font-size: calc((min(var(--square) / 1.618, 34rem + var(--ring-gap)) - var(--ring-gap) - var(--space-5)) / 11.3);
   }
 }
-body:not(.has-files) :is(.view[data-empty] .landing-intro, .m-lede) a { text-decoration-color: var(--signal); text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; }
+body:not(.has-files) :is(.view[data-empty] .landing-intro, .m-lede) a { text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; }
 body:not(.has-files) :is(.view[data-empty] .landing-intro, .m-lede) a:hover { text-decoration-thickness: 2px; }
 body:not(.has-files) :is(.view[data-empty], .m-load) .zone-title { letter-spacing: 0.005em; }
 body:not(.has-files) :is(.view[data-empty], .m-load) .url-form label { font-weight: 500; }
