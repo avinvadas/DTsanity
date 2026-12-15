@@ -111,6 +111,24 @@ document.addEventListener('paste', (e) => {
   void ingest(Promise.resolve([pastedSource(text, store.get().files.map((f) => f.name))]));
 });
 
+// The footer's npm command: copied on click; the icon turns to a checkmark for 2 seconds, and "Copied" is said aloud.
+document.addEventListener('click', async (e) => {
+  const btn = (e.target as HTMLElement | null)?.closest?.<HTMLButtonElement>('.foot-copy');
+  if (!btn?.dataset.copy) return;
+  const note = btn.parentElement?.querySelector<HTMLElement>('.foot-copied');
+  try {
+    await navigator.clipboard.writeText(btn.dataset.copy);
+    btn.classList.add('is-copied');
+    if (note) note.textContent = 'Copied';
+  } catch {
+    if (note) note.textContent = 'Could not copy: select the command to copy it';
+  }
+  window.setTimeout(() => {
+    btn.classList.remove('is-copied');
+    if (note) note.textContent = '';
+  }, 2000);
+});
+
 document.addEventListener('drop', (e) => {
   if (!hasFiles(e)) return;
   e.preventDefault();
