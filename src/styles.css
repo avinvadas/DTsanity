@@ -2428,8 +2428,14 @@ body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone > .icon.token-fil
 /* The file icon at nearly full ink, full on hover. */
 body:not(.has-files) :is(.view[data-empty], .m-load) .token-file-icon > .tf-ink { opacity: 0.9; }
 body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone:hover:not(:disabled) > .token-file-icon > .tf-ink { opacity: 1; }
-/* The loading ring fills in the one accent. */
-body:not(.has-files) :is(.view[data-empty], .m-load) .zone-ring { background: var(--signal); }
+/* The loading ring fills in a rainbow at one lightness, swept around the circle's center from the top.
+   Where a browser can't draw it, the declaration just before stands in: the accent, solid. */
+body:not(.has-files) :is(.view[data-empty], .m-load) .zone-ring {
+  background: var(--signal);
+  background: conic-gradient(from 0deg at 50% 50%,
+    oklch(0.68 0.22 355), oklch(0.68 0.22 55), oklch(0.68 0.22 115), oklch(0.68 0.22 175),
+    oklch(0.68 0.22 235), oklch(0.68 0.22 295), oklch(0.68 0.22 355));
+}
 
 /* The link field: in the page's own color, a shallow well pressed into it, keeping its 3:1 frame. */
 body:not(.has-files) :is(.view[data-empty], .m-load) .url-form textarea {
@@ -2458,6 +2464,8 @@ body:not(.has-files) :is(.view[data-empty] .landing-intro, .m-lede) a:hover { te
 body:not(.has-files) :is(.view[data-empty], .m-load) .zone-title { letter-spacing: 0.005em; }
 body:not(.has-files) :is(.view[data-empty], .m-load) .url-form label { font-weight: 500; }
 
-/* The corner's appearance switch: a track pressed in, a raised knob. */
-body:not(.has-files) .desk-corner .theme-toggle { border-color: transparent; background: var(--floor); box-shadow: inset 0.125rem 0.125rem 0.25rem var(--raise-lo), inset -0.125rem -0.125rem 0.25rem var(--raise-hi), 0 0 0 1px var(--border-strong); }
-body:not(.has-files) .desk-corner .theme-knob { box-shadow: 0 0 0 1px var(--border-strong), 0.0625rem 0.0625rem 0.1875rem var(--raise-lo); }
+/* The header's controls are drawn in lines only, with no shadows: the appearance switch is a track and a knob
+   outlined at control contrast (3:1), on the page's color; the settings cog stays a plain icon. */
+body:not(.has-files) .desk-corner .theme-toggle,
+body:not(.has-files) .desk-corner .theme-toggle:hover { border: 1px solid var(--control-border); background: transparent; box-shadow: none; }
+body:not(.has-files) .desk-corner .theme-knob { background: transparent; box-shadow: inset 0 0 0 1px var(--control-border); }
