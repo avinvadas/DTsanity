@@ -2371,3 +2371,93 @@ details.cl[open] > summary .group-sev { display: none; }
 .ct-hex { color: var(--muted); }
 .ct-tokens ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .ct-tokens code { overflow-wrap: anywhere; }
+
+/* ============================================================
+   Landing look (the page before any file is loaded, desktop and phone).
+   Calm and tactile: surfaces in the page's own color, shaped by a soft light
+   from the top left (a pale edge) and a soft shade to the bottom right. One
+   accent, a signal orange, marks only what can be acted on: never text.
+   Everything here is scoped to the landing; the loaded views keep their look.
+   ============================================================ */
+:root {
+  --raise-hi: rgb(255 255 255 / 0.7);   /* the lit edge */
+  --raise-lo: rgb(39 41 43 / 0.12);     /* the shaded edge */
+  --signal: #a8431a;                    /* 5.0:1 on the light page: a mark, never behind text */
+  /* Two levels: the floor (the page) and the drop circle raised on it, a step lighter.
+     In light the surfaces are lifted above the usual page color, in dark the floor is lowered below it,
+     so text on the floor keeps at least its usual contrast in both. */
+  --floor: var(--bg);
+  --raised: #f1f0ec;
+}
+:root[data-theme="dark"] {
+  --raise-hi: rgb(255 255 255 / 0.035);
+  --raise-lo: rgb(0 0 0 / 0.38);
+  --signal: #e8875a;                    /* 6.2:1 on the dark page */
+  --floor: #1b1d1e;
+  --raised: var(--bg);
+}
+@media (min-width: 641px) {
+  body:not(.has-files):has(main.workspace > .view[data-view='files']:not([hidden])),
+  body:not(.has-files):has(main.workspace > .view[data-view='files']:not([hidden])) .land-head { background: var(--floor); }
+}
+@media (max-width: 640px) {
+  body:not(.has-files):has(main.m-body:not(:has(> .m-policy:not([hidden])))),
+  body:not(.has-files):has(main.m-body:not(:has(> .m-policy:not([hidden])))) .m-head { background: var(--floor); }
+}
+/* The page: plain, no dot grid. */
+body:not(.has-files) main.workspace:has(> .view[data-view='files']:not([hidden])), body:not(.has-files) main.m-body:not(:has(> .m-policy:not([hidden]))) { background-image: none; }
+
+/* The drop circle: a disc raised out of the page, in the page's color, its edge a fine line at control contrast (3:1). */
+body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone {
+  background: var(--raised);
+  box-shadow: -0.625rem -0.625rem 1.5rem var(--raise-hi), 0.75rem 0.75rem 1.75rem var(--raise-lo);
+  transition: box-shadow 0.2s, transform 0.2s ease-out;
+}
+body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone::after { border: 1.5px solid var(--control-border); }
+body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone:hover:not(:disabled)::after,
+body.dragging:not(.has-files) :is(.view[data-empty], .m-load) .dropzone::after { border-color: var(--signal); }
+/* Files over the page, or loading: the disc is pressed in, ready to take them. */
+body.dragging:not(.has-files) :is(.view[data-empty], .m-load) .dropzone,
+body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone.loading {
+  background: var(--raised);
+  box-shadow: inset 0.5rem 0.5rem 1.25rem var(--raise-lo), inset -0.5rem -0.5rem 1.25rem var(--raise-hi);
+}
+/* No travelling light and no fade-in: the circle and its icon stand still. */
+body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone::before { content: none; }
+body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone > .icon.token-file-icon { animation: none; }
+/* The file icon at nearly full ink, full on hover. */
+body:not(.has-files) :is(.view[data-empty], .m-load) .token-file-icon > .tf-ink { opacity: 0.9; }
+body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone:hover:not(:disabled) > .token-file-icon > .tf-ink { opacity: 1; }
+/* The loading ring fills in the one accent. */
+body:not(.has-files) :is(.view[data-empty], .m-load) .zone-ring { background: var(--signal); }
+
+/* The link field: in the page's own color, a shallow well pressed into it, keeping its 3:1 frame. */
+body:not(.has-files) :is(.view[data-empty], .m-load) .url-form textarea {
+  background: var(--floor);
+  box-shadow: inset 0.125rem 0.125rem 0.3125rem var(--raise-lo), inset -0.125rem -0.125rem 0.3125rem var(--raise-hi);
+}
+/* Load: once it can be used, a key that stands slightly proud of the page. Disabled, it lies flat. */
+body:not(.has-files) :is(.view[data-empty], .m-load) .load-actions button:not(:disabled) {
+  box-shadow: -0.1875rem -0.1875rem 0.5rem var(--raise-hi), 0.1875rem 0.1875rem 0.5rem var(--raise-lo);
+}
+body:not(.has-files) :is(.view[data-empty], .m-load) .load-actions button:active:not(:disabled) { box-shadow: inset 0.125rem 0.125rem 0.3125rem rgb(0 0 0 / 0.25); }
+
+/* Type: the title in bold with slightly closer letters; the link in it underlined in the accent. */
+body:not(.has-files) .view[data-empty] .landing-intro { font-weight: 700; letter-spacing: -0.012em; }
+/* Desktop, side by side: the title fills its column's width in three lines. Its widest line, "JSON for DTCG compliance",
+   is 11.28em at this weight and spacing (measured), so the size is the column's width over 11.3. Wrapped line by line, not
+   balanced, so the lines break where that measure assumes. */
+@media (min-width: 900px) and (orientation: landscape) {
+  body:not(.has-files) .view[data-empty] .landing-intro {
+    text-wrap: wrap;
+    font-size: calc((min(var(--square) / 1.618, 34rem + var(--ring-gap)) - var(--ring-gap) - var(--space-5)) / 11.3);
+  }
+}
+body:not(.has-files) :is(.view[data-empty] .landing-intro, .m-lede) a { text-decoration-color: var(--signal); text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; }
+body:not(.has-files) :is(.view[data-empty] .landing-intro, .m-lede) a:hover { text-decoration-thickness: 2px; }
+body:not(.has-files) :is(.view[data-empty], .m-load) .zone-title { letter-spacing: 0.005em; }
+body:not(.has-files) :is(.view[data-empty], .m-load) .url-form label { font-weight: 500; }
+
+/* The corner's appearance switch: a track pressed in, a raised knob. */
+body:not(.has-files) .desk-corner .theme-toggle { border-color: transparent; background: var(--floor); box-shadow: inset 0.125rem 0.125rem 0.25rem var(--raise-lo), inset -0.125rem -0.125rem 0.25rem var(--raise-hi), 0 0 0 1px var(--border-strong); }
+body:not(.has-files) .desk-corner .theme-knob { box-shadow: 0 0 0 1px var(--border-strong), 0.0625rem 0.0625rem 0.1875rem var(--raise-lo); }
