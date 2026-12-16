@@ -2415,8 +2415,21 @@ body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone {
   transition: box-shadow 0.2s, transform 0.2s ease-out;
 }
 body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone::after { border: 1.5px solid var(--control-border); }
+/* Pointing at the circle, or dragging files over the page: its edge runs slowly through the rainbow,
+   the loading ring's hues; a fixed blue when motion is reduced. Red is kept for the "no tokens" state. */
+@property --edge-hue { syntax: '<number>'; inherits: false; initial-value: 250; }
+:root { --edge-l: 0.58; }
+:root[data-theme="dark"] { --edge-l: 0.76; }
 body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone:hover:not(:disabled)::after,
-body.dragging:not(.has-files) :is(.view[data-empty], .m-load) .dropzone::after { border-color: var(--signal); }
+body.dragging:not(.has-files) :is(.view[data-empty], .m-load) .dropzone::after {
+  border-color: oklch(var(--edge-l) 0.2 var(--edge-hue));
+  animation: edge-hue 6s linear infinite;
+}
+@keyframes edge-hue { from { --edge-hue: 250; } to { --edge-hue: 610; } }
+@media (prefers-reduced-motion: reduce) {
+  body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone:hover:not(:disabled)::after,
+  body.dragging:not(.has-files) :is(.view[data-empty], .m-load) .dropzone::after { animation: none; }
+}
 /* Files over the page, or loading: the disc is pressed in, ready to take them. */
 body.dragging:not(.has-files) :is(.view[data-empty], .m-load) .dropzone,
 body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone.loading {
