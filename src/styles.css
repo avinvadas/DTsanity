@@ -2482,8 +2482,9 @@ body:not(.has-files) :is(.view[data-empty], .m-load) .url-form label { font-weig
 body:not(.has-files) .desk-corner .theme-toggle,
 body:not(.has-files) .desk-corner .theme-toggle:hover { border: 1px solid var(--control-border); background: transparent; box-shadow: none; }
 body:not(.has-files) .desk-corner .theme-knob { background: transparent; box-shadow: inset 0 0 0 1px var(--control-border); }
-/* The drop circle's call: one step smaller, a lighter weight, set tighter, so it breaks into compact lines on narrow screens. */
-body:not(.has-files) :is(.view[data-empty], .m-load) .zone-title { font-size: var(--font-sm); font-weight: 500; line-height: 1.25; }
+/* The drop circle's call and its subline at 15px; the call in a lighter weight, set tighter, so it breaks into compact lines on narrow screens. */
+body:not(.has-files) :is(.view[data-empty], .m-load) .zone-title { font-size: 0.9375rem; font-weight: 500; line-height: 1.25; }
+body:not(.has-files) :is(.view[data-empty], .m-load) .zone-sub { font-size: 0.9375rem; }
 /* The footer's second line: the npm command, as quiet as the credit; a line-only copy control, no box. Not on phones. */
 .page-foot .foot-npm { display: block; margin-bottom: var(--space-2); }
 .page-foot .foot-npm code { font-size: 0.92em; color: var(--muted); white-space: nowrap; }
@@ -2494,3 +2495,17 @@ body:not(.has-files) :is(.view[data-empty], .m-load) .zone-title { font-size: va
 .page-foot .foot-copy .foot-check, .page-foot .foot-copy.is-copied .foot-copy-icon { display: none; }
 .page-foot .foot-copy.is-copied .foot-check { display: block; }
 tt-mobile .page-foot .foot-npm { display: none; }
+/* No token files in a drop: the file icon shows an × for its “{ }”, and one line replaces the circle's call. */
+.token-file-icon > .tf-none, .dropzone.no-tokens > .token-file-icon > .tf-ink:not(.tf-none) { display: none; }
+.dropzone.no-tokens > .token-file-icon > .tf-none { display: inline; }
+/* The call and its subline keep their room, hidden, so nothing moves; the line takes the call's place, over it. */
+.dropzone .zone-none:empty { display: none; }
+.dropzone.no-tokens :is(.zone-title, .zone-sub) { visibility: hidden; }
+.dropzone.no-tokens .zone-title { position: relative; }
+.dropzone.no-tokens .zone-none {
+  visibility: visible; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 66cqw; text-wrap: balance; color: var(--error);
+}
+/* Red edge: the circle's line in the error color. */
+body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone.no-tokens::after,
+body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone.no-tokens:hover:not(:disabled)::after { border-color: var(--error); }

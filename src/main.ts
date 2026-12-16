@@ -3,7 +3,7 @@ import { pastedSource, readDropped } from './io/load';
 import { redo, store, undo } from './state/app';
 import { TTFiles } from './ui/files';
 import { TTIssues } from './ui/issues';
-import { confirmClearAll, filesBar, ingest, reloadAll, TTLoader } from './ui/loader';
+import { confirmClearAll, filesBar, ingest, markNoTokens, reloadAll, TTLoader } from './ui/loader';
 import { installSetAsideNote } from './ui/set-aside';
 import { watchWrappingTags } from './ui/wrap-watch';
 import { openFilesDialog } from './ui/files-dialog';
@@ -88,6 +88,7 @@ document.addEventListener('dragenter', (e) => {
   if (!hasFiles(e)) return;
   depth++;
   document.body.classList.add('dragging');
+  markNoTokens(false);
 });
 document.addEventListener('dragleave', (e) => {
   if (!hasFiles(e)) return;
@@ -134,7 +135,7 @@ document.addEventListener('drop', (e) => {
   e.preventDefault();
   depth = 0;
   document.body.classList.remove('dragging');
-  if (e.dataTransfer?.files.length) void ingest(readDropped(e.dataTransfer));
+  if (e.dataTransfer?.files.length) void ingest(readDropped(e.dataTransfer), true);
 });
 
 // A drag cancelled outside the window (or with Escape) may never send a last dragleave.

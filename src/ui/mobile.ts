@@ -53,7 +53,7 @@ export class TTMobile extends HTMLElement {
     multiple: true,
     accept: ACCEPT,
     onchange: () => {
-      if (this.picker.files?.length) void ingest(readFiles(this.picker.files));
+      if (this.picker.files?.length) void ingest(readFiles(this.picker.files), true);
       this.picker.value = '';
     },
   });

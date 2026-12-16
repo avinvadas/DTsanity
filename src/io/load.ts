@@ -171,7 +171,8 @@ const isTokenPath = (path: string) => {
 /** A file in a folder that isn't a token file, to say it was set aside. Hidden files (".DS_Store") aren't mentioned. */
 const asideIn = (path: string): LoadError[] => (/^\./.test(path.split('/').at(-1)!) ? [] : [{ name: path, message: NOT_A_TOKEN_FILE, skipped: true }]);
 
-const noTokenFiles = (folder: string): LoadError => ({ name: folder, message: 'This folder has no token files (.json, .json5, .jsonc or .tokens).' });
+export const NO_TOKEN_FILES = 'This folder has no token files (.json, .json5, .jsonc or .tokens).';
+const noTokenFiles = (folder: string): LoadError => ({ name: folder, message: NO_TOKEN_FILES });
 const tooMany = (folder: string): LoadError => ({ name: folder, message: `This folder has more than ${MAX_FILES} token files; only the first ${MAX_FILES} were read. Choose the folder that holds the tokens.` });
 
 /** Every token file in a folder handle, with its path from the folder (its name included), keeping handles for Reload. */
