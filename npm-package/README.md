@@ -1,6 +1,13 @@
 # DTsanity
 
-Checks design token files on your own machine: the [DTCG format](https://www.designtokens.org/), tier references, color contrast (WCAG 2.2 or APCA) and color-blind accessibility. It prints a findings report that you, a script or an AI assistant can fix from.
+DTsanity checks design token files on your own machine:
+
+- DTCG format (→ [www.designtokens.org](https://www.designtokens.org))
+- Tier references
+- Color contrast (WCAG 2.2 or APCA)
+- Color-blind accessibility
+
+It prints a findings report that you, a script or an AI assistant can fix from and correct against, without overriding your design system's policies and preferences.
 
 Nothing is sent anywhere. It only reads your files, unless you run `fix`, which writes only the files its safe fixes change.
 
