@@ -1,0 +1,59 @@
+# Publishes the npm package when a version tag is pushed, such as v0.2.7.
+#
+# npm trusts this workflow (trusted publishing, set on the package's page on
+# npmjs.com), so no npm token is stored anywhere. npm adds provenance on its own:
+# each version on npm links back to the commit and run that built it.
+#
+# The tag must match the version in npm-package/package.json. How to release:
+# npm-package/PUBLISHING.md.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # lets npm confirm the package was built here
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: The tag matches the package's version
+        run: |
+          version="$(node -p "require('./npm-package/package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} doesn't match version ${version} in npm-package/package.json."
+            exit 1
+          fi
+
+      - name: npm is recent enough for trusted publishing
+        run: |
+          npm --version
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)" "$(npm --version)" \
+            || npm install -g npm@11
+
+      - run: npm ci
+
+      - run: npm test
+
+      - run: npm run build:npm
+
+      - name: What will be published
+        run: npm pack --dry-run ./npm-package
+
+      - run: npm publish ./npm-package

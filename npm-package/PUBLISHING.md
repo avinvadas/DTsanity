@@ -4,30 +4,51 @@ The package is DTsanity's offline check (`src/cli/check.ts`) as one file, `dtsan
 
 ## Each release
 
+Releases are published by GitHub, from the workflow `.github/workflows/release.yml`, with no npm token and no approval link. npm trusts that workflow (see [Trusted publishing](#trusted-publishing)) and adds provenance: each version on npm links to the commit and the run that built it.
+
 1. Set the version in `npm-package/package.json` (0.1.0, then 0.1.1 for fixes, 0.2.0 for new checks or changed output).
-2. Build and test, and run the cross-checks ([Before a release](../docs/development.md#before-a-release)):
+2. Run the cross-checks on this machine and read what changed ([Before a release](../docs/development.md#before-a-release)). They need the sample sets and tools that stay local, so the workflow doesn't run them:
 
    ```bash
-   npm test
    npm run crosscheck:all
-   npm run build:npm
    ```
 
-3. See what will be published, without publishing:
+3. Commit the version change and push it to `main`.
+4. Tag that commit with the version, `v` first, and push the tag:
 
    ```bash
-   npm pack --dry-run ./npm-package
+   git tag v0.2.7
+   git push origin v0.2.7
    ```
 
-   It should list five files: `dtsanity.mjs`, `package.json`, `README.md`, `LICENSE`, `THIRD-PARTY-NOTICES.txt`, about 100 kB packed.
+The workflow then checks that the tag matches the version in `package.json`, runs the tests, builds the package, lists what it will publish and publishes it. Follow it on the repository's **Actions** tab. If a step fails, nothing is published; fix it, then delete the tag (`git push origin :refs/tags/v0.2.7` and `git tag -d v0.2.7`) and tag again.
 
-4. Publish (signed in with `npm login`; npm asks you to confirm with your two-factor method). `publishConfig` in `package.json` makes the scoped package public:
+### Publishing from this computer instead
 
-   ```bash
-   npm publish ./npm-package
-   ```
+If GitHub can't publish, the old way still works while token publishing is allowed (see below):
 
-5. Commit the version change.
+```bash
+npm test
+npm run build:npm
+npm pack --dry-run ./npm-package   # five files: dtsanity.mjs, package.json, README.md, LICENSE, THIRD-PARTY-NOTICES.txt
+npm publish ./npm-package          # signed in with npm login; npm asks for your two-factor approval
+```
+
+## Trusted publishing
+
+Set once, on npmjs.com: the package's **Settings**, **Trusted publishing**, **GitHub Actions**:
+
+| Field | Value |
+|---|---|
+| Organization or user | `avinvadas` |
+| Repository | `DTsanity` |
+| Workflow filename | `release.yml` |
+| Environment name | (empty) |
+| Allowed actions | `npm publish` turned on |
+
+The fields are case-sensitive, and npm checks them only at the first publish. That first publish has to happen within 2 days of saving, or the setting expires and must be added again. `repository.url` in `package.json` must stay `git+https://github.com/avinvadas/DTsanity.git`.
+
+Once a release has been published this way, npm suggests turning off token publishing: under **Settings**, **Publishing access**, choose **Require two-factor authentication and disallow tokens**. Trusted publishing keeps working; publishing from this computer then stops.
 
 ## The first time
 
