@@ -2476,13 +2476,13 @@ body:not(.has-files) :is(.view[data-empty], .m-load) .load-actions button:active
 
 /* Type: the title in bold with slightly closer letters; its link underlined in the text's own color. */
 body:not(.has-files) .view[data-empty] .landing-intro { font-weight: 700; letter-spacing: -0.012em; }
-/* Desktop, side by side: the title fills its column's width in three lines. Its widest line, "JSON for DTCG compliance",
-   is 11.28em at this weight and spacing (measured), so the size is the column's width over 11.3. Wrapped line by line, not
-   balanced, so the lines break where that measure assumes. */
+/* Desktop, side by side: the title fills its column's width, in two lines: "Check design tokens locally" and "for DTCG and
+   accessibility". The first is the wider, 11.73em at this weight and spacing (measured), so the size is the column's width
+   over 11.95. Wrapped line by line, not balanced, so the lines break where that measure assumes. */
 @media (min-width: 900px) and (orientation: landscape) {
   body:not(.has-files) .view[data-empty] .landing-intro {
     text-wrap: wrap;
-    font-size: calc((min(var(--square) / 1.618, 34rem + var(--ring-gap)) - var(--ring-gap) - var(--space-5)) / 11.3);
+    font-size: calc((min(var(--square) / 1.618, 34rem + var(--ring-gap)) - var(--ring-gap) - var(--space-5)) / 11.95);
   }
 }
 body:not(.has-files) :is(.view[data-empty] .landing-intro, .m-lede) a { text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; }
