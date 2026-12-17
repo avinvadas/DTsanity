@@ -4,6 +4,10 @@ Five ways to use DTsanity where AI agents work on design tokens. Each is optiona
 
 Under each workflow is a prompt to paste into your agent. The prompts assume you have installed DTsanity in your project first (`npm install --save-dev @avinvadas/dtsanity`): the agent runs only that copy, and never installs or downloads DTsanity itself. It finds the rest in your project, such as where the tokens are and which CI you use, and asks where it can't tell.
 
+<br>
+
+---
+
 ## Check an agent's own change
 
 Use it whenever an agent edits token files.
@@ -40,6 +44,10 @@ Show me the change to the instructions file before you save it. Don't commit.
 
 </details>
 
+<br>
+
+---
+
 ## Gate a pull request
 
 Use it to check every change to token files, whether an agent or a person made it.
@@ -71,6 +79,10 @@ The job needs no secrets and no write access. Don't change the check's settings 
 ```
 
 </details>
+
+<br>
+
+---
 
 ## Give a reviewer evidence
 
@@ -108,6 +120,10 @@ Show me the reviewer's setup before you save it. Don't commit.
 
 </details>
 
+<br>
+
+---
+
 ## Clean up an existing system
 
 Use it when a system already has many findings. A part is one of those in DTsanity's summary, such as contrast or typography. It doesn't have to reach zero findings for you to approve it.
@@ -136,6 +152,10 @@ Ask before running `fix`, changing the check's settings or making a design decis
 ```
 
 </details>
+
+<br>
+
+---
 
 ## Check before the build
 
@@ -169,11 +189,19 @@ Don't change the check's settings or any token file. Show me the changes before 
 
 </details>
 
+<br>
+
+---
+
 ## Where it doesn't fit
 
 - **Choosing which token to use.** That is intent, and it belongs to your system.
 - **Checking components or CSS.** It reads token files only.
 - **Proving the design is right.** DTsanity checks how your tokens work together, not the design they drive.
+
+<br>
+
+---
 
 ## Set up your agent
 
