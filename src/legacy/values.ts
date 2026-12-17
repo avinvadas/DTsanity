@@ -9,9 +9,9 @@ import { FONT_WEIGHT_NAMES } from './types';
 
 export type Note = (message: string) => void;
 
-const NUM = String.raw`-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?`;
-const DIM_RE = new RegExp(`^\\s*(${NUM})\\s*(px|rem)?\\s*$`);
-const DUR_RE = new RegExp(`^\\s*(${NUM})\\s*(ms|s)?\\s*$`);
+const NUM = String.raw`-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?`;
+const DIM_RE = new RegExp(`^\\s*(${NUM})\\s*(?:(px|rem)\\s*)?$`);
+const DUR_RE = new RegExp(`^\\s*(${NUM})\\s*(?:(ms|s)\\s*)?$`);
 const PCT_RE = new RegExp(`^\\s*(${NUM})\\s*%\\s*$`);
 const PLAIN_RE = new RegExp(`^\\s*(${NUM})\\s*$`);
 const OLD_ALIAS_RE = /^\$([\w-]+(?:\.[\w-]+)*)$/;

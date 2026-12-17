@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -192,6 +192,46 @@ describe('offline check', () => {
     // A pair comes with its color-vision finding, as in the round builder.
     expect(out).toMatch(/^5 counted \+ 0 others\ncontrast-text 4\ncvd-pair 1$/m);
     expect(out).not.toContain('missing-type');
+  });
+});
+
+describe('hostile token files', () => {
+  it('skips symbolic links, so fix never writes outside the folder and a link loop ends', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dtsanity-links-'));
+    const outside = join(root, 'outside.json');
+    const text = '{"color":{"a":{"$type":"color","$value":"#FFF"}}}';
+    writeFileSync(outside, text);
+    mkdirSync(join(root, 'tokens'));
+    writeFileSync(join(root, 'tokens', 'own.json'), text);
+    symlinkSync(outside, join(root, 'tokens', 'link.json'));
+    symlinkSync('..', join(root, 'tokens', 'loop'));
+    const r = run('fix', join(root, 'tokens'));
+    expect(r.stderr).toBe('');
+    expect(r.stdout).toContain('own.json');
+    expect(r.stdout).not.toContain('link.json');
+    expect(readFileSync(outside, 'utf8')).toBe(text);
+  });
+
+  it('prints control characters from a file as escapes, never to the terminal', () => {
+    const d = mkdtempSync(join(tmpdir(), 'dtsanity-escapes-'));
+    writeFileSync(join(d, 't.json'), '{"c":{"bad\\u001b]0;title\\u0007\\u202ename":{"$type":"color","$value":"#ff0000"}}}');
+    for (const args of [['report'], ['report', '--json'], []]) {
+      const out = run(...args, d).stdout;
+      expect(out).not.toMatch(/[\u001b\u0007‮]/);
+    }
+    expect(run('report', d).stdout).toContain('bad\\u001b]0;title\\u0007\\u202ename');
+    expect(() => JSON.parse(run('report', '--json', d).stdout)).not.toThrow();
+  });
+
+  it('reads long, repetitive values in a moment', () => {
+    const d = mkdtempSync(join(tmpdir(), 'dtsanity-long-'));
+    const N = 50_000;
+    const values = ['1'.repeat(N) + 'x', ' 1' + ' '.repeat(N) + 'x', '{'.repeat(N) + '}'.repeat(N), '1' + ' '.repeat(N) + 'ms!'];
+    const tokens = Object.fromEntries(values.flatMap((v, i) => ['dimension', 'duration', 'color'].map((t) => [`t${i}${t}`, { $type: t, $value: v }])));
+    writeFileSync(join(d, 't.json'), JSON.stringify(tokens));
+    const r = spawnSync('node', [cli, 'report', d], { encoding: 'utf8', timeout: 10_000, maxBuffer: 1e9 });
+    expect(r.signal).toBeNull();
+    expect(r.status).toBe(1);
   });
 });
 

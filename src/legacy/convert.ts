@@ -28,7 +28,7 @@ export function isLegacyToken(n: JNode): boolean {
  * reference). One is enough; none means it isn't a token file.
  */
 export function looksLikeLegacyTokens(root: JNode): boolean {
-  const TOKEN_VALUE = /^\s*(#[0-9a-f]{3,8}|(rgb|hsl|oklch|oklab|lab|lch|color)a?\(|-?\d*\.?\d+(px|rem|em|%|ms|s|pt|dp|vw|vh)?\s*$|\{[^{}]+\})/i;
+  const TOKEN_VALUE = /^\s*(#[0-9a-f]{3,8}|(rgb|hsl|oklch|oklab|lab|lch|color)a?\(|-?(?:\d+(?:\.\d+)?|\.\d+)(px|rem|em|%|ms|s|pt|dp|vw|vh)?\s*$|\{[^{}]+\})/i;
   let found = false;
   const visit = (n: JNode): void => {
     if (found || n.kind !== 'object') {

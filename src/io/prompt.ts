@@ -642,8 +642,10 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
       // Read once: the form a token path takes when several share a parent.
       ...(() => {
         const all = [...required, ...advice, ...(tabled ? table : []), ...placeSections];
-        const after = all.some((l) => /`[^`]*\.\{[^`]*\}`/.test(l));
-        const before = all.some((l) => /`[^`]*\{[^`]*\}\.[^`]*`/.test(l));
+        // Each text between two backticks, tested without regular expressions: a token value of many braces made those take minutes.
+        const spans = all.flatMap((l) => l.split('`').slice(1, -1));
+        const after = spans.some((t) => t.endsWith('}') && t.indexOf('.{') >= 0 && t.indexOf('.{') <= t.length - 3);
+        const before = spans.some((t) => t.indexOf('{') >= 0 && t.lastIndexOf('}.') > t.indexOf('{'));
         return [
           after || before ? `Paths: \`a.b.{c, d}\` stands for \`a.b.c\` and \`a.b.d\`${before ? '; `{a, b}.{c, d}` for `a.c`, `a.d`, `b.c` and `b.d`' : ''}.` : '',
           all.some((l) => /every “[^”]+” key \(/.test(l)) ? 'Every “k” key: each key named k, at any depth of that file. DTsanity checked that these are exactly the finding’s places there.' : '',

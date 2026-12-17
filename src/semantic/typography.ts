@@ -174,7 +174,7 @@ const weight = (v: unknown) => (typeof v === 'string' ? (FONT_WEIGHT_NAMES[v.toL
 const families = (v: unknown) => (Array.isArray(v) ? v.map(String) : typeof v === 'string' ? v.split(',').map((s) => s.trim().replace(/^["']|["']$/g, '')) : []);
 const dimension = (v: unknown) => {
   if (isObj(v)) return `${Number(v.value)}${v.unit}`;
-  const m = typeof v === 'string' ? /^(-?\d*\.?\d+)\s*([a-z%]*)$/i.exec(v.trim()) : null;
+  const m = typeof v === 'string' ? /^(-?(?:\d+(?:\.\d+)?|\.\d+))\s*([a-z%]*)$/i.exec(v.trim()) : null;
   return m ? `${Number(m[1])}${m[2] || 'px'}` : typeof v === 'number' ? `${v}px` : String(v);
 };
 
@@ -213,7 +213,7 @@ export const ROOT_PX = 16;
 /** A font size in px, when it is in px or rem. */
 export function sizePx(v: unknown): number | undefined {
   const d = dimension(v);
-  const m = /^(-?\d*\.?\d+)(px|rem)$/.exec(d);
+  const m = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|rem)$/.exec(d);
   if (!m) return undefined;
   const n = Number(m[1]);
   return Math.round((m[2] === 'rem' ? n * ROOT_PX : n) * 100) / 100;

@@ -29,7 +29,7 @@ export function detectFormat(root: JNode): FileFormat {
 }
 
 /** A value a design token would hold: a color, a size or time with its unit, or a reference. */
-export const DESIGN_VALUE = /^\s*(#[0-9a-f]{3,8}|(rgb|hsl|oklch|oklab|lab|lch|color)a?\(|-?\d*\.?\d+(px|rem|em|%|ms|s|pt|dp|vw|vh)\s*$|\{[^{}]+\})/i;
+export const DESIGN_VALUE = /^\s*(#[0-9a-f]{3,8}|(rgb|hsl|oklch|oklab|lab|lch|color)a?\(|-?(?:\d+(?:\.\d+)?|\.\d+)(px|rem|em|%|ms|s|pt|dp|vw|vh)\s*$|\{[^{}]+\})/i;
 
 /**
  * Whether JSON with no tokens DTsanity can read still looks meant as design
