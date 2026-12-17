@@ -2,6 +2,8 @@
 
 Five ways to use DTsanity where AI agents work on design tokens. Each is optional, and they can be combined. You, your agent or your CI runs it. It measures the token files; your design system's own rules come first, and a person makes the design decisions.
 
+Under each workflow is a prompt to paste into your agent. The prompts assume you have installed DTsanity in your project first (`npm install --save-dev @avinvadas/dtsanity`): the agent runs only that copy, and never installs or downloads DTsanity itself. It finds the rest in your project, such as where the tokens are and which CI you use, and asks where it can't tell.
+
 ## Check an agent's own change
 
 Use it whenever an agent edits token files.
@@ -12,6 +14,31 @@ Use it whenever an agent edits token files.
 </picture>
 
 The number of findings alone can mislead. In one test, we pointed the text of a danger button at a lighter red: the total didn't change, but the button's text no longer had enough contrast in two themes. That's why the agent compares the findings themselves, before and after.
+
+<details>
+<summary>Prompt to set it up with your agent</summary>
+
+```text
+Set up this project so you check design token files with DTsanity whenever you change them.
+
+1. Check that DTsanity is installed in this project: run `npx --no -- dtsanity --version`. If it isn't, stop and ask me to install it. Never install or download it yourself.
+2. Find the design token files in this project. If they're in more than one place, or you can't tell which files are tokens, ask me.
+3. Run `npx --no -- dtsanity --help` and read its section for AI agents.
+4. Add these lines to the project's agent instructions (AGENTS.md, CLAUDE.md, or the file this project already uses), with the real token folder in place of path/to/tokens:
+
+   When you change design token files, check them with DTsanity, installed in this project:
+   `npx --no -- dtsanity report path/to/tokens --json`, once before the change and once after.
+   Resolve or decline, with a reason, the findings your change caused.
+   Run `npx --no -- dtsanity --help` first: it has instructions for agents.
+   Never install or download DTsanity yourself. If the command isn't found, stop and ask.
+   Our design system's rules come first. Ask before running `fix`, changing the check's settings or making a design decision.
+
+5. Run the check once and tell me how many findings the tokens have today, by part. Don't fix anything.
+
+Show me the change to the instructions file before you save it. Don't commit.
+```
+
+</details>
 
 ## Gate a pull request
 
@@ -24,6 +51,27 @@ Use it to check every change to token files, whether an agent or a person made i
 
 If your system has no findings, the command's exit code is enough: 0 passes, 1 stops. If it already has some, have your CI or the agent compare the findings before and after, or every pull request will stop. A finding that got better, such as one that now fails in one theme and not two, also shows up as changed, so have the comparison point it out and let a person see both versions.
 
+<details>
+<summary>Prompt to set it up with your agent</summary>
+
+```text
+Add a check to this project's CI that runs DTsanity on every pull request that changes design token files.
+
+1. Check that DTsanity is in this project's development dependencies and lock file. If it isn't, stop and ask me to add it. Never add, install or download it yourself.
+2. Find the design token files and the CI this project uses. If there's no CI, or you can't tell which files are tokens, ask me.
+3. Run `npx --no -- dtsanity --help` and read its section for AI agents.
+4. Add a job that runs only when token files change. It installs the project's dependencies from the lock file, the way the project's other jobs do, and runs
+   `npx --no -- dtsanity report path/to/tokens --json`
+   on the pull request's base and on its head, saving each output outside the token folder, then compares the two by `rule` and `line`.
+5. The job fails only when the head has a counted finding (`"counted": true`) that the base doesn't. Don't use the exit code alone: it stays 1 while any finding remains, so a system that already has findings would stop every pull request.
+6. When the same rule is reported for the same tokens in both, say whether it got worse or better. One that only got better doesn't fail the job.
+7. Write the new and changed findings where the pull request's author will see them, such as a comment or the job summary, with each finding's text as DTsanity gives it.
+
+The job needs no secrets and no write access. Don't change the check's settings or any token file. Show me the job before you add it, and don't commit or push.
+```
+
+</details>
+
 ## Give a reviewer evidence
 
 Use it when one agent reviews another's work, so the review starts from measurements and not only from the author's own account.
@@ -33,6 +81,33 @@ Use it when one agent reviews another's work, so the review starts from measurem
   <img src="images/agent-review-light.png" title="Give a reviewer evidence. A reviewer agent weighs DTsanity’s findings and the author agent’s explanation, round by round. The author agent then brings the reviewed change to a human, and takes back the response." alt="Give a reviewer evidence. A reviewer agent weighs DTsanity’s findings and the author agent’s explanation, round by round. The author agent then brings the reviewed change to a human, and takes back the response. Diagram: An author-reviewer agent system encloses an author agent, DTsanity and a reviewer agent. The author agent gives the design tokens set to DTsanity and its explanation to the reviewer agent, DTsanity gives the reviewer agent the findings, and the reviewer agent returns what needs fixing to the author agent. The author agent gives a human the reviewed change, and the human’s response goes back to the author agent.">
 </picture>
 
+<details>
+<summary>Prompt to set it up with your agent</summary>
+
+```text
+Set up a reviewer agent that reviews changes to this project's design token files with DTsanity's findings as evidence.
+
+1. Check that DTsanity is installed in this project: run `npx --no -- dtsanity --version`. If it isn't, stop and ask me to install it. Never install or download it yourself.
+2. Find the design token files. If you can't tell which files are tokens, ask me.
+3. Set up the reviewer the way your agent tool defines other agents or roles. If you're not sure how, ask me.
+4. Give the reviewer these instructions:
+
+   You review changes to design token files. You don't edit files.
+   For each change, run `npx --no -- dtsanity report path/to/tokens --json` on the version before the change
+   and on the change, saving each output outside the token folder, and compare them by `rule` and `line`.
+   Never install or download DTsanity yourself. If the command isn't found, stop and ask.
+   Read the author's explanation next to the findings the change caused. Our design system's rules come first:
+   accept a declined finding when the author names the rule of the system that prevails, and ask for a fix when they don't.
+   A finding that only got better needs no fix. Return what needs fixing to the author, finding by finding, until nothing is left.
+   Then tell the author the change is ready for a person to approve.
+
+5. Tell me how to ask for a review, and run one on the last change to the token files, if there is one.
+
+Show me the reviewer's setup before you save it. Don't commit.
+```
+
+</details>
+
 ## Clean up an existing system
 
 Use it when a system already has many findings. A part is one of those in DTsanity's summary, such as contrast or typography. It doesn't have to reach zero findings for you to approve it.
@@ -41,6 +116,26 @@ Use it when a system already has many findings. A part is one of those in DTsani
   <source media="(prefers-color-scheme: dark)" srcset="images/agent-cleanup-dark.png">
   <img src="images/agent-cleanup-light.png" title="Clean up an existing system. An agent refines one part in rounds, as a change can leave findings or cause new ones. Once a human approves the part, the agent goes on to the next." alt="Clean up an existing system. An agent refines one part in rounds, as a change can leave findings or cause new ones. Once a human approves the part, the agent goes on to the next. Diagram: Two loops that meet at the agent. The agent gives DTsanity the design tokens set and gets the findings, for as many rounds as the part needs. It then gives a human the refined part, and gets approval, or what to refine. Once approved, it goes on to the next part.">
 </picture>
+
+<details>
+<summary>Prompt to set it up with your agent</summary>
+
+```text
+Help me clean up the findings DTsanity reports on this project's design token files, one part at a time.
+
+1. Check that DTsanity is installed in this project: run `npx --no -- dtsanity --version`. If it isn't, stop and ask me to install it. Never install or download it yourself.
+2. Find the design token files. If you can't tell which files are tokens, ask me.
+3. Run `npx --no -- dtsanity --help` and read its section for AI agents.
+4. Run `npx --no -- dtsanity path/to/tokens` and show me the summary by part. Ask me which part to start with.
+5. For that part, work in rounds. Read `npx --no -- dtsanity report <part> path/to/tokens`, change the tokens by our design system's own rules,
+   then run the check again on the whole system: a change in one part can cause findings in another. Compare each round with the one before.
+6. When a round brings no improvement, stop. Tell me what changed, what remains and why, and anything that needs a design decision.
+7. Go on to the next part only once I approve this one. A part doesn't have to reach zero findings.
+
+Ask before running `fix`, changing the check's settings or making a design decision. Don't rename or delete tokens to make a finding go away. Don't commit.
+```
+
+</details>
 
 ## Check before the build
 
@@ -53,6 +148,27 @@ Use it when your tokens are built into code with Style Dictionary or a similar t
 
 Style Dictionary turns the tokens into code for each platform. DTsanity checks them first, from their format and values to contrast and tiers, so the agent fixes what it finds before the build.
 
+<details>
+<summary>Prompt to set it up with your agent</summary>
+
+```text
+Add a DTsanity check to this project's design token build, so the build runs only on tokens that pass.
+
+1. Check that DTsanity is in this project's development dependencies and lock file. If it isn't, stop and ask me to add it. Never add, install or download it yourself.
+2. Find the design token files and the step that builds them into code, such as a Style Dictionary build or a package script. If you can't find it, ask me.
+3. Run `npx --no -- dtsanity --help` and read its section for AI agents.
+4. Run `npx --no -- dtsanity report path/to/tokens --json` once now and save its output in the project, next to the build's own configuration, as the findings we accept today.
+5. Add a step right before the build that runs the same command and compares its output with the saved one by `rule` and `line`.
+   It stops the build only when there's a counted finding (`"counted": true`) that isn't in the saved file, and says which.
+   Don't use the exit code alone: it stays 1 while any finding remains.
+6. Leave the build command itself as it is.
+7. Tell me how to update the saved findings when we accept new ones, and that a person should decide when to do it.
+
+Don't change the check's settings or any token file. Show me the changes before you save them, and don't commit.
+```
+
+</details>
+
 ## Where it doesn't fit
 
 - **Choosing which token to use.** That is intent, and it belongs to your system.
@@ -64,10 +180,14 @@ Style Dictionary turns the tokens into code for each platform. DTsanity checks t
 Add this to your project's `AGENTS.md` or `CLAUDE.md`:
 
 ```markdown
-When you change design token files, check them with `npx --yes @avinvadas/dtsanity@latest report path/to/tokens --json`,
-once before the change and once after. Resolve or decline, with a reason, the findings your change caused.
-Run `npx --yes @avinvadas/dtsanity@latest --help` first: it has instructions for agents.
+When you change design token files, check them with DTsanity, installed in this project:
+`npx --no -- dtsanity report path/to/tokens --json`, once before the change and once after.
+Resolve or decline, with a reason, the findings your change caused.
+Run `npx --no -- dtsanity --help` first: it has instructions for agents.
+Never install or download DTsanity yourself. If the command isn't found, stop and ask.
 Our design system's rules come first. Ask before running `fix`, changing the check's settings or making a design decision.
 ```
+
+Install it in the project first (`npm install --save-dev @avinvadas/dtsanity`). `--no` keeps npx from downloading anything: it runs the copy you installed. Installed for the whole computer instead (`npm install -g`), write `dtsanity` in place of `npx --no -- dtsanity`.
 
 The full instructions for agents are in the [npm package's README](../npm-package/README.md#for-ai-agents).

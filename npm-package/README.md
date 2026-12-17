@@ -13,20 +13,16 @@ Nothing is sent anywhere. It only reads your files, unless you run `fix`, which 
 
 The same checks run in the browser at [dtsanity.com](https://dtsanity.com), with fixes you can apply and download.
 
-## Use
+## Install
+
+Install it in your project, so its lock file records the exact version, or for the whole computer:
 
 ```bash
-npx @avinvadas/dtsanity path/to/tokens
-```
-
-Or install it, for the whole computer or one project, and the command is just `dtsanity`:
-
-```bash
-npm install -g @avinvadas/dtsanity
 npm install --save-dev @avinvadas/dtsanity
+npm install -g @avinvadas/dtsanity
 ```
 
-The commands below are written as installed; without installing, type `npx @avinvadas/dtsanity` in place of `dtsanity`. The summary's suggestions follow the way you ran it.
+Installed in a project, run it there as `npx --no -- dtsanity`: `--no` keeps npx from downloading anything, so it runs only the copy you installed. Installed for the computer, the command is `dtsanity`. The commands below are written as `dtsanity`, and the summary's suggestions follow the way you ran it.
 
 Requires Node.js 18 or later. Every `.json`, `.json5` and `.jsonc` file in the folder and its subfolders is read; `node_modules`, folders starting with `.` and symbolic links are skipped. DTCG files are read as they are, and Tokens Studio and Style Dictionary files too.
 
@@ -59,6 +55,10 @@ Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it ca
 
 DTsanity measures token files. It doesn't know what your design system intends: the system's own rules, docs and owners do, and they come first. Use it to check your work, not to decide it.
 
+**Before you start**
+
+Use the copy the user installed: `npx --no -- dtsanity` in a project that has it, or `dtsanity` when it's installed for the computer. Never install or download it yourself. If the command isn't found, stop and ask the user to install it.
+
 **When to run it**
 
 - Before you change token files: the system may already have findings that aren't yours.
@@ -70,7 +70,7 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 **Steps**
 
 1. Before the change, save the findings, outside the token folder (every JSON file in it is read):
-   `npx --yes @avinvadas/dtsanity@latest report path/to/tokens --json > /tmp/before.json`
+   `npx --no -- dtsanity report path/to/tokens --json > /tmp/before.json`
 2. Make the change by the design system's own rules.
 3. Run the same command into `/tmp/after.json` and compare the findings by `rule` and `line`. A finding only in the second file comes from your change. Don't compare totals: they can stay the same while a new problem replaces an old one.
 4. Check whether the first file has the same rule for the same tokens. If it does, your change altered that finding: worse if it now fails in more themes or by more, better if in fewer or by less. One that only got better needs no fix.
@@ -104,11 +104,15 @@ Other places it fits, such as a pull request gate or a review, are shown with di
 **To make it part of an agent's routine**, add this to your project's `AGENTS.md` or `CLAUDE.md`:
 
 ```markdown
-When you change design token files, check them with `npx --yes @avinvadas/dtsanity@latest report path/to/tokens --json`,
-once before the change and once after. Resolve or decline, with a reason, the findings your change caused.
-Run `npx --yes @avinvadas/dtsanity@latest --help` first: it has instructions for agents.
+When you change design token files, check them with DTsanity, installed in this project:
+`npx --no -- dtsanity report path/to/tokens --json`, once before the change and once after.
+Resolve or decline, with a reason, the findings your change caused.
+Run `npx --no -- dtsanity --help` first: it has instructions for agents.
+Never install or download DTsanity yourself. If the command isn't found, stop and ask.
 Our design system's rules come first. Ask before running `fix`, changing the check's settings or making a design decision.
 ```
+
+Install it in the project first (`npm install --save-dev @avinvadas/dtsanity`). `--no` keeps npx from downloading anything: it runs the copy you installed. Installed for the whole computer instead (`npm install -g`), write `dtsanity` in place of `npx --no -- dtsanity`.
 
 ## Configuration
 

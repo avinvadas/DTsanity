@@ -42,7 +42,7 @@ describe('offline check', () => {
     expect(run('report', join(SAMPLES, 'backpack')).stdout).toMatch(/^Checked with: DTsanity build \S+ \(offline check\)/m);
   });
 
-  it('suggests commands that run the same version: @latest when npx fetched it, the plain name once installed', async () => {
+  it('suggests commands that run the same version: @latest when npx fetched it, the installed copy otherwise', async () => {
     const npxDir = join(dir, '_npx', 'abc');
     mkdirSync(npxDir, { recursive: true });
     const fetched = join(npxDir, 'dtsanity.mjs');
@@ -65,9 +65,9 @@ describe('offline check', () => {
     const byNpx = suggested(fetched, 'exec');
     expect(byNpx.length).toBeGreaterThan(1);
     for (const line of byNpx) expect(line).toMatch(/^ {2}npx @avinvadas\/dtsanity@latest /);
-    for (const line of suggested(installed, 'exec')) expect(line).toMatch(/^ {2}npx dtsanity /);
+    for (const line of suggested(installed, 'exec')) expect(line).toMatch(/^ {2}npx --no -- dtsanity /);
     for (const line of suggested(installed, '')) expect(line).toMatch(/^ {2}dtsanity /);
-    expect(spawnSync('node', [installed, '--help'], { encoding: 'utf8' }).stdout).toContain('Type "npx @avinvadas/dtsanity@latest" in place');
+    expect(spawnSync('node', [installed, '--help'], { encoding: 'utf8' }).stdout).toContain('Install it first: "npm install --save-dev @avinvadas/dtsanity"');
   });
 
   it('counts by rule with --summary', () => {

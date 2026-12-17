@@ -19,24 +19,28 @@
 
 ## In your terminal, or with an AI agent
 
-The same checks run on the command line, on your own machine, with nothing sent anywhere. Requires Node.js 18 or later.
+The same checks run on the command line, on your own machine, with nothing sent anywhere. Requires Node.js 18 or later. Install it in your project, or for the whole computer with `-g`:
 
 ```bash
-npx @avinvadas/dtsanity path/to/tokens                   # a summary by part, and the commands for what's next
-npx @avinvadas/dtsanity report path/to/tokens            # the findings report, every part, as Markdown
-npx @avinvadas/dtsanity report contrast path/to/tokens   # one part: format, tiers, contrast, vision, scales, typography
-npx @avinvadas/dtsanity fix --dry-run path/to/tokens     # what the safe fixes would change, writing nothing
-npx @avinvadas/dtsanity fix path/to/tokens               # apply them (or: fix <part>)
+npm install --save-dev @avinvadas/dtsanity
 ```
 
-Installed (`npm install -g @avinvadas/dtsanity`, or `--save-dev` in a project), the command is just `dtsanity`.
+```bash
+npx --no -- dtsanity path/to/tokens                   # a summary by part, and the commands for what's next
+npx --no -- dtsanity report path/to/tokens            # the findings report, every part, as Markdown
+npx --no -- dtsanity report contrast path/to/tokens   # one part: format, tiers, contrast, vision, scales, typography
+npx --no -- dtsanity fix --dry-run path/to/tokens     # what the safe fixes would change, writing nothing
+npx --no -- dtsanity fix path/to/tokens               # apply them (or: fix <part>)
+```
+
+`--no` keeps npx from downloading anything: it runs the copy you installed. Installed for the computer, the command is just `dtsanity`.
 
 - **It starts with a summary**: findings by part and rule, colored by severity at a terminal and plain when piped, then the commands you may want next. Nothing is written unless you run `fix`.
 - **Safe fixes only**: `fix` applies the fixes that never change what a token means. A Tokens Studio or Style Dictionary file it changes is rewritten in the DTCG format, and the summary says so before you run it.
 - **For AI agents**: the report says, for each finding, what is wrong, where, and when it's done, and never which fix to make. An agent such as Claude Code runs the check before and after it changes token files, resolves or declines what its change caused, and asks you about the design decisions ([how, step by step](npm-package/README.md#for-ai-agents)). The exit code is 0 when nothing counted is found, 1 while findings remain, 2 when it can't run or finds no token files, so it also fits a script or CI.
 - **Settings**: `--config file`, or `dtsanity.config.json` in the folder: the contrast method, legacy formats, each rule's level.
 
-`npx @avinvadas/dtsanity --help` lists every command and option. The [npm package's README](npm-package/README.md) has the details, and [llms.txt](public/llms.txt) tells AI agents how to use it.
+`dtsanity --help` lists every command and option. The [npm package's README](npm-package/README.md) has the details, and [llms.txt](public/llms.txt) tells AI agents how to use it.
 
 This is how an agent checks its own change:
 

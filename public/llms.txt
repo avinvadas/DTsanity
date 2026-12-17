@@ -1,10 +1,14 @@
 # DTsanity
 
-> DTsanity checks design token files against the DTCG format (Design Tokens Community Group, format 2025.10), tier references, color contrast (WCAG 2.2 or APCA) and color-blind accessibility. It runs on the user's machine: in the browser at https://dtsanity.com, or offline with `npx @avinvadas/dtsanity@latest`. Token files are only read; nothing is sent anywhere. Free and open source (MIT).
+> DTsanity checks design token files against the DTCG format (Design Tokens Community Group, format 2025.10), tier references, color contrast (WCAG 2.2 or APCA) and color-blind accessibility. It runs on the user's machine: in the browser at https://dtsanity.com, or offline once the user has installed it (`npm install --save-dev @avinvadas/dtsanity`). Token files are only read; nothing is sent anywhere. Free and open source (MIT).
 
 ## For agents: where it fits
 
 DTsanity measures token files. It doesn't know what your design system intends: the system's own rules, docs and owners do, and they come first. Use it to check your work, not to decide it.
+
+**Before you start**
+
+Use the copy the user installed: `npx --no -- dtsanity` in a project that has it, or `dtsanity` when it's installed for the computer. Never install or download it yourself. If the command isn't found, stop and ask the user to install it.
 
 **When to run it**
 
@@ -17,7 +21,7 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 **Steps**
 
 1. Before the change, save the findings, outside the token folder (every JSON file in it is read):
-   `npx --yes @avinvadas/dtsanity@latest report path/to/tokens --json > /tmp/before.json`
+   `npx --no -- dtsanity report path/to/tokens --json > /tmp/before.json`
 2. Make the change by the design system's own rules.
 3. Run the same command into `/tmp/after.json` and compare the findings by `rule` and `line`. A finding only in the second file comes from your change. Don't compare totals: they can stay the same while a new problem replaces an old one.
 4. Check whether the first file has the same rule for the same tokens. If it does, your change altered that finding: worse if it now fails in more themes or by more, better if in fewer or by less. One that only got better needs no fix.
@@ -49,12 +53,14 @@ Nothing found means these checks pass, not that the design is right.
 ## Commands
 
 ```bash
-npx --yes @avinvadas/dtsanity@latest path/to/tokens                    # a summary by part, with the commands for what's next
-npx --yes @avinvadas/dtsanity@latest report path/to/tokens             # the findings report, every part, as Markdown
-npx --yes @avinvadas/dtsanity@latest report contrast path/to/tokens    # one part: format, tiers, contrast, vision, scales, typography
-npx --yes @avinvadas/dtsanity@latest fix --dry-run path/to/tokens      # what the safe fixes would change, writing nothing
-npx --yes @avinvadas/dtsanity@latest fix path/to/tokens                # apply them (or: fix <part>)
+npx --no -- dtsanity path/to/tokens                    # a summary by part, with the commands for what's next
+npx --no -- dtsanity report path/to/tokens             # the findings report, every part, as Markdown
+npx --no -- dtsanity report contrast path/to/tokens    # one part: format, tiers, contrast, vision, scales, typography
+npx --no -- dtsanity fix --dry-run path/to/tokens      # what the safe fixes would change, writing nothing
+npx --no -- dtsanity fix path/to/tokens                # apply them (or: fix <part>)
 ```
+
+- Written for a project that has it installed. `--no` keeps npx from downloading anything. Installed for the computer, the command is `dtsanity`.
 
 - Reads `.json`, `.json5` and `.jsonc` files in the folder and its subfolders: DTCG, Tokens Studio and Style Dictionary.
 - Only `fix` writes, and only when asked. Its safe fixes never change what a token means; a Tokens Studio or Style Dictionary file it changes is written in the DTCG format. Ask the user before running `fix` on their files.
