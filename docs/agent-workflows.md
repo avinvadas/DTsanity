@@ -1,6 +1,6 @@
 # DTsanity in agentic workflows
 
-Four ways to use DTsanity where AI agents work on design tokens. Each is optional, and they can be combined. You, your agent or your CI runs it. It measures the token files; your design system's own rules come first, and a person makes the design decisions.
+Five ways to use DTsanity where AI agents work on design tokens. Each is optional, and they can be combined. You, your agent or your CI runs it. It measures the token files; your design system's own rules come first, and a person makes the design decisions.
 
 ## Check an agent's own change
 
@@ -41,6 +41,17 @@ Use it when a system already has many findings. A part is one of those in DTsani
   <source media="(prefers-color-scheme: dark)" srcset="images/agent-cleanup-dark.png">
   <img src="images/agent-cleanup-light.png" title="Clean up an existing system. An agent refines one part in rounds, as a change can leave findings or cause new ones. Once a human approves the part, the agent goes on to the next." alt="Clean up an existing system. An agent refines one part in rounds, as a change can leave findings or cause new ones. Once a human approves the part, the agent goes on to the next. Diagram: Two loops that meet at the agent. The agent gives DTsanity the design tokens set and gets the findings, for as many rounds as the part needs. It then gives a human the refined part, and gets approval, or what to refine. Once approved, it goes on to the next part.">
 </picture>
+
+## Check before the build
+
+Use it when your tokens are built into code with Style Dictionary or a similar tool.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/agent-build-dark.png">
+  <img src="images/agent-build-light.png" title="Check before the build. An agent has its tokens checked, and fixes them in rounds until they pass. It then sends the tokens that pass to Style Dictionary, and the build comes back to it." alt="Check before the build. An agent has its tokens checked, and fixes them in rounds until they pass. It then sends the tokens that pass to Style Dictionary, and the build comes back to it. Diagram: DTsanity, the agent and Style Dictionary, one above the other, with two loops that meet at the agent. Above, the agent gives DTsanity the design tokens set and gets the findings back, until the tokens pass. Below, the agent gives Style Dictionary the tokens that pass and gets back the built code, or build errors.">
+</picture>
+
+Style Dictionary reads DTCG files and stops on references that are broken or circular, but it builds values as they are. In a test with Style Dictionary 5.8, a color of `#12` and a size of `12 apples` went straight into the CSS. DTsanity reports both, and checks contrast, tiers and the rest, so the agent fixes them before the build.
 
 ## Where it doesn't fit
 

@@ -75,5 +75,5 @@ npx --yes @avinvadas/dtsanity@latest fix path/to/tokens                # apply t
 
 - [npm package](https://www.npmjs.com/package/@avinvadas/dtsanity): the offline check, its options and configuration
 - [How DTsanity reads token files](https://github.com/avinvadas/DTsanity/blob/main/docs/how-dtsanity-reads.md): formats, themes, tiers and every rule
-- [DTsanity in agentic workflows](https://github.com/avinvadas/DTsanity/blob/main/docs/agent-workflows.md): checking a change, a pull request gate, evidence for a reviewer, cleaning up a system
+- [DTsanity in agentic workflows](https://github.com/avinvadas/DTsanity/blob/main/docs/agent-workflows.md): checking a change, a pull request gate, evidence for a reviewer, cleaning up a system, checking before a build
 - [Source code](https://github.com/avinvadas/DTsanity)

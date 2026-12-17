@@ -47,7 +47,7 @@ This is how an agent checks its own change:
 </picture>
 </a>
 
-[DTsanity in agentic workflows](docs/agent-workflows.md) shows three more: gating a pull request, giving a reviewer evidence, and cleaning up an existing system.
+[DTsanity in agentic workflows](docs/agent-workflows.md) shows four more: gating a pull request, giving a reviewer evidence, cleaning up an existing system, and checking tokens before a build.
 
 ## Privacy
 

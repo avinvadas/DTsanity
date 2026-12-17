@@ -1,11 +1,12 @@
 // Draws the diagrams of docs/agent-workflows.md: node scripts/workflow-graphs.mjs
 // PNG at twice the size (1920 × 1440), drawn by Chrome: set CHROME if it isn't in its usual place on a Mac.
 // 4:3, grayscale, light and dark, each with its use case as title and its flow as subtitle.
-// Three entities only, each always drawn the same way: DTsanity (solid, its logo), an agent (gray, robot)
-// and a human (heavy outline, person). An entity appears once per diagram; the arrows say what is handed
-// over, and what goes back and forth is drawn as a loop. A flow always starts with an agent
-// or a human: DTsanity answers, it never initiates. Agents that work as one system are enclosed, and one
-// of them is the human's point of contact, across the outline.
+// Three entities, each always drawn the same way: DTsanity (solid, its logo), an agent (gray, robot)
+// and a human (heavy outline, person). A tool the agent hands work to, such as Style Dictionary, is a
+// dashed outline with its own logo in gray, and only ever exchanges with an agent. An entity appears
+// once per diagram; the arrows say what is handed over, and what goes back and forth is drawn as a loop.
+// A flow always starts with an agent or a human: DTsanity answers, it never initiates. Agents that work
+// as one system are enclosed, and one of them is the human's point of contact, across the outline.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,6 +17,8 @@ const root = new URL('..', import.meta.url);
 const logoSource = readFileSync(new URL('src/ui/logo.ts', root), 'utf8');
 const path = (name) => new RegExp(`const ${name} =\\s*'([^']+)'`).exec(logoSource)[1];
 const [MARK, WORD] = [path('MARK'), path('WORD')];
+// Style Dictionary's logo, from its repository (docs/src/assets/logo.png, Apache License 2.0).
+const STYLE_DICTIONARY = readFileSync(new URL('scripts/assets/style-dictionary-logo.png', root)).toString('base64');
 
 const THEMES = {
   light: { line: '#6b6b6b', agent: '#ececec', agentLine: '#c4c4c4', text: '#1a1a1a', soft: '#595959', solid: '#1a1a1a', onSolid: '#ffffff', page: '#ffffff' },
@@ -35,9 +38,10 @@ const ICONS = {
 function entity(t, [name, x, y]) {
   if (name === 'DTsanity')
     return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="10" fill="${t.solid}"/><svg x="${x + 35}" y="${y + (H - 40) / 2}" width="150" height="40" viewBox="16.31 7.85 531.56 143.16" fill="${t.onSolid}"><path d="${MARK}" fill-rule="evenodd"/><path d="${WORD}"/></svg>`;
-  const human = name === 'Human';
-  const paint = human ? `fill="${t.page}" stroke="${t.text}" stroke-width="3"` : `fill="${t.agent}" stroke="${t.agentLine}"`;
-  const icon = `<svg width="28" height="28" viewBox="-.7 0 15.4 14" fill="none" stroke="${t.text}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">${ICONS[human ? 'human' : 'agent']}</svg>`;
+  const human = name === 'Human', tool = name === 'Style Dictionary';
+  const paint = human ? `fill="${t.page}" stroke="${t.text}" stroke-width="3"` : tool ? `fill="${t.page}" stroke="${t.line}" stroke-width="1.5" stroke-dasharray="7 5"` : `fill="${t.agent}" stroke="${t.agentLine}"`;
+  // A tool's logo in gray, darker on the light page so it holds its own beside the text.
+  const icon = tool ? `<img src="data:image/png;base64,${STYLE_DICTIONARY}" width="30" height="30" style="filter:grayscale(1) ${t === THEMES.light ? 'brightness(.62) contrast(1.6)' : 'contrast(1.15)'}">` : `<svg width="28" height="28" viewBox="-.7 0 15.4 14" fill="none" stroke="${t.text}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">${ICONS[human ? 'human' : 'agent']}</svg>`;
   return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="10" ${paint}/><foreignObject x="${x}" y="${y}" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="height:100%;display:flex;align-items:center;justify-content:center;gap:9px;font-size:22px;font-weight:600;white-space:nowrap;color:${t.text}">${icon}${name}</div></foreignObject>`;
 }
 
@@ -64,7 +68,7 @@ const label = (t, [text, x, y, anchor = 'middle']) =>
     .map((line, i) => `<text x="${x}" y="${y + i * 22}" font-size="18" text-anchor="${anchor}" fill="${t.text}">${line}</text>`)
     .join('');
 
-// notes: how long a loop repeats, set inside it: text, x. boxes: [name, x, y]. arrows: the points it runs along, then its label: what is handed over, x, y, anchor.
+// notes: how long a loop repeats, set inside it: text, x and, unless it's the row's, y. boxes: [name, x, y]. arrows: the points it runs along, then its label: what is handed over, x, y, anchor.
 const ROW = 396, OVER = 306, UNDER = 570; // the row where two loops meet at the agent, and the levels its loops run at
 const ONE = 236, TWO = 572; // the two rows of the cycles that go around the frame
 const GRAPHS = {
@@ -115,11 +119,23 @@ const GRAPHS = {
       [[[174, ROW - GAP], [174, OVER], [436, OVER], [436, ROW - GAP]], ['Approval, or what to refine', 305, OVER - 14]],
     ],
   },
+  build: {
+    title: 'Check before the build',
+    subtitle: ['An agent has its tokens checked, and fixes them in rounds until they pass.', 'It then sends the tokens that pass to Style Dictionary, and the build comes back to it.'],
+    notes: [['Until the tokens pass', 480, 340]],
+    boxes: [['DTsanity', MIDDLE, 200], ['Agent', MIDDLE, 384], ['Style Dictionary', MIDDLE, 568]],
+    arrows: [
+      [[[MIDDLE - GAP, 414], [280, 414], [280, 242], [MIDDLE - GAP, 242]], ['Design tokens set', 266, 327, 'end']],
+      [[[MIDDLE + W + GAP, 242], [680, 242], [680, 414], [MIDDLE + W + GAP, 414]], ['Findings', 694, 327, 'start']],
+      [[[MIDDLE + W + GAP, 438], [680, 438], [680, 610], [MIDDLE + W + GAP, 610]], ['Tokens that pass', 694, 537, 'start']],
+      [[[MIDDLE - GAP, 610], [280, 610], [280, 438], [MIDDLE - GAP, 438]], ['Built code,\nor build errors', 266, 526, 'end']],
+    ],
+  },
 };
 
 function draw(g, t) {
   const heading = `<text x="${MARGIN}" y="92" font-size="34" font-weight="700" fill="${t.text}">${g.title}</text>${g.subtitle.map((line, i) => `<text x="${MARGIN}" y="${128 + i * 27}" font-size="19" fill="${t.soft}">${line}</text>`).join('')}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" font-family="'Sofia Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="${t.line}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="${WIDTH}" height="${HEIGHT}" fill="${t.page}"/>${heading}${g.enclosure ? enclosure(t, g.enclosure) : ''}${g.arrows.map(([points, text]) => arrow(t, points) + label(t, text)).join('')}${(g.notes ?? []).map(([text, x]) => text.split('\n').map((line, i) => `<text x="${x}" y="${OVER + 35 + i * 23}" font-size="17" text-anchor="middle" fill="${t.soft}">${line}</text>`).join('')).join('')}${g.boxes.map((box) => entity(t, box)).join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" font-family="'Sofia Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="${t.line}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="${WIDTH}" height="${HEIGHT}" fill="${t.page}"/>${heading}${g.enclosure ? enclosure(t, g.enclosure) : ''}${g.arrows.map(([points, text]) => arrow(t, points) + label(t, text)).join('')}${(g.notes ?? []).map(([text, x, y = OVER + 35]) => text.split('\n').map((line, i) => `<text x="${x}" y="${y + i * 23}" font-size="17" text-anchor="middle" fill="${t.soft}">${line}</text>`).join('')).join('')}${g.boxes.map((box) => entity(t, box)).join('')}</svg>`;
 }
 
 const chrome = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
