@@ -215,11 +215,10 @@ standard before they become rules:
 - GitLab's `text.tertiary` is disabled through a deprecated alias; its tooltip
   text sits on a fixed dark surface no name or description states.
 - Backpack's “ON” means selected, not “on top of” (the segmented control).
-- Helios's units and `$modes` keys are read as child tokens. The cross-check
-  with Terrazzo (see [README](README.md#cross-check-with-another-validator))
-  shows the wider case: a key without `$` beside `$value` that holds a plain
-  value (`"private": true`, `"group": "cds-colors"`) is reported as a child
-  token, while the reports only make child tokens and groups an error (§6.1).
+- Helios's units and `$modes` keys are read as child tokens. The wider case:
+  a key without `$` beside `$value` that holds a plain value
+  (`"private": true`, `"group": "cds-colors"`) is reported as a child token,
+  while the reports only make child tokens and groups an error (§6.1).
 
 Found by the cross-checks (2026-12-06, see
 [README](README.md#cross-checks-with-other-tools)):
@@ -230,9 +229,8 @@ Found by the cross-checks (2026-12-06, see
   text for light surfaces, paired with the red fill: 2 contrast findings that
   are misreadings), and the recall Primer's and Paste's lists still show (53%,
   4 of 478).
-- **The color-blindness model.** With Brettel 1997 instead of Machado 2009,
-  93 of 723 color-blindness findings change (after §5). Reporting only what
-  both models find would keep 655.
+- **The color-blindness model.** DTsanity simulates with Machado 2009.
+  Whether to report only what Brettel 1997 also finds is still to decide.
 - **Files in a theme.** Equinor's Figma export has one file per mode of each
   collection (`Box.Container`, `Box.Generic`; `Stroke.Thin`, `Stroke.None`);
   DTsanity reads them all into each theme, so 917 tokens are defined twice and

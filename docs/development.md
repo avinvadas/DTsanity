@@ -44,7 +44,8 @@ npm run wide -- run [name …]    # check every set: wide/report.md, flagged set
 Our own review judges our own findings, so four checks compare DTsanity with
 sources we didn't write. They run only when asked, on this machine, against
 the sample sets; `npm test` skips them, and none of their tools ships in the
-app or the npm package. How to read them is in
+app or the npm package. The reports of the first three stay on this machine:
+git ignores them. How to read them is in
 [corpus/README.md](../corpus/README.md#cross-checks-with-other-tools).
 
 | Command | Compares DTsanity with | Report |

@@ -20,3 +20,12 @@ npm-package/THIRD-PARTY-NOTICES.txt
 
 # Python tools for npm run crosscheck:color (DaltonLens)
 .crosscheck/
+
+# Cross-checks with other tools (npm run crosscheck, crosscheck:color, crosscheck:references):
+# their reports stay on the machine that runs them.
+corpus/crosscheck.md
+corpus/crosscheck.json
+corpus/crosscheck-color.md
+corpus/crosscheck-color.json
+corpus/crosscheck-references.md
+corpus/crosscheck-references.json

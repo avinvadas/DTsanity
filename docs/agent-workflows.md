@@ -51,7 +51,7 @@ Use it when your tokens are built into code with Style Dictionary or a similar t
   <img src="images/agent-build-light.png" title="Check before the build. An agent has its tokens checked, and fixes them in rounds until they pass. It then sends the tokens that pass to Style Dictionary, and the build comes back to it." alt="Check before the build. An agent has its tokens checked, and fixes them in rounds until they pass. It then sends the tokens that pass to Style Dictionary, and the build comes back to it. Diagram: DTsanity, the agent and Style Dictionary, one above the other, with two loops that meet at the agent. Above, the agent gives DTsanity the design tokens set and gets the findings back, until the tokens pass. Below, the agent gives Style Dictionary the tokens that pass and gets back the built code, or build errors.">
 </picture>
 
-Style Dictionary reads DTCG files and stops on references that are broken or circular, but it builds values as they are. In a test with Style Dictionary 5.8, a color of `#12` and a size of `12 apples` went straight into the CSS. DTsanity reports both, and checks contrast, tiers and the rest, so the agent fixes them before the build.
+Style Dictionary turns the tokens into code for each platform. DTsanity checks them first, from their format and values to contrast and tiers, so the agent fixes what it finds before the build.
 
 ## Where it doesn't fit
 

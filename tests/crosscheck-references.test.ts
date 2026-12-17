@@ -111,7 +111,7 @@ describe.skipIf(!RUN)('cross-check of references', () => {
             continue;
           }
           row.compared++;
-          // A theme read from the modes inside tokens: Style Dictionary reads only $value.
+          // A theme read from the modes inside tokens.
           if ((t.scope as { mode?: string }).mode) row.modes++;
           const sd = await styleDictionary(files.map((f) => join(dir, f)));
           if (sd.failed) failed.push(`${set} · ${t.name}: ${sd.failed}`);
@@ -152,7 +152,7 @@ describe.skipIf(!RUN)('cross-check of references', () => {
         'reference; broken references (a missing token, or a group) and circular ones are matched by token.',
         'A difference points at reference resolution, or at which files DTsanity put in the theme.',
         '',
-        `**${total.compared} themes compared** in ${sets.length} sets (${total.modes} of them read from modes inside tokens, where Style Dictionary reads only \`$value\`); ${total.skipped} left out: ${[...skippedWhy].map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}.`,
+        `**${total.compared} themes compared** in ${sets.length} sets (${total.modes} of them read from modes inside tokens); ${total.skipped} left out: ${[...skippedWhy].map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}.`,
         '',
         `- Both report: ${total.agreed}, plus ${total.chained} tokens further along a broken chain (Style Dictionary names each; DTsanity names the one whose reference is missing, and shows the rest unresolved).`,
         `- Only Style Dictionary: **${total.onlySd}**. Only DTsanity: **${total.onlyDt}**.`,
