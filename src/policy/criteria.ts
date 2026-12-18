@@ -217,6 +217,10 @@ export const CRITERIA: Record<string, Criterion> = {
     done: 'The group’s name and what its tokens do agree, by a rename or by its tokens pointing at a palette.',
     decline: 'the name is right by your system’s rules and the group is meant to hold values. Say which rule.',
   },
+  'tier-fixed-color': {
+    problem: 'The system’s settings list colors that must stay part of it (“fixedColors”), and one isn’t there: no token that holds a value has it. Tokens that use a fixed color are checked as any other.',
+    done: 'Each color named is the value of at least one token that holds a value, at any step and under any name, in at least one theme.',
+  },
   // Metadata
   'invalid-description': { problem: 'A “$description” that isn’t text.', done: 'Every “$description” is a string.' },
   'invalid-type-property': { problem: 'A “$type” that isn’t text.', done: 'Every “$type” is a string naming a DTCG type.' },

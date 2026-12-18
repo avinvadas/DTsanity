@@ -57,13 +57,22 @@ export function settingsFrom(raw: unknown): Settings {
     contrastLevel: named?.level ?? (Array.isArray(parsed.contrast) && parsed.contrast[0] === 'wcag-aaa' ? 'enhanced' : DEFAULT_SETTINGS.contrastLevel),
     cvdDistance:
       typeof parsed.cvdDistance === 'number' && parsed.cvdDistance > 0 && parsed.cvdDistance <= 1 ? parsed.cvdDistance : DEFAULT_SETTINGS.cvdDistance,
+    fixedColors: fixedFrom(parsed.fixedColors),
     policy: withLegacy(policy, acceptLegacy),
   };
 }
 
+/** Fixed colors as a configuration file gives them: name to color. One that can't be read as a color stays, so the check can say so. */
+function fixedFrom(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw).map(([name, color]) => [name, typeof color === 'string' ? color : JSON.stringify(color)]));
+}
+
 export function saveSettings(s: Settings) {
   try {
-    storage()?.setItem(KEY, JSON.stringify(s));
+    // Fixed colors are one token set's, not a preference: they stay out of the browser's storage.
+    const { fixedColors: _, ...preferences } = s;
+    storage()?.setItem(KEY, JSON.stringify(preferences));
   } catch {
     /* storage unavailable: settings last for this session only */
   }
@@ -78,7 +87,7 @@ export const CONFIG_FILE = 'dtsanity.config.json';
  */
 export function configText(s: Settings): string {
   const target = s.contrast[0] ?? DEFAULT_SETTINGS.contrast[0]!;
-  return `${JSON.stringify({ contrast: target, contrastLevel: levelName(target, s.contrastLevel), cvdDistance: s.cvdDistance, acceptLegacy: s.acceptLegacy, gamut: s.gamut, colorFormat: s.colorFormat, policy: s.policy }, null, 2)}\n`;
+  return `${JSON.stringify({ contrast: target, contrastLevel: levelName(target, s.contrastLevel), cvdDistance: s.cvdDistance, acceptLegacy: s.acceptLegacy, gamut: s.gamut, colorFormat: s.colorFormat, ...(Object.keys(s.fixedColors).length ? { fixedColors: s.fixedColors } : {}), policy: s.policy }, null, 2)}\n`;
 }
 
 /**

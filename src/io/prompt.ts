@@ -639,6 +639,10 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
       themeNames.length ? `Themes: ${themeNames.join(', ')}` : '',
       targets.length ? `Contrast target: ${targets.join(', ')}${s.settings.contrastLevel === 'enhanced' ? ' in every theme' : ''}` : '',
       enhanced.length ? `${TARGETS.filter((t) => s.settings.contrast.includes(t.id)).map((t) => targetLabel(t.id, 'enhanced')).join(', ')} in: ${enhanced.join(', ')}` : '',
+      // Said before any change is made, not only once one is missing.
+      Object.keys(s.settings.fixedColors).length
+        ? `Fixed colors, by this system’s settings: ${Object.entries(s.settings.fixedColors).map(([name, color]) => `${name} (${color})`).join(', ')}. Each stays the value of a token that holds a value, at any step and under any name. The pairs and scales that use them are checked as any other.`
+        : '',
       // Read once: the form a token path takes when several share a parent.
       ...(() => {
         const all = [...required, ...advice, ...(tabled ? table : []), ...placeSections];

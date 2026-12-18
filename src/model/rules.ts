@@ -42,6 +42,7 @@ export const RULE_TITLE: Record<string, string> = {
   'tier-reference': 'Wrong tier reference',
   'tier-hardcoded': 'Hard-coded value',
   'tier-name-mismatch': 'Tier name and use disagree',
+  'tier-fixed-color': 'Fixed color missing',
   // Types and values
   'unknown-type': 'Unknown type',
   'missing-type': 'Missing type',

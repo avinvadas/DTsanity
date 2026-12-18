@@ -306,6 +306,7 @@ read. A starting point is [dtsanity.config.example.json](../dtsanity.config.exam
 | `acceptLegacy` | `true` / `false` | `false` on the page, `true` in the offline check | Read Tokens Studio and Style Dictionary files (step 2) |
 | `gamut` | `"srgb"` or `"p3"` | `"srgb"` | The gamut colors are checked against (step 7) |
 | `colorFormat` | `"oklch"`, `"hex"`, `"rgb"` | `"oklch"` | How colors are written on screen |
+| `fixedColors` | `{ "<name>": "<CSS color>" }` | none | Colors that must stay part of the system, such as a brand color. One that no token holding values has, in any theme, is a finding (`tier-fixed-color`). It may move to another step or name. Pairs and scales that use it are checked as any other. These stay with the file: the page doesn't keep them in your browser |
 | `policy` | `{ "<check>": "error" \| "warning" \| "info" \| "off" }` | each check's own level | Severity (step 11); check names are in `src/policy/rules.ts` |
 
 ```bash

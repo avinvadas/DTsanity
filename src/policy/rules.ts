@@ -105,6 +105,7 @@ export const RULES: readonly RuleDef[] = [
   rule('Tiers', 'tier-reference', 'warning', 'none', 'A token that points at a tier it shouldn’t, such as one that holds values pointing at one that says what they are for.'),
   rule('Tiers', 'tier-hardcoded', 'info', 'none', 'A token above the tier that holds values has a raw value instead of a reference.'),
   rule('Tiers', 'tier-name-mismatch', 'info', 'none', 'A group named as one tier whose tokens all behave as another, such as a group named for a purpose whose raw values the rest points at.'),
+  rule('Tiers', 'tier-fixed-color', 'warning', 'none', 'A color your configuration file lists as fixed (“fixedColors”) that no token holding values has anymore. It may sit at any step, under any name.'),
 
   rule('Metadata', 'invalid-description', 'error', 'fix', 'A “$description” that isn’t text.'),
   rule('Metadata', 'invalid-type-property', 'error', 'none', 'A “$type” that isn’t text.'),

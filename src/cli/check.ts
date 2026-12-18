@@ -84,7 +84,8 @@ Options:
   --summary        report: only the counts, by rule.
   --rules a,b      report: only these rules' findings.
   --dry-run        fix: say what would change, and write nothing.
-  --config file    Settings (contrast target and level, legacy formats, each rule's level).
+  --config file    Settings (contrast target and level, legacy formats, fixed colors, each
+                   rule's level).
                    Default: dtsanity.config.json in the folder, if there is one.
   --version, --help
 

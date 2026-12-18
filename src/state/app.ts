@@ -11,6 +11,7 @@ import { NO_PAIR_EDITS, type ContrastLevel, type PairEdits, type PairKind, pairI
 import { mergeModels, orphanIssues, type ThemeModel } from '../themes/merge';
 import { acceptsLegacy, cleanPolicy, issuesWithPolicy, withLegacy, type Level } from '../policy/rules';
 import { analyze } from '../validate';
+import { fixedColorIssues } from '../validate/fixed';
 import { loadSettings, saveSettings } from './settings';
 import { createStore } from './store';
 
@@ -131,7 +132,7 @@ function derive(s: AppState, files: SourceFile[], settings: Settings, edited?: T
     ? detectThemes(files, settings)
     : (edited ?? s.themes).map((t) => ({ ...t, fileIds: t.fileIds.filter((id) => ids.has(id)) }));
   if (themes.length === 0) {
-    return { files, themes, themesCustomized: customized, activeTheme: ALL_THEMES, themeModels: [], model: analyze(files, settings) };
+    return { files, themes, themesCustomized: customized, activeTheme: ALL_THEMES, themeModels: [], model: withFixed([analyze(files, settings)], settings)[0]! };
   }
   const orphans = files.filter((f) => !isMetaFile(f) && !themes.some((t) => t.fileIds.includes(f.id)));
   const resolver = files.find((f) => isResolverFile(f));
@@ -142,8 +143,16 @@ function derive(s: AppState, files: SourceFile[], settings: Settings, edited?: T
     model.issues.push(...issuesWithPolicy([...orphanIssues(orphans), ...missingIssues(theme, resolver)], settings.policy));
     return { theme, model };
   });
+  withFixed(themeModels.map((m) => m.model), settings);
   const activeTheme = themes.some((t) => t.id === s.activeTheme) ? s.activeTheme : ALL_THEMES;
   return { files, themes, themesCustomized: customized, activeTheme, themeModels, model: activeModel(themeModels, activeTheme) };
+}
+
+/** Fixed colors are looked for across every theme at once, so what is missing is said of each. */
+function withFixed(models: Model[], settings: Settings): Model[] {
+  const issues = issuesWithPolicy(fixedColorIssues(models, settings), settings.policy);
+  for (const m of models) m.issues.push(...issues);
+  return models;
 }
 
 /** What a theme's source names but isn't loaded: reported on the resolver file. */
@@ -247,7 +256,8 @@ export function restoreFiles(snap: FileSnapshot) {
 }
 
 export function clearAll() {
-  store.set((s) => initial(s.settings));
+  // Fixed colors came with the set that is cleared: they don't hold for the next one.
+  store.set((s) => initial({ ...s.settings, fixedColors: {} }));
 }
 
 export function setPaletteIncluded(id: string, included: boolean) {

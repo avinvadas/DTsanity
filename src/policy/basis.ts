@@ -8,6 +8,7 @@
  * - a DTsanity convention: a practice DTsanity checks for (tiers, scales,
  *   typography). Its findings are advice: a design system's own rules may
  *   decide otherwise, and declining one with a reason settles it.
+ * - the system's own settings: what its owners wrote in the configuration file. Required.
  * - DTsanity itself: what it could or couldn't check (a file no theme reads).
  *   Advice about the check, not the files.
  *
@@ -20,7 +21,7 @@ export type Standing = 'required' | 'advice';
 
 export interface Basis {
   /** Where the rule comes from. */
-  source: 'DTCG' | 'WCAG' | 'JSON' | 'DTsanity';
+  source: 'DTCG' | 'WCAG' | 'JSON' | 'DTsanity' | 'Your settings';
   /** The section, criterion or practice, e.g. "Format 5.1.1 Character restrictions". */
   ref: string;
   standing: Standing;
@@ -84,6 +85,7 @@ export const BASIS: Record<string, Basis> = {
   'tier-reference': convention('token tiers: each tier points at the tiers below it'),
   'tier-hardcoded': convention('token tiers: tokens above the lowest tier point at other tokens'),
   'tier-name-mismatch': convention('token tiers: a tier’s name and what its tokens do agree'),
+  'tier-fixed-color': { source: 'Your settings', ref: 'fixedColors', standing: 'required' },
   // Metadata
   'invalid-description': dtcg('Format 5.2.1 Description'),
   'invalid-type-property': dtcg('Format 5.2.2 Type'),

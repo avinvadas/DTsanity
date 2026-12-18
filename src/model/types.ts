@@ -21,6 +21,8 @@ export interface Settings {
   contrastLevel: 'standard' | 'enhanced';
   /** The smallest OKLab difference at which sibling colors (danger, success…) count as told apart. */
   cvdDistance: number;
+  /** Colors that must stay among the tokens holding values (a brand color, for one): name to CSS color. They belong to a token set, so they are never kept in the browser. */
+  fixedColors: Record<string, string>;
   /** Severity policy: rules whose level the user changed from the default (see policy/rules.ts). */
   policy: Record<string, Level>;
 }
