@@ -38,7 +38,7 @@ function parseText(name: string, text: string): ReturnType<typeof parseJson> & {
     }
   }
 }
-const MAX_BYTES = 50 * 1024 * 1024;
+export const MAX_BYTES = 50 * 1024 * 1024;
 
 let nextId = 0;
 
@@ -163,7 +163,7 @@ const MAX_FILES = 2000;
 /** Whether a file's name makes it one DTsanity reads: a token file type, and not a package manifest or tool config. */
 const isTokenName = (name: string) => TOKEN_FILE.test(name) && !NOT_TOKENS.test(name);
 
-const isTokenPath = (path: string) => {
+export const isTokenPath = (path: string) => {
   const parts = path.split('/');
   return TOKEN_FILE.test(parts.at(-1)!) && !NOT_TOKENS.test(parts.at(-1)!) && !parts.slice(0, -1).some((d) => SKIP_DIR.test(d));
 };
@@ -399,22 +399,13 @@ export async function reloadSource(f: SourceFile): Promise<RawSource | LoadError
   return { name: f.name, message: `There is no source to reload it from.` };
 }
 
-/** github.com/o/r/blob/branch/path → raw.githubusercontent.com/o/r/branch/path */
-export function normalizeUrl(input: string): { url: URL; rewritten: boolean } {
-  const url = new URL(input.trim());
-  if (url.hostname === 'github.com') {
-    const m = /^\/([^/]+)\/([^/]+)\/blob\/(.+)$/.exec(url.pathname);
-    if (m) return { url: new URL(`https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`), rewritten: true };
-  }
-  return { url, rewritten: false };
-}
-
+/** One file from its own address (a repository's raw file). */
 export async function fetchSource(input: string): Promise<RawSource | LoadError> {
   let url: URL;
   try {
-    url = normalizeUrl(input).url;
+    url = new URL(input.trim());
   } catch {
-    return { name: input, message: 'Please enter valid JSON code or a files repository URL.' };
+    return { name: input, message: 'This isn’t a link.' };
   }
   const name = decodeURIComponent(url.pathname.split('/').filter(Boolean).at(-1) ?? '') || 'tokens.json';
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return { name, message: 'Only http and https URLs can be loaded.' };
@@ -427,7 +418,7 @@ export async function fetchSource(input: string): Promise<RawSource | LoadError>
       name,
       message:
         "Couldn't load the URL. The server may not allow cross-origin requests (CORS), or it may be unreachable. " +
-        'Try a raw file URL (for GitHub, raw.githubusercontent.com), or download the file and drop it here.',
+        'Download the file and drop it here.',
     };
   }
   if (!res.ok) return { name, message: `The server answered ${res.status} ${res.statusText}.`.trim() };

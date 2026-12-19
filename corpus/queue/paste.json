@@ -1,6 +1,6 @@
 {
   "set": "paste",
-  "build": "7bdf5ae+changes (offline check)",
+  "build": "fdadb53+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-text · `props.color-text-destructive-weak` on `props.color-background-destructive-weak` (text)",

@@ -1,7 +1,7 @@
 {
-  "build": "7bdf5ae+changes (offline check)",
+  "build": "fdadb53+changes (offline check)",
   "systems": 15,
-  "checks": 63,
+  "checks": 65,
   "grades": [
     {
       "rule": "legacy-value",
@@ -172,7 +172,7 @@
       "rule": "contrast-border",
       "systems": 2,
       "foundIn": 4,
-      "found": 183,
+      "found": 177,
       "reviewed": 16,
       "right": 15,
       "misreading": 1,
@@ -651,7 +651,7 @@
     },
     {
       "set": "swisspost",
-      "findings": 134,
+      "findings": 128,
       "reviewed": 0,
       "waiting": 108
     }

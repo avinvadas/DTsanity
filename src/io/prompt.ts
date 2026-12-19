@@ -486,7 +486,7 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
     });
     if (!byLevel.size) continue;
     const misses = [...byLevel].map(([level, where]) => (themeNames.length ? `below ${level} in ${andList(where)}` : `below ${level}: ${where.join(', ')}`));
-    const use = r.pair.kind === 'text' ? 'text' : 'UI part';
+    const use = `${r.pair.kind === 'text' ? 'text' : 'UI part'}${r.pair.source === 'list' ? ', used together by this system’s settings' : ''}`;
     for (const t of failing) for (const id of [r.pair.fg, r.pair.bg]) follow(id, t);
     addParts(contrastRule(r.pair), { subject: `${code(r.pair.fg)} on ${code(r.pair.bg)} (${use})`, join: ': ', evidence: misses.join('; '), refs: chains(r, failing) });
   }

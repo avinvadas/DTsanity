@@ -8,7 +8,7 @@ import type { Fix, Issue, Severity, SourceFile } from '../model/types';
 import { addFiles, applyFixes, clearAll, store, updateSettings, type LoadError } from '../state/app';
 import { contrastRule, pairsOf } from '../state/pairs';
 import { severest } from '../policy/rules';
-import { settingsFrom } from '../state/settings';
+import { isPairList, settingsFrom, withPairLists } from '../state/settings';
 import { mergeModels } from '../themes/merge';
 
 /**
@@ -84,8 +84,8 @@ Options:
   --summary        report: only the counts, by rule.
   --rules a,b      report: only these rules' findings.
   --dry-run        fix: say what would change, and write nothing.
-  --config file    Settings (contrast target and level, legacy formats, fixed colors, each
-                   rule's level).
+  --config file    Settings (contrast target and level, legacy formats, fixed colors, pairs
+                   used together whatever their names, each rule's level).
                    Default: dtsanity.config.json in the folder, if there is one.
   --version, --help
 
@@ -163,7 +163,9 @@ const walk = (d: string): string[] =>
     });
 
 // Legacy formats are accepted unless the configuration says otherwise.
-const settings = settingsFrom({ ...DEFAULT_SETTINGS, acceptLegacy: true, ...(configPath ? JSON.parse(readFileSync(configPath, 'utf8')) : {}) });
+// Files in the folder that only list pairs ({ "pairs": [ … ] }) add to it.
+const lists = walk(dir).map((p) => ({ text: readFileSync(p, 'utf8') })).filter((f) => f.text.includes('"pairs"') && isPairList(f));
+const settings = withPairLists(settingsFrom({ ...DEFAULT_SETTINGS, acceptLegacy: true, ...(configPath ? JSON.parse(readFileSync(configPath, 'utf8')) : {}) }), lists);
 let unreadable: LoadError[] = [];
 let read = 0;
 /** Read the folder's files, as the page loads them. */

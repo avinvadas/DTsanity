@@ -1,5 +1,5 @@
 import { VISIONS, type Vision } from '../color/cvd';
-import { applyPairEdits, checkPair, parentBackgrounds, colorTokenIds, describedBackgrounds, detectPairs, glyphOf, isInactive, levelOf, pageBackground, type Pair, type PairCheck } from '../semantic/pairs';
+import { applyPairEdits, checkPair, parentBackgrounds, colorTokenIds, listedPairs, describedBackgrounds, detectPairs, glyphOf, isInactive, levelOf, pageBackground, type Pair, type PairCheck } from '../semantic/pairs';
 import { checkSiblings, detectSiblings, type SiblingCheck, type SiblingGroup } from '../semantic/siblings';
 import { componentOf, tiersOf, type Tier } from '../model/tiers';
 import { severityOf } from '../policy/rules';
@@ -66,7 +66,7 @@ const passes = (checks: (PairCheck | undefined)[]) => checks.every((c) => !c || 
 
 /** Pairs and sibling groups for the current state, checked in every theme and vision type; recomputed only when their inputs change. */
 export function pairsOf(s: AppState): PairsResult {
-  const key = [s.model, s.themeModels, s.pairEdits, s.settings.contrast, s.settings.contrastLevel, s.settings.cvdDistance, s.settings.policy];
+  const key = [s.model, s.themeModels, s.pairEdits, s.settings.contrast, s.settings.contrastLevel, s.settings.cvdDistance, s.settings.policy, s.settings.pairs];
   const policy = s.settings.policy;
   const cvdLevel = severityOf(policy, 'cvd-pair');
   const siblingLevel = severityOf(policy, 'cvd-siblings');
@@ -81,7 +81,12 @@ export function pairsOf(s: AppState): PairsResult {
   const isBase = (id: string) => tiers.every((t) => (t.get(id) ?? 'base') === 'base');
   const referenced = new Set(models.flatMap((m) => [...m.tokens.values()].flatMap((t) => (t.aliasOf && !isBase(t.id) ? [t.aliasOf] : []))));
   const placedIds = colorIds.filter((id) => !(isBase(id) && referenced.has(id)));
-  const pairs = applyPairEdits(detectPairs(placedIds, describedBackgrounds(models), descriptions), s.pairEdits);
+  // Pairs listed in the settings are checked as they are, whatever the names say, and stand where a guess would:
+  // a listed foreground whose name matches no background isn't also tried on the page.
+  const listed = listedPairs(s.settings.pairs, new Set(colorIds));
+  const detected = detectPairs(placedIds, describedBackgrounds(models), descriptions, { listed: new Set(listed.map((p) => p.fg)) });
+  const own = new Set(listed.map((p) => p.id));
+  const pairs = applyPairEdits([...detected.filter((p) => !own.has(p.id)), ...listed], s.pairEdits);
   const isComponent = (id: string) => tiers.some((t) => t.get(id) === 'component');
   const tierOfId = (id: string): Tier => tiers.map((t) => t.get(id)).find(Boolean) ?? 'semantic';
   const componentName = (id: string) => {

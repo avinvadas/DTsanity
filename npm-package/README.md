@@ -44,7 +44,7 @@ The parts: `format` (DTCG format), `tiers` (tier references), `contrast` (color 
 | `--json` | With `report`: each finding as data (its rule, what it stands on, its line of the report, how many places, whether it counts). |
 | `--summary` | With `report`: only the counts, by rule. |
 | `--rules a,b` | With `report`: only these rules' findings. |
-| `--config file` | Settings: contrast target and level (`"contrast": "wcag"` or `"apca"`, and `"contrastLevel"`: `"AA"`, `"AAA"`, `"Lc 60"` or `"Lc 75"`), legacy formats, colors that must stay in the system (`"fixedColors": { "Brand blue": "#0062ba" }`), each rule's level. By default, `dtsanity.config.json` in the folder, if there is one. Save one from What to check on dtsanity.com (“Save as config file”). |
+| `--config file` | Settings: contrast target and level (`"contrast": "wcag"` or `"apca"`, and `"contrastLevel"`: `"AA"`, `"AAA"`, `"Lc 60"` or `"Lc 75"`), legacy formats, colors that must stay in the system (`"fixedColors": { "Brand blue": "#0062ba" }`), tokens used together whatever their names (`"pairs": [{ "foreground": "text.negative", "background": "background.brand" }]`), each rule's level. By default, `dtsanity.config.json` in the folder, if there is one. Save one from What to check on dtsanity.com (“Save as config file”). |
 | `--version`, `--help` | The version, and how to use it. |
 
 Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it can't run or finds no token files. A script or CI can stop on 1; an AI agent should look at what its own change caused (see [For AI agents](#for-ai-agents)).

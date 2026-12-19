@@ -187,7 +187,35 @@ its modifiers. A foreground pairs with the backgrounds that share its
 modifiers (`text.danger` with `bg.danger`); with none, with the default
 background. A border pairs with the default backgrounds, around its shape,
 never with the fill inside it (WCAG 1.4.11). `on-primary` pairs with
-`primary`. Words like `color`, `default`, `theme` are ignored.
+`primary`, and so do `primary-foreground` and `primary.contrastText`. Words
+like `color`, `default`, `theme` are ignored.
+
+**Inverted text.** Light text for strong fills in a light theme (and dark
+text for light fills in a dark one) isn't meant for the page, so it is never
+tried on it. DTsanity concludes this only from words that say inversion
+outright: `inverse`, `inverted`, `reversed`, `knockout`. Such text pairs with
+the inverse background; without one, it isn't checked. Words for strength or
+look, such as `emphasis`, `strong`, `contrast` or `white`, don't suggest
+inversion and change nothing here, and `negative` is read as a status. An
+inverse *border* isn't paired: it can edge an inverse surface or be the page's
+strongest border.
+
+**From your own list.** Names can't say everything. Pairs listed under `pairs`
+in the configuration file are checked whatever their tokens are called, and a
+listed foreground whose name matches no background isn't tried on the page:
+
+```json
+{
+  "pairs": [
+    { "foreground": "text.negative", "background": ["background.brand", "background.promo"] },
+    { "foreground": "icon.quiet", "background": "background.brand", "use": "ui" }
+  ]
+}
+```
+
+The list can also be a JSON file of its own, with only `pairs` in it, loaded
+with the tokens or kept in the folder the offline check reads. A pair that
+names a token the files don't have is a finding (`pair-not-found`).
 
 **Then evidence.** A pair is checked only where the system shows it is seen
 together:
@@ -307,6 +335,7 @@ read. A starting point is [dtsanity.config.example.json](../dtsanity.config.exam
 | `gamut` | `"srgb"` or `"p3"` | `"srgb"` | The gamut colors are checked against (step 7) |
 | `colorFormat` | `"oklch"`, `"hex"`, `"rgb"` | `"oklch"` | How colors are written on screen |
 | `fixedColors` | `{ "<name>": "<CSS color>" }` | none | Colors that must stay part of the system, such as a brand color. One that no token holding values has, in any theme, is a finding (`tier-fixed-color`). It may move to another step or name. Pairs and scales that use it are checked as any other. These stay with the file: the page doesn't keep them in your browser |
+| `pairs` | `[{ "foreground": "<token>", "background": "<token>" or ["<token>", …], "use": "text" or "ui" }]` | none | Foregrounds and backgrounds used together whatever their names say (step 8). `use` is optional: without it, the name decides. These stay with the file too |
 | `policy` | `{ "<check>": "error" \| "warning" \| "info" \| "off" }` | each check's own level | Severity (step 11); check names are in `src/policy/rules.ts` |
 
 ```bash

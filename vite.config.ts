@@ -9,7 +9,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
  *
  * Everything is inlined by vite-plugin-singlefile, so the page needs no
  * external scripts, styles, fonts or images. `connect-src` stays open to
- * https (and local http) only so the user can load a tokens file from a URL.
+ * https (and local http) only so the user can load token files from a link to a repository.
  * The hosted build also loads Umami's visit counter (see ANALYTICS); the
  * strict build never does.
  */

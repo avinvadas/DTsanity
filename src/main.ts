@@ -135,7 +135,7 @@ document.addEventListener('drop', (e) => {
   e.preventDefault();
   depth = 0;
   document.body.classList.remove('dragging');
-  if (e.dataTransfer?.files.length) void ingest(readDropped(e.dataTransfer), true);
+  if (e.dataTransfer?.files.length) void ingest(readDropped(e.dataTransfer), 'files');
 });
 
 // A drag cancelled outside the window (or with Escape) may never send a last dragleave.

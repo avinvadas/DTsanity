@@ -80,6 +80,7 @@ export const BASIS: Record<string, Basis> = {
   'unresolved-extends': dtcg('Format 6.4.6 Error Conditions'),
   'embedded-reference': dtcg('Format 7.1.1 Curly Brace Syntax (Token References)'),
   'deprecated-reference': dtcg('Format 5.2.4 Deprecated', 'advice'),
+  'pair-not-found': { source: 'Your settings', ref: 'pairs', standing: 'required' },
   // Tiers
   'tier-base-reference': convention('token tiers: the lowest tier holds values'),
   'tier-reference': convention('token tiers: each tier points at the tiers below it'),

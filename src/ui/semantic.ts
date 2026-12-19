@@ -199,7 +199,7 @@ export class TTSemantic extends HTMLElement {
           ? h(
               'p',
               { class: 'meta tier-intro' },
-              component ? 'Each is one component’s own use of a color. ' : 'Pairs are found from token names. ',
+              component ? 'Each is one component’s own use of a color. ' : 'Pairs are found from token names, and from the list in your configuration file (“pairs”). ',
               'Each pair is checked in every theme and fails if it fails in any.',
               targets.includes('wcag') ? wcagLevels(rows) : null,
               h('span', { class: 'foot-sep', 'aria-hidden': 'true' }, ' · '),
@@ -362,7 +362,7 @@ export class TTSemantic extends HTMLElement {
         }),
         {
           placed: this.placedElsewhere(own.tiers.bg, own.pair.bg),
-          el: item('bg', [...(this.realiasButton(own, 'bg', v, {}) as HTMLElement[]), own.pair.source === 'user' ? h('small', { class: 'added', 'data-tip': TIP.pairAdded }, 'added') : null]),
+          el: item('bg', [...(this.realiasButton(own, 'bg', v, {}) as HTMLElement[]), own.pair.source === 'user' ? h('small', { class: 'added', 'data-tip': TIP.pairAdded }, 'added') : own.pair.source === 'list' ? h('small', { class: 'added', 'data-tip': TIP.pairListed }, 'listed') : null]),
         },
       ];
       // Neighboring tokens placed at the same layer stand together under its name, a line between them and the rest.

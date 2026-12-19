@@ -5,6 +5,9 @@ export type FileFormat = 'dtcg' | 'legacy' | 'unknown';
 export type LegacyKind = 'tokens-studio' | 'style-dictionary';
 
 /** User preferences. Persisted locally; never contains token data. */
+/** A pair listed in the settings: its tokens and, where given, what the foreground is used as. Or an entry that can't be read, as written. */
+export type ListedPair = { fg: string; bg: string; kind?: 'text' | 'ui' } | { unread: string };
+
 export interface Settings {
   /** Accept Tokens Studio / Style Dictionary v3 files by converting them to DTCG. */
   acceptLegacy: boolean;
@@ -23,6 +26,8 @@ export interface Settings {
   cvdDistance: number;
   /** Colors that must stay among the tokens holding values (a brand color, for one): name to CSS color. They belong to a token set, so they are never kept in the browser. */
   fixedColors: Record<string, string>;
+  /** Foregrounds and backgrounds used together whatever their names say, as listed in a configuration file. Like fixedColors, one token set's: never kept in the browser. */
+  pairs: readonly ListedPair[];
   /** Severity policy: rules whose level the user changed from the default (see policy/rules.ts). */
   policy: Record<string, Level>;
 }

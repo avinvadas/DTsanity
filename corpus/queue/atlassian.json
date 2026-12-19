@@ -1,6 +1,6 @@
 {
   "set": "atlassian",
-  "build": "7bdf5ae+changes (offline check)",
+  "build": "fdadb53+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.blue.bolder` on `tokens.Dark increased-contrast/color.background.accent.blue.subtle` (text)",

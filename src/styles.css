@@ -575,9 +575,11 @@ body.dragging .dropzone > .token-file-icon > .tf-ink { opacity: 1; }
  */
 .zone-title { font-size: var(--font-base); font-weight: 600; line-height: var(--leading); color: var(--text); }
 .zone-text { display: contents; }
-.zone-sub { font-size: var(--font-sm); font-weight: 400; line-height: var(--leading); color: var(--muted); }
+/* The zone's call by input: dropping with a mouse or trackpad, choosing on a touch screen. */
+.call-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .call-drop { display: none; } .call-touch { display: inline; } }
 /* The lines sit below the circle's middle, where it is narrower: they break at about two-thirds of its width, evenly. */
-.dropzone :is(.zone-title, .zone-sub) { max-width: 82%; text-wrap: balance; overflow-wrap: break-word; }
+.dropzone .zone-title { max-width: 82%; text-wrap: balance; overflow-wrap: break-word; }
 body.dragging .dropzone {
   background: var(--zone-fill-active);
   transform: scale(var(--grow));
@@ -787,7 +789,7 @@ dialog.files-dialog::backdrop { background: rgba(8, 10, 12, 0.35); }
 dialog.files-dialog .vh-row { align-items: center; }
 dialog.files-dialog .file-list { margin: 0; }
 dialog.files-dialog .file .file-remove { margin-left: auto; }
-/* No frame: the target fills the dialog's width, and the link field runs edge to edge below it. */
+/* No frame: the link field runs edge to edge, and the target fills the dialog’s width under it. */
 /* The loader's wrappers step out of the layout, so the target is a direct item of the dialog's column and can give way to the list. */
 dialog.files-dialog .load-card, dialog.files-dialog tt-loader, dialog.files-dialog .loader { display: contents; }
 dialog.files-dialog .url-form, dialog.files-dialog .load-errors { width: 100%; flex: none; }
@@ -1743,7 +1745,7 @@ tt-mobile { display: none; }
 .m-note { margin: 0; color: var(--muted); font-size: var(--font-sm); }
 .m-empty { color: var(--muted); }
 
-/* Files in: before any file, the same round drop circle as on desktop (tapping it opens the file picker), the link field below. */
+/* Files in: before any file, the same round drop circle as on desktop (tapping it opens the file picker), under the link field. */
 /* The same φ grid as the desktop landing, one step down: a ×φ³ (≈271px) circle, blocks --grid-1 apart. */
 /* Empty slots take no gap; the lede and the circle stand --grid-1 apart. */
 .m-body > div:empty, .m-content > div:empty { display: none; }
@@ -1755,12 +1757,11 @@ tt-mobile { display: none; }
 .m-load .dropzone > .icon { width: calc(var(--zone) * var(--icon-k) * 1.33); }
 .m-load .url-form { width: 100%; }
 .m-load .url-form input { min-height: 2.75rem; font-size: 1rem; } /* 16px keeps iOS from zooming in */
-.m-load .url-form textarea, .m-load .url-form textarea.is-json { font-size: 1rem; min-height: 2.75rem; padding-block: calc((2.75rem - 1.5em - 2px) / 2); } /* 16px keeps iOS from zooming in; one line to start */
 .m-load .load-actions button { min-height: 2.75rem; }
 /* On phones Load sits beside the field, on its first line: the label above, the hint under both. */
 .m-load .url-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); align-items: start; }
-.m-load .url-form > :not(textarea, .load-actions) { grid-column: 1 / -1; }
-.m-load .url-form > textarea { grid-column: 1; grid-row: 2; }
+.m-load .url-form > :not(input, .load-actions) { grid-column: 1 / -1; }
+.m-load .url-form > input { grid-column: 1; grid-row: 2; }
 .m-load .url-form > .load-actions { grid-column: 2; grid-row: 2; align-self: start; }
 .m-load .url-form button { min-height: 2.75rem; }
 
@@ -2031,36 +2032,84 @@ button.corner-btn .icon { width: 1.25rem; height: 1.25rem; display: block; }
   /* Sized from the circle itself; kept within its middle 80%, as the usual 10% padding would. */
   body:not(.has-files) .view[data-empty] .dropzone > :not(.zone-ring) { --zone: 100cqh; max-width: 80cqw; }
   body:not(.has-files) .view[data-empty] .dropzone::before, body:not(.has-files) .view[data-empty] .dropzone::after, body:not(.has-files) .view[data-empty] .dropzone > .zone-ring { --zone: 100cqh; }
-  body:not(.has-files) .view[data-empty] .dropzone :is(.zone-title, .zone-sub) { max-width: 66cqw; }
+  body:not(.has-files) .view[data-empty] .dropzone .zone-title { max-width: 66cqw; }
   body:not(.has-files) .workspace > .page-foot { flex: none; margin-top: var(--land-gap); }
 }
-/* Stacked, from 641px to 1280px: the field is as wide as the circle above it, its button on the left. */
-@media (min-width: 641px) and (max-width: 1280px) {
-  body:not(.has-files) .view[data-empty] .url-form { width: var(--zone-w, min(var(--grid-zone), 100%)); max-width: 100%; }
+/*
+ * Stacked (tablets, narrow windows, upright monitors: wherever the circle isn't beside the text): title, link field
+ * and circle are one block on one width, its parts at fixed distances, centered in the height above the footer.
+ * Height beyond what the block needs goes around it, never between its parts.
+ */
+@media (min-width: 641px) and (max-width: 899.98px), (min-width: 641px) and (orientation: portrait) {
+  body:not(.has-files) .view[data-empty] {
+    /* The block's width: 62% of the window's smaller side, or less where the height is short: 20.75rem is what the
+       rest of the page takes (field, distances, footer), and the title is 0.157 of the width high. */
+    --col: max(20rem, min(62vmin, calc((100vh - var(--header-h) - 20.75rem) / 1.157)));
+    justify-content: safe center; gap: 0;
+  }
+  @supports (height: 100dvh) {
+    body:not(.has-files) .view[data-empty] { --col: max(20rem, min(62vmin, calc((100dvh - var(--header-h) - 20.75rem) / 1.157))); }
+  }
+  /* The wrappers step aside, so their parts are the block's own. */
+  body:not(.has-files) .view[data-empty] :is(.load-card, tt-loader, .loader) { display: contents; }
+  body:not(.has-files) .view[data-empty] > .vh,
+  body:not(.has-files) .view[data-empty] .url-form,
+  body:not(.has-files) .view[data-empty] .load-errors { flex: none; box-sizing: border-box; width: var(--col); max-width: 100%; }
+  body:not(.has-files) .view[data-empty] > .vh { gap: 0; }
+  body:not(.has-files) .view[data-empty] .load-errors { text-align: left; }
+  /* The phone's title: three quarters of the size that would fill the width, in two even lines. */
+  body:not(.has-files) .view[data-empty] .landing-intro {
+    max-width: none; text-align: left; text-wrap: balance; line-height: 1.25; font-size: calc(var(--col) / 15.93);
+  }
+  body:not(.has-files) .view[data-empty] .url-form { margin-top: 1.5rem; }
   body:not(.has-files) .view[data-empty] .load-actions { justify-content: flex-start; }
+  /* The circle follows any files that couldn't be read, and gives way where the height is short. */
+  body:not(.has-files) .view[data-empty] .dropzone { order: 1; flex: 1 1 0; max-height: var(--col); margin-top: var(--grid-1); }
 }
-/* The phone's landing does the same: the page is the screen's height, the circle takes what is left. */
+/*
+ * The phone's landing: one block in two parts, in golden proportion by height. The shorter, on top, holds the title
+ * and the link field, kept together and centered in it; the longer holds the drop circle. The block is only as tall
+ * as a circle of the column's width needs, and is centered above the footer, so a tall screen adds space around it,
+ * not inside it. On the smallest phones, or when a message under the field needs room, the page scrolls.
+ */
 @media (max-width: 640px) {
-  /* At least the screen's height; on the smallest phones the circle's text needs more, and the page scrolls. */
-  body:not(.has-files) tt-mobile { --land-gap: clamp(0.75rem, 2.6vh, var(--grid-1)); min-height: max(100vh, 32.5rem); min-height: max(100dvh, 32.5rem); }
-  body:not(.has-files) .m-load { margin-top: 0; }
-  body:not(.has-files) .m-body > .page-foot { margin-top: 0; } /* the body's gap spaces it here */
-  body:not(.has-files) .m-load .loader { gap: var(--land-gap); }
-  body:not(.has-files) .m-body { min-height: 0; padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); gap: var(--land-gap, var(--grid-2)); }
-  body:not(.has-files) .m-load { flex: 1 1 0; display: flex; flex-direction: column; }
-  body:not(.has-files) .m-load tt-loader,
-  body:not(.has-files) .m-load .loader { flex: 1 1 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: safe center; }
-  /* The link field (its label, input and Load button) sits 1rem in from the screen's edges. */
-  body:not(.has-files) .m-load .url-form { flex: none; align-self: stretch; width: auto; margin-inline: 1rem; }
+  body:not(.has-files) tt-mobile { --land-h: max(100vh, 32.5rem); min-height: var(--land-h); }
+  @supports (height: 100dvh) { body:not(.has-files) tt-mobile { --land-h: max(100dvh, 32.5rem); } }
+  /* Only the landing itself: the settings and How DTsanity works open in the same place. */
+  body:not(.has-files) .m-body:not(:has(> .m-policy:not([hidden]))) {
+    --page: calc(var(--land-h) - var(--header-h));
+    --measure: calc(100vw - 2 * var(--space-4));
+    /* Room for the footer's lines (two on narrow screens) under the block. */
+    --foot: calc(4.25rem + env(safe-area-inset-bottom));
+    /* Three quarters of the size at which the title's first line fills the column (11.95em). */
+    --title: calc(var(--measure) / 15.93);
+    --block: min(calc(var(--page) - var(--foot)), calc((var(--measure) + 2rem) * 1.618));
+    /* On short phones the title and field keep what they need (the field 5.5rem, the gap, the edges); the circle gives way. */
+    --upper: max(calc(var(--block) - var(--block) / 1.618), calc(var(--title) * 2.5 + 8.75rem));
+    --lower: calc(var(--block) - var(--upper));
+    --around: calc((var(--page) - var(--foot) - var(--block)) / 2);
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    /* Above the block; title, link field and any files that couldn't be read, between equal spaces; the circle; below the block; the footer. */
+    grid-template-rows: var(--around) minmax(0.5rem, 1fr) auto auto auto minmax(0, 1fr) var(--lower) var(--around) var(--foot);
+    gap: 0; padding-block: 0;
+  }
+  /* The wrappers step aside, so their parts are placed on the grid directly. */
+  body:not(.has-files) .m-body:not(:has(> .m-policy:not([hidden]))) :is(.m-content, .m-load, tt-loader, .loader) { display: contents; }
+  body:not(.has-files) .m-lede {
+    grid-area: 3 / 1; text-align: left; text-wrap: balance; font-weight: 700; letter-spacing: -0.012em; line-height: 1.25;
+    font-size: var(--title);
+  }
+  body:not(.has-files) .m-load .url-form { grid-area: 4 / 1; width: auto; margin-top: 1.5rem; }
+  body:not(.has-files) .m-load .load-errors { grid-area: 5 / 1; }
   body:not(.has-files) .m-load .dropzone {
-    container-type: size;
-    /* 1rem in from the page's side margins on each side. */
-    flex: 1 1 0; min-height: 11.25rem; max-height: calc(100vw - 2 * var(--space-4) - 2rem);
-    height: auto; width: auto; max-width: calc(100vw - 2 * var(--space-4) - 2rem); aspect-ratio: 1; padding: 0;
+    container-type: size; grid-area: 7 / 1; place-self: center; padding: 0;
+    /* As wide as the column, or as tall as the part allows with a step above and below it. */
+    width: min(var(--measure), calc(var(--lower) - 2rem)); height: auto; aspect-ratio: 1;
   }
   body:not(.has-files) .m-load .dropzone > :not(.zone-ring) { --zone: 100cqh; max-width: 80cqw; }
   body:not(.has-files) .m-load .dropzone::before, body:not(.has-files) .m-load .dropzone::after { --zone: 100cqh; }
-  body:not(.has-files) .m-load .dropzone :is(.zone-title, .zone-sub) { max-width: 66cqw; }
+  body:not(.has-files) .m-load .dropzone .zone-title { max-width: 66cqw; }
+  body:not(.has-files) .m-body:not(:has(> .m-policy:not([hidden]))) > .page-foot { grid-area: 9 / 1; align-self: end; margin: 0; padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); }
 }
 /* A small landing circle keeps all its text at full size; the icon gives up the room instead. */
 @container (max-height: 279px) {
@@ -2262,26 +2311,22 @@ details.cl[open] > summary .group-sev { display: none; }
 /* A finding about a whole file: the file above its message, muted. */
 .issue-file { margin: 0; color: var(--muted); font-size: var(--font-sm); font-family: var(--mono, monospace); overflow-wrap: anywhere; }
 
-/*
- * Load from a link or paste JSON: one field. On one line it looks like the other inputs; with JSON in
- * it, it switches to code type and grows (up to about ten lines). The button stays on its first line.
- */
-.url-form textarea {
-  align-self: stretch; min-width: 0; box-sizing: border-box; min-height: 6.5rem; max-height: 15rem; resize: vertical; overflow-y: auto;
+/* The repository link: one line, like the other inputs. */
+.url-form input {
+  flex: none; align-self: stretch; min-width: 0; box-sizing: border-box;
   padding: var(--space-2); border: 1px solid var(--control-border); border-radius: var(--radius);
-  background: var(--surface); color: var(--text); font: var(--font-base) / 1.5 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--surface); color: var(--text); font: var(--font-base) / 1.5 var(--sans); text-overflow: ellipsis;
 }
-.url-form textarea.is-json { font: var(--font-sm) / 1.5 var(--mono, monospace); }
 /* The field has the drop target's fill: the same tint over the page color. */
-.url-form textarea { background: linear-gradient(var(--zone-fill), var(--zone-fill)), var(--bg); }
-.url-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.url-form input { background: linear-gradient(var(--zone-fill), var(--zone-fill)), var(--bg); }
+.url-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .url-form .hint.error { color: var(--error); }
 /* The hint reads from the field's left edge, half the form's gap under it. */
 .url-form .hint { align-self: stretch; text-align: left; }
 .view[data-empty] .url-form .hint, .m-load .url-form .hint { margin-top: calc(var(--grid-3) / -2); }
 /* While the hint says what's wrong, the field's frame is red too. */
-.url-form textarea[aria-invalid='true'] { border-color: var(--error); }
-.url-form textarea[aria-invalid='true']:focus-visible { outline-color: var(--error); }
+.url-form input[aria-invalid='true'] { border-color: var(--error); }
+.url-form input[aria-invalid='true']:focus-visible { outline-color: var(--error); }
 
 /* ============================================================
    Landing, split (wide desktop windows): the drop circle on the right, everything else in a column
@@ -2464,7 +2509,7 @@ body:not(.has-files) :is(.view[data-empty], .m-load) .zone-ring {
 }
 
 /* The link field: in the page's own color, a shallow well pressed into it, keeping its 3:1 frame. */
-body:not(.has-files) :is(.view[data-empty], .m-load) .url-form textarea {
+body:not(.has-files) :is(.view[data-empty], .m-load) .url-form input {
   background: var(--floor);
   box-shadow: inset 0.125rem 0.125rem 0.3125rem var(--raise-lo), inset -0.125rem -0.125rem 0.3125rem var(--raise-hi);
 }
@@ -2497,7 +2542,6 @@ body:not(.has-files) .desk-corner .theme-toggle:hover { border: 1px solid var(--
 body:not(.has-files) .desk-corner .theme-knob { background: transparent; box-shadow: inset 0 0 0 1px var(--control-border); }
 /* The drop circle's call and its subline at 15px; the call in a lighter weight, set tighter, so it breaks into compact lines on narrow screens. */
 body:not(.has-files) :is(.view[data-empty], .m-load) .zone-title { font-size: 0.9375rem; font-weight: 500; line-height: 1.25; }
-body:not(.has-files) :is(.view[data-empty], .m-load) .zone-sub { font-size: 0.9375rem; }
 /* The footer's second line: the npm command, as quiet as the credit; a line-only copy control, no box. Not on phones. */
 .page-foot .foot-npm { display: block; margin-bottom: var(--space-2); }
 .page-foot .foot-npm code { font-size: 0.92em; color: var(--muted); white-space: nowrap; }
@@ -2513,7 +2557,7 @@ tt-mobile .page-foot .foot-npm { display: none; }
 .dropzone.no-tokens > .token-file-icon > .tf-none { display: inline; }
 /* The call and its subline keep their room, hidden, so nothing moves; the line takes the call's place, over it. */
 .dropzone .zone-none:empty { display: none; }
-.dropzone.no-tokens :is(.zone-title, .zone-sub) { visibility: hidden; }
+.dropzone.no-tokens .zone-title { visibility: hidden; }
 .dropzone.no-tokens .zone-title { position: relative; }
 .dropzone.no-tokens .zone-none {
   visibility: visible; position: absolute; top: 0; left: 50%; transform: translateX(-50%);

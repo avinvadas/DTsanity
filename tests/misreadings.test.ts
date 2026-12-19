@@ -115,8 +115,8 @@ describe('pairs', () => {
     ]);
   });
 
-  it('leaves a component’s inverse text on the page default, not the inverse background', () => {
-    expect(pairs(['background', 'background-inverse', 'notification-action-tertiary-inverse-text'])).toEqual(['notification-action-tertiary-inverse-text on background']);
+  it('infers nothing for a component’s inverse text: not the page, nor the inverse background', () => {
+    expect(pairs(['background', 'background-inverse', 'notification-action-tertiary-inverse-text'])).toEqual([]);
   });
 
   it('reads a token its own description calls a background as one, whatever its name says', () => {

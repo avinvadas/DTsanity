@@ -38,7 +38,7 @@ npx --no -- dtsanity fix path/to/tokens               # apply them (or: fix <par
 - **It starts with a summary**: findings by part and rule, colored by severity at a terminal and plain when piped, then the commands you may want next. Nothing is written unless you run `fix`.
 - **Safe fixes only**: `fix` applies the fixes that never change what a token means. A Tokens Studio or Style Dictionary file it changes is rewritten in the DTCG format, and the summary says so before you run it.
 - **For AI agents**: the report says, for each finding, what is wrong, where, and when it's done, and never which fix to make. An agent such as Claude Code runs the check before and after it changes token files, resolves or declines what its change caused, and asks you about the design decisions ([how, step by step](npm-package/README.md#for-ai-agents)). The exit code is 0 when nothing counted is found, 1 while findings remain, 2 when it can't run or finds no token files, so it also fits a script or CI.
-- **Settings**: `--config file`, or `dtsanity.config.json` in the folder: the contrast method, legacy formats, colors that must stay in the system (`fixedColors`), each rule's level.
+- **Settings**: `--config file`, or `dtsanity.config.json` in the folder: the contrast method, legacy formats, colors that must stay in the system (`fixedColors`), tokens used together whatever their names (`pairs`), each rule's level.
 
 `dtsanity --help` lists every command and option. The [npm package's README](npm-package/README.md) has the details, and [llms.txt](public/llms.txt) tells AI agents how to use it.
 
@@ -55,7 +55,7 @@ This is how an agent checks its own change:
 
 ## Privacy
 
-Your files are read and checked on the page: their contents, what DTsanity finds in them and what you change are never uploaded, stored or sent anywhere. The page fetches a file only from a URL you enter. The hosted site may count visits (pages opened, browser and device, country), never anything from your files, and records nothing on the page. To check, watch the Network tab in your browser's developer tools while you load a file. The strict build and the offline check count nothing and send nothing.
+Your files are read and checked on the page: their contents, what DTsanity finds in them and what you change are never uploaded, stored or sent anywhere. The page fetches files only from a repository link you enter: your browser asks the repository's host for them directly. The hosted site may count visits (pages opened, browser and device, country), never anything from your files, and records nothing on the page. To check, watch the Network tab in your browser's developer tools while you load a file. The strict build and the offline check count nothing and send nothing.
 
 ## Run it locally
 

@@ -2,7 +2,7 @@
 
 ## Load
 
-- Choose files, drop them anywhere on the page, or enter a URL (GitHub page links load the raw file).
+- Choose files, drop them anywhere on the page, or paste a link to a public GitHub or GitLab repository, or to a folder or file in it: your browser reads its token files directly from there. In a whole repository, builds, tests and examples are left out.
 - Drop or choose a whole folder: every token file in it and its subfolders loads under its path (`themes/white/theme.tokens.json`), so files with the same name in different folders stay apart. Package manifests, tool configs and `node_modules` are skipped.
 - Files are read as they are: JSON, and JSON5 or JSONC (comments, unquoted keys, single quotes, trailing commas) for `.json5` and `.jsonc` files. Fixes are saved in the file's own syntax, keeping its comments. A `.json` file that isn't strict JSON is still read, with a warning that most JSON tools can't.
 - Load several files together, such as primitives, semantic and components; references resolve across them.
@@ -38,6 +38,7 @@
 ## Semantic and component tiers: pairs
 
 - Foreground and background pairs found by name (`text`, `icon`, `border`, `on-*` with `bg`, `surface`, `container`…), checked in every theme: text against AA, AAA or APCA text levels; icons and borders against the UI level.
+- Tokens used together that their names don't couple can be listed in the configuration file (`pairs`), or in a JSON file of their own loaded with the tokens. Each is checked as listed.
 - A pair is checked only where the system shows it is seen together. A token whose description puts it on a surface (“text on subtle accent backgrounds”, “on layer 01”) is paired only with backgrounds of that surface, or not at all. A fully transparent color, or a color the same as its background, isn't measured: nothing is there to read.
 - Disabled and inactive states, and lines named subtle, muted or decorative (dividers, separators), are listed as “Low contrast, exempt” rather than counted: WCAG asks no contrast of them. How these were decided, and on which design systems, is in [corpus/decisions.md](../corpus/decisions.md).
 - Borders are drawn as a line around the background; text as "Aa"; icons as a mark.

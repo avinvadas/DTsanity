@@ -1,6 +1,6 @@
 {
   "set": "primer",
-  "build": "7bdf5ae+changes (offline check)",
+  "build": "fdadb53+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `border.sponsors.emphasis` on `bgColor.default` (UI part)",

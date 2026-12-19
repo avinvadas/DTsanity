@@ -27,6 +27,7 @@ export const TIP = {
   pairFailUi: 'UI pairs below the required contrast',
   pairMissing: 'One of the two tokens is not in this theme',
   pairAdded: 'A pair you added',
+  pairListed: 'A pair listed in your settings',
   pairRemove: 'Stop checking this pair',
   visionPick: 'Preview with this color vision',
   pairNearest: 'The closest color token to this value',

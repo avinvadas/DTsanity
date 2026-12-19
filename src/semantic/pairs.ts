@@ -5,7 +5,7 @@ import { contrast } from '../contrast/metrics';
 import type { JPath } from '../json/cst';
 import { modeValues } from '../model/modes';
 import { PICK_FROM, tierNames, tiersOf, type Tier } from '../model/tiers';
-import type { Edit, Model, Token } from '../model/types';
+import type { Edit, ListedPair, Model, Token } from '../model/types';
 
 /**
  * Foreground/background pairs in the semantic layer, inferred from token
@@ -29,8 +29,8 @@ export interface Pair {
   fg: string;
   bg: string;
   kind: PairKind;
-  /** Inferred from the names, or added by the user. */
-  source: 'name' | 'user';
+  /** Inferred from the names, added by the user on the page, or listed in the settings (`pairs`). */
+  source: 'name' | 'user' | 'list';
 }
 
 /** The user's changes to the detected pairs. In memory only: token names are token data. */
@@ -49,8 +49,16 @@ const TEXT = new Set(['fg', 'foreground', 'text', 'content', 'label', 'link', 'o
 const UI = new Set(['icon', 'icons', 'border', 'borders', 'outline', 'stroke', 'divider', 'separator', 'ring']);
 /** Words that say nothing about which pair a token belongs to. "default" is the same as no modifier. */
 const NOISE = new Set(['color', 'colors', 'colour', 'colours', 'semantic', 'semantics', 'sys', 'alias', 'aliases', 'theme', 'default', 'base']);
-/** Words for a surface family of its own, whose foregrounds sit on it rather than on the page. */
-const INVERSE = new Set(['inverse', 'inverted']);
+/**
+ * Words for a surface family of its own, whose foregrounds sit on it rather than on the page: light
+ * text for strong fills in a light theme, and the other way round. (Atlassian, Carbon, Fluent
+ * and others; "reversed" and "knockout" are the print terms for it.) Only words that say inversion
+ * outright: "emphasis", "strong", "contrast" or "white" say how a color looks, not that it is inverted,
+ * and "negative" is a status.
+ */
+const INVERSE = new Set(['inverse', 'inverted', 'invert', 'reversed', 'reverse', 'knockout']);
+/** Words that rank a foreground among others of its family, without naming another surface. */
+const RANK = new Set(['primary', 'secondary', 'tertiary', 'link', 'new']);
 /** Interaction states: a state of a foreground sits where the foreground does. */
 const STATES = new Set(['hover', 'hovered', 'active', 'pressed', 'focus', 'focused', 'visited', 'selected']);
 /** Roles that also tell variants apart, so they stay in the modifiers: primary-container is not primary. */
@@ -194,12 +202,50 @@ const fits = (surface: string[][], bg: string, bgDescription?: string) => {
   return surface.some((o) => o.every((w) => ws.has(w)));
 };
 
+/** What detectPairs is told besides the names. */
+export interface PairHints {
+  /** Foregrounds with pairs listed in the settings: where the names give them no background of their own, the page isn't assumed. */
+  listed?: ReadonlySet<string>;
+}
+
 /** Pairs inferred from the names of `ids` (color tokens), in the order of their foregrounds. `backgrounds` are tokens whose own description calls them a background, whatever their name says; `descriptions` are the tokens' descriptions, whose stated surface wins over the name. */
-export function detectPairs(ids: readonly string[], backgrounds: ReadonlySet<string> = new Set(), descriptions: ReadonlyMap<string, string> = new Map()): Pair[] {
+export function detectPairs(ids: readonly string[], backgrounds: ReadonlySet<string> = new Set(), descriptions: ReadonlyMap<string, string> = new Map(), hints: PairHints = {}): Pair[] {
   const parsed = ids.map(parse).map((p) => (backgrounds.has(p.id) && p.role === 'fg' ? { ...p, role: 'bg' as const, kind: 'text' as const, on: false, edge: false } : p));
   const bgs = parsed.filter((p) => p.role === 'bg');
   const byKey = (list: Parsed[], key: string) => list.filter((p) => p.key === key);
   const defaults = byKey(bgs, '');
+  const isReversed = (p: Parsed) => p.key.split(' ').some((w) => INVERSE.has(w));
+  const inverse = bgs.filter((b) => INVERSE.has(b.key));
+  const plain = new Map(parsed.filter((p) => p.role === 'none').map((p) => [words(p.id).join(' '), p]));
+  /**
+   * The color a foreground is named after, where the two are named as one couple: `primary` and
+   * `primary-foreground` (shadcn), `primary-content` (daisyUI), `primary.main` and `primary.contrastText`
+   * (MUI). The name says it sits on that color. `brand.text` isn't one: it may as well be text in the brand's color.
+   */
+  const isContrastText = (fg: Parsed) => {
+    const ws = words(fg.id);
+    return ws.at(-2) === 'contrast' && ['text', 'foreground', 'content'].includes(ws.at(-1)!) && !['high', 'low', 'increased', 'more'].includes(ws.at(-3) ?? '');
+  };
+  const coupleOf = (fg: Parsed): Parsed | undefined => {
+    const ws = words(fg.id);
+    const contrast = isContrastText(fg);
+    if (!contrast && ws.at(-1) !== 'foreground' && ws.at(-1) !== 'content') return undefined;
+    const name = ws.slice(0, contrast ? -2 : -1);
+    if (!name.some((w) => !NOISE.has(w))) return undefined;
+    return plain.get(name.join(' ')) ?? (contrast ? plain.get([...name, 'main'].join(' ')) : undefined);
+  };
+  /**
+   * "critical-on-bg-fill" names its background in full: the one whose words are those before "on"
+   * and those after it (`bg-fill-critical`), not any background that is critical. (Polaris.)
+   */
+  const namedOn = (fg: Parsed): Parsed[] => {
+    const ws = words(fg.id);
+    const at = ws.lastIndexOf('on');
+    if (at < 0 || !ws.slice(at + 1).some((w) => BG.has(w)) || !ws.slice(at + 1).some((w) => BG.has(w) && w !== 'background' && w !== 'bg')) return [];
+    const bag = (xs: string[]) => xs.filter((w) => !NOISE.has(w)).sort().join(' ');
+    const want = bag([...ws.slice(0, at).filter((w) => !TEXT.has(w) && !UI.has(w)), ...ws.slice(at + 1)]);
+    return bgs.filter((b) => bag(words(b.id)) === want);
+  };
   const high = (p: Parsed) => p.level.some((w) => HIGH.has(w));
   /** The key without the token's own intensity words: what it is a background or foreground of. */
   const core = (p: Parsed) => {
@@ -245,15 +291,28 @@ export function detectPairs(ids: readonly string[], backgrounds: ReadonlySet<str
       const ws = words(fg.id);
       if (!ws.slice(ws.indexOf('on') + 1).some((w) => BG.has(w))) continue;
     }
-    let match = fg.edge ? defaults : byKey(bgs, fg.key);
+    const reversed = isReversed(fg);
+    const couple = !fg.on && !fg.edge ? coupleOf(fg) : undefined;
+    if (couple) {
+      const id = pairId(fg.id, couple.id);
+      pairs.set(id, { id, fg: fg.id, bg: couple.id, kind: fg.kind, source: 'name' });
+      continue;
+    }
+    let match = fg.on && namedOn(fg).length ? namedOn(fg) : fg.edge ? (reversed ? [] : defaults) : byKey(bgs, fg.key);
     // "on-primary" sits on "primary", which has no background word of its own.
     if (fg.on) match = [...match, ...byKey(parsed.filter((p) => p.role === 'none'), fg.key)];
-    // A state of a foreground for inverse surfaces (`link-inverse-visited`) sits on the inverse background, not the page.
-    if (!match.length && !fg.edge) {
-      const ws = fg.key.split(' ');
-      const family = ws.find((w) => INVERSE.has(w));
-      if (family && ws.every((w) => w === family || STATES.has(w))) match = byKey(bgs, family);
+    // One for inverse surfaces (`link-inverse-visited`, `text.secondary.inverse`) sits on the inverse background.
+    // With none, or named for another color too (`text.warning.inverse`), the files don't say which fill it is for:
+    // it has no pair to infer, and the page is the one place it isn't meant for.
+    // An edge can be either: one system's inverse border edges inverse surfaces, another's is the page's strongest.
+    if (!match.length && reversed) {
+      if (fg.edge) continue;
+      const ws = fg.key.split(' ').filter(Boolean);
+      if (ws.some((w) => INVERSE.has(w)) && ws.every((w) => INVERSE.has(w) || STATES.has(w) || RANK.has(w) || LOW.has(w) || HIGH.has(w))) match = inverse;
+      if (!match.length) continue;
     }
+    // Its backgrounds are listed in the settings, and its name matches none: what it would be checked on is a guess.
+    if (hints.listed?.has(fg.id) && (fg.edge || !match.length)) continue;
     // An "on-" name says what it sits on; with nothing of that name, it isn't on the page either.
     if (!match.length && fg.on) continue;
     if (!match.length) match = defaults;
@@ -271,7 +330,7 @@ export function detectPairs(ids: readonly string[], backgrounds: ReadonlySet<str
     // `bgColor.default`, `bgColor.muted` and `bgColor.accent.muted`. (Primer's and Paste's declared pairs.)
     // Not where a description speaks of surfaces DTsanity can't name ("on non-bold backgrounds"): it governs.
     const unnamed = /\bon (?:a |an |the )?(?:[a-z0-9-]+ ){0,5}?(?:backgrounds?|surfaces?|fills?)\b/.test(descriptions.get(fg.id)?.toLowerCase() ?? '') && !describedSurface(descriptions.get(fg.id));
-    if (!fg.on && !fg.edge && !unnamed) {
+    if (!fg.on && !fg.edge && !unnamed && !reversed) {
       // Of several default backgrounds, the one named in the foreground's own shape, as above.
       const more = surfacesOf(fg);
       const plain = more.filter((bg) => bg.key === '');
@@ -328,6 +387,15 @@ export function parentBackgrounds(components: ReadonlyMap<string, { path: readon
     }
   }
   return parents;
+}
+
+/** The settings' pairs whose two tokens are colors here. What the foreground is used as, when not given, is read from its name. */
+export function listedPairs(list: readonly ListedPair[], ids: ReadonlySet<string>): Pair[] {
+  return list.flatMap((p) => {
+    if ('unread' in p || p.fg === p.bg || !ids.has(p.fg) || !ids.has(p.bg)) return [];
+    const named = parse(p.fg);
+    return [{ id: pairId(p.fg, p.bg), fg: p.fg, bg: p.bg, kind: p.kind ?? (named.role === 'fg' ? named.kind : 'text'), source: 'list' as const }];
+  });
 }
 
 /** Detected pairs with the user's additions, removals and kind changes. */

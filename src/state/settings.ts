@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS } from '../model/defaults';
-import type { Settings } from '../model/types';
+import type { ListedPair, Settings } from '../model/types';
 import { acceptsLegacy, cleanPolicy, withLegacy } from '../policy/rules';
 import { CONFIG_KEYS, CONFIG_NAME } from '../model/format';
 import { levelFromName, levelName } from '../contrast/levels';
@@ -58,6 +58,7 @@ export function settingsFrom(raw: unknown): Settings {
     cvdDistance:
       typeof parsed.cvdDistance === 'number' && parsed.cvdDistance > 0 && parsed.cvdDistance <= 1 ? parsed.cvdDistance : DEFAULT_SETTINGS.cvdDistance,
     fixedColors: fixedFrom(parsed.fixedColors),
+    pairs: pairsFrom(parsed.pairs),
     policy: withLegacy(policy, acceptLegacy),
   };
 }
@@ -68,10 +69,74 @@ function fixedFrom(raw: unknown): Record<string, string> {
   return Object.fromEntries(Object.entries(raw).map(([name, color]) => [name, typeof color === 'string' ? color : JSON.stringify(color)]));
 }
 
+/**
+ * Pairs as a configuration file lists them: `{ "foreground": "text.negative", "background": ["fill.brand", "fill.danger"], "use": "text" }`,
+ * one background or several. An entry that can't be read stays, as written, so the check can say so.
+ */
+function pairsFrom(raw: unknown): ListedPair[] {
+  if (raw === undefined || raw === null) return [];
+  const isName = (x: unknown): x is string => typeof x === 'string' && !!x.trim();
+  // A reference in braces is how a token is named in a file: "{text.negative}" is text.negative.
+  const name = (x: string) => x.trim().replace(/^\{(.+)\}$/, '$1');
+  const unread = (x: unknown): ListedPair[] => [{ unread: (JSON.stringify(x) ?? String(x)).slice(0, 120) }];
+  if (!Array.isArray(raw)) return unread(raw);
+  const out = new Map<string, ListedPair>();
+  for (const x of raw as unknown[]) {
+    const e = (x && typeof x === 'object' ? x : {}) as { foreground?: unknown; background?: unknown; use?: unknown; fg?: unknown; bg?: unknown; kind?: unknown; unread?: unknown };
+    // As kept in the settings themselves, when one file's settings are read over them.
+    if (isName(e.unread)) out.set(e.unread, { unread: e.unread });
+    else {
+      const fg = e.foreground ?? e.fg;
+      const bg = e.background ?? e.bg;
+      const use = e.use ?? e.kind;
+      const bgs = Array.isArray(bg) ? (bg as unknown[]) : [bg];
+      if (!isName(fg) || !bgs.length || !bgs.every(isName) || !(use === undefined || use === 'text' || use === 'ui')) for (const u of unread(x)) out.set(JSON.stringify(u), u);
+      else for (const b of bgs) out.set(`${name(fg)}|${name(b)}`, { fg: name(fg), bg: name(b), ...(use ? { kind: use } : {}) });
+    }
+  }
+  return [...out.values()];
+}
+
+/** The pairs as a configuration file writes them: one entry per foreground and use. */
+function pairsText(pairs: readonly ListedPair[]): unknown[] {
+  const by = new Map<string, { foreground: string; background: string[]; use?: string }>();
+  for (const p of pairs) {
+    if ('unread' in p) continue;
+    const e = by.get(`${p.fg}|${p.kind ?? ''}`) ?? { foreground: p.fg, background: [], ...(p.kind ? { use: p.kind } : {}) };
+    e.background.push(p.bg);
+    by.set(`${p.fg}|${p.kind ?? ''}`, e);
+  }
+  return [...by.values()].map((e) => ({ ...e, background: e.background.length === 1 ? e.background[0]! : e.background }));
+}
+
+/** Whether a file is a list of pairs and nothing else: `{ "pairs": [ … ] }`, whatever it is called. It adds to the configuration file, if there is one. */
+export function isPairList(f: { text: string }): boolean {
+  try {
+    const raw = JSON.parse(f.text) as unknown;
+    return !!raw && typeof raw === 'object' && !Array.isArray(raw) && Object.keys(raw).length === 1 && Array.isArray((raw as { pairs?: unknown }).pairs);
+  } catch {
+    return false;
+  }
+}
+
+/** The settings with the pairs of `lists` (see isPairList) added to their own. */
+export function withPairLists(s: Settings, lists: readonly { text: string }[]): Settings {
+  return { ...s, pairs: pairsFrom([...s.pairs, ...lists.flatMap((f) => (JSON.parse(f.text) as { pairs: unknown[] }).pairs)]) };
+}
+
+/** What `files` list about the token set itself (its fixed colors and pairs), read again over the settings, which otherwise stay. */
+export function withSetLists(s: Settings, files: readonly { name: string; text: string }[]): Settings {
+  const configs = files.filter(isConfigSource);
+  const lists = configs.filter(isPairList);
+  const config = configs.filter((f) => !lists.includes(f)).at(-1);
+  const stated = config && settingsFromConfig(config.text, s);
+  return withPairLists({ ...s, fixedColors: stated?.fixedColors ?? {}, pairs: stated?.pairs ?? [] }, lists);
+}
+
 export function saveSettings(s: Settings) {
   try {
-    // Fixed colors are one token set's, not a preference: they stay out of the browser's storage.
-    const { fixedColors: _, ...preferences } = s;
+    // Fixed colors and listed pairs are one token set's, not a preference: they stay out of the browser's storage.
+    const { fixedColors: _, pairs: __, ...preferences } = s;
     storage()?.setItem(KEY, JSON.stringify(preferences));
   } catch {
     /* storage unavailable: settings last for this session only */
@@ -87,7 +152,7 @@ export const CONFIG_FILE = 'dtsanity.config.json';
  */
 export function configText(s: Settings): string {
   const target = s.contrast[0] ?? DEFAULT_SETTINGS.contrast[0]!;
-  return `${JSON.stringify({ contrast: target, contrastLevel: levelName(target, s.contrastLevel), cvdDistance: s.cvdDistance, acceptLegacy: s.acceptLegacy, gamut: s.gamut, colorFormat: s.colorFormat, ...(Object.keys(s.fixedColors).length ? { fixedColors: s.fixedColors } : {}), policy: s.policy }, null, 2)}\n`;
+  return `${JSON.stringify({ contrast: target, contrastLevel: levelName(target, s.contrastLevel), cvdDistance: s.cvdDistance, acceptLegacy: s.acceptLegacy, gamut: s.gamut, colorFormat: s.colorFormat, ...(Object.keys(s.fixedColors).length ? { fixedColors: s.fixedColors } : {}), ...(s.pairs.length ? { pairs: pairsText(s.pairs) } : {}), policy: s.policy }, null, 2)}\n`;
 }
 
 /**
@@ -114,7 +179,7 @@ export function isConfigSource(f: { name: string; text: string }): boolean {
   if (CONFIG_NAME.test(f.name)) return true;
   try {
     const raw = JSON.parse(f.text) as unknown;
-    return !!raw && typeof raw === 'object' && !Array.isArray(raw) && Object.keys(raw).length > 0 && Object.keys(raw).every((k) => CONFIG_KEYS.has(k));
+    return !!raw && typeof raw === 'object' && !Array.isArray(raw) && Object.keys(raw).length > 0 && Object.entries(raw).every(([k, v]) => CONFIG_KEYS.has(k) && (k !== 'pairs' || Array.isArray(v)));
   } catch {
     return false;
   }

@@ -6,7 +6,7 @@ import { TIP } from './tips';
 
 /**
  * Add or remove files without leaving the current view: a modal dialog with
- * the same loader as the landing page (drop zone, file picker, URL) on top,
+ * the same loader as the landing page (link field, drop zone, file picker) on top,
  * and the loaded files below it, each removable. Files dropped anywhere on
  * the page while it is open are added too.
  *

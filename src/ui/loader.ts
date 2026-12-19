@@ -1,7 +1,8 @@
 import { isUnchanged } from '../io/export';
-import { ACCEPT, fetchSource, isLoadError, NO_TOKEN_FILES, normalizeUrl, parseSource, pastedSource, pickFiles, readFiles, reloadSource, type RawSource } from '../io/load';
+import { ACCEPT, isLoadError, NO_TOKEN_FILES, parseSource, pickFiles, readFiles, reloadSource, type RawSource } from '../io/load';
+import { fetchRepo, NOT_A_REPO, parseRepoLink } from '../io/repo';
 import type { SourceFile } from '../model/types';
-import { isConfigSource, settingsFromConfig } from '../state/settings';
+import { isConfigSource, isPairList, settingsFromConfig, withPairLists, withSetLists } from '../state/settings';
 import { addFiles, adjustments, clearAll, replaceFiles, revertAll, setBusy, store, updateSettings, type LoadError, type SetAside } from '../state/app';
 import { createStore } from '../state/store';
 import { choiceValue, targetSelect } from './contrast';
@@ -53,10 +54,10 @@ export function markNoTokens(on: boolean) {
 
 /**
  * Parse sources and add them to the store, collecting errors for display.
- * `fromFiles`: dropped or chosen files, whose "no tokens" outcome the landing circle says itself
- * (a link or pasted code says it where it was given).
+ * `from`: where they came from. Files dropped or chosen on the landing with no tokens in them are said
+ * so in its circle; a link says it under its field (`none`). Either way the landing stays as it is.
  */
-export async function ingest(pending: Promise<(RawSource | LoadError)[]>, fromFiles = false) {
+export async function ingest(pending: Promise<(RawSource | LoadError)[]>, from: 'files' | 'link' | 'paste' = 'paste', none?: () => void) {
   setBusy(true);
   markNoTokens(false);
   // The first load plays out on the landing: ring fill, fade out, then the results fade in.
@@ -72,8 +73,12 @@ export async function ingest(pending: Promise<(RawSource | LoadError)[]>, fromFi
     const sources = await pending;
     // A configuration file among them (dtsanity.config.json) sets What to check first, so the
     // token files are read with its settings (legacy formats, for one). It is listed with them too.
-    const config = sources.filter((r): r is RawSource => 'text' in r && isConfigSource(r)).at(-1);
-    const fromConfig = config && settingsFromConfig(config.text, store.get().settings);
+    // Files that only list pairs add to it, or to the settings as they are.
+    const configs = sources.filter((r): r is RawSource => 'text' in r && isConfigSource(r));
+    const lists = configs.filter(isPairList);
+    const config = configs.filter((r) => !lists.includes(r)).at(-1);
+    const stated = config ? settingsFromConfig(config.text, store.get().settings) : lists.length ? { ...store.get().settings, pairs: [] } : undefined;
+    const fromConfig = stated && withPairLists(stated, lists);
     if (fromConfig) updateSettings(fromConfig);
     for (const r of sources) {
       const parsed = 'text' in r ? parseSource(r, store.get().settings) : r;
@@ -90,12 +95,13 @@ export async function ingest(pending: Promise<(RawSource | LoadError)[]>, fromFi
     if (ring) await ring;
     // On the landing, a drop or choice with no token files at all (other file types, folders without
     // any, JSON with no tokens in it) is said in the circle itself, and the landing stays as it is.
-    const noTokens = fromFiles && store.get().files.length === 0 && !adding.length && errors.every((e) => e.message === NO_TOKEN_FILES) && !fromConfig;
+    const noTokens = from === 'files' && store.get().files.length === 0 && !adding.length && errors.every((e) => e.message === NO_TOKEN_FILES) && !fromConfig;
     if (noTokens) return markNoTokens(true);
+    if (from === 'link' && !adding.length && !errors.length && !fromConfig) return none?.();
     if (view && adding.length) await fadeOut(view);
     if (adding.length || errors.length || setAside.length) addFiles(adding, errors, setAside);
     // After the move to the results a first load makes, which clears notes.
-    if (fromConfig) setTimeout(() => toast(`Settings read from ${config!.name}`, 'What to check now uses its settings.'));
+    if (fromConfig) setTimeout(() => (config ? toast(`Settings read from ${config.name}`, 'What to check now uses its settings.') : toast(`Pairs read from ${lists.map((f) => f.name).join(', ')}`, 'Their contrast is checked as listed.')));
   } finally {
     zone?.classList.remove('loading');
     view?.classList.remove('fade-out');
@@ -167,6 +173,8 @@ export async function reloadAll(): Promise<void> {
   quietFiles(() => {
     if (keep) replaceFiles(changed.map((f) => read.get(f.id)!), errors);
     else revertAll([...read.values()], errors);
+    // An edited list of pairs or fixed colors is the token set's, not a setting of the page: it is read again too.
+    if (changed.some((f) => isConfigSource(f) || isConfigSource(read.get(f.id)!))) updateSettings(withSetLists(store.get().settings, store.get().files));
   });
   fileStatus.set({ at: new Date() });
   const lines = [
@@ -257,6 +265,9 @@ function tokenFileIcon(): SVGSVGElement {
   return t.content.firstElementChild as SVGSVGElement;
 }
 
+/** The zone's call, after the link field. A touch screen can't drag files, so there it asks for a click; the style sheet shows the one that fits. */
+const zoneCall = () => [h('span', { class: 'call-drop' }, 'or drop your JSON files here'), h('span', { class: 'call-touch' }, 'or click to select your JSON files here')];
+
 export class TTLoader extends HTMLElement {
   private unsubs: (() => void)[] = [];
 
@@ -270,7 +281,7 @@ export class TTLoader extends HTMLElement {
       multiple: true,
       accept: ACCEPT,
       onchange: () => {
-        if (input.files?.length) void ingest(readFiles(input.files), true);
+        if (input.files?.length) void ingest(readFiles(input.files), 'files');
         input.value = '';
       },
     });
@@ -284,109 +295,62 @@ export class TTLoader extends HTMLElement {
         onclick: async () => {
           markNoTokens(false);
           const picked = await pickFiles(input);
-          if (picked) void ingest(Promise.resolve(picked), true);
+          if (picked) void ingest(Promise.resolve(picked), 'files');
         },
       },
       h('span', { class: 'zone-ring', 'aria-hidden': 'true' }),
       tokenFileIcon(),
-      // Phones can't drag files, so there the zone is a button to choose them.
       h(
         'span',
         { class: 'zone-text' },
         // The "no tokens" line sits inside the call, in its place, so the icon above stays where it is.
-        h('strong', { class: 'zone-title' }, phone ? 'Select design tokens JSON files' : 'Drop your design tokens JSON files or folders here', h('span', { class: 'zone-none', 'aria-live': 'polite' })),
-        // On phones the title says it all; desktop adds that a click works too.
-        phone ? null : h('span', { class: 'zone-sub' }, 'or click to select them, or paste code'),
+        h('strong', { class: 'zone-title' }, ...zoneCall(), h('span', { class: 'zone-none', 'aria-live': 'polite' })),
       ),
     );
 
-    // One field for both: a link to a token file, or token code pasted in. What it holds decides what
-    // happens: a link is fetched (without cookies or referrer); code is checked as “Pasted code”.
+    // One use: a link to a git repository (or a folder or file in it), whose token files are read.
     const field = masked(
-      h('textarea', {
+      h('input', {
         id: 'tt-load',
-        // Phones start on one line, so the drop circle stays the first thing; it grows with pasted code.
-        rows: phone ? 1 : 4,
+        type: 'text',
+        inputmode: 'url',
         spellcheck: 'false',
         autocomplete: 'off',
-        placeholder: 'https://… or { … }',
+        autocapitalize: 'off',
+        placeholder: 'https://github.com/…',
         'aria-describedby': 'tt-load-hint',
       }),
     );
     const hint = h('small', { class: 'hint', id: 'tt-load-hint', 'aria-live': 'polite' });
     const submit = h('button', { type: 'submit', disabled: true }, 'Load');
-    /** What the field holds: nothing yet, JSON (it starts like JSON), or a link. */
-    const kindOf = (v: string): 'empty' | 'json' | 'link' => {
-      const t = v.trim();
-      return !t ? 'empty' : /^[[{"]/.test(t) ? 'json' : 'link';
-    };
-    // Four lines to start (one on phones); it grows with pasted code, up to about ten lines, then scrolls.
-    const fit = () => {
-      field.style.height = 'auto';
-      // The cap is the field's max-height, in rem, so it grows with the page's text size.
-      const cap = parseFloat(getComputedStyle(field).maxHeight) || 240;
-      field.style.height = `${Math.min(field.scrollHeight + 2, cap)}px`;
-    };
-    const update = () => {
-      const kind = kindOf(field.value);
-      field.classList.toggle('is-json', kind === 'json');
-      submit.disabled = kind === 'empty';
-      submit.textContent = kind === 'json' ? 'Check' : 'Load';
-      let github = false;
-      if (kind === 'link') {
-        try {
-          github = normalizeUrl(field.value.trim()).rewritten;
-        } catch {
-          /* not a URL yet */
-        }
-      }
+    field.addEventListener('input', () => {
+      submit.disabled = !field.value.trim();
       hint.classList.remove('error');
+      hint.textContent = '';
       field.removeAttribute('aria-invalid');
-      hint.textContent = kind === 'json' ? 'Code: checked here as pasted code. ⌘↩ to check.' : github ? 'GitHub link: the raw file will be loaded.' : '';
-      fit();
-    };
-    field.addEventListener('input', update);
-    update();
-    // A problem with what was typed or pasted is said right here, under the field, which turns red until it changes.
+    });
+    // A problem with the link is said right here, under the field, which turns red until it changes.
     const invalid = (message: string) => {
       hint.classList.add('error');
       hint.textContent = message;
       field.setAttribute('aria-invalid', 'true');
     };
     const go = () => {
-      const kind = kindOf(field.value);
-      if (kind === 'link') {
-        let url: URL | null = null;
-        try {
-          url = normalizeUrl(field.value.trim()).url;
-        } catch {
-          /* not a link */
-        }
-        if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:')) return invalid('Please enter valid JSON code or a files repository URL.');
-        return void ingest(
-          fetchSource(field.value.trim()).then((r) => {
-            if ('text' in r) return [r];
-            invalid(r.message);
-            return [];
-          }),
-        );
-      }
-      if (kind !== 'json') return;
-      const raw = pastedSource(field.value, store.get().files.map((f) => f.name));
-      const parsed = parseSource(raw, store.get().settings);
-      if (isLoadError(parsed)) return invalid(parsed.skipped ? 'No design tokens in it.' : `${parsed.line ? `Line ${parsed.line}, column ${parsed.col}: ` : ''}${parsed.message}`);
-      field.value = '';
-      update();
-      void ingest(Promise.resolve([raw]));
+      const link = field.value.trim();
+      if (!link || store.get().busy) return;
+      if (!parseRepoLink(link)) return invalid(NOT_A_REPO);
+      void ingest(
+        fetchRepo(link).then((read) => {
+          // Nothing read: why, under the field. Files that couldn't be read among others are listed as any.
+          const failed = read.filter((r): r is LoadError => !('text' in r));
+          if (failed.length < read.length) return read;
+          invalid(failed[0]!.message);
+          return [];
+        }),
+        'link',
+        () => invalid('JSON files were found at this link, but none with design tokens in them.'),
+      );
     };
-    // Enter loads a link; in JSON it starts a new line, and ⌘/Ctrl+Enter checks it.
-    field.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || e.shiftKey) return;
-      if (kindOf(field.value) === 'link' || e.metaKey || e.ctrlKey) {
-        e.preventDefault();
-        go();
-      }
-    });
     const form = h(
       'form',
       {
@@ -396,23 +360,18 @@ export class TTLoader extends HTMLElement {
           go();
         },
       },
-      h('label', { for: 'tt-load' }, 'Load files from a link, or paste code'),
+      h('label', { for: 'tt-load' }, 'Paste link to design tokens git repository:'),
       field,
       hint,
-      // Under the field, where pasted code ends.
       h('div', { class: 'load-actions' }, submit),
     );
 
     const errors = masked(h('div', { class: 'load-errors', role: 'alert' }));
 
-    this.replaceChildren(h('div', { class: 'loader' }, input, zone, form), errors);
-
-    // The circle's width, for layouts that set the field as wide as the circle above it.
-    const sizer = new ResizeObserver(() => form.style.setProperty('--zone-w', `${zone.getBoundingClientRect().width}px`));
-    sizer.observe(zone);
+    // The link comes first, so the zone's “or” follows it.
+    this.replaceChildren(h('div', { class: 'loader' }, input, form, zone), errors);
 
     this.unsubs.push(
-      () => sizer.disconnect(),
       // Before any file is loaded, the Files view is a centered landing.
       store.select(
         (s) => s.files.length === 0,

@@ -196,6 +196,10 @@ export const CRITERIA: Record<string, Criterion> = {
     done: 'No token references a deprecated token.',
     decline: 'the deprecated token is kept on purpose for this one. Say why.',
   },
+  'pair-not-found': {
+    problem: 'The system’s settings list foregrounds and backgrounds that are used together (“pairs”), and an entry can’t be read or names a token these files don’t have as a color. Its contrast wasn’t checked.',
+    done: 'Each entry gives a foreground and a background, and each token named is a color token in the files. The settings belong to the system’s owners: a name that changed on purpose changes there too.',
+  },
   // Tiers
   'tier-base-reference': {
     problem: 'A token at the tier that holds values (the palette, the scale) references another token instead. A common convention, not a DTCG rule: the lowest tier holds values, the other tiers point at it.',
