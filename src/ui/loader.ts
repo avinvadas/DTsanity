@@ -266,7 +266,7 @@ function tokenFileIcon(): SVGSVGElement {
 }
 
 /** The zone's call, after the link field. A touch screen can't drag files, so there it asks for a click; the style sheet shows the one that fits. */
-const zoneCall = () => [h('span', { class: 'call-drop' }, 'or drop your JSON files here'), h('span', { class: 'call-touch' }, 'or click to select your JSON files here')];
+const zoneCall = () => [h('span', { class: 'call-drop' }, 'or drop design tokens JSON files here'), h('span', { class: 'call-touch' }, 'or click here to select design tokens JSON files')];
 
 export class TTLoader extends HTMLElement {
   private unsubs: (() => void)[] = [];

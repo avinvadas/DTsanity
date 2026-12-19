@@ -680,6 +680,8 @@ body.dragging .m-load .dropzone, .m-load .dropzone.loading { background: linear-
 .m-load .dropzone { box-shadow: 0 0 2rem var(--zone-shadow-ink); }
 /* "Load files from a link" labels the field: it sits at the field's start, in the field label's style, not as a heading. */
 .url-form label { align-self: flex-start; font-weight: 400; font-size: var(--font-base); color: var(--text); }
+/* The landing's label stands 0.5rem above its field, closer than the form's other parts. */
+.view[data-empty] .url-form label, .m-load .url-form label { margin-bottom: calc(0.5rem - var(--grid-3)); }
 .view[data-empty] .setting { text-align: left; }
 
 /* Under the drop zone: choosing a whole folder instead of files. */
@@ -2494,6 +2496,13 @@ body:not(.has-files) :is(.view[data-empty], .m-load) .dropzone > .icon.token-fil
   body:not(.has-files) .m-load .dropzone .zone-title {
     position: absolute; left: 50%; top: calc(50% + var(--m-icon) / 2);
     transform: translateX(-50%); width: max-content;
+  }
+}
+/* In a circle this small the line takes three rows: the icon and the line are centered together instead, so the last row stays inside. */
+@media (max-width: 640px) {
+  @container (max-height: 259px) {
+    body:not(.has-files) .m-load .dropzone > .icon { width: calc(var(--zone) * 0.28); margin-bottom: 0.5rem; }
+    body:not(.has-files) .m-load .dropzone .zone-title { position: relative; left: auto; top: auto; transform: none; }
   }
 }
 /* The file icon at nearly full ink, full on hover. */
