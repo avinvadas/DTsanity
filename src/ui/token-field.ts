@@ -10,7 +10,7 @@ import { swatchSelect } from './swatch-select';
  * value thickens the border in the alert's color.
  */
 
-export type FieldStatus = 'error' | 'warning';
+export type FieldStatus = 'alert' | 'warning';
 
 export interface TokenOption {
   value: string;

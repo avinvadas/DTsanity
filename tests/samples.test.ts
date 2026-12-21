@@ -64,7 +64,7 @@ describe('sample design systems', () => {
           `tokens ${s.model.tokens.size}`,
           `themes ${s.themes.length}${s.themes.length ? ` [${s.themes.map((t) => t.name).join(', ')}]` : ''}`,
           `palettes ${palettes.palettes.length}`,
-          `errors ${by('error')} warnings ${by('warning')} info ${by('info')}`,
+          `errors ${by('alert')} warnings ${by('warning')} info ${by('info')}`,
           `top: ${top}`,
         ].join(' | '),
       );

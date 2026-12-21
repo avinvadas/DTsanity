@@ -122,12 +122,12 @@ Install it in the project first (`npm install --save-dev @avinvadas/dtsanity`). 
   "acceptLegacy": true,
   "policy": {
     "tier-reference": "info",
-    "contrast-border": "error"
+    "contrast-border": "alert"
   }
 }
 ```
 
-`contrast` is `wcag` or `apca`. Each rule in `policy` can be `error`, `warning`, `info` or `off`. The rules and how files are read: [How DTsanity reads token files](https://github.com/avinvadas/DTsanity/blob/main/docs/how-dtsanity-reads.md).
+`contrast` is `wcag` or `apca`. Each rule in `policy` can be `alert`, `warning`, `info` or `off` (`error`, from earlier versions, is read as `alert`). The rules and how files are read: [How DTsanity reads token files](https://github.com/avinvadas/DTsanity/blob/main/docs/how-dtsanity-reads.md).
 
 ## Security
 

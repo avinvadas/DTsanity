@@ -551,5 +551,5 @@ function delta(ch: Channel, a: ColorInfo, b: ColorInfo): string {
   return `${sign(((((b.oklch.h - a.oklch.h) % 360) + 540) % 360) - 180, 0)}°`;
 }
 
-/** Scale findings that need a change (errors and warnings, as the policy sets them) across the checked palettes. */
+/** Scale findings that need a change (alerts and warnings, as the policy sets them) across the checked palettes. */
 const scaleFindings = (palettes: readonly { flags: readonly { severity: string }[] }[]) => palettes.reduce((n, p) => n + p.flags.filter((f) => f.severity !== 'info').length, 0);

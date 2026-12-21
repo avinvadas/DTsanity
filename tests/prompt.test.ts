@@ -70,15 +70,15 @@ describe('findings report', () => {
     expect(p.count).toBe(findingTotal(findings(store.get())));
   });
 
-  it('lists a disabled pair below its level without counting it, as WCAG asks it for no contrast', () => {
+  it('flags a disabled pair below its level as a warning, though WCAG asks it for no contrast', () => {
     addFiles([
       loadText(JSON.stringify({ color: { $type: 'color', gray: { 100: ok(0.95), 300: ok(0.85) } } }), 'primitives.tokens.json'),
       loadText(JSON.stringify({ color: { $type: 'color', bg: { disabled: { $value: '{color.gray.100}' } }, text: { disabled: { $value: '{color.gray.300}' } } } }), 'semantic.tokens.json'),
     ]);
     const rows = pairsOf(store.get()).rows;
-    expect(rows.map((r) => [r.pair.fg, r.pass, r.tone])).toEqual([['color.text.disabled', false, 'info']]);
-    expect(findings(store.get()).contrast).toEqual([]);
-    expect(fixPrompt(store.get()).text).not.toContain('contrast-');
+    expect(rows.map((r) => [r.pair.fg, r.pass, r.tone])).toEqual([['color.text.disabled', false, 'warning']]);
+    expect(findings(store.get()).contrast.map((r) => r.pair.fg)).toEqual(['color.text.disabled']);
+    expect(fixPrompt(store.get()).text).toContain('[contrast-inactive] (1)');
   });
 
   it('pairs the tokens that reference palette colors, not the palette colors themselves', () => {

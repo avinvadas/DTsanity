@@ -27,7 +27,7 @@ const KINDS: { id: PairKind; label: string }[] = [
 
 type View = Pick<AppState, 'model' | 'themeModels' | 'themes' | 'pairEdits' | 'settings' | 'files'>;
 
-/** How a failing pair is marked: text that can't be read is an error, a faint UI part a warning. */
+/** How a failing pair is marked: text that can't be read is an alert, a faint UI part a warning. */
 /** The severity a group of failures shows at: the policy's, the same for every row of a kind. */
 const toneOf = (tones: readonly Severity[]): Severity => tones[0] ?? 'warning';
 /** A count of failures in the view's summary, marked with their severity. */
@@ -446,7 +446,7 @@ export class TTSemantic extends HTMLElement {
     // The worst of: the pair failing here, an issue on the token, a value of its own.
     const issues = v.model.issues.filter((i) => i.target === id && i.severity !== 'info');
     const worst: FieldStatus | undefined =
-      status === 'error' || issues.some((i) => i.severity === 'error') ? 'error' : status || issues.length || own ? 'warning' : undefined;
+      status === 'alert' || issues.some((i) => i.severity === 'alert') ? 'alert' : status || issues.length || own ? 'warning' : undefined;
     const file = store.get().files.find((f) => f.id === t.fileId)?.name;
     const candidates = aliasCandidates(model, id);
     const editKey = `color-edit:${this.tier}:${theme ?? ''}:${id}`;

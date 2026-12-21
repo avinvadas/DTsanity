@@ -43,11 +43,11 @@ flowchart TD
   K --> L{Evidence they're seen together?}
   L -- no --> L1[Not checked]
   L -- yes --> M{Exempt? disabled, subtle or decorative line}
-  M -- yes --> M1[Listed: low contrast, exempt]
+  M -- yes --> M1[Low contrast, exempt: a warning]
   M -- no --> N[Contrast and color vision, every theme]
   I --> O[Status siblings: told apart in every vision]
   I --> P[Typography styles]
-  H & J & N & O & P --> Q[Severity policy: error, warning, info or off]
+  H & J & N & O & P --> Q[Severity policy: alert, warning, info or off]
   Q --> R[Findings and the findings report]
 ```
 
@@ -223,18 +223,31 @@ together:
 - A token whose **description** puts it on a surface (“text on subtle accent
   backgrounds”, “on a dark background”, “on layer 01”) pairs only with
   backgrounds of that surface. With none of them, it isn't checked.
-- A **fully transparent** foreground or background isn't measured: nothing is
-  drawn, or what is under it isn't known.
-- A color **the same as its background** isn't a pair: it is hidden on purpose,
-  or two roles share a color.
+- A pair it finds is taken as in use, and measured in every theme. A
+  foreground **the same color as its background**, or **fully transparent**
+  there, is 1:1 and fails.
+- Two tokens **the same color in every theme** share a role (a text color and
+  a surface color of one name, or a marker set to the page's color to hide
+  it): they aren't used together, so no pair is guessed. A foreground
+  transparent in every theme is no foreground at all, so it isn't paired either.
+- A **fully transparent border** draws no edge in that theme (a borderless
+  button), so it isn't measured there.
+- A **fully transparent** background shows what is under it: the page
+  background, as for a translucent one below. Not when its name says it is
+  for inverse surfaces, or its description puts it on a surface the page
+  isn't: what is under it then isn't in the files, so it isn't paired.
+- A foreground named for a component, with no background of its own name,
+  sits on that component's own background where there is one, not on the
+  page.
 - A **translucent** background is blended over what is under it first, as a
   screen shows it: the page background, or, for a component nested in another
   (`buttonCounter` in `button`), its parent's background of the same variant
   and state.
 
 **Exempt pairs.** A disabled or inactive state, or a line named subtle, muted,
-faint or decorative (a divider, a separator), is listed as “Low contrast,
-exempt”, not counted: WCAG doesn't require contrast of them.
+faint or decorative (a divider, a separator), is reported as “Low contrast,
+exempt”, a warning by default: WCAG doesn't require contrast of them, but
+people still need to see that they are there.
 
 **Levels.** The contrast choice sets a method and the level every theme must
 meet; a theme can be raised to the stricter level (AAA or Lc 75) on its own
@@ -291,8 +304,9 @@ than 1.1× with the same family and weight (`type-close`), text below 12px
 
 ### 11. Severity
 
-Each check reports at a level: **error** (breaks the DTCG format, or text
-fails contrast), **warning** (valid but likely wrong, or a non-text
+Each check reports at a level: **alert** (breaks the DTCG format, or text
+fails contrast; an alert, not an error, as DTsanity flags what it reads and
+can't know every use), **warning** (valid but likely wrong, or a non-text
 accessibility failure) or **info** (listed apart, not counted). Each check
 also says what it stands on: **required** (a standard: DTCG, WCAG, JSON) or
 **advice** (a convention). Text and icon contrast say **required if used
@@ -336,7 +350,7 @@ read. A starting point is [dtsanity.config.example.json](../dtsanity.config.exam
 | `colorFormat` | `"oklch"`, `"hex"`, `"rgb"` | `"oklch"` | How colors are written on screen |
 | `fixedColors` | `{ "<name>": "<CSS color>" }` | none | Colors that must stay part of the system, such as a brand color. One that no token holding values has, in any theme, is a finding (`tier-fixed-color`). It may move to another step or name. Pairs and scales that use it are checked as any other. These stay with the file: the page doesn't keep them in your browser |
 | `pairs` | `[{ "foreground": "<token>", "background": "<token>" or ["<token>", …], "use": "text" or "ui" }]` | none | Foregrounds and backgrounds used together whatever their names say (step 8). `use` is optional: without it, the name decides. These stay with the file too |
-| `policy` | `{ "<check>": "error" \| "warning" \| "info" \| "off" }` | each check's own level | Severity (step 11); check names are in `src/policy/rules.ts` |
+| `policy` | `{ "<check>": "alert" \| "warning" \| "info" \| "off" }` (`"error"`, from earlier versions, is read as `"alert"`) | each check's own level | Severity (step 11); check names are in `src/policy/rules.ts` |
 
 ```bash
 dtsanity path/to/tokens --config dtsanity.config.json

@@ -1,7 +1,67 @@
 {
   "set": "helios",
-  "build": "fdadb53+changes (offline check)",
+  "build": "3b976f1+changes (offline check)",
   "waiting": [
+    {
+      "key": "contrast-inactive · `app-header.button.foreground.color.disabled` on `app-header.button.surface.color.disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`app-header.button.foreground.color.disabled` on `app-header.button.surface.color.disabled` (text): below AA text (4.5): has 3.40, #8c909c on #3b3d45. References: `app-header.button.foreground.color.disabled` → `foreground.color.disabled` → `core.color.neutral-400`; `app-header.button.surface.color.disabled` → `core.color.neutral-600`."
+    },
+    {
+      "key": "contrast-inactive · `button.foreground.color.disabled` on `button.surface.color.disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`button.foreground.color.disabled` on `button.surface.color.disabled` (text): below AA text (4.5): has 3.06, #8c909c on #fafafa. References: `button.foreground.color.disabled` → `foreground.color.disabled` → `core.color.neutral-400`; `button.surface.color.disabled` → `surface.color.interactive-disabled` → `core.color.neutral-50`."
+    },
+    {
+      "key": "contrast-inactive · `carbon.themes.g10.iconDisabled` on `carbon.themes.g10.background` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`carbon.themes.g10.iconDisabled` on `carbon.themes.g10.background` (UI part): below AA large text & UI (3): has 1.72, #16161640 on #f4f4f4, shown as #bdbdbd."
+    },
+    {
+      "key": "contrast-inactive · `carbon.themes.g10.textDisabled` on `carbon.themes.g10.background` (text)",
+      "rule": "contrast-inactive",
+      "line": "`carbon.themes.g10.textDisabled` on `carbon.themes.g10.background` (text): below AA text (4.5): has 1.72, #16161640 on #f4f4f4, shown as #bdbdbd."
+    },
+    {
+      "key": "contrast-inactive · `carbon.themes.g100.iconDisabled` on `carbon.themes.g100.background` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`carbon.themes.g100.iconDisabled` on `carbon.themes.g100.background` (UI part): below AA large text & UI (3): has 2.16, #f4f4f440 on #161616, shown as #4e4e4e."
+    },
+    {
+      "key": "contrast-inactive · `carbon.themes.g100.textDisabled` on `carbon.themes.g100.background` (text)",
+      "rule": "contrast-inactive",
+      "line": "`carbon.themes.g100.textDisabled` on `carbon.themes.g100.background` (text): below AA text (4.5): has 2.16, #f4f4f440 on #161616, shown as #4e4e4e."
+    },
+    {
+      "key": "contrast-inactive · `carbon.themes.g90.iconDisabled` on `carbon.themes.g90.background` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`carbon.themes.g90.iconDisabled` on `carbon.themes.g90.background` (UI part): below AA large text & UI (3): has 2.18, #f4f4f440 on #262626, shown as #595959."
+    },
+    {
+      "key": "contrast-inactive · `carbon.themes.g90.textDisabled` on `carbon.themes.g90.background` (text)",
+      "rule": "contrast-inactive",
+      "line": "`carbon.themes.g90.textDisabled` on `carbon.themes.g90.background` (text): below AA text (4.5): has 2.18, #f4f4f440 on #262626, shown as #595959."
+    },
+    {
+      "key": "contrast-inactive · `carbon.themes.white.iconDisabled` on `carbon.themes.white.background` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`carbon.themes.white.iconDisabled` on `carbon.themes.white.background` (UI part): below AA large text & UI (3): has 1.73, #16161640 on #ffffff, shown as #c5c5c5."
+    },
+    {
+      "key": "contrast-inactive · `carbon.themes.white.textDisabled` on `carbon.themes.white.background` (text)",
+      "rule": "contrast-inactive",
+      "line": "`carbon.themes.white.textDisabled` on `carbon.themes.white.background` (text): below AA text (4.5): has 1.73, #16161640 on #ffffff, shown as #c5c5c5."
+    },
+    {
+      "key": "contrast-inactive · `foreground.color.disabled` on `surface.color.faint` (text)",
+      "rule": "contrast-inactive",
+      "line": "`foreground.color.disabled` on `surface.color.faint` (text): below AA text (4.5): has 3.06, #8c909c on #fafafa. References: `foreground.color.disabled` → `core.color.neutral-400`; `surface.color.faint` → `core.color.neutral-50`."
+    },
+    {
+      "key": "contrast-inactive · `form.control.foreground.color.disabled` on `form.control.surface.color.disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`form.control.foreground.color.disabled` on `form.control.surface.color.disabled` (text): below AA text (4.5): has 3.06, #8c909c on #fafafa. References: `form.control.foreground.color.disabled` → `foreground.color.disabled` → `core.color.neutral-400`; `form.control.surface.color.disabled` → `surface.color.interactive-disabled` → `core.color.neutral-50`."
+    },
     {
       "key": "contrast-text · `carbon.themes.g10.iconOnColor` on `carbon.themes.g10.background` (text)",
       "rule": "contrast-text",
@@ -11,6 +71,26 @@
       "key": "contrast-text · `carbon.themes.g10.textOnColor` on `carbon.themes.g10.background` (text)",
       "rule": "contrast-text",
       "line": "`carbon.themes.g10.textOnColor` on `carbon.themes.g10.background` (text): below AA text (4.5): has 1.10, #ffffff on #f4f4f4."
+    },
+    {
+      "key": "contrast-text · `carbon.themes.g10.textPlaceholder` on `carbon.themes.g10.background` (text)",
+      "rule": "contrast-text",
+      "line": "`carbon.themes.g10.textPlaceholder` on `carbon.themes.g10.background` (text): below AA text (4.5): has 2.52, #16161666 on #f4f4f4, shown as #9b9b9b."
+    },
+    {
+      "key": "contrast-text · `carbon.themes.g100.textPlaceholder` on `carbon.themes.g100.background` (text)",
+      "rule": "contrast-text",
+      "line": "`carbon.themes.g100.textPlaceholder` on `carbon.themes.g100.background` (text): below AA text (4.5): has 3.59, #f4f4f466 on #161616, shown as #6f6f6f."
+    },
+    {
+      "key": "contrast-text · `carbon.themes.g90.textPlaceholder` on `carbon.themes.g90.background` (text)",
+      "rule": "contrast-text",
+      "line": "`carbon.themes.g90.textPlaceholder` on `carbon.themes.g90.background` (text): below AA text (4.5): has 3.45, #f4f4f466 on #262626, shown as #787878."
+    },
+    {
+      "key": "contrast-text · `carbon.themes.white.textPlaceholder` on `carbon.themes.white.background` (text)",
+      "rule": "contrast-text",
+      "line": "`carbon.themes.white.textPlaceholder` on `carbon.themes.white.background` (text): below AA text (4.5): has 2.56, #16161666 on #ffffff, shown as #a2a2a2."
     },
     {
       "key": "contrast-text · `foreground.color.critical` on `surface.color.critical` (text)",
@@ -108,6 +188,21 @@
       "line": "`button.foreground.color.tertiary.active` on `button.surface.color.tertiary.active` drops below its contrast level with Protanopia (red-blind)."
     },
     {
+      "key": "cvd-pair · `carbon.themes.g10.linkPrimary` on `carbon.themes.g10.background` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
+      "rule": "cvd-pair",
+      "line": "`carbon.themes.g10.linkPrimary` on `carbon.themes.g10.background` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+    },
+    {
+      "key": "cvd-pair · `carbon.themes.g10.linkVisited` on `carbon.themes.g10.background` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
+      "rule": "cvd-pair",
+      "line": "`carbon.themes.g10.linkVisited` on `carbon.themes.g10.background` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+    },
+    {
+      "key": "cvd-pair · `carbon.themes.g10.textError` on `carbon.themes.g10.background` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind).",
+      "rule": "cvd-pair",
+      "line": "`carbon.themes.g10.textError` on `carbon.themes.g10.background` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+    },
+    {
       "key": "cvd-pair · `carbon.themes.g100.linkInverse` on `carbon.themes.g100.backgroundInverse` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
       "line": "`carbon.themes.g100.linkInverse` on `carbon.themes.g100.backgroundInverse` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind)."
@@ -116,6 +211,21 @@
       "key": "cvd-pair · `carbon.themes.g90.linkInverse` on `carbon.themes.g90.backgroundInverse` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
       "line": "`carbon.themes.g90.linkInverse` on `carbon.themes.g90.backgroundInverse` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+    },
+    {
+      "key": "cvd-pair · `carbon.themes.white.linkPrimary` on `carbon.themes.white.background` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind).",
+      "rule": "cvd-pair",
+      "line": "`carbon.themes.white.linkPrimary` on `carbon.themes.white.background` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind)."
+    },
+    {
+      "key": "cvd-pair · `carbon.themes.white.linkVisited` on `carbon.themes.white.background` drops below its contrast level with Protanopia (red-blind).",
+      "rule": "cvd-pair",
+      "line": "`carbon.themes.white.linkVisited` on `carbon.themes.white.background` drops below its contrast level with Protanopia (red-blind)."
+    },
+    {
+      "key": "cvd-pair · `carbon.themes.white.textError` on `carbon.themes.white.background` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind).",
+      "rule": "cvd-pair",
+      "line": "`carbon.themes.white.textError` on `carbon.themes.white.background` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `filter-bar.tabs.tab.foreground.color.selected.default` on `filter-bar.tabs.tab.surface.color.selected.default` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
@@ -131,36 +241,6 @@
       "key": "cvd-pair · `foreground.color.action` on `surface.color.action` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
       "line": "`foreground.color.action` on `surface.color.action` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind)."
-    },
-    {
-      "key": "cvd-pair · `product.boundary.foreground.color` on `product.boundary.surface.color` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind).",
-      "rule": "cvd-pair",
-      "line": "`product.boundary.foreground.color` on `product.boundary.surface.color` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind)."
-    },
-    {
-      "key": "cvd-pair · `product.consul.foreground.color` on `product.consul.surface.color` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind).",
-      "rule": "cvd-pair",
-      "line": "`product.consul.foreground.color` on `product.consul.surface.color` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind)."
-    },
-    {
-      "key": "cvd-pair · `product.vagrant.foreground.color` on `product.vagrant.surface.color` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind).",
-      "rule": "cvd-pair",
-      "line": "`product.vagrant.foreground.color` on `product.vagrant.surface.color` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind)."
-    },
-    {
-      "key": "cvd-pair · `reveal.foreground.color.active` on `reveal.surface.color.active` drops below its contrast level with Protanopia (red-blind).",
-      "rule": "cvd-pair",
-      "line": "`reveal.foreground.color.active` on `reveal.surface.color.active` drops below its contrast level with Protanopia (red-blind)."
-    },
-    {
-      "key": "cvd-pair · `tag.link.foreground.color.primary.active` on `tag.link.surface.color.primary.active` drops below its contrast level with Protanopia (red-blind).",
-      "rule": "cvd-pair",
-      "line": "`tag.link.foreground.color.primary.active` on `tag.link.surface.color.primary.active` drops below its contrast level with Protanopia (red-blind)."
-    },
-    {
-      "key": "cvd-pair · `tag.link.foreground.color.primary.default` on `tag.link.surface.color.primary.default` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind).",
-      "rule": "cvd-pair",
-      "line": "`tag.link.foreground.color.primary.default` on `tag.link.surface.color.primary.default` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-siblings · Status colors `alert.border.color.success`, `alert.border.color.warning`, `alert.border.color.critical` (`alert.border.color.*`) are too close to tell apart with typical vision (0.064), Protanopia (red-blind) (0.037), Deuteranopia (green-blind) (0.014), Tritanopia (blue-blind) (0.044); the distance needed is 0.1 (ΔE OKLab).",

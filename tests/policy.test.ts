@@ -78,7 +78,7 @@ describe('policy', () => {
       analyze([broken()], { ...S, policy: cleanPolicy(policy) })
         .issues.map((i) => `${i.severity} ${i.code}`)
         .sort();
-    expect(codes({})).toEqual(['error unresolved-reference', 'info empty-group']);
+    expect(codes({})).toEqual(['alert unresolved-reference', 'info empty-group']);
     expect(codes({ 'unresolved-reference': 'warning', 'empty-group': 'off' })).toEqual(['warning unresolved-reference']);
   });
 
@@ -91,8 +91,8 @@ describe('policy', () => {
     addFiles([loadFixture('palettes.tokens.json')]);
     const flags = () => palettesOf(store.get()).palettes.find((p) => p.id === 'color.blue')!.flags.map((f) => `${f.severity} ${f.kind}`);
     expect(flags()).toContain('warning inversion');
-    setRuleLevel('scale-inversion', 'error');
-    expect(flags()).toContain('error inversion');
+    setRuleLevel('scale-inversion', 'alert');
+    expect(flags()).toContain('alert inversion');
     setRuleLevel('scale-inversion', 'off');
     expect(flags().some((f) => f.endsWith('inversion'))).toBe(false);
    }, 60_000);
@@ -100,7 +100,7 @@ describe('policy', () => {
   it('sets the tone of contrast failures and turns the check off', () => {
     addFiles([pairsFile()]);
     const row = (fg: string) => pairsOf(store.get()).rows.find((r) => r.pair.fg === fg)!;
-    expect([row('color.text.default').pass, row('color.text.default').tone]).toEqual([false, 'error']);
+    expect([row('color.text.default').pass, row('color.text.default').tone]).toEqual([false, 'alert']);
     expect([row('color.icon.default').pass, row('color.icon.default').tone]).toEqual([false, 'warning']);
     setRuleLevel('contrast-text', 'info');
     expect(row('color.text.default').tone).toBe('info');
@@ -118,15 +118,15 @@ describe('policy', () => {
     addFiles([near]);
     const groups = () => pairsOf(store.get()).siblings.filter(siblingFails);
     expect(groups().map((g) => g.tone)).toEqual(['warning']);
-    setRuleLevel('cvd-siblings', 'error');
-    expect(groups().map((g) => g.tone)).toEqual(['error']);
+    setRuleLevel('cvd-siblings', 'alert');
+    expect(groups().map((g) => g.tone)).toEqual(['alert']);
     setRuleLevel('cvd-siblings', 'off');
     expect(groups()).toEqual([]);
   });
 
   it('is kept with the settings and reset to the defaults', () => {
     setRuleLevel('missing-type', 'warning');
-    setRuleLevel('missing-type', 'error');
+    setRuleLevel('missing-type', 'alert');
     expect(store.get().settings.policy).toEqual({});
     setRuleLevel('tier-hardcoded', 'off');
     expect(store.get().settings.policy).toEqual({ 'tier-hardcoded': 'off' });

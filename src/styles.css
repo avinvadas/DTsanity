@@ -403,7 +403,7 @@ tt-nav { display: flex; flex-direction: column; gap: var(--space-4); }
 .nav-item[aria-disabled='true'] { color: var(--muted); cursor: default; }
 .nav-item[aria-disabled='true']:hover { background: none; color: var(--muted); }
 .nav-item .count { margin-left: auto; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 0.1875rem; font-size: var(--font-sm); color: var(--subtle); font-variant-numeric: tabular-nums; }
-.nav-item .count.error { color: var(--error); font-weight: 600; }
+.nav-item .count.alert { color: var(--error); font-weight: 600; }
 .nav-item .count.warning { color: var(--warn); font-weight: 600; }
 .nav-item .count.info .sev-icon { color: var(--info); }
 .nav-item .count.ok { color: var(--ok); }
@@ -477,7 +477,7 @@ body.has-files .workspace { padding-top: 0; }
 .badge.ok { background: var(--ok-soft); color: var(--ok); }
 .badge.changed { background: var(--warn-soft); color: var(--warn); }
 .chip { margin-right: var(--space-1); }
-.chip.error { background: var(--error-soft); color: var(--error); }
+.chip.alert { background: var(--error-soft); color: var(--error); }
 .chip.warning { background: var(--warn-soft); color: var(--warn); }
 .chip.info { background: var(--info-soft); color: var(--info); }
 /* A count in a view's head that leads to its section. */
@@ -501,8 +501,8 @@ a.chip.section-link:hover, a.chip.section-link:focus-visible { text-decoration: 
 .flags li.warning { font-weight: 500; }
 .flags li.warning::before { background: var(--text); }
 .flags li.info::before { background: var(--border-strong); }
-.flags li.error { font-weight: 500; }
-.flags li.error::before { background: var(--error); }
+.flags li.alert { font-weight: 500; }
+.flags li.alert::before { background: var(--error); }
 
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); }
 table { border-collapse: collapse; }
@@ -698,7 +698,7 @@ body.dragging .m-load .dropzone, .m-load .dropzone.loading { background: linear-
 .note, .chip.info { box-shadow: inset 0 0 0 1px var(--info-edge); }
 .badge.ok { box-shadow: inset 0 0 0 1px var(--ok-edge); }
 .badge.changed, .chip.warning, .export-notes, .type-range { box-shadow: inset 0 0 0 1px var(--warn-edge); }
-.chip.error, .load-error { box-shadow: inset 0 0 0 1px var(--error-edge); }
+.chip.alert, .load-error { box-shadow: inset 0 0 0 1px var(--error-edge); }
 /* What findings keep out of a view, said in that view, each line linking to where it is fixed. */
 .blocked-note { font-size: var(--font-sm); border-block: 1px solid var(--border-strong); padding: var(--space-2) 0; margin: 0 0 var(--space-4); max-width: 56rem; }
 .blocked-note a, .view-error a { color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
@@ -898,7 +898,7 @@ button .fix-done .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.5; }
 /* Severity icons sit on the text's color; sized to the label they lead. */
 .sev-icon { width: 1.25em; height: 1.25em; flex: none; stroke-width: 2; }
 .chip .sev-icon { margin-right: 0.1875rem; vertical-align: -0.2em; }
-.sev.error { color: var(--error); }
+.sev.alert { color: var(--error); }
 .sev.warning { color: var(--warn); }
 .sev.info { color: var(--info); }
 /* Fixed here: kept in place until undone or the page is left, led by a check, its text receding. */
@@ -1397,7 +1397,7 @@ table.pairs select { font-size: var(--font-sm); }
 .pair-values small { color: var(--muted); }
 .pair-values .icon { width: 0.8125rem; height: 0.8125rem; }
 .pair-values .pass .icon { color: var(--ok); }
-.pair-values .miss.error { color: var(--error); }
+.pair-values .miss.alert { color: var(--error); }
 .pair-values .miss.warning { color: var(--warn); }
 .add-pair { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); max-width: 47.5rem; }
 .add-pair .row { display: flex; gap: var(--space-2); align-items: flex-end; flex-wrap: wrap; }
@@ -1435,7 +1435,7 @@ table.vision-table th[scope='row'] small { font-weight: 400; color: var(--muted)
 .vision-tile .pair-canvas { width: 2.5rem; height: 1.625rem; display: block; }
 .vision-tile.empty { width: 2.5rem; height: 1.625rem; border-radius: var(--radius-sm); border: 1px dashed var(--border); }
 .vision-tile .sev-icon { position: absolute; top: -0.3125rem; right: -0.3125rem; width: 0.8125rem; height: 0.8125rem; padding: 1px; border-radius: 50%; background: var(--surface); }
-.vision-tile.miss.error .sev-icon { color: var(--error); }
+.vision-tile.miss.alert .sev-icon { color: var(--error); }
 .vision-tile.miss.warning .sev-icon { color: var(--warn); }
 .sibling-rows { display: grid; grid-template-columns: auto auto auto; gap: 0.1875rem var(--space-3); align-items: center; font-size: var(--font-xs); }
 .sibling-row { display: contents; }
@@ -1469,8 +1469,8 @@ table.pairs.roles .roles-cell { padding: var(--space-3) var(--space-4) var(--spa
 .role-item:hover { background: var(--surface-hover); }
 .role-item .icon { width: 0.875rem; height: 0.875rem; color: var(--muted); }
 .role-item.warning { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
-.role-item.error { border-color: var(--error); color: var(--error); background: var(--error-soft); }
-.role-item.warning .icon, .role-item.error .icon { color: currentColor; }
+.role-item.alert { border-color: var(--error); color: var(--error); background: var(--error-soft); }
+.role-item.warning .icon, .role-item.alert .icon { color: currentColor; }
 .role-line .added { margin-left: 0; }
 /* Tokens the files place at another layer: its name above them, a line between them and the rest. */
 .role-group + .role-group { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--border); }
@@ -1509,7 +1509,7 @@ button.case-result .case-part { text-decoration: underline dotted; text-underlin
 .case-results .miss .case-grade { color: inherit; }
 .case-results .icon { width: 0.75rem; height: 0.75rem; flex: none; }
 .case-results .pass .icon { color: var(--ok); }
-.case-results .miss.error { color: var(--error); }
+.case-results .miss.alert { color: var(--error); }
 .case-results .miss.warning { color: var(--warn); }
 .case-results .miss .case-part { color: inherit; }
 .case-results .cvd-miss { color: var(--warn); }
@@ -1782,7 +1782,7 @@ tt-mobile { display: none; }
 /* The icon sits on the first line of the title, also when a narrow card wraps it. */
 .finding-card-head > :first-child { flex: none; margin-top: 0.15625rem; }
 .finding-card-head .sev-icon, .finding-card-head .icon { width: 0.9375rem; height: 0.9375rem; }
-.finding-card.error .sev-icon { color: var(--error); }
+.finding-card.alert .sev-icon { color: var(--error); }
 .finding-card.warning .sev-icon { color: var(--warn); }
 .finding-card-n { font-size: var(--font-xl); font-weight: 600; line-height: 1.1; }
 /* Cards in a row share its two lines: titles top-aligned, numbers on one line, however a title wraps. */
@@ -1817,7 +1817,7 @@ tt-mobile .finding-cards { grid-template-columns: 1fr 1fr; }
 .m-item-head > .issue-head { flex: 1; }
 .m-item-head .issue-target { order: 1; flex: 0 0 100%; }
 .m-item-head > .sev-icon { align-self: start; margin-top: 0.15em; }
-.m-item.error .m-item-head .sev-icon { color: var(--error); }
+.m-item.alert .m-item-head .sev-icon { color: var(--error); }
 .m-item.warning .m-item-head .sev-icon { color: var(--warn); }
 .m-item.info .m-item-head .sev-icon { color: var(--info); }
 .m-where { color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; }
@@ -2144,7 +2144,7 @@ section.type-styles { display: flex; flex-direction: column; gap: var(--space-2)
 .type-row-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .type-row-text .token-id { font-family: var(--mono); font-size: var(--font-xs); color: var(--muted); }
 .type-flag { display: inline-flex; }
-.type-flag.error { color: var(--error); }
+.type-flag.alert { color: var(--error); }
 .type-flag.warning { color: var(--warn); }
 .type-specimen { margin: 0; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .type-broken { margin: 0; }

@@ -1,7 +1,47 @@
 {
   "set": "atlassian",
-  "build": "fdadb53+changes (offline check)",
+  "build": "3b976f1+changes (offline check)",
   "waiting": [
+    {
+      "key": "contrast-inactive · `tokens.Dark increased-contrast/color.icon.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`tokens.Dark increased-contrast/color.icon.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (UI part): below AA large text & UI (3) in dark-increased-contrast (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3)."
+    },
+    {
+      "key": "contrast-inactive · `tokens.Dark increased-contrast/color.text.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`tokens.Dark increased-contrast/color.text.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (text): below AAA text (7) in dark-increased-contrast (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3)."
+    },
+    {
+      "key": "contrast-inactive · `tokens.Dark/color.icon.disabled` on `tokens.Dark/color.background.disabled` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`tokens.Dark/color.icon.disabled` on `tokens.Dark/color.background.disabled` (UI part): below AA large text & UI (3) in dark (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3) and dark-increased-contrast (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3)."
+    },
+    {
+      "key": "contrast-inactive · `tokens.Dark/color.text.disabled` on `tokens.Dark/color.background.disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`tokens.Dark/color.text.disabled` on `tokens.Dark/color.background.disabled` (text): below AA text (4.5) in dark (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3); below AAA text (7) in dark-increased-contrast (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3)."
+    },
+    {
+      "key": "contrast-inactive · `tokens.Light increased-contrast/color.icon.disabled` on `tokens.Light increased-contrast/color.background.disabled` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`tokens.Light increased-contrast/color.icon.disabled` on `tokens.Light increased-contrast/color.background.disabled` (UI part): below AA large text & UI (3) in light-increased-contrast (has 1.01, #080f214a on #0515240f, shown as #061323)."
+    },
+    {
+      "key": "contrast-inactive · `tokens.Light increased-contrast/color.text.disabled` on `tokens.Light increased-contrast/color.background.disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`tokens.Light increased-contrast/color.text.disabled` on `tokens.Light increased-contrast/color.background.disabled` (text): below AAA text (7) in light-increased-contrast (has 1.01, #080f214a on #0515240f, shown as #061323)."
+    },
+    {
+      "key": "contrast-inactive · `tokens.Light/color.icon.disabled` on `tokens.Light/color.background.disabled` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`tokens.Light/color.icon.disabled` on `tokens.Light/color.background.disabled` (UI part): below AA large text & UI (3) in light (has 1.01, #080f214a on #0515240f, shown as #061323) and light-increased-contrast (has 1.01, #080f214a on #0515240f, shown as #061323)."
+    },
+    {
+      "key": "contrast-inactive · `tokens.Light/color.text.disabled` on `tokens.Light/color.background.disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`tokens.Light/color.text.disabled` on `tokens.Light/color.background.disabled` (text): below AA text (4.5) in light (has 1.01, #080f214a on #0515240f, shown as #061323); below AAA text (7) in light-increased-contrast (has 1.01, #080f214a on #0515240f, shown as #061323)."
+    },
     {
       "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.blue.bolder` on `tokens.Dark increased-contrast/color.background.accent.blue.subtle` (text)",
       "rule": "contrast-text",

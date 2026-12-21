@@ -237,11 +237,11 @@ const dim = ansi('2');
 const cyan = ansi('36');
 const green = ansi('32');
 const TONE: Record<Severity, { mark: string; word: string; paint: (t: string) => string }> = {
-  error: { mark: '✖', word: 'error', paint: ansi('31') },
+  alert: { mark: '✖', word: 'alert', paint: ansi('31') },
   warning: { mark: '▲', word: 'warning', paint: ansi('33') },
   info: { mark: '●', word: 'note', paint: dim },
 };
-const ORDER: Severity[] = ['error', 'warning', 'info'];
+const ORDER: Severity[] = ['alert', 'warning', 'info'];
 
 /** Each rule's severity, as its findings report it (the severest, where they differ). */
 function severities(): Map<string, Severity> {

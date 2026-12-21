@@ -92,7 +92,7 @@ export function typographySection(tier: Tier, onlyIssues: boolean, issues: reado
     const counts = { styles: shown.filter(({ e }) => e.issues.length || refAlerts(e).length || ownValue(e)).length };
     // What the view's head counts for this section: the styles to check and the range alerts, at the worst severity.
     host.dataset.issues = String(counts.styles + system.counts.families + system.counts.groups + system.counts.close + system.counts.small);
-    host.dataset.severity = shown.some(({ e }) => [...e.issues, ...refAlerts(e)].some((i) => i.severity === 'error')) ? 'error' : 'warning';
+    host.dataset.severity = shown.some(({ e }) => [...e.issues, ...refAlerts(e)].some((i) => i.severity === 'alert')) ? 'alert' : 'warning';
     host.replaceChildren(
       h(
         'div',
@@ -268,7 +268,7 @@ function row(e: Entry, st: TypeStyle, at: number, models: Model[], names: (strin
   if (v) Object.assign(sample.style, styleCss(v));
   // The style's own findings; range alerts are marks on the list, not the style's.
   const own = [...e.issues, ...[...e.refs.values()].flat()];
-  const worst = own.some((i) => i.severity === 'error') ? 'error' : own.length || ownValue ? 'warning' : null;
+  const worst = own.some((i) => i.severity === 'alert') ? 'alert' : own.length || ownValue ? 'warning' : null;
   const panelId = `type-edit-${tier}-${e.id}`.replace(/[^\w-]/g, '_');
   const toggle = disclosure({ key, label: e.id, open: false, tip: TIP.typeExpand, onToggle: redraw });
   toggle.setAttribute('aria-controls', panelId);
@@ -279,7 +279,7 @@ function row(e: Entry, st: TypeStyle, at: number, models: Model[], names: (strin
       'div',
       { class: 'type-row-main' },
       h('div', { class: 'type-row-text' }, sample, h('span', { class: 'token-id' }, e.id), marks.map((m) => h('span', { class: 'type-mark' }, severityIcon('warning'), m))),
-      h('span', { class: 'type-row-actions' }, worst && !open ? h('span', { class: `type-flag ${worst}`, role: 'img', 'aria-label': worst === 'error' ? 'Has errors' : 'Has warnings', 'data-tip': TIP.typeRowAlerts }, severityIcon(worst)) : null, toggle),
+      h('span', { class: 'type-row-actions' }, worst && !open ? h('span', { class: `type-flag ${worst}`, role: 'img', 'aria-label': worst === 'alert' ? 'Has alerts' : 'Has warnings', 'data-tip': TIP.typeRowAlerts }, severityIcon(worst)) : null, toggle),
     ),
     open
       ? h(
@@ -353,7 +353,7 @@ const sentencesAbout = (i: Issue, key: PartKey) =>
 
 function partStatus(issues: readonly Issue[], key: PartKey | undefined, own: boolean, onRef: readonly Issue[] = []): FieldStatus | undefined {
   const named = [...(key ? issues.filter((i) => i.severity !== 'info' && names(i.message, key)) : []), ...onRef];
-  if (named.some((i) => i.severity === 'error')) return 'error';
+  if (named.some((i) => i.severity === 'alert')) return 'alert';
   return named.length || own ? 'warning' : undefined;
 }
 

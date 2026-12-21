@@ -330,19 +330,25 @@ describe('pairing needs evidence of use', () => {
     expect(isInactive({ fg: 'text.subtle', bg: 'bg.default' })).toBe(false);
   });
 
-  it('doesn’t check what can’t be seen: a transparent color, or a color the same as its background', () => {
+  it('measures what shows nothing: a transparent or same-colored foreground fails at 1:1, a transparent border draws no edge; a transparent background is what is under it', () => {
     const c = (r: number, g: number, b: number, alpha?: number) => ({ $value: { colorSpace: 'srgb', components: [r, g, b], ...(alpha === undefined ? {} : { alpha }) } });
     const doc = {
       $type: 'color',
       bg: { default: c(1, 1, 1), clear: c(1, 1, 1, 0) },
       border: { gone: c(0.9, 0.9, 0.9, 0), faint: c(0.9, 0.9, 0.9) },
       text: { hidden: c(1, 1, 1), clear: c(0, 0, 0) },
+      icon: { gone: c(0.2, 0.2, 0.2, 0) },
     };
     const model = analyze([loadText(JSON.stringify(doc))], DEFAULT_SETTINGS);
     const pair = (fg: string, bg: string) => ({ id: pairId(fg, bg), fg, bg, kind: 'ui' as const, source: 'name' as const });
-    expect(checkPair(pair('border.gone', 'bg.default'), model, ['wcag'])).toBeUndefined();
-    expect(checkPair(pair('text.clear', 'bg.clear'), model, ['wcag'])).toBeUndefined();
-    expect(checkPair(pair('text.hidden', 'bg.default'), model, ['wcag'])).toBeUndefined();
+    const ratio = (fg: string, bg: string, beneath?: string) => checkPair(pair(fg, bg), model, ['wcag'], 'normal', 'standard', beneath)?.values.wcag;
+    expect(ratio('icon.gone', 'bg.default')).toBeCloseTo(1, 5);
+    // A transparent border is no border in that theme: nothing drawn, nothing to measure.
+    expect(ratio('border.gone', 'bg.default')).toBeUndefined();
+    expect(ratio('text.hidden', 'bg.default')).toBeCloseTo(1, 5);
+    // A transparent background: the page under it, when known; nothing to measure against otherwise.
+    expect(ratio('text.clear', 'bg.clear', 'bg.default')).toBeCloseTo(21, 0);
+    expect(ratio('text.clear', 'bg.clear')).toBeUndefined();
     // A visible border is still measured.
     expect(checkPair(pair('border.faint', 'bg.default'), model, ['wcag'])!.pass).toBe(false);
   });

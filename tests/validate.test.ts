@@ -21,23 +21,23 @@ describe('rules on the violations fixture', () => {
   const found = byTarget(m);
 
   it.each([
-    ['invalid-name color.with.dot', 'error', 'Rename to “with-dot”'],
+    ['invalid-name color.with.dot', 'alert', 'Rename to “with-dot”'],
     ['unknown-property color.typo.$valeu', 'warning', 'Rename to “$value”'],
-    ['legacy-property color.half-legacy.value', 'error', 'Rename to “$value”'],
-    ['legacy-property color.legacy-desc.description', 'error', 'Rename to “$description”'],
+    ['legacy-property color.half-legacy.value', 'alert', 'Rename to “$value”'],
+    ['legacy-property color.legacy-desc.description', 'alert', 'Rename to “$description”'],
     ['empty-group misc.empty', 'info', 'Remove the empty group'],
     ['legacy-value color.hex-string', 'warning', 'Convert to the DTCG form'],
-    ['invalid-value color.bytes', 'error', 'Fix the value'],
-    ['invalid-value color.bad-space', 'error', 'Fix the value'],
+    ['invalid-value color.bytes', 'alert', 'Fix the value'],
+    ['invalid-value color.bad-space', 'alert', 'Fix the value'],
     ['inconsistent-value color.stale-hex', 'warning', 'Update hex to #0000ff'],
-    ['invalid-value color.oklch-pct', 'error', 'Fix the value'],
+    ['invalid-value color.oklch-pct', 'alert', 'Fix the value'],
     ['legacy-value size.string', 'warning', 'Convert to the DTCG form'],
-    ['missing-type misc.untyped', 'error', 'Set “$type” to “duration”'],
-    ['unknown-type misc.sizing', 'error', 'Change type to “dimension”'],
+    ['missing-type misc.untyped', 'alert', 'Set “$type” to “duration”'],
+    ['unknown-type misc.sizing', 'alert', 'Change type to “dimension”'],
     ['legacy-value misc.weight', 'warning', 'Convert to the DTCG form'],
     ['legacy-value misc.shadow', 'warning', 'Convert to the DTCG form'],
-    ['invalid-value misc.typography', 'error', 'Fix 1 of 2 problems'],
-    ['invalid-description misc.number-desc', 'error', 'Convert to text'],
+    ['invalid-value misc.typography', 'alert', 'Fix 1 of 2 problems'],
+    ['invalid-description misc.number-desc', 'alert', 'Convert to text'],
   ])('%s → %s with fix “%s”', (key, severity, label) => {
     const issue = found.get(key);
     expect(issue, key).toBeDefined();
@@ -46,8 +46,8 @@ describe('rules on the violations fixture', () => {
   });
 
   it.each([
-    ['invalid-value color.not-a-color', 'error'],
-    ['invalid-value size.em', 'error'],
+    ['invalid-value color.not-a-color', 'alert'],
+    ['invalid-value size.em', 'alert'],
     ['embedded-reference color.embedded', 'warning'],
     ['deprecated-reference color.uses-old', 'info'],
     ['extension-naming misc.ext', 'warning'],

@@ -1,5 +1,5 @@
 import { simulate, type Vision } from '../color/cvd';
-import { colorInfo, formatColor, infoFrom, mapped, type ColorInfo } from '../color/format';
+import { colorInfo, infoFrom, mapped, type ColorInfo } from '../color/format';
 import { levelById, type ContrastTarget, type Level, type Metric } from '../contrast/levels';
 import { contrast } from '../contrast/metrics';
 import type { JPath } from '../json/cst';
@@ -118,7 +118,7 @@ const INACTIVE = new Set(['disabled', 'inactive']);
  * Words that make a line low-emphasis or decorative by design: a subtle or
  * muted border, a divider, a separator. WCAG 1.4.11 asks contrast only of a
  * border that shows a component; one a system names this way usually
- * doesn't, so it is listed, not required. (Seen in Carbon, Primer,
+ * doesn't, so WCAG doesn't require it. (Seen in Carbon, Primer,
  * Designsystemet and Atlassian.)
  */
 const LOW_EMPHASIS = new Set(['subtle', 'subtler', 'subtlest', 'muted', 'faint', 'decorative', 'divider', 'dividers', 'separator', 'separators']);
@@ -315,6 +315,13 @@ export function detectPairs(ids: readonly string[], backgrounds: ReadonlySet<str
     if (hints.listed?.has(fg.id) && (fg.edge || !match.length)) continue;
     // An "on-" name says what it sits on; with nothing of that name, it isn't on the page either.
     if (!match.length && fg.on) continue;
+    // A foreground named for a component, with no background of its own name, sits on its component's own
+    // background where the files give one (`header.fgColor.logo` on `header.bgColor`), not on the page.
+    if (!match.length && !fg.edge) {
+      const ws = words(fg.id);
+      const component = ws.slice(0, roleAt(ws)).filter((w) => !NOISE.has(w)).sort().join(' ');
+      if (component && component !== fg.key) match = byKey(bgs, component);
+    }
     if (!match.length) match = defaults;
     // Of several candidates, keep those named in the same shape: color.fg goes with
     // color.bg, color.fg.default with color.bg.default, not across.
@@ -357,6 +364,22 @@ export function detectPairs(ids: readonly string[], backgrounds: ReadonlySet<str
  */
 export function pageBackground(ids: readonly string[]): string | undefined {
   return ids.map(parse).find((p) => p.role === 'bg' && p.key === '')?.id;
+}
+
+/**
+ * Backgrounds the page isn't beneath, though nothing else is known to be: one named for an
+ * inverse surface (`button.tertiary.bg-inverted`), or one whose description puts it on a
+ * surface the page isn't ("the remove button background on a dark background color"). Seen
+ * through, such a background shows a surface the files don't give, so it can't be measured.
+ */
+export function offPage(ids: readonly string[], descriptions: ReadonlyMap<string, string>, page: string | undefined): Set<string> {
+  const out = new Set<string>();
+  for (const p of ids.map(parse)) {
+    if (p.role !== 'bg' || p.id === page) continue;
+    const surface = describedSurface(descriptions.get(p.id));
+    if (p.key.split(' ').some((w) => INVERSE.has(w)) || (surface && !(page && fits(surface, page, descriptions.get(page))))) out.add(p.id);
+  }
+  return out;
 }
 
 /**
@@ -448,8 +471,6 @@ export interface PairCheck {
   };
 }
 
-/** Whether two colors are the same, as a screen shows them. */
-const sameColor = (a: ColorInfo, b: ColorInfo) => formatColor(a, 'hex').text === formatColor(b, 'hex').text;
 
 /** A translucent foreground blended over its (opaque) background, in sRGB as a screen does. */
 export function over(fg: ColorInfo, bg: ColorInfo): ColorInfo {
@@ -542,7 +563,7 @@ export function checkColors(fg: ColorInfo, bg: ColorInfo, kind: PairKind, target
  * What backgrounds are drawn on: the page (its token id), and the parent
  * component backgrounds nested components sit on (see parentBackgrounds).
  */
-export type Beneath = string | { page?: string; parents: ReadonlyMap<string, string> };
+export type Beneath = string | { page?: string; parents: ReadonlyMap<string, string>; offPage?: ReadonlySet<string> };
 
 /**
  * Check a pair in one model (theme), as seen with `vision`. Undefined when
@@ -553,15 +574,16 @@ export function checkPair(pair: Pair, model: Model, targets: readonly ContrastTa
   const fg = colorOf(model, pair.fg);
   const raw = colorOf(model, pair.bg);
   if (!fg || !raw) return undefined;
-  // Nothing to see: a fully transparent foreground draws nothing, and a fully transparent background
-  // shows whatever is under the component, which the files don't say. (GitLab, Carbon.)
-  if (fg.oklch.alpha === 0 || raw.oklch.alpha === 0) return undefined;
-  // The same color as its background in this theme: hidden on purpose, or two roles that share a
-  // color, not a mark meant to be read on it. (Primer, Backpack.)
-  if (sameColor(fg, raw)) return undefined;
+  // A pair DTsanity shows is taken as in use, so it is always measured: a foreground the same color as
+  // its background, or fully transparent, is 1:1 there and fails. (A foreground transparent in every
+  // theme is no foreground at all: see pairsOf.) A border is the exception: fully transparent, it draws
+  // no edge in that theme (a borderless button there), and WCAG asks contrast only of an edge that is
+  // drawn. A fully transparent background shows what is beneath it, as a translucent one does, below.
+  if (fg.oklch.alpha === 0 && glyphOf(pair) === 'border') return undefined;
   const page = typeof beneath === 'object' ? beneath.page : beneath;
   const parentOf = (id: string) => (typeof beneath === 'object' ? beneath.parents.get(id) : undefined);
-  const below = (id: string) => parentOf(id) ?? page;
+  // The page is beneath a background not nested in another, unless its name or description puts it elsewhere (see offPage).
+  const below = (id: string) => parentOf(id) ?? (typeof beneath === 'object' && beneath.offPage?.has(id) ? undefined : page);
   // The opaque color a token shows as: itself, or itself blended over what is beneath it, down to the page.
   const opaque = (id: string, seen: Set<string>): ColorInfo | undefined => {
     const c = colorOf(model, id);
@@ -574,6 +596,9 @@ export function checkPair(pair: Pair, model: Model, targets: readonly ContrastTa
   // A translucent background shows what is beneath it through it: measure the blend, as a screen shows it.
   const next = raw.oklch.alpha < 1 ? below(pair.bg) : undefined;
   const under = next && next !== pair.bg ? opaque(next, new Set([pair.bg, next])) : undefined;
+  // With nothing known beneath it, a fully transparent background has no color to measure against.
+  // Nor has a translucent one the page isn't beneath.
+  if (!under && (raw.oklch.alpha === 0 || (raw.oklch.alpha < 1 && typeof beneath === 'object' && beneath.offPage?.has(pair.bg)))) return undefined;
   const bg = under ? over(raw, under) : raw;
   const check = checkColors(simulate(fg, vision), simulate(bg, vision), pair.kind, targets, level);
   if (!under) return check;

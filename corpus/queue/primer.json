@@ -1,6 +1,6 @@
 {
   "set": "primer",
-  "build": "fdadb53+changes (offline check)",
+  "build": "3b976f1+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `border.sponsors.emphasis` on `bgColor.default` (UI part)",
@@ -15,7 +15,7 @@
     {
       "key": "contrast-border · `border.transparent` on `bgColor.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`border.transparent` on `bgColor.default` (UI part): below AA large text & UI (3) in dark (has 1.11, #000000 on #0d1117), dark-dimmed (has 1.41, #000000 on #212830) and dark-high-contrast (has 1.02, #000000 on #010409). References: dark: `bgColor.default` → `base.color.neutral.1` | dark-dimmed: `bgColor.default` → `base.color.neutral.3` | dark-high-contrast: `bgColor.default` → `base.color.neutral.0` → `base.color.black`."
+      "line": "`border.transparent` on `bgColor.default` (UI part): below AA large text & UI (3) in dark (has 1.11, #000000 on #0d1117), dark-dimmed (has 1.41, #000000 on #212830), dark-high-contrast (has 1.02, #000000 on #010409), light (has 1.00, #ffffff on #ffffff) and light-high-contrast (has 1.00, #ffffff on #ffffff). References: dark: `bgColor.default` → `base.color.neutral.1` | dark-dimmed: `bgColor.default` → `base.color.neutral.3` | dark-high-contrast: `bgColor.default` → `base.color.neutral.0` → `base.color.black` | light, light-high-contrast: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-border · `border.upsell.emphasis` on `bgColor.default` (UI part)",
@@ -48,9 +48,109 @@
       "line": "`borderColor.default` on `bgColor.default` (UI part): below AA large text & UI (3) in dark (has 1.92, #3d444d on #0d1117), dark-dimmed (has 1.51, #3d444d on #212830) and light (has 1.43, #d1d9e0 on #ffffff). References: dark: `borderColor.default` → `base.color.neutral.7`; `bgColor.default` → `base.color.neutral.1` | dark-dimmed: `borderColor.default` → `base.color.neutral.7`; `bgColor.default` → `base.color.neutral.3` | light: `borderColor.default` → `base.color.neutral.6`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
+      "key": "contrast-inactive · `border.accent.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.accent.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.36, #54aeff on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.attention.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.attention.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.24, #d4a72c on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.closed.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.closed.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). References: `border.closed.muted` → `border.danger.muted`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.danger.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.danger.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.disabled` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.disabled` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 1.10, #656c761a on #212830, shown as #282f37) and light-high-contrast (has 1.18, #59636e1f on #ffffff, shown as #ebecee). References: dark-dimmed: `bgColor.default` → `base.color.neutral.3` | light-high-contrast: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.done.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.done.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.29, #c297ff on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.draft.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.draft.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in dark (has 1.92, #3d444d on #0d1117), dark-dimmed (has 1.33, #3d444db3 on #212830, shown as #353c44) and light (has 1.43, #d1d9e0 on #ffffff). References: dark: `bgColor.default` → `base.color.neutral.1` | dark-dimmed: `bgColor.default` → `base.color.neutral.3` | light: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in dark (has 1.92, #3d444d on #0d1117), dark-dimmed (has 1.33, #3d444db3 on #212830, shown as #353c44) and light (has 1.43, #d1d9e0 on #ffffff). References: dark: `bgColor.default` → `base.color.neutral.1` | dark-dimmed: `bgColor.default` → `base.color.neutral.3` | light: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.neutral.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.neutral.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in dark (has 1.92, #3d444d on #0d1117), dark-dimmed (has 1.33, #3d444db3 on #212830, shown as #353c44) and light (has 1.43, #d1d9e0 on #ffffff). References: dark: `bgColor.default` → `base.color.neutral.1` | dark-dimmed: `bgColor.default` → `base.color.neutral.3` | light: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.open.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.open.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.28, #4ac26b on #ffffff). References: `border.open.muted` → `border.success.muted`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.severe.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.severe.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.31, #fb8f44 on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.sponsors.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.sponsors.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.29, #ff80c8 on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.success.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.success.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.28, #4ac26b on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `border.upsell.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.upsell.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.29, #c297ff on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `borderColor.accent.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`borderColor.accent.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.36, #54aeff on #ffffff). References: `borderColor.accent.muted` → `base.color.blue.3`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `borderColor.attention.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`borderColor.attention.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.24, #d4a72c on #ffffff). References: `borderColor.attention.muted` → `base.color.yellow.3`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `borderColor.closed.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`borderColor.closed.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). References: `borderColor.closed.muted` → `borderColor.danger.muted` → `base.color.red.3`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `borderColor.danger.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`borderColor.danger.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). References: `borderColor.danger.muted` → `base.color.red.3`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `borderColor.disabled` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`borderColor.disabled` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 1.10, #656c761a on #212830, shown as #282f37) and light-high-contrast (has 1.18, #59636e1f on #ffffff, shown as #ebecee). References: dark-dimmed: `borderColor.disabled` → `base.color.neutral.8`; `bgColor.default` → `base.color.neutral.3` | light-high-contrast: `borderColor.disabled` → `base.color.neutral.9`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
+      "key": "contrast-inactive · `borderColor.done.muted` on `bgColor.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`borderColor.done.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.29, #c297ff on #ffffff). References: `borderColor.done.muted` → `base.color.purple.3`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+    },
+    {
       "key": "contrast-text · `buttonCounter.danger.fgColor.hover` on `buttonCounter.danger.bgColor.hover` (text) · button.danger.bgColor.hover",
       "rule": "contrast-text",
-      "line": "`buttonCounter.danger.fgColor.hover` on `buttonCounter.danger.bgColor.hover` (text): below AA text (4.5) in dark-dimmed (has 3.50, #cdd9e5 on #cdd9e533 over `button.danger.bgColor.hover` #ad2e2c (together #b35051)). References: `buttonCounter.danger.fgColor.hover` → `base.color.neutral.13` → `base.color.white`; `buttonCounter.danger.bgColor.hover` → `base.color.neutral.13` → `base.color.white`."
+      "line": "`buttonCounter.danger.fgColor.hover` on `buttonCounter.danger.bgColor.hover` (text): below AA text (4.5) in dark-dimmed (has 3.50, #cdd9e5 on #cdd9e533 over `button.danger.bgColor.hover` #ad2e2c (together #b35051)) and light (has 1.00, #ffffff on #ffffff); below AAA text (7) in light-high-contrast (has 1.00, #ffffff on #ffffff). References: dark-dimmed: `buttonCounter.danger.fgColor.hover` → `base.color.neutral.13` → `base.color.white`; `buttonCounter.danger.bgColor.hover` → `base.color.neutral.13` → `base.color.white` | light, light-high-contrast: `buttonCounter.danger.fgColor.hover` → `base.color.neutral.0` → `base.color.white`; `buttonCounter.danger.bgColor.hover` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-text · `color.prettylights.syntax.markup.inserted.text` on `color.prettylights.syntax.markup.inserted.bg` (text)",

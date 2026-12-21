@@ -144,12 +144,12 @@ function themeOptions(v: Pick<AppState, 'themes' | 'activeTheme'>): HTMLElement[
 }
 
 type View = Pick<AppState, 'files' | 'model' | 'themes' | 'activeTheme' | 'themeModels' | 'loadErrors' | 'paletteOverrides' | 'settings' | 'pairEdits'>;
-type Tone = 'error' | 'warning' | 'info';
+type Tone = 'alert' | 'warning' | 'info';
 
 /** The severest of `tones`, if any. */
 const severest = (tones: Iterable<string>): Tone | undefined => {
   const all = new Set(tones);
-  return all.has('error') ? 'error' : all.has('warning') ? 'warning' : all.has('info') ? 'info' : undefined;
+  return all.has('alert') ? 'alert' : all.has('warning') ? 'warning' : all.has('info') ? 'info' : undefined;
 };
 
 export class TTNav extends HTMLElement {
@@ -235,7 +235,7 @@ export class TTNav extends HTMLElement {
     // Each count is led by the severest indication active in that view.
     const counts: Partial<Record<ViewId, { n: number; tone?: Tone; clean?: boolean; label?: string }>> = has
       ? {
-          files: { n: v.files.length, tone: v.loadErrors.length ? 'error' : undefined },
+          files: { n: v.files.length, tone: v.loadErrors.length ? 'alert' : undefined },
           themes: v.themes.length ? { n: v.themes.length, tone: severest(v.themeModels.flatMap((m) => m.model.issues.map((i) => i.severity))) } : undefined,
           issues: { n: issueCount, tone: issueTone },
           colors: { n: included.length, tone: severest(included.flatMap((p) => p.flags.map((f) => f.severity))) },

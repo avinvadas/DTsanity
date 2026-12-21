@@ -1,6 +1,6 @@
 {
   "set": "gitlab",
-  "build": "fdadb53+changes (offline check)",
+  "build": "3b976f1+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `alert.info.border.color` on `background.color.default` (UI part)",
@@ -80,7 +80,7 @@
     {
       "key": "contrast-border · `border.color.section` on `background.color.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`border.color.section` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.38, #dcdbd9 on #ffffff). References: `border.color.section` → `border.color.default` → `color.neutral.100`; `background.color.default` → `color.neutral.0`."
+      "line": "`border.color.section` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.38, #dcdbd9 on #ffffff) and dark (has 1.00, #18171d on #18171d). References: default: `border.color.section` → `border.color.default` → `color.neutral.100`; `background.color.default` → `color.neutral.0` | dark: `border.color.section` → `background.color.default` → `color.neutral.950`; `background.color.default` → `color.neutral.950`."
     },
     {
       "key": "contrast-border · `border.color.strong` on `background.color.default` (UI part)",
@@ -101,6 +101,66 @@
       "key": "contrast-border · `broadcast.banner.border.color.green` on `background.color.default` (UI part)",
       "rule": "contrast-border",
       "line": "`broadcast.banner.border.color.green` on `background.color.default` (UI part): below AA large text & UI (3) in dark (has 1.57, #0e4328 on #18171d). References: `background.color.default` → `color.neutral.950`."
+    },
+    {
+      "key": "contrast-inactive · `action.disabled.border.color` on `background.color.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`action.disabled.border.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.38, #dcdbd9 on #ffffff) and dark (has 1.54, #3a383d on #18171d). References: default: `action.disabled.border.color` → `color.neutral.100`; `background.color.default` → `color.neutral.0` | dark: `action.disabled.border.color` → `color.neutral.800`; `background.color.default` → `color.neutral.950`."
+    },
+    {
+      "key": "contrast-inactive · `action.disabled.foreground.color` on `action.disabled.background.color` (text)",
+      "rule": "contrast-inactive",
+      "line": "`action.disabled.foreground.color` on `action.disabled.background.color` (text): below AA text (4.5) in default (has 2.96, #8a8888 on #ecebea) and dark (has 3.10, #747273 on #28272d). References: default: `action.disabled.foreground.color` → `color.neutral.400`; `action.disabled.background.color` → `color.neutral.50` | dark: `action.disabled.foreground.color` → `color.neutral.500`; `action.disabled.background.color` → `color.neutral.900`."
+    },
+    {
+      "key": "contrast-inactive · `badge.muted.border.color.hover` on `background.color.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`badge.muted.border.color.hover` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.83, #c1bfbe on #ffffff). References: `badge.muted.border.color.hover` → `color.neutral.200`; `background.color.default` → `color.neutral.0`."
+    },
+    {
+      "key": "contrast-inactive · `border.color.subtle` on `background.color.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border.color.subtle` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.19, #ecebea on #ffffff) and dark (has 1.54, #3a383d on #18171d). References: default: `border.color.subtle` → `color.neutral.50`; `background.color.default` → `color.neutral.0` | dark: `border.color.subtle` → `color.neutral.800`; `background.color.default` → `color.neutral.950`."
+    },
+    {
+      "key": "contrast-inactive · `button.disabled.border.color` on `background.color.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`button.disabled.border.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.38, #dcdbd9 on #ffffff). References: `button.disabled.border.color` → `color.neutral.100`; `background.color.default` → `color.neutral.0`."
+    },
+    {
+      "key": "contrast-inactive · `button.disabled.foreground.color` on `button.disabled.background.color` (text)",
+      "rule": "contrast-inactive",
+      "line": "`button.disabled.foreground.color` on `button.disabled.background.color` (text): below AA text (4.5) in default (has 4.45, #747273 on #f7f7f5) and dark (has 4.09, #8a8888 on #89888d29 over the page #18171d (together #2a292f)). References: default: `button.disabled.foreground.color` → `color.neutral.500`; `button.disabled.background.color` → `color.neutral.10` | dark: `button.disabled.foreground.color` → `color.neutral.400`."
+    },
+    {
+      "key": "contrast-inactive · `control.border.color.disabled` on `background.color.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`control.border.color.disabled` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.38, #dcdbd9 on #ffffff) and dark (has 1.54, #3a383d on #18171d). References: default: `control.border.color.disabled` → `color.neutral.100`; `background.color.default` → `color.neutral.0` | dark: `control.border.color.disabled` → `color.neutral.800`; `background.color.default` → `color.neutral.950`."
+    },
+    {
+      "key": "contrast-inactive · `dropdown.divider.color` on `background.color.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`dropdown.divider.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.38, #dcdbd9 on #ffffff) and dark (has 1.54, #3a383d on #18171d). References: default: `dropdown.divider.color` → `border.color.default` → `color.neutral.100`; `background.color.default` → `color.neutral.0` | dark: `dropdown.divider.color` → `border.color.subtle` → `color.neutral.800`; `background.color.default` → `color.neutral.950`."
+    },
+    {
+      "key": "contrast-inactive · `dropdown.option.text.color.disabled` on `background.color.default` (text)",
+      "rule": "contrast-inactive",
+      "line": "`dropdown.option.text.color.disabled` on `background.color.default` (text): below AA text (4.5) in default (has 3.52, #8a8888 on #ffffff) and dark (has 3.73, #747273 on #18171d). References: default: `dropdown.option.text.color.disabled` → `action.disabled.foreground.color` → `color.neutral.400`; `background.color.default` → `color.neutral.0` | dark: `dropdown.option.text.color.disabled` → `action.disabled.foreground.color` → `color.neutral.500`; `background.color.default` → `color.neutral.950`."
+    },
+    {
+      "key": "contrast-inactive · `text.color.disabled` on `background.color.disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`text.color.disabled` on `background.color.disabled` (text): below AA text (4.5) in default (has 3.29, #8a8888 on #f7f7f5) and dark (has 4.20, #8a8888 on #28272d). References: default: `text.color.disabled` → `color.neutral.400`; `background.color.disabled` → `color.neutral.10` | dark: `text.color.disabled` → `color.neutral.400`; `background.color.disabled` → `color.neutral.900`."
+    },
+    {
+      "key": "contrast-inactive · `toggle.switch.icon.color.disabled` on `toggle.switch.background.color.disabled` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`toggle.switch.icon.color.disabled` on `toggle.switch.background.color.disabled` (UI part): below AA large text & UI (3) in default (has 2.96, #ecebea on #8a8888). References: `toggle.switch.icon.color.disabled` → `action.disabled.background.color` → `color.neutral.50`; `toggle.switch.background.color.disabled` → `toggle.switch.background.color.unchecked.disabled` → `action.disabled.foreground.color` → `color.neutral.400`."
+    },
+    {
+      "key": "contrast-inactive · `toggle.switch.track.border.color.unchecked.disabled` on `background.color.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`toggle.switch.track.border.color.unchecked.disabled` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.38, #dcdbd9 on #ffffff) and dark (has 1.54, #3a383d on #18171d). References: default: `toggle.switch.track.border.color.unchecked.disabled` → `action.disabled.border.color` → `color.neutral.100`; `background.color.default` → `color.neutral.0` | dark: `toggle.switch.track.border.color.unchecked.disabled` → `action.disabled.border.color` → `color.neutral.800`; `background.color.default` → `color.neutral.950`."
     },
     {
       "key": "contrast-text · `text.tertiary` on `background.color.subtle` (text)",

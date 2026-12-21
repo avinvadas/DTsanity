@@ -146,13 +146,13 @@ describe('offline check', () => {
     const r = run(join(SAMPLES, 'backpack'));
     expect(r.stdout).toMatch(/^153 findings · 26 notes · 60 safe fixes$/m);
     // Each part, then its rules: severity first, then the most places.
-    expect(r.stdout).toMatch(/^DTCG format — 146 findings · 60 safe fixes\n  ✖ error {4}75  Missing type\n  ✖ error {4}48  Unknown type/m);
-    expect(r.stdout).toMatch(/^Color contrast — 4 findings\n  ✖ error {5}4  Low text contrast$/m);
+    expect(r.stdout).toMatch(/^DTCG format — 146 findings · 60 safe fixes\n  ✖ alert {4}75  Missing type\n  ✖ alert {4}48  Unknown type/m);
+    expect(r.stdout).toMatch(/^Color contrast — 4 findings\n  ✖ alert {5}4  Low text contrast$/m);
     expect(r.stdout).toMatch(/^Tier references — 26 notes\n  ● note {5}26  Hard-coded value$/m);
     // Color helps a person at a terminal; piped (an agent, a file, CI), the words are the same and plain.
     expect(r.stdout).not.toContain('\x1b[');
     const tty = spawnSync('node', [cli, join(SAMPLES, 'backpack')], { encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '1' } }).stdout;
-    expect(tty).toContain('\x1b[31m✖ error');
+    expect(tty).toContain('\x1b[31m✖ alert');
     expect(tty.replace(/\x1b\[\d+m/g, '')).toBe(r.stdout);
     expect(r.stdout).toContain(`dtsanity fix ${join(SAMPLES, 'backpack')} `);
     // A legacy file the fixes touch is rewritten whole: said before anything is run.

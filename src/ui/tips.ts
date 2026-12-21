@@ -99,7 +99,7 @@ export const TIP = {
   clusterManual: 'Needs your decision',
 
   // Themes
-  themeErrors: 'DTCG errors in this theme',
+  themeErrors: 'DTCG alerts in this theme',
   themeFile: 'Checked: this theme reads the file',
   themeMode: 'The $extensions mode this theme reads',
   themeSets: 'Token sets this theme enables',
@@ -206,7 +206,7 @@ export const FLAG_TIP: Record<FlagKind, string> = {
 };
 
 export const SEVERITY_TIP: Record<Severity, string> = {
-  error: 'Error: breaks the DTCG format',
+  alert: 'Alert: breaks the DTCG format',
   warning: 'Warning: valid, but likely a mistake',
   info: 'Info: a suggestion',
 };

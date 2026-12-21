@@ -9,7 +9,7 @@ import { TIP } from './tips';
 import { download } from '../io/export';
 import { CONFIG_FILE, configText } from '../state/settings';
 
-const LABEL: Record<Severity, string> = { error: 'Error', warning: 'Warning', info: 'Info' };
+const LABEL: Record<Severity, string> = { alert: 'Alert', warning: 'Warning', info: 'Info' };
 
 interface Row {
   rule: RuleDef;
@@ -51,7 +51,8 @@ const levelOption = (l: Severity) => ({ value: l, label: LABEL[l], lead: () => h
 /**
  * The severity policy: every check, one per line, with a switch to turn it
  * off and the level it reports at. Changes apply at once to every file and
- * view, and are kept in this browser with the other preferences.
+ * view until the page is reloaded, which starts with every check at its own
+ * level; a configuration file loaded with the tokens sets them for longer.
  */
 export class TTPolicy extends HTMLElement {
   private unsub?: () => void;
@@ -67,7 +68,7 @@ export class TTPolicy extends HTMLElement {
     this.sections = [];
     this.replaceChildren(
       viewHead('What to check', { summary: this.summary }),
-      h('p', { class: 'meta policy-intro' }, 'Turn a whole section off to work on one kind of finding at a time. Changes apply right away to every file and are kept in this browser.'),
+      h('p', { class: 'meta policy-intro' }, 'Turn a whole section off to work on one kind of finding at a time. Changes apply right away to every file, until the page is reloaded. To keep them, save them as a config file and load it with your tokens.'),
       h('div', { class: 'policy' }, SECTIONS.map((s) => this.section(s))),
       h('div', { class: 'policy-foot' }, this.save, this.reset),
     );
@@ -151,7 +152,7 @@ export class TTPolicy extends HTMLElement {
         x.level.replaceChildren(
           swatchSelect({
             label: `Severity of ${x.rule.title}`,
-            groups: [{ label: '', options: (['error', 'warning', 'info'] as const).map(levelOption) }],
+            groups: [{ label: '', options: (['alert', 'warning', 'info'] as const).map(levelOption) }],
             value: off ? x.rule.level : l,
             gamut: 'srgb',
             disabled: off,

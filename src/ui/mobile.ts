@@ -31,7 +31,7 @@ import { themeToggle } from './theme';
  * fixes and exports; only the presentation differs.
  */
 
-const SEVERITIES: Severity[] = ['error', 'warning', 'info'];
+const SEVERITIES: Severity[] = ['alert', 'warning', 'info'];
 const NARROW = '(max-width: 640px)';
 
 export class TTMobile extends HTMLElement {

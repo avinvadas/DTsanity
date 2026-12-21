@@ -1,5 +1,5 @@
 import { VISIONS, type Vision } from '../color/cvd';
-import { applyPairEdits, checkPair, parentBackgrounds, colorTokenIds, listedPairs, describedBackgrounds, detectPairs, glyphOf, isInactive, levelOf, pageBackground, type Pair, type PairCheck } from '../semantic/pairs';
+import { applyPairEdits, checkPair, offPage, parentBackgrounds, colorTokenIds, listedPairs, describedBackgrounds, detectPairs, glyphOf, isInactive, tokenColor, levelOf, pageBackground, type Pair, type PairCheck } from '../semantic/pairs';
 import { checkSiblings, detectSiblings, type SiblingCheck, type SiblingGroup } from '../semantic/siblings';
 import { componentOf, tiersOf, type Tier } from '../model/tiers';
 import { severityOf } from '../policy/rules';
@@ -86,7 +86,20 @@ export function pairsOf(s: AppState): PairsResult {
   const listed = listedPairs(s.settings.pairs, new Set(colorIds));
   const detected = detectPairs(placedIds, describedBackgrounds(models), descriptions, { listed: new Set(listed.map((p) => p.fg)) });
   const own = new Set(listed.map((p) => p.id));
-  const pairs = applyPairEdits([...detected.filter((p) => !own.has(p.id)), ...listed], s.pairEdits);
+  // A foreground fully transparent in every theme draws nothing anywhere: a spacer or a reset, not a
+  // foreground, so no pair is guessed for it. Listed, it is checked as listed.
+  const colorsOf = (id: string) => models.map((m) => tokenColor(m.tokens.get(id), m.settings.acceptLegacy));
+  const clear = (id: string) => colorsOf(id).every((c) => c?.oklch.alpha === 0);
+  // A foreground the very color of its background in every theme shares a role with it (`text.hero` and
+  // `surface.hero`, `fgColor.black` and `bgColor.black`, a marker set to the page's color to hide it): the
+  // two aren't used together, so no pair is guessed. Different in any theme, it is a pair, measured in each.
+  const same = (p: Pair) => {
+    const fg = colorsOf(p.fg);
+    const both = colorsOf(p.bg).flatMap((bg, i) => (bg && fg[i] ? [[fg[i]!, bg] as const] : []));
+    // Object.is: a gray's hue is NaN, which === never matches.
+    return both.length > 0 && both.every(([a, b]) => (['l', 'c', 'h', 'alpha'] as const).every((k) => Object.is(a.oklch[k], b.oklch[k])));
+  };
+  const guessed = applyPairEdits([...detected.filter((p) => !own.has(p.id) && !clear(p.fg) && !same(p)), ...listed], s.pairEdits);
   const isComponent = (id: string) => tiers.some((t) => t.get(id) === 'component');
   const tierOfId = (id: string): Tier => tiers.map((t) => t.get(id)).find(Boolean) ?? 'semantic';
   const componentName = (id: string) => {
@@ -99,7 +112,13 @@ export function pairsOf(s: AppState): PairsResult {
     const t = models.map((m) => m.tokens.get(id)).find(Boolean);
     if (t && isComponent(id)) placed.set(id, { path: t.path, at: t.path.indexOf(componentOf(t)) });
   }
-  const beneath = { page: pageBackground(colorIds), parents: parentBackgrounds(placed) };
+  const page = pageBackground(colorIds);
+  const beneath = { page, parents: parentBackgrounds(placed), offPage: offPage(colorIds, descriptions, page) };
+  // A guessed pair that can't be measured in any theme (its background is seen through to a surface the
+  // files don't give) isn't shown: what it would be checked on is unknown. Listed or added, it is kept.
+  const added = new Set([...own, ...s.pairEdits.added.map((p) => p.id)]);
+  const measurable = (pair: Pair) => added.has(pair.id) || models.some((m, i) => checkPair(pair, m, s.settings.contrast, 'normal', levelOf(s.settings.contrastLevel, s.themeModels[i]?.theme.contrast), beneath));
+  const pairs = guessed.filter(measurable);
   const rows = pairs.map((pair) => {
     // Each theme at its own level: enhanced for a high-contrast theme.
     const seen = Object.fromEntries(VISIONS.map(({ id }) => [id, models.map((m, i) => checkPair(pair, m, s.settings.contrast, id, levelOf(s.settings.contrastLevel, s.themeModels[i]?.theme.contrast), beneath))])) as PairRow['seen'];

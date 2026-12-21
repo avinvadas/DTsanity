@@ -24,8 +24,8 @@ const TIER_VIEW = { semantic: 'semantic', component: 'components' } as const;
 /** A tier's name as the files write it, as in the menu. */
 const tierLabel = (t: 'semantic' | 'component') => tierTitle(store.get().model, t);
 
-const SEVERITIES: Severity[] = ['error', 'warning', 'info'];
-const SEVERITY_LABEL: Record<Severity, string> = { error: 'Error', warning: 'Warning', info: 'Info' };
+const SEVERITIES: Severity[] = ['alert', 'warning', 'info'];
+const SEVERITY_LABEL: Record<Severity, string> = { alert: 'Alert', warning: 'Warning', info: 'Info' };
 /** The most severe of some tones; undefined for none. */
 const worstOf = (tones: readonly (Severity | undefined)[]): Severity | undefined => SEVERITIES.find((s) => tones.includes(s));
 /** A section's worst severity, shown while it is closed (the list says it once open). */

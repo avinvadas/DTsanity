@@ -67,7 +67,7 @@ export function structureRules(model: Model): Issue[] {
         const target = LEGACY_PROPS[e.key];
         issues.push(
           makeIssue(
-            'error',
+            'alert',
             'structure',
             target ? 'legacy-property' : 'token-has-children',
             target
@@ -90,7 +90,7 @@ export function structureRules(model: Model): Issue[] {
         const target = LEGACY_PROPS[e.key]!;
         issues.push(
           makeIssue(
-            'error',
+            'alert',
             'structure',
             'legacy-property',
             `“${e.key}” is legacy; DTCG uses “${target}”.`,
@@ -106,7 +106,7 @@ export function structureRules(model: Model): Issue[] {
         const fixed = e.key.replace(/\./g, '-').replace(/[{}]/g, '');
         issues.push(
           makeIssue(
-            'error',
+            'alert',
             'structure',
             'invalid-name',
             `Names can't contain “{”, “}” or “.”; they break references.`,
@@ -143,7 +143,7 @@ export function structureRules(model: Model): Issue[] {
     const name = (id: string) => model.files.find((f) => f.id === id)?.name ?? 'another file';
     issues.push(
       makeIssue(
-        'error',
+        'alert',
         'structure',
         'token-group-conflict',
         `A token in ${name(t.fileId)}, a group in ${name(g.fileId)}; references to it are ambiguous.`,

@@ -68,7 +68,7 @@ export interface SourceFile {
   conversionNotes?: ConversionNote[];
 }
 
-export type Severity = 'error' | 'warning' | 'info';
+export type Severity = 'alert' | 'warning' | 'info';
 
 export type Category = 'format' | 'structure' | 'types' | 'values' | 'references' | 'metadata';
 

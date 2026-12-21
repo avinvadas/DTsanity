@@ -1,6 +1,6 @@
 {
   "set": "carbon",
-  "build": "fdadb53+changes (offline check)",
+  "build": "3b976f1+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `ai-border-end` on `background` (UI part)",
@@ -46,6 +46,31 @@
       "key": "contrast-border · `tag-border-warm-gray` on `background` (UI part)",
       "rule": "contrast-border",
       "line": "`tag-border-warm-gray` on `background` (UI part): below AA large text & UI (3) in white (has 2.35, #ada8a8 on #ffffff) and g10 (has 2.13, #ada8a8 on #f4f4f4). References: white: `tag-border-warm-gray` → `warmGray.40`; `background` → `white` | g10: `tag-border-warm-gray` → `warmGray.40`; `background` → `gray.10`."
+    },
+    {
+      "key": "contrast-inactive · `border-disabled` on `background` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border-disabled` on `background` (UI part): below AA large text & UI (3) in white (has 1.71, #c6c6c6 on #ffffff), g10 (has 1.55, #c6c6c6 on #f4f4f4), g90 (has 2.18, #8d8d8d80 on #262626, shown as #5a5a5a) and g100 (has 2.30, #8d8d8d80 on #161616, shown as #525252). References: white: `border-disabled` → `gray.30`; `background` → `white` | g10: `border-disabled` → `gray.30`; `background` → `gray.10` | g90: `background` → `gray.90` | g100: `background` → `gray.100`."
+    },
+    {
+      "key": "contrast-inactive · `border-subtle-00` on `background` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`border-subtle-00` on `background` (UI part): below AA large text & UI (3) in white (has 1.32, #e0e0e0 on #ffffff), g10 (has 1.55, #c6c6c6 on #f4f4f4), g90 (has 1.94, #525252 on #262626) and g100 (has 1.57, #393939 on #161616). References: white: `border-subtle-00` → `gray.20`; `background` → `white` | g10: `border-subtle-00` → `gray.30`; `background` → `gray.10` | g90: `border-subtle-00` → `gray.70`; `background` → `gray.90` | g100: `border-subtle-00` → `gray.80`; `background` → `gray.100`."
+    },
+    {
+      "key": "contrast-inactive · `button-separator` on `background` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`button-separator` on `background` (UI part): below AA large text & UI (3) in white (has 1.32, #e0e0e0 on #ffffff), g10 (has 1.20, #e0e0e0 on #f4f4f4), g90 (has 1.20, #161616 on #262626) and g100 (has 1.00, #161616 on #161616). References: white: `button-separator` → `gray.20`; `background` → `white` | g10: `button-separator` → `gray.20`; `background` → `gray.10` | g90: `button-separator` → `gray.100`; `background` → `gray.90` | g100: `button-separator` → `gray.100`; `background` → `gray.100`."
+    },
+    {
+      "key": "contrast-inactive · `icon-disabled` on `background` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`icon-disabled` on `background` (UI part): below AA large text & UI (3) in white (has 1.73, #16161640 on #ffffff, shown as #c5c5c5), g10 (has 1.72, #16161640 on #f4f4f4, shown as #bdbdbd), g90 (has 2.18, #f4f4f440 on #262626, shown as #5a5a5a) and g100 (has 2.16, #f4f4f440 on #161616, shown as #4e4e4e). References: white: `background` → `white` | g10: `background` → `gray.10` | g90: `background` → `gray.90` | g100: `background` → `gray.100`."
+    },
+    {
+      "key": "contrast-inactive · `text-disabled` on `background` (text)",
+      "rule": "contrast-inactive",
+      "line": "`text-disabled` on `background` (text): below AA text (4.5) in white (has 1.73, #16161640 on #ffffff, shown as #c5c5c5), g10 (has 1.72, #16161640 on #f4f4f4, shown as #bdbdbd), g90 (has 2.18, #f4f4f440 on #262626, shown as #5a5a5a) and g100 (has 2.16, #f4f4f440 on #161616, shown as #4e4e4e). References: white: `background` → `white` | g10: `background` → `gray.10` | g90: `background` → `gray.90` | g100: `background` → `gray.100`."
     },
     {
       "key": "contrast-text · `text-placeholder` on `background` (text)",

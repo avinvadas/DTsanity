@@ -53,11 +53,11 @@ export const PAIR_PRINCIPLES: readonly Principle[] = [
   },
   {
     title: 'Only where the system shows them together',
-    text: 'A description that puts a token on a surface (“text on subtle accent backgrounds”) wins over its name. A fully transparent color, or a color the same as its background, isn’t measured: nothing is there to read.',
+    text: 'A description that puts a token on a surface (“text on subtle accent backgrounds”) wins over its name. Every pair found is taken as in use: a foreground the same color as its background, or fully transparent, fails at 1:1. Two tokens the same color in every theme share a role and aren’t paired, and a transparent border draws no edge to measure. A transparent background is measured over the page, unless its name or description puts it on another surface.',
   },
   {
     title: 'At their level, in every theme',
-    text: 'Text needs the text level (AA 4.5 or Lc 60); icons and borders the UI level (3 or Lc 45). At WCAG 2.2 AAA or APCA Lc 75 (chosen for every theme, or raised for one) text needs AAA 7 or Lc 75, and UI 3 or Lc 60. Each pair is checked in every theme and fails if it fails in any. Disabled states and lines named subtle, muted or decorative are listed as exempt, not counted.',
+    text: 'Text needs the text level (AA 4.5 or Lc 60); icons and borders the UI level (3 or Lc 45). At WCAG 2.2 AAA or APCA Lc 75 (chosen for every theme, or raised for one) text needs AAA 7 or Lc 75, and UI 3 or Lc 60. Each pair is checked in every theme and fails if it fails in any. Disabled states and lines named subtle, muted or decorative, which WCAG exempts, are checked on their own rule.',
   },
   {
     title: 'Yours to adjust',

@@ -96,7 +96,7 @@ export function buildModel(files: SourceFile[], settings: Settings = DEFAULT_SET
     }
     if (f.doc.root.kind !== 'object') {
       model.issues.push(
-        makeIssue('error', 'structure', 'root-not-object', `The top level is ${f.doc.root.kind === 'array' ? 'a list' : `a ${f.doc.root.kind}`}; DTCG needs an object.`, {
+        makeIssue('alert', 'structure', 'root-not-object', `The top level is ${f.doc.root.kind === 'array' ? 'a list' : `a ${f.doc.root.kind}`}; DTCG needs an object.`, {
           fileId: f.id,
           pos: f.doc.root.pos,
         }),
@@ -112,7 +112,7 @@ export function buildModel(files: SourceFile[], settings: Settings = DEFAULT_SET
       const kind = f.legacyKind === 'tokens-studio' ? 'Tokens Studio' : f.legacyKind === 'style-dictionary' ? 'Style Dictionary' : 'legacy';
       model.issues.push(
         makeIssue(
-          'error',
+          'alert',
           'format',
           'legacy-format',
           `Uses ${kind} keys (“value”, “type” without “$”).`,
@@ -202,7 +202,7 @@ function walkGroup(ctx: Ctx, f: SourceFile, node: JObject, path: string[], keyPa
 }
 
 function invalidNode(ctx: Ctx, f: SourceFile, path: string[], keyPath: string[], pos: Pos | undefined, message: string) {
-  ctx.model.issues.push(makeIssue('error', 'structure', 'invalid-node', message, { fileId: f.id, target: path.join('.'), keyPath, pos }));
+  ctx.model.issues.push(makeIssue('alert', 'structure', 'invalid-node', message, { fileId: f.id, target: path.join('.'), keyPath, pos }));
 }
 
 function addToken(ctx: Ctx, f: SourceFile, node: JObject, path: string[], keyPath: string[], inheritedType: string | undefined, pos: Pos | undefined) {
@@ -287,7 +287,7 @@ function applyExtends(ctx: Ctx) {
   const active = new Set<Group>();
 
   const report = (g: Group, code: string, message: string) => {
-    model.issues.push(makeIssue('error', 'references', code, message, { fileId: g.fileId, target: g.id, keyPath: g.keyPath, pos: g.pos }));
+    model.issues.push(makeIssue('alert', 'references', code, message, { fileId: g.fileId, target: g.id, keyPath: g.keyPath, pos: g.pos }));
   };
 
   const run = (g: Group) => {
@@ -352,7 +352,7 @@ function resolveAll(ctx: Ctx) {
   // Tokens copied by $extends repeat their source's problems; report only the source.
   const report = (owner: Token, code: string, message: string, fix?: Fix) => {
     if (owner.extendedFrom) return;
-    model.issues.push(makeIssue('error', 'references', code, message, { fileId: owner.fileId, target: owner.id, keyPath: owner.keyPath, pos: owner.pos }, fix));
+    model.issues.push(makeIssue('alert', 'references', code, message, { fileId: owner.fileId, target: owner.id, keyPath: owner.keyPath, pos: owner.pos }, fix));
   };
 
   const resolveToken = (id: string): Token | undefined => {

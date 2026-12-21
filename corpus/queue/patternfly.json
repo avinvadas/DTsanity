@@ -1,6 +1,6 @@
 {
   "set": "patternfly",
-  "build": "fdadb53+changes (offline check)",
+  "build": "3b976f1+changes (offline check)",
   "waiting": [
     {
       "key": "alias-type-mismatch · default/light/semantic.dimension.json · global.font.family.body, global.font.family.heading, global.font.family.mono, global.text-decoration.{editable-text.line, link.line, help-text.line}.{default, hover}, global.text-decoration.{editable-text.style, link.style, help-text.style}.{default, hover}",
@@ -11,6 +11,26 @@
       "key": "alias-type-mismatch · default/light/semantic.motion.json · global.motion.timing-function.accelerate, global.motion.timing-function.decelerate, global.motion.timing-function.default",
       "rule": "alias-type-mismatch",
       "line": "default/light/semantic.motion.json: Is “…”, but {…} is “…”. In 3 places: “number”, {global.timing-function.100}, “string” at `global.motion.timing-function.accelerate`; “number”, {global.timing-function.200}, “string” at `global.motion.timing-function.default`; “number”, {global.timing-function.300}, “string” at `global.motion.timing-function.decelerate`."
+    },
+    {
+      "key": "contrast-inactive · `global.icon.color.disabled` on `global.background.color.disabled.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`global.icon.color.disabled` on `global.background.color.disabled.default` (UI part): below AA large text & UI (3) in dark (has 1.49, #a3a3a3 on #c7c7c7) and highcontrast (has 1.49, #a3a3a3 on #c7c7c7). References: `global.icon.color.disabled` → `global.color.disabled.200` → `color.gray.40`; `global.background.color.disabled.default` → `global.color.disabled.100` → `color.gray.30`."
+    },
+    {
+      "key": "contrast-inactive · `global.icon.color.on-disabled` on `global.background.color.disabled.default` (text)",
+      "rule": "contrast-inactive",
+      "line": "`global.icon.color.on-disabled` on `global.background.color.disabled.default` (text): below AA text (4.5) in dark (has 2.93, #707070 on #c7c7c7); below AAA text (7) in highcontrast (has 2.93, #707070 on #c7c7c7). References: `global.icon.color.on-disabled` → `global.color.disabled.300` → `color.gray.50`; `global.background.color.disabled.default` → `global.color.disabled.100` → `color.gray.30`."
+    },
+    {
+      "key": "contrast-inactive · `global.text.color.disabled` on `global.background.color.disabled.default` (text)",
+      "rule": "contrast-inactive",
+      "line": "`global.text.color.disabled` on `global.background.color.disabled.default` (text): below AA text (4.5) in dark (has 1.49, #a3a3a3 on #c7c7c7); below AAA text (7) in highcontrast (has 1.49, #a3a3a3 on #c7c7c7). References: `global.text.color.disabled` → `global.color.disabled.200` → `color.gray.40`; `global.background.color.disabled.default` → `global.color.disabled.100` → `color.gray.30`."
+    },
+    {
+      "key": "contrast-inactive · `global.text.color.on-disabled` on `global.background.color.disabled.default` (text)",
+      "rule": "contrast-inactive",
+      "line": "`global.text.color.on-disabled` on `global.background.color.disabled.default` (text): below AA text (4.5) in dark (has 2.93, #707070 on #c7c7c7); below AAA text (7) in highcontrast (has 2.93, #707070 on #c7c7c7). References: `global.text.color.on-disabled` → `global.color.disabled.300` → `color.gray.50`; `global.background.color.disabled.default` → `global.color.disabled.100` → `color.gray.30`."
     },
     {
       "key": "contrast-text · `global.border.color.on-secondary` on `global.background.color.secondary.default` (text)",

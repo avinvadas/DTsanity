@@ -1,7 +1,27 @@
 {
   "set": "equinor",
-  "build": "fdadb53+changes (offline check)",
+  "build": "3b976f1+changes (offline check)",
   "waiting": [
+    {
+      "key": "contrast-inactive · `text-disabled` on `bg-disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`text-disabled` on `bg-disabled` (text): below AA text (4.5) in Dark (has 1.81, #738696 on #525c65) and Light (has 1.70, #aeaeae on #e1e1e1). References: Dark: `text-disabled` → `Neutral.7` → `Dark.North sea.7`; `bg-disabled` → `Neutral.3` → `Dark.North sea.3` | Light: `text-disabled` → `Neutral.7` → `Light.Gray.7`; `bg-disabled` → `Neutral.3` → `Light.Gray.3`."
+    },
+    {
+      "key": "contrast-inactive · `text-disabled` on `Bg.Disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`text-disabled` on `Bg.Disabled` (text): below AA text (4.5) in Dark (has 1.81, #738696 on #525c65) and Light (has 1.70, #aeaeae on #e1e1e1). References: Dark: `text-disabled` → `Neutral.7` → `Dark.North sea.7`; `Bg.Disabled` → `bg-disabled` → `Neutral.3` → `Dark.North sea.3` | Light: `text-disabled` → `Neutral.7` → `Light.Gray.7`; `Bg.Disabled` → `bg-disabled` → `Neutral.3` → `Light.Gray.3`."
+    },
+    {
+      "key": "contrast-inactive · `Text.Disabled` on `bg-disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`Text.Disabled` on `bg-disabled` (text): below AA text (4.5) in Dark (has 1.72, #c36800 on #525c65) and Light (has 1.76, #e89959 on #e1e1e1). References: Dark: `Text.Disabled` → `Warning.7` → `Dark.Orange.7`; `bg-disabled` → `Neutral.3` → `Dark.North sea.3` | Light: `Text.Disabled` → `Warning.7` → `Light.Orange.7`; `bg-disabled` → `Neutral.3` → `Light.Gray.3`."
+    },
+    {
+      "key": "contrast-inactive · `Text.Disabled` on `Bg.Disabled` (text)",
+      "rule": "contrast-inactive",
+      "line": "`Text.Disabled` on `Bg.Disabled` (text): below AA text (4.5) in Dark (has 1.72, #c36800 on #525c65) and Light (has 1.76, #e89959 on #e1e1e1). References: Dark: `Text.Disabled` → `Warning.7` → `Dark.Orange.7`; `Bg.Disabled` → `bg-disabled` → `Neutral.3` → `Dark.North sea.3` | Light: `Text.Disabled` → `Warning.7` → `Light.Orange.7`; `Bg.Disabled` → `bg-disabled` → `Neutral.3` → `Light.Gray.3`."
+    },
     {
       "key": "cvd-siblings · Status colors `Bg.Success.Fill Muted.Active`, `Bg.Warning.Fill Muted.Active`, `Bg.Danger.Fill Muted.Active`, `Bg.Info.Fill Muted.Active` (`bg.*.fill.muted.active`) are too close to tell apart in Dark with Protanopia (red-blind) (0.078), Deuteranopia (green-blind) (0.016), Tritanopia (blue-blind) (0.037); in Light with typical vision (0.068), Protanopia (red-blind) (0.051), Deuteranopia (green-blind) (0.009), Tritanopia (blue-blind) (0.038); the distance needed is 0.1 (ΔE OKLab).",
       "rule": "cvd-siblings",

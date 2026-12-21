@@ -45,7 +45,7 @@ export interface ColorFinding {
 
 const hex = (c: ColorInfo) => formatColor(c, "hex").text;
 const visionName = (v: Vision) => VISIONS.find((x) => x.id === v)!.label;
-const RANK: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
+const RANK: Record<Severity, number> = { alert: 0, warning: 1, info: 2 };
 
 /** The token a chain of aliases ends at: the base token holding the value. Undefined for a token that holds its own value. */
 function baseOf(model: Model | undefined, id: string): string | undefined {

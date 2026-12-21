@@ -14,7 +14,7 @@ export function metadataRules(model: Model): Issue[] {
     if (desc && desc.kind !== 'string') {
       const text = desc.kind === 'number' || desc.kind === 'boolean' ? String(desc.value) : JSON.stringify(toJS(desc));
       issues.push(
-        makeIssue('error', 'metadata', 'invalid-description', 'Must be text.', at('$description'), {
+        makeIssue('alert', 'metadata', 'invalid-description', 'Must be text.', at('$description'), {
           label: 'Convert to text',
           preview: { before: JSON.stringify(toJS(desc)), after: JSON.stringify(text) },
           edits: [{ fileId: file.id, path: [...keyPath, '$description'], value: text }],
@@ -23,16 +23,16 @@ export function metadataRules(model: Model): Issue[] {
     }
 
     const type = entry(node, '$type')?.value;
-    if (type && type.kind !== 'string') issues.push(makeIssue('error', 'metadata', 'invalid-type-property', 'Must be text.', at('$type')));
+    if (type && type.kind !== 'string') issues.push(makeIssue('alert', 'metadata', 'invalid-type-property', 'Must be text.', at('$type')));
 
     const dep = entry(node, '$deprecated')?.value;
     if (dep && dep.kind !== 'boolean' && dep.kind !== 'string') {
-      issues.push(makeIssue('error', 'metadata', 'invalid-deprecated', 'Must be true, false, or text saying what to use instead.', at('$deprecated')));
+      issues.push(makeIssue('alert', 'metadata', 'invalid-deprecated', 'Must be true, false, or text saying what to use instead.', at('$deprecated')));
     }
 
     const ext = entry(node, '$extensions')?.value;
     if (ext && ext.kind !== 'object') {
-      issues.push(makeIssue('error', 'metadata', 'invalid-extensions', 'Must be an object.', at('$extensions')));
+      issues.push(makeIssue('alert', 'metadata', 'invalid-extensions', 'Must be an object.', at('$extensions')));
     } else if (ext?.kind === 'object') {
       const loose = ext.entries.filter((e) => !e.key.includes('.')).map((e) => e.key);
       if (loose.length) {

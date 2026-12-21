@@ -1,5 +1,5 @@
 {
-  "build": "fdadb53+changes (offline check)",
+  "build": "3b976f1+changes (offline check)",
   "systems": 15,
   "checks": 65,
   "grades": [
@@ -67,7 +67,7 @@
       "rule": "cvd-pair",
       "systems": 5,
       "foundIn": 9,
-      "found": 88,
+      "found": 96,
       "reviewed": 30,
       "right": 28,
       "misreading": 2,
@@ -82,7 +82,7 @@
       "rule": "contrast-text",
       "systems": 4,
       "foundIn": 9,
-      "found": 269,
+      "found": 270,
       "reviewed": 27,
       "right": 20,
       "misreading": 7,
@@ -528,6 +528,18 @@
       "grade": "Experimental"
     },
     {
+      "rule": "contrast-inactive",
+      "systems": 0,
+      "foundIn": 9,
+      "found": 158,
+      "reviewed": 0,
+      "right": 0,
+      "misreading": 0,
+      "depends": 0,
+      "misses": 0,
+      "grade": "Experimental"
+    },
+    {
       "rule": "unresolved-reference",
       "systems": 0,
       "foundIn": 2,
@@ -567,9 +579,9 @@
   "sets": [
     {
       "set": "atlassian",
-      "findings": 147,
+      "findings": 155,
       "reviewed": 47,
-      "waiting": 22
+      "waiting": 30
     },
     {
       "set": "backpack",
@@ -579,9 +591,9 @@
     },
     {
       "set": "carbon",
-      "findings": 25,
+      "findings": 30,
       "reviewed": 20,
-      "waiting": 12
+      "waiting": 17
     },
     {
       "set": "cloudscape",
@@ -591,27 +603,27 @@
     },
     {
       "set": "designsystemet",
-      "findings": 51,
+      "findings": 69,
       "reviewed": 78,
-      "waiting": 3
+      "waiting": 21
     },
     {
       "set": "equinor",
-      "findings": 140,
+      "findings": 144,
       "reviewed": 0,
-      "waiting": 59
+      "waiting": 63
     },
     {
       "set": "gitlab",
-      "findings": 156,
+      "findings": 168,
       "reviewed": 110,
-      "waiting": 25
+      "waiting": 37
     },
     {
       "set": "helios",
-      "findings": 205,
+      "findings": 227,
       "reviewed": 0,
-      "waiting": 128
+      "waiting": 144
     },
     {
       "set": "open-props",
@@ -621,21 +633,21 @@
     },
     {
       "set": "paste",
-      "findings": 41,
+      "findings": 44,
       "reviewed": 0,
-      "waiting": 41
+      "waiting": 44
     },
     {
       "set": "patternfly",
-      "findings": 92,
+      "findings": 96,
       "reviewed": 0,
-      "waiting": 79
+      "waiting": 83
     },
     {
       "set": "primer",
-      "findings": 332,
+      "findings": 411,
       "reviewed": 142,
-      "waiting": 16
+      "waiting": 36
     },
     {
       "set": "sap-horizon",
@@ -651,9 +663,9 @@
     },
     {
       "set": "swisspost",
-      "findings": 128,
+      "findings": 140,
       "reviewed": 0,
-      "waiting": 108
+      "waiting": 124
     }
   ],
   "regressions": [],

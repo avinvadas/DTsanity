@@ -81,7 +81,7 @@ export class TTThemes extends HTMLElement {
     }
 
     const source = v.themesCustomized ? 'manual' : v.themes[0]!.source;
-    const counts = new Map(v.themeModels.map((m) => [m.theme.id, m.model.issues.filter((i) => i.severity === 'error').length]));
+    const counts = new Map(v.themeModels.map((m) => [m.theme.id, m.model.issues.filter((i) => i.severity === 'alert').length]));
 
     this.replaceChildren(
       viewHead('Themes', { summary: plural(v.themes.length, 'theme'), actions: this.reload.el }),
@@ -148,7 +148,7 @@ export class TTThemes extends HTMLElement {
             h(
               'tfoot',
               null,
-              h('tr', { class: 'file-row' }, h('th', { colspan: v.themes.length, scope: 'rowgroup', class: 'file-name', 'data-tip': TIP.themeErrors }, h('span', null, 'Errors'))),
+              h('tr', { class: 'file-row' }, h('th', { colspan: v.themes.length, scope: 'rowgroup', class: 'file-name', 'data-tip': TIP.themeErrors }, h('span', null, 'Alerts'))),
               h(
                 'tr',
                 { class: 'boxes' },

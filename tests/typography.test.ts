@@ -63,7 +63,7 @@ describe('one file', () => {
 
   it.each(['auto-line-height', 'zero-size', 'missing-parts'])('%s is an error with no automatic fix', (id) => {
     const issue = found.get(`invalid-value type.${id}`);
-    expect(issue?.severity).toBe('error');
+    expect(issue?.severity).toBe('alert');
     expect(issue?.fix).toBeUndefined();
   });
 

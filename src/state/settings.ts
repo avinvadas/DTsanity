@@ -8,7 +8,9 @@ export { DEFAULT_SETTINGS };
 
 /**
  * Preferences persist in localStorage so they survive reloads. They hold
- * only preferences, never token data. Storage can be unavailable (private
+ * only preferences, never token data. What is checked isn't one of them:
+ * every page load starts with every check at its own level, unless a
+ * configuration file loaded with the tokens says otherwise. Storage can be unavailable (private
  * windows, file://, blocked site data), so every access is guarded.
  */
 
@@ -25,7 +27,9 @@ export function loadSettings(): Settings {
   try {
     const raw = storage()?.getItem(KEY) ?? storage()?.getItem(OLD_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
-    return settingsFrom(JSON.parse(raw));
+    // Levels and legacy formats saved by earlier versions are left behind.
+    const { policy: _, acceptLegacy: __, ...preferences } = JSON.parse(raw) as Record<string, unknown>;
+    return settingsFrom(preferences);
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
@@ -136,7 +140,8 @@ export function withSetLists(s: Settings, files: readonly { name: string; text: 
 export function saveSettings(s: Settings) {
   try {
     // Fixed colors and listed pairs are one token set's, not a preference: they stay out of the browser's storage.
-    const { fixedColors: _, pairs: __, ...preferences } = s;
+    // So do the checks' levels and legacy formats (the legacy check's switch): every load starts with every check on.
+    const { fixedColors: _, pairs: __, policy: ___, acceptLegacy: ____, ...preferences } = s;
     storage()?.setItem(KEY, JSON.stringify(preferences));
   } catch {
     /* storage unavailable: settings last for this session only */

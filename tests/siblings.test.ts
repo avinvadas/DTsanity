@@ -45,8 +45,8 @@ describe('checks with color-vision deficiencies', () => {
     expect(at('deutan').closest).toEqual(['color.bg.danger', 'color.bg.success']);
   });
 
-  it('doesn’t measure a color on itself, in any vision: it is hidden on purpose, not a pair', () => {
+  it('measures a color on itself at 1:1 in every vision: a pair found is taken as in use', () => {
     const pair = detectPairs(['color.bg.danger', 'color.text.danger', 'color.bg.default']).find((p) => p.fg === 'color.text.danger')!;
-    for (const v of ['normal', 'protan', 'achroma'] as const) expect(checkPair(pair, model, ['wcag'], v)).toBeUndefined();
+    for (const v of ['normal', 'protan', 'achroma'] as const) expect(checkPair(pair, model, ['wcag'], v)?.pass).toBe(false);
   });
 });

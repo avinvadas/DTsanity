@@ -66,8 +66,8 @@ interface Problem {
   message: string;
   /** True when the corrected value fixes it. */
   fixable: boolean;
-  /** Legacy forms and likely mistakes are warnings; everything else is an error. */
-  level: 'legacy' | 'warning' | 'error';
+  /** Legacy forms and likely mistakes are warnings; everything else is an alert. */
+  level: 'legacy' | 'warning' | 'alert';
   /** Label for the fix when this is the only fixable problem. */
   fixLabel?: string;
 }
@@ -104,7 +104,7 @@ class Checker {
   }
 
   private add(message: string, fixable: boolean, legacy = false, fixLabel?: string) {
-    const p: Problem = { message, fixable, level: legacy ? 'legacy' : 'error' };
+    const p: Problem = { message, fixable, level: legacy ? 'legacy' : 'alert' };
     if (fixLabel) p.fixLabel = fixLabel;
     this.problems.push(p);
   }
@@ -426,7 +426,7 @@ export function typeAndValueRules(model: Model): Issue[] {
     const suggestion = LEGACY_TO_DTCG[g.type] ?? closest(g.type, DTCG_TYPES);
     issues.push(
       makeIssue(
-        'error',
+        'alert',
         'types',
         'unknown-type',
         `“${g.type}” isn't a DTCG type.${suggestion ? ` Did you mean “${suggestion}”?` : ''}`,
@@ -447,7 +447,7 @@ export function typeAndValueRules(model: Model): Issue[] {
       const unfit = named && !suggestion ? ` It reads like “${named}”, but the value isn't one.` : '';
       issues.push(
         makeIssue(
-          'error',
+          'alert',
           'types',
           'unknown-type',
           `“${t.declaredType}” isn't a DTCG type.${suggestion ? ` Did you mean “${suggestion}”?` : `${unfit} The value goes unchecked.`}`,
@@ -463,7 +463,7 @@ export function typeAndValueRules(model: Model): Issue[] {
       const inferred = parseAlias(t.rawValue) === undefined ? inferType(t.rawValue, t.id) : undefined;
       issues.push(
         makeIssue(
-          'error',
+          'alert',
           'types',
           'missing-type',
           `Set “$type” here or on a parent group.${inferred ? ` The value looks like a ${inferred}.` : ''}`,
@@ -487,7 +487,7 @@ export function typeAndValueRules(model: Model): Issue[] {
     const fixed = checker.check(t.type, pointer ? t.value : t.rawValue, '$value');
     if (checker.problems.length === 0) continue;
     const problems = checker.problems;
-    const hasError = problems.some((p) => p.level === 'error');
+    const hasError = problems.some((p) => p.level === 'alert');
     const legacyOnly = problems.every((p) => p.level === 'legacy');
     const fixable = problems.filter((p) => p.fixable);
     const changed = JSON.stringify(fixed) !== JSON.stringify(t.rawValue);
@@ -514,7 +514,7 @@ export function typeAndValueRules(model: Model): Issue[] {
     const lines = mergeRepeats(problems.map((p) => p.message));
     issues.push(
       makeIssue(
-        hasError ? 'error' : 'warning',
+        hasError ? 'alert' : 'warning',
         'values',
         hasError ? 'invalid-value' : legacyOnly ? 'legacy-value' : 'inconsistent-value',
         lines.join(' '),
@@ -588,7 +588,7 @@ function fitsType(type: string, value: unknown): boolean {
   if (value === undefined) return true;
   const checker = new Checker();
   checker.check(type, value, '$value');
-  return checker.problems.every((p) => p.fixable || p.level !== 'error');
+  return checker.problems.every((p) => p.fixable || p.level !== 'alert');
 }
 
 /** Before/after text for a fix: for an object value (typography, border…), only the properties that change. */

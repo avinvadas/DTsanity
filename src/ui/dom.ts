@@ -117,9 +117,9 @@ export function pinButton(on: boolean, label: string, tip: string, onToggle: () 
   return b;
 }
 
-/** The icon for a severity: a filled triangle for errors, an outlined one for warnings, a circled "i" for info. */
-export function severityIcon(severity: 'error' | 'warning' | 'info'): SVGSVGElement {
-  const el = icon(severity === 'error' ? 'alert-triangle-filled' : severity === 'warning' ? 'alert-triangle' : 'info-circle');
+/** The icon for a severity: a filled triangle for alerts, an outlined one for warnings, a circled "i" for info. */
+export function severityIcon(severity: 'alert' | 'warning' | 'info'): SVGSVGElement {
+  const el = icon(severity === 'alert' ? 'alert-triangle-filled' : severity === 'warning' ? 'alert-triangle' : 'info-circle');
   el.classList.add('sev-icon');
   return el;
 }

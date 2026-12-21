@@ -1,31 +1,36 @@
 {
   "set": "paste",
-  "build": "fdadb53+changes (offline check)",
+  "build": "3b976f1+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-text · `props.color-text-destructive-weak` on `props.color-background-destructive-weak` (text)",
       "rule": "contrast-text",
-      "line": "`props.color-text-destructive-weak` on `props.color-background-destructive-weak` (text): below AA text (4.5) in evergreen (has 1.03, #f6b1b1 on #f4b6b6)."
+      "line": "`props.color-text-destructive-weak` on `props.color-background-destructive-weak` (text): below AA text (4.5) in dark (has 1.00, #394762 on #394762), evergreen (has 1.03, #f6b1b1 on #f4b6b6), sendgrid (has 1.00, #f6b1b1 on #f6b1b1), twilio (has 1.00, #f6b1b1 on #f6b1b1) and twilio-dark (has 1.00, #394762 on #394762)."
     },
     {
       "key": "contrast-text · `props.color-text-destructive` on `props.color-background-destructive` (text)",
       "rule": "contrast-text",
-      "line": "`props.color-text-destructive` on `props.color-background-destructive` (text): below AA text (4.5) in dark (has 1.50, #ec5b5b on #db132a), evergreen (has 1.24, #c72323 on #d14343) and twilio-dark (has 1.50, #ec5b5b on #db132a)."
+      "line": "`props.color-text-destructive` on `props.color-background-destructive` (text): below AA text (4.5) in dark (has 1.50, #ec5b5b on #db132a), evergreen (has 1.24, #c72323 on #d14343), sendgrid (has 1.00, #db132a on #db132a), twilio (has 1.00, #c72323 on #c72323) and twilio-dark (has 1.50, #ec5b5b on #db132a)."
+    },
+    {
+      "key": "contrast-text · `props.color-text-error-weak` on `props.color-background` (text)",
+      "rule": "contrast-text",
+      "line": "`props.color-text-error-weak` on `props.color-background` (text): below AA text (4.5) in evergreen (has 4.22, #d14343 on #f4f6fa), sendgrid (has 3.08, #ec5b5b on #f4f4f6) and twilio (has 3.08, #ec5b5b on #f4f4f6)."
     },
     {
       "key": "contrast-text · `props.color-text-error` on `props.color-background-error` (text)",
       "rule": "contrast-text",
-      "line": "`props.color-text-error` on `props.color-background-error` (text): below AA text (4.5) in dark (has 1.50, #ec5b5b on #db132a), evergreen (has 1.43, #a73636 on #d14343) and twilio-dark (has 1.50, #ec5b5b on #db132a)."
+      "line": "`props.color-text-error` on `props.color-background-error` (text): below AA text (4.5) in dark (has 1.50, #ec5b5b on #db132a), evergreen (has 1.43, #a73636 on #d14343), sendgrid (has 1.00, #db132a on #db132a), twilio (has 1.00, #c72323 on #c72323) and twilio-dark (has 1.50, #ec5b5b on #db132a)."
     },
     {
       "key": "contrast-text · `props.color-text-primary-weak` on `props.color-background-primary-weak` (text)",
       "rule": "contrast-text",
-      "line": "`props.color-text-primary-weak` on `props.color-background-primary-weak` (text): below AA text (4.5) in evergreen (has 1.27, #99cdff on #d6e0ff)."
+      "line": "`props.color-text-primary-weak` on `props.color-background-primary-weak` (text): below AA text (4.5) in dark (has 1.00, #394762 on #394762), evergreen (has 1.27, #99cdff on #d6e0ff), sendgrid (has 1.00, #99cdff on #99cdff), twilio (has 1.00, #99cdff on #99cdff) and twilio-dark (has 1.00, #394762 on #394762)."
     },
     {
       "key": "contrast-text · `props.color-text-primary` on `props.color-background-primary` (text)",
       "rule": "contrast-text",
-      "line": "`props.color-text-primary` on `props.color-background-primary` (text): below AA text (4.5) in dark (has 1.60, #008cff on #0263e0), twilio (has 1.18, #0263e0 on #006dfa) and twilio-dark (has 1.36, #008cff on #006dfa)."
+      "line": "`props.color-text-primary` on `props.color-background-primary` (text): below AA text (4.5) in dark (has 1.60, #008cff on #0263e0), evergreen (has 1.00, #3366ff on #3366ff), sendgrid (has 1.00, #0263e0 on #0263e0), twilio (has 1.18, #0263e0 on #006dfa) and twilio-dark (has 1.36, #008cff on #006dfa)."
     },
     {
       "key": "contrast-text · `props.color-text-success` on `props.color-background-success` (text)",
@@ -46,6 +51,16 @@
       "key": "cvd-pair · `props.color-text-decorative-10` on `props.color-background-decorative-10-weakest` drops below its contrast level with Protanopia (red-blind) (evergreen).",
       "rule": "cvd-pair",
       "line": "`props.color-text-decorative-10` on `props.color-background-decorative-10-weakest` drops below its contrast level with Protanopia (red-blind) (evergreen)."
+    },
+    {
+      "key": "cvd-pair · `props.color-text-decorative-10` on `props.color-background` drops below its contrast level with Protanopia (red-blind) (evergreen).",
+      "rule": "cvd-pair",
+      "line": "`props.color-text-decorative-10` on `props.color-background` drops below its contrast level with Protanopia (red-blind) (evergreen)."
+    },
+    {
+      "key": "cvd-pair · `props.color-text-decorative-30` on `props.color-background` drops below its contrast level with Protanopia (red-blind) (sendgrid).",
+      "rule": "cvd-pair",
+      "line": "`props.color-text-decorative-30` on `props.color-background` drops below its contrast level with Protanopia (red-blind) (sendgrid)."
     },
     {
       "key": "cvd-siblings · Status colors `props.color-background-destructive-stronger`, `props.color-background-error-stronger` (`props.color.background.*.stronger`) are too close to tell apart in every theme with typical vision (0.000), Protanopia (red-blind) (0.000), Deuteranopia (green-blind) (0.000), Tritanopia (blue-blind) (0.000); the distance needed is 0.1 (ΔE OKLab).",

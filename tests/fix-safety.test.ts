@@ -69,7 +69,7 @@ describe.each(SETS)('fix safety: %s', (set) => {
       expect(loaded.files.filter((f) => !isUnchanged(f)).map((f) => f.name), 'untouched files export as loaded').toEqual([]);
 
       const before = tokensOf(loaded);
-      const errorsBefore = new Set(issuesOf(loaded).filter((i) => i.severity === 'error').map(issueKey));
+      const errorsBefore = new Set(issuesOf(loaded).filter((i) => i.severity === 'alert').map(issueKey));
 
       // Apply every fix, then whatever is offered after, until nothing is.
       const fixedKeys: string[] = [];
@@ -97,7 +97,7 @@ describe.each(SETS)('fix safety: %s', (set) => {
       expect(fixedKeys.filter((k) => left.has(k)).slice(0, 20), 'every fixed issue is gone').toEqual([]);
       // New errors count on tokens that were there and resolving before; a fix that turns a group into a token, or repairs a reference, may reveal what was hidden.
       const wasFine = (id: string) => before.some((m) => m.get(id)?.ok);
-      const newErrors = issuesAfter.filter((i) => i.severity === 'error' && !errorsBefore.has(issueKey(i)) && !renamed(i.target ?? '', renames) && (!i.target || wasFine(i.target)));
+      const newErrors = issuesAfter.filter((i) => i.severity === 'alert' && !errorsBefore.has(issueKey(i)) && !renamed(i.target ?? '', renames) && (!i.target || wasFine(i.target)));
       expect(newErrors.map((i) => `${issueKey(i)}: ${i.message}`).slice(0, 20), 'no new error appears').toEqual([]);
 
       // Undo everything: the files are as loaded, byte for byte. Redo brings the fixes back.

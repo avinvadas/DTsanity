@@ -1,6 +1,6 @@
 {
   "set": "swisspost",
-  "build": "fdadb53+changes (offline check)",
+  "build": "3b976f1+changes (offline check)",
   "waiting": [
     {
       "key": "alias-type-mismatch · tokens.json · post.device.border-radius.3, post.device.border-radius.4, post.device.border-radius.5, post.device.border-radius.7, post.device.border-radius.round, post.device.border-radius.{1, focus}, post.device.border-radius.{2, 6}, post.device.border-width.alternative1, post.device.border-width.alternative2, post.device.border-width.quote, post.device.border-width.{default, focus}, post.device.grid.padding.inline.container, post.device.grid.sizing.container.max-width, post.device.grid.sizing.gutter, post.device.sizing.content.height.1, post.device.sizing.content.height.2, post.device.sizing.icon.2, post.device.sizing.icon.4, post.device.sizing.icon.8, post.device.sizing.icon.{1, 3}, post.device.sizing.interactive.button.height.3, post.device.sizing.interactive.button.height.4, post.device.sizing.interactive.button.height.6, post.device.sizing.interactive.button.height.7, post.device.sizing.interactive.button.height.9, post.device.sizing.interactive.button.height.{1, 8}, post.device.sizing.interactive.button.height.{2, 5, 10}, post.device.sizing.interactive.button.icon.3, post.device.sizing.interactive.button.icon.5, post.device.sizing.interactive.button.icon.6, post.device.sizing.interactive.button.icon.{4, 7}, post.device.sizing.interactive.button.size.1, post.device.sizing.interactive.button.width.1, post.device.sizing.interactive.icon.size3, post.device.sizing.interactive.icon.size6, post.device.sizing.interactive.icon.size7, post.device.sizing.interactive.icon.{size, size2}, post.device.sizing.interactive.icon.{size4, size5, size8}, post.device.sizing.interactive.progressbar.indicator, post.device.sizing.interactive.stepper.indicator, post.device.sizing.interactive.tab.content.large.height, post.device.sizing.interactive.tab.content.small.height, post.device.sizing.interactive.tab.page.large.height.1, post.device.sizing.interactive.tab.page.large.height.2, post.device.sizing.interactive.tab.page.small.height.1, post.device.sizing.interactive.tab.page.small.height.2, post.device.sizing.interactive.tag.large.icon.size, post.device.sizing.interactive.tag.small.height, post.device.sizing.interactive.tag.small.icon.size, post.device.sizing.interactive.{chip, tag.large}.height, post.device.sizing.logo.1, post.device.sizing.notification.1, post.device.sizing.notification.6, post.device.sizing.notification.icon.2, post.device.sizing.notification.icon.4, post.device.sizing.notification.icon.5, post.device.sizing.notification.icon.{3, 6}, post.device.sizing.notification.{2, 3}, post.device.sizing.notification.{4, 5}, post.device.sizing.overlay-element.arrow, post.device.spacing.gap.11, post.device.spacing.gap.12, post.device.spacing.gap.2, post.device.spacing.gap.3, post.device.spacing.gap.6, post.device.spacing.gap.9, post.device.spacing.gap.block.1, post.device.spacing.gap.block.3, post.device.spacing.gap.inline.1, post.device.spacing.gap.inline.13, post.device.spacing.gap.inline.5, post.device.spacing.gap.inline.6, post.device.spacing.gap.inline.{2, 8}, post.device.spacing.gap.inline.{3, 7}, post.device.spacing.gap.inline.{4, 10, 11, 12}, post.device.spacing.gap.{1, 4, 5, 8, 15, 16}, post.device.spacing.gap.{13, 14}, post.device.spacing.gap.{7, 10}, post.device.spacing.margin.6, post.device.spacing.margin.{1, 5}, post.device.spacing.margin.{3, 4}, post.device.spacing.padding.12, post.device.spacing.padding.21, post.device.spacing.padding.23, post.device.spacing.padding.24, post.device.spacing.padding.28, post.device.spacing.padding.31, post.device.spacing.padding.39, post.device.spacing.padding.43, post.device.spacing.padding.44, post.device.spacing.padding.45, post.device.spacing.padding.48, post.device.spacing.padding.55, post.device.spacing.padding.56, post.device.spacing.padding.57, post.device.spacing.padding.6, post.device.spacing.padding.8, post.device.spacing.padding.block.1, post.device.spacing.padding.block.15, post.device.spacing.padding.block.21, post.device.spacing.padding.block.22, post.device.spacing.padding.block.23, post.device.spacing.padding.block.24, post.device.spacing.padding.block.29, post.device.spacing.padding.block.30, post.device.spacing.padding.block.31, post.device.spacing.padding.block.34, post.device.spacing.padding.block.36, post.device.spacing.padding.block.8, post.device.spacing.padding.block.{10, 25, 27, 28}, post.device.spacing.padding.block.{16, 35}, post.device.spacing.padding.block.{3, 17}, post.device.spacing.padding.block.{32, 33}, post.device.spacing.padding.block.{5, 12, 14}, post.device.spacing.padding.block.{6, 9, 20}, post.device.spacing.padding.block.{7, 18, 19}, post.device.spacing.padding.inline.11, post.device.spacing.padding.inline.12, post.device.spacing.padding.inline.13, post.device.spacing.padding.inline.7, post.device.spacing.padding.inline.{1, 5}, post.device.spacing.padding.inline.{3, 4, 6}, post.device.spacing.padding.inline.{8, 9}, post.device.spacing.padding.{1, 2, 4, 16, 26, 47}, post.device.spacing.padding.{10, 11, 27}, post.device.spacing.padding.{13, 34}, post.device.spacing.padding.{14, 38, 41, 54}, post.device.spacing.padding.{15, 17, 33}, post.device.spacing.padding.{18, 30, 35}, post.device.spacing.padding.{19, 40, 42, 50}, post.device.spacing.padding.{25, 32}, post.device.spacing.padding.{3, 22}, post.device.spacing.padding.{36, 49}, post.device.spacing.padding.{46, 51, 58}, post.device.spacing.padding.{5, 20, 37}, post.device.spacing.padding.{7, 52, 59}, post.device.spacing.padding.{9, 53}, post.device.spacing.{gap.block, margin}.2, post.focus.outline.offset4",
@@ -128,6 +128,86 @@
       "line": "`post.theme.color.palettes.accent.nested.selection-card.selected.hovered.stroke` on `Background.default` (UI part): below AA large text & UI (3) in Figma Only (has 1.02, #00411c on #373632). References: `post.theme.color.palettes.accent.nested.selection-card.selected.hovered.stroke` → `post.scheme.color.palette.nested.stroke.13` → `post.core.color.cargo.green`; `Background.default` → `post.theme.color.palettes.default.bg` → `post.scheme.color.palette.bg.1` → `post.core.color.sandgrey.080`."
     },
     {
+      "key": "contrast-inactive · `post.button-group.button.color.disabled-fg` on `post.button-group.button.color.disabled-bg` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.button-group.button.color.disabled-fg` on `post.button-group.button.color.disabled-bg` (text): below AA text (4.5) in Components (has 1.03, #ffffff on #fcfcfc1a). References: `post.button-group.button.color.disabled-fg` → `post.scheme.color.interactive.primary.disabled.fg1` → `post.core.color.brand.white`; `post.button-group.button.color.disabled-bg` → `post.scheme.color.interactive.primary.hover.bg7` → `post.core.color.sandgrey.alpha.lightsand.10`."
+    },
+    {
+      "key": "contrast-inactive · `post.button.secondary.disabled-fg` on `post.button.secondary.disabled-bg` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.button.secondary.disabled-fg` on `post.button.secondary.disabled-bg` (text): below AA text (4.5) in Components (has 1.03, #ffffff on #fcfcfc4d). References: `post.button.secondary.disabled-fg` → `post.scheme.color.interactive.button.secondary.disabled.fg` → `post.core.color.brand.white`; `post.button.secondary.disabled-bg` → `post.scheme.color.interactive.button.secondary.disabled.bg` → `post.core.color.sandgrey.alpha.lightsand.30`."
+    },
+    {
+      "key": "contrast-inactive · `post.button.tertiary.disabled-fg` on `post.button.tertiary.disabled-bg` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.button.tertiary.disabled-fg` on `post.button.tertiary.disabled-bg` (text): below AA text (4.5) in Components (has 1.03, #ffffff on #fcfcfc4d). References: `post.button.tertiary.disabled-fg` → `post.scheme.color.interactive.button.tertiary.disabled.fg` → `post.core.color.brand.white`; `post.button.tertiary.disabled-bg` → `post.scheme.color.interactive.button.tertiary.disabled.bg` → `post.core.color.sandgrey.alpha.lightsand.30`."
+    },
+    {
+      "key": "contrast-inactive · `post.icon-button.secondary.disabled-fg` on `post.icon-button.secondary.disabled-bg` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.icon-button.secondary.disabled-fg` on `post.icon-button.secondary.disabled-bg` (text): below AA text (4.5) in Components (has 1.03, #ffffff on #fcfcfc4d). References: `post.icon-button.secondary.disabled-fg` → `post.scheme.color.interactive.button.secondary.disabled.fg` → `post.core.color.brand.white`; `post.icon-button.secondary.disabled-bg` → `post.scheme.color.interactive.button.secondary.disabled.bg` → `post.core.color.sandgrey.alpha.lightsand.30`."
+    },
+    {
+      "key": "contrast-inactive · `post.icon-button.tertiary.disabled-fg` on `post.icon-button.tertiary.disabled-bg` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.icon-button.tertiary.disabled-fg` on `post.icon-button.tertiary.disabled-bg` (text): below AA text (4.5) in Components (has 1.03, #ffffff on #fcfcfc4d). References: `post.icon-button.tertiary.disabled-fg` → `post.scheme.color.interactive.button.tertiary.disabled.fg` → `post.core.color.brand.white`; `post.icon-button.tertiary.disabled-bg` → `post.scheme.color.interactive.button.tertiary.disabled.bg` → `post.core.color.sandgrey.alpha.lightsand.30`."
+    },
+    {
+      "key": "contrast-inactive · `post.number-input.color.disabled-fg` on `post.number-input.color.disabled-bg` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.number-input.color.disabled-fg` on `post.number-input.color.disabled-bg` (text): below AA text (4.5) in Components (has 1.03, #ffffff on #fcfcfc4d). References: `post.number-input.color.disabled-fg` → `post.scheme.color.interactive.button.secondary.disabled.fg` → `post.core.color.brand.white`; `post.number-input.color.disabled-bg` → `post.scheme.color.interactive.button.secondary.disabled.bg` → `post.core.color.sandgrey.alpha.lightsand.30`."
+    },
+    {
+      "key": "contrast-inactive · `post.palette.color.nested.selection-card.selected.disabled.fg` on `Background.default` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.palette.color.nested.selection-card.selected.disabled.fg` on `Background.default` (text): below AA text (4.5) in Figma Only (has 2.17, #696864 on #373632). References: `post.palette.color.nested.selection-card.selected.disabled.fg` → `post.theme.color.palettes.brand.nested.selection-card.selected.disabled.fg` → `post.scheme.color.palette.nested.fg.5` → `post.core.color.sandgrey.060`; `Background.default` → `post.theme.color.palettes.default.bg` → `post.scheme.color.palette.bg.1` → `post.core.color.sandgrey.080`."
+    },
+    {
+      "key": "contrast-inactive · `post.palette.color.nested.selection-card.selected.disabled.stroke` on `Background.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`post.palette.color.nested.selection-card.selected.disabled.stroke` on `Background.default` (UI part): below AA large text & UI (3) in Figma Only (has 2.17, #696864 on #373632). References: `post.palette.color.nested.selection-card.selected.disabled.stroke` → `post.theme.color.palettes.brand.nested.selection-card.selected.disabled.stroke` → `post.scheme.color.palette.nested.stroke.3` → `post.core.color.sandgrey.060`; `Background.default` → `post.theme.color.palettes.default.bg` → `post.scheme.color.palette.bg.1` → `post.core.color.sandgrey.080`."
+    },
+    {
+      "key": "contrast-inactive · `post.scheme.color.interactive.button.secondary.disabled.fg` on `post.scheme.color.interactive.button.secondary.disabled.bg` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.scheme.color.interactive.button.secondary.disabled.fg` on `post.scheme.color.interactive.button.secondary.disabled.bg` (text): below AA text (4.5) in Brand · Light · Desktop · Post · Focus · Default · Default · Light (has 1.03, #ffffff on #fcfcfc4d), Elements (has 1.03, #ffffff on #fcfcfc4d), Utilities (has 1.03, #ffffff on #fcfcfc4d), Components (has 1.03, #ffffff on #fcfcfc4d), Palettes (has 1.03, #ffffff on #fcfcfc4d), Scheme: Dark (has 1.03, #ffffff on #fcfcfc4d), Tablet (has 1.03, #ffffff on #fcfcfc4d), Mobile (has 1.03, #ffffff on #fcfcfc4d), Cargo (has 1.03, #ffffff on #fcfcfc4d), Alternate (has 1.03, #ffffff on #fcfcfc4d), Accent (has 1.03, #ffffff on #fcfcfc4d), Brand (has 1.03, #ffffff on #fcfcfc4d), Compact (has 1.03, #ffffff on #fcfcfc4d) and SchemeStatic: Dark (has 1.03, #ffffff on #fcfcfc4d). References: `post.scheme.color.interactive.button.secondary.disabled.fg` → `post.core.color.brand.white`; `post.scheme.color.interactive.button.secondary.disabled.bg` → `post.core.color.sandgrey.alpha.lightsand.30`."
+    },
+    {
+      "key": "contrast-inactive · `post.scheme.color.interactive.button.tertiary.disabled.fg` on `post.scheme.color.interactive.button.tertiary.disabled.bg` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.scheme.color.interactive.button.tertiary.disabled.fg` on `post.scheme.color.interactive.button.tertiary.disabled.bg` (text): below AA text (4.5) in Brand · Light · Desktop · Post · Focus · Default · Default · Light (has 1.03, #ffffff on #fcfcfc4d), Elements (has 1.03, #ffffff on #fcfcfc4d), Utilities (has 1.03, #ffffff on #fcfcfc4d), Components (has 1.03, #ffffff on #fcfcfc4d), Palettes (has 1.03, #ffffff on #fcfcfc4d), Scheme: Dark (has 1.03, #ffffff on #fcfcfc4d), Tablet (has 1.03, #ffffff on #fcfcfc4d), Mobile (has 1.03, #ffffff on #fcfcfc4d), Cargo (has 1.03, #ffffff on #fcfcfc4d), Alternate (has 1.03, #ffffff on #fcfcfc4d), Accent (has 1.03, #ffffff on #fcfcfc4d), Brand (has 1.03, #ffffff on #fcfcfc4d), Compact (has 1.03, #ffffff on #fcfcfc4d) and SchemeStatic: Dark (has 1.03, #ffffff on #fcfcfc4d). References: `post.scheme.color.interactive.button.tertiary.disabled.fg` → `post.core.color.brand.white`; `post.scheme.color.interactive.button.tertiary.disabled.bg` → `post.core.color.sandgrey.alpha.lightsand.30`."
+    },
+    {
+      "key": "contrast-inactive · `post.scheme.color.interactive.tabs.disabled.fg` on `Background.default` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.scheme.color.interactive.tabs.disabled.fg` on `Background.default` (text): below AA text (4.5) in Figma Only (has 2.17, #696864 on #373632). References: `post.scheme.color.interactive.tabs.disabled.fg` → `post.core.color.sandgrey.060`; `Background.default` → `post.theme.color.palettes.default.bg` → `post.scheme.color.palette.bg.1` → `post.core.color.sandgrey.080`."
+    },
+    {
+      "key": "contrast-inactive · `post.scheme.color.interactive.tabs.disabled.stroke` on `Background.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`post.scheme.color.interactive.tabs.disabled.stroke` on `Background.default` (UI part): below AA large text & UI (3) in Figma Only (has 2.17, #696864 on #373632). References: `post.scheme.color.interactive.tabs.disabled.stroke` → `post.core.color.sandgrey.060`; `Background.default` → `post.theme.color.palettes.default.bg` → `post.scheme.color.palette.bg.1` → `post.core.color.sandgrey.080`."
+    },
+    {
+      "key": "contrast-inactive · `post.theme.color.palettes.accent.nested.selection-card.unselected.disabled.fg` on `Background.default` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.theme.color.palettes.accent.nested.selection-card.unselected.disabled.fg` on `Background.default` (text): below AA text (4.5) in Figma Only (has 2.17, #696864 on #373632). References: `post.theme.color.palettes.accent.nested.selection-card.unselected.disabled.fg` → `post.scheme.color.palette.nested.fg.5` → `post.core.color.sandgrey.060`; `Background.default` → `post.theme.color.palettes.default.bg` → `post.scheme.color.palette.bg.1` → `post.core.color.sandgrey.080`."
+    },
+    {
+      "key": "contrast-inactive · `post.theme.color.palettes.accent.nested.selection-card.unselected.disabled.stroke` on `Background.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`post.theme.color.palettes.accent.nested.selection-card.unselected.disabled.stroke` on `Background.default` (UI part): below AA large text & UI (3) in Figma Only (has 2.17, #696864 on #373632). References: `post.theme.color.palettes.accent.nested.selection-card.unselected.disabled.stroke` → `post.scheme.color.palette.nested.stroke.3` → `post.core.color.sandgrey.060`; `Background.default` → `post.theme.color.palettes.default.bg` → `post.scheme.color.palette.bg.1` → `post.core.color.sandgrey.080`."
+    },
+    {
+      "key": "contrast-inactive · `post.theme.color.palettes.brand.nested.selection-card.selected.disabled.fg` on `Background.default` (text)",
+      "rule": "contrast-inactive",
+      "line": "`post.theme.color.palettes.brand.nested.selection-card.selected.disabled.fg` on `Background.default` (text): below AA text (4.5) in Figma Only (has 2.17, #696864 on #373632). References: `post.theme.color.palettes.brand.nested.selection-card.selected.disabled.fg` → `post.scheme.color.palette.nested.fg.5` → `post.core.color.sandgrey.060`; `Background.default` → `post.theme.color.palettes.default.bg` → `post.scheme.color.palette.bg.1` → `post.core.color.sandgrey.080`."
+    },
+    {
+      "key": "contrast-inactive · `post.theme.color.palettes.brand.nested.selection-card.selected.disabled.stroke` on `Background.default` (UI part)",
+      "rule": "contrast-inactive",
+      "line": "`post.theme.color.palettes.brand.nested.selection-card.selected.disabled.stroke` on `Background.default` (UI part): below AA large text & UI (3) in Figma Only (has 2.17, #696864 on #373632). References: `post.theme.color.palettes.brand.nested.selection-card.selected.disabled.stroke` → `post.scheme.color.palette.nested.stroke.3` → `post.core.color.sandgrey.060`; `Background.default` → `post.theme.color.palettes.default.bg` → `post.scheme.color.palette.bg.1` → `post.core.color.sandgrey.080`."
+    },
+    {
       "key": "contrast-text · `ForegroundSecondary.accent` on `Background.default` (text)",
       "rule": "contrast-text",
       "line": "`ForegroundSecondary.accent` on `Background.default` (text): below AA text (4.5) in Figma Only (has 1.02, #00411c on #373632). References: `ForegroundSecondary.accent` → `post.theme.color.palettes.accent.fg-secondary` → `post.scheme.color.palette.fg-secondary.3` → `post.core.color.cargo.green`; `Background.default` → `post.theme.color.palettes.default.bg` → `post.scheme.color.palette.bg.1` → `post.core.color.sandgrey.080`."
@@ -141,11 +221,6 @@
       "key": "contrast-text · `post.button.tertiary.hover-fg` on `post.button.tertiary.hover-bg` (text)",
       "rule": "contrast-text",
       "line": "`post.button.tertiary.hover-fg` on `post.button.tertiary.hover-bg` (text): below AA text (4.5) in Components (has 1.03, #ffffff on #fcfcfc1a). References: `post.button.tertiary.hover-fg` → `post.scheme.color.interactive.button.tertiary.hover.fg` → `post.core.color.brand.white`; `post.button.tertiary.hover-bg` → `post.scheme.color.interactive.button.tertiary.hover.bg` → `post.core.color.sandgrey.alpha.lightsand.10`."
-    },
-    {
-      "key": "contrast-text · `post.cargo.scheme.color.surface.accent.fg-accent` on `Background.default` (text)",
-      "rule": "contrast-text",
-      "line": "`post.cargo.scheme.color.surface.accent.fg-accent` on `Background.default` (text): below AA text (4.5) in Figma Only (has 1.02, #00411c on #373632). References: `post.cargo.scheme.color.surface.accent.fg-accent` → `post.core.color.cargo.green`; `Background.default` → `post.theme.color.palettes.default.bg` → `post.scheme.color.palette.bg.1` → `post.core.color.sandgrey.080`."
     },
     {
       "key": "contrast-text · `post.checkbox.hover-fg` on `post.checkbox.hover-bg` (text)",
@@ -226,6 +301,11 @@
       "key": "contrast-text · `post.scheme.color.palette.nested.fg.4` on `post.scheme.color.palette.nested.bg.4` (text)",
       "rule": "contrast-text",
       "line": "`post.scheme.color.palette.nested.fg.4` on `post.scheme.color.palette.nested.bg.4` (text): below AA text (4.5) in Brand · Light · Desktop · Post · Focus · Default · Default · Light (has 2.50, #504f4b on #050400), Elements (has 2.50, #504f4b on #050400), Utilities (has 2.50, #504f4b on #050400), Components (has 2.50, #504f4b on #050400), Figma Only (has 2.50, #504f4b on #050400), Palettes (has 2.50, #504f4b on #050400), Scheme: Dark (has 2.50, #504f4b on #050400), Tablet (has 2.50, #504f4b on #050400), Mobile (has 2.50, #504f4b on #050400), Cargo (has 2.50, #504f4b on #050400), Alternate (has 2.50, #504f4b on #050400), Accent (has 2.50, #504f4b on #050400), Brand (has 2.50, #504f4b on #050400), Compact (has 2.50, #504f4b on #050400) and SchemeStatic: Dark (has 2.50, #504f4b on #050400). References: `post.scheme.color.palette.nested.fg.4` → `post.core.color.sandgrey.070`; `post.scheme.color.palette.nested.bg.4` → `post.core.color.sandgrey.100`."
+    },
+    {
+      "key": "contrast-text · `post.scheme.color.palette.nested.fg.5` on `post.scheme.color.palette.nested.bg.5` (text)",
+      "rule": "contrast-text",
+      "line": "`post.scheme.color.palette.nested.fg.5` on `post.scheme.color.palette.nested.bg.5` (text): below AA text (4.5) in Brand · Light · Desktop · Post · Focus · Default · Default · Light (has 3.69, #696864 on #ffcc00), Elements (has 3.69, #696864 on #ffcc00), Utilities (has 3.69, #696864 on #ffcc00), Components (has 3.69, #696864 on #ffcc00), Figma Only (has 3.69, #696864 on #ffcc00), Palettes (has 3.69, #696864 on #ffcc00), Scheme: Dark (has 3.69, #696864 on #ffcc00), Tablet (has 3.69, #696864 on #ffcc00), Mobile (has 3.69, #696864 on #ffcc00), Cargo (has 3.69, #696864 on #ffcc00), Alternate (has 3.69, #696864 on #ffcc00), Accent (has 3.69, #696864 on #ffcc00), Brand (has 3.69, #696864 on #ffcc00), Compact (has 3.69, #696864 on #ffcc00) and SchemeStatic: Dark (has 3.69, #696864 on #ffcc00). References: `post.scheme.color.palette.nested.fg.5` → `post.core.color.sandgrey.060`; `post.scheme.color.palette.nested.bg.5` → `post.core.color.brand.postyellow`."
     },
     {
       "key": "cvd-pair · `post.banner.warning.icon.color` on `post.banner.warning.bg` drops below its contrast level with Deuteranopia (green-blind) (Components).",

@@ -9,7 +9,7 @@ import { RULE_TITLE } from '../model/rules';
  */
 
 export type Level = Severity | 'off';
-export const LEVELS: readonly Level[] = ['error', 'warning', 'info', 'off'];
+export const LEVELS: readonly Level[] = ['alert', 'warning', 'info', 'off'];
 
 /** The user's changes to the defaults, by rule id. */
 export type Policy = Readonly<Record<string, Level>>;
@@ -60,7 +60,7 @@ const GUIDE: Record<string, string> = {
 const rule = (group: RuleGroup, id: string, level: Severity, remedy: Remedy, about: string, title = RULE_TITLE[id] ?? id): RuleDef => ({ id, group, title, about, level, remedy });
 
 export const RULES: readonly RuleDef[] = [
-  rule('Format', 'legacy-format', 'error', 'fix', 'A file in an older format, such as Tokens Studio or Style Dictionary. Turned off, such files are converted to DTCG and checked.'),
+  rule('Format', 'legacy-format', 'alert', 'fix', 'A file in an older format, such as Tokens Studio or Style Dictionary. Turned off, such files are converted to DTCG and checked.'),
   rule('Format', 'legacy-conversion', 'warning', 'none', 'Something in a legacy file that has no exact DTCG equivalent.'),
   rule('Format', 'json5-syntax', 'warning', 'none', 'A .json file that uses JSON5 syntax (comments, trailing commas…), which most JSON tools can’t read.'),
   rule('Format', 'resolver-missing', 'warning', 'none', 'A file the DTCG resolver names for a theme that isn’t loaded, so that theme is checked without it.'),
@@ -69,35 +69,35 @@ export const RULES: readonly RuleDef[] = [
   rule('Format', 'no-tokens', 'info', 'none', 'A file with no “$value” anywhere.'),
   rule('Format', 'file-not-in-theme', 'info', 'guided', 'A file that no theme reads, so it goes unchecked.'),
 
-  rule('Structure', 'root-not-object', 'error', 'none', 'The file’s top level is not a JSON object.'),
+  rule('Structure', 'root-not-object', 'alert', 'none', 'The file’s top level is not a JSON object.'),
   rule('Structure', 'duplicate-key', 'warning', 'none', 'The same key twice in one object; only the last one counts.'),
   rule('Structure', 'duplicate-path', 'warning', 'none', 'The same token defined in more than one file or set.'),
-  rule('Structure', 'invalid-node', 'error', 'none', 'An entry that is neither a token nor a group.'),
+  rule('Structure', 'invalid-node', 'alert', 'none', 'An entry that is neither a token nor a group.'),
   rule('Structure', 'unknown-property', 'warning', 'sometimes', 'A “$” property the DTCG format doesn’t define.'),
-  rule('Structure', 'token-has-children', 'error', 'none', 'A token that also contains tokens or groups.'),
-  rule('Structure', 'legacy-property', 'error', 'sometimes', 'An older property such as “value” or “type” without the “$”.'),
-  rule('Structure', 'invalid-name', 'error', 'sometimes', 'A name containing “{”, “}” or “.”, which break references.'),
+  rule('Structure', 'token-has-children', 'alert', 'none', 'A token that also contains tokens or groups.'),
+  rule('Structure', 'legacy-property', 'alert', 'sometimes', 'An older property such as “value” or “type” without the “$”.'),
+  rule('Structure', 'invalid-name', 'alert', 'sometimes', 'A name containing “{”, “}” or “.”, which break references.'),
   rule('Structure', 'empty-group', 'info', 'fix', 'A group with nothing in it.'),
-  rule('Structure', 'token-group-conflict', 'error', 'none', 'A name used for a token in one place and a group in another.'),
+  rule('Structure', 'token-group-conflict', 'alert', 'none', 'A name used for a token in one place and a group in another.'),
 
-  rule('Types and values', 'missing-type', 'error', 'sometimes', 'A token with no “$type”, on it or on a parent group.'),
-  rule('Types and values', 'unknown-type', 'error', 'sometimes', 'A “$type” the DTCG format doesn’t define.'),
+  rule('Types and values', 'missing-type', 'alert', 'sometimes', 'A token with no “$type”, on it or on a parent group.'),
+  rule('Types and values', 'unknown-type', 'alert', 'sometimes', 'A “$type” the DTCG format doesn’t define.'),
   rule('Types and values', 'alias-type-mismatch', 'warning', 'sometimes', 'A reference to a token of a different type.'),
-  rule('Types and values', 'invalid-value', 'error', 'sometimes', 'A value that doesn’t fit its type.'),
+  rule('Types and values', 'invalid-value', 'alert', 'sometimes', 'A value that doesn’t fit its type.'),
   rule('Types and values', 'legacy-value', 'warning', 'fix', 'A value in an older syntax, such as a color string where DTCG expects an object.'),
   rule('Types and values', 'inconsistent-value', 'warning', 'sometimes', 'A value DTCG accepts but that is likely a mistake or read differently by tools.'),
   rule('Types and values', 'font-fallback', 'info', 'none', 'A font family list that doesn’t end with a generic family such as sans-serif.'),
 
-  rule('References', 'unresolved-reference', 'error', 'sometimes', 'A reference to a token that doesn’t exist.'),
+  rule('References', 'unresolved-reference', 'alert', 'sometimes', 'A reference to a token that doesn’t exist.'),
   rule('References', 'outside-reference', 'info', 'none', 'In pasted text: references to tokens that weren’t pasted. One note for all of them, not a broken reference each.'),
-  rule('References', 'reference-to-group', 'error', 'sometimes', 'A reference to a group instead of a token.'),
-  rule('References', 'circular-reference', 'error', 'none', 'References that lead back to themselves.'),
-  rule('References', 'invalid-ref', 'error', 'none', 'A “$ref” that isn’t a valid JSON pointer.'),
-  rule('References', 'unresolved-ref', 'error', 'none', 'A “$ref” to something that doesn’t exist.'),
-  rule('References', 'circular-extends', 'error', 'none', 'A group that extends itself through “$extends”.'),
-  rule('References', 'invalid-extends', 'error', 'none', 'An “$extends” that isn’t a reference.'),
-  rule('References', 'extends-token', 'error', 'none', 'An “$extends” that points at a token, not a group.'),
-  rule('References', 'unresolved-extends', 'error', 'none', 'An “$extends” to a group that doesn’t exist.'),
+  rule('References', 'reference-to-group', 'alert', 'sometimes', 'A reference to a group instead of a token.'),
+  rule('References', 'circular-reference', 'alert', 'none', 'References that lead back to themselves.'),
+  rule('References', 'invalid-ref', 'alert', 'none', 'A “$ref” that isn’t a valid JSON pointer.'),
+  rule('References', 'unresolved-ref', 'alert', 'none', 'A “$ref” to something that doesn’t exist.'),
+  rule('References', 'circular-extends', 'alert', 'none', 'A group that extends itself through “$extends”.'),
+  rule('References', 'invalid-extends', 'alert', 'none', 'An “$extends” that isn’t a reference.'),
+  rule('References', 'extends-token', 'alert', 'none', 'An “$extends” that points at a token, not a group.'),
+  rule('References', 'unresolved-extends', 'alert', 'none', 'An “$extends” to a group that doesn’t exist.'),
   rule('References', 'embedded-reference', 'warning', 'none', 'A reference written inside a longer text value.'),
   rule('References', 'deprecated-reference', 'info', 'none', 'A reference to a token marked “$deprecated”.'),
   rule('References', 'pair-not-found', 'warning', 'none', 'A pair your configuration file lists (“pairs”) that names a token the files don’t have, so it isn’t checked.'),
@@ -108,18 +108,18 @@ export const RULES: readonly RuleDef[] = [
   rule('Tiers', 'tier-name-mismatch', 'info', 'none', 'A group named as one tier whose tokens all behave as another, such as a group named for a purpose whose raw values the rest points at.'),
   rule('Tiers', 'tier-fixed-color', 'warning', 'none', 'A color your configuration file lists as fixed (“fixedColors”) that no token holding values has anymore. It may sit at any step, under any name.'),
 
-  rule('Metadata', 'invalid-description', 'error', 'fix', 'A “$description” that isn’t text.'),
-  rule('Metadata', 'invalid-type-property', 'error', 'none', 'A “$type” that isn’t text.'),
-  rule('Metadata', 'invalid-deprecated', 'error', 'none', 'A “$deprecated” that is neither true, false nor text.'),
-  rule('Metadata', 'invalid-extensions', 'error', 'none', 'An “$extensions” that isn’t an object.'),
+  rule('Metadata', 'invalid-description', 'alert', 'fix', 'A “$description” that isn’t text.'),
+  rule('Metadata', 'invalid-type-property', 'alert', 'none', 'A “$type” that isn’t text.'),
+  rule('Metadata', 'invalid-deprecated', 'alert', 'none', 'A “$deprecated” that is neither true, false nor text.'),
+  rule('Metadata', 'invalid-extensions', 'alert', 'none', 'An “$extensions” that isn’t an object.'),
   rule('Metadata', 'extension-naming', 'warning', 'none', 'An “$extensions” key that isn’t a reverse domain name.'),
 
-  rule('Contrast', 'contrast-text', 'error', 'guided', 'A text pair below the selected contrast level.', 'Low text contrast'),
+  rule('Contrast', 'contrast-text', 'alert', 'guided', 'A text pair below the selected contrast level.', 'Low text contrast'),
   rule('Contrast', 'contrast-ui', 'warning', 'guided', 'An icon or other UI part below the non-text level.', 'Low UI contrast'),
   rule('Contrast', 'contrast-border', 'warning', 'guided', 'A border or outline below the non-text level on the background around it. WCAG 1.4.11 asks for it where the border is what shows the component or its state; a decorative one is exempt.', 'Low border contrast'),
-  rule('Contrast', 'contrast-inactive', 'info', 'guided', 'A disabled or inactive pair, or a subtle, muted or decorative line (a divider, a separator), below its level. WCAG (1.4.3, 1.4.11) doesn’t require contrast of components nobody can use, or of lines that don’t show a component, so it is listed, not counted.', 'Low contrast, exempt'),
+  rule('Contrast', 'contrast-inactive', 'warning', 'guided', 'A disabled or inactive pair, or a subtle, muted or decorative line (a divider, a separator), below its level. WCAG (1.4.3, 1.4.11) doesn’t require contrast of components nobody can use, or of lines that don’t show a component, but people still need to see that they are there.', 'Low contrast, exempt'),
 
-  rule('Color blindness', 'cvd-pair', 'warning', 'guided', 'A pair that passes with typical vision but not with a color-vision deficiency.', 'Fails with color blindness'),
+  rule('Color blindness', 'cvd-pair', 'alert', 'guided', 'A pair that passes with typical vision but not with a color-vision deficiency.', 'Fails with color blindness'),
   rule('Color blindness', 'cvd-siblings', 'warning', 'guided', 'Status colors (danger, warning, success…) too close to tell apart.', 'Status colors too close'),
 
   rule('Color scales', 'scale-inversion', 'warning', 'guided', 'A step lighter or darker than the order of the scale says.', 'Lightness out of order'),
@@ -194,11 +194,15 @@ export function withPolicy<T extends { severity: Severity }>(items: readonly T[]
 
 export const issuesWithPolicy = (issues: readonly Issue[], policy: Policy | undefined) => withPolicy(issues, policy, (i) => i.code);
 
-/** Keep only valid changes that differ from the defaults: what Settings.policy stores. */
+/**
+ * Keep only valid changes that differ from the defaults: what Settings.policy stores. "error", the
+ * name earlier versions gave "alert", is read as "alert", so older configuration files still apply.
+ */
 export function cleanPolicy(raw: unknown): Record<string, Level> {
   const out: Record<string, Level> = {};
   if (!raw || typeof raw !== 'object') return out;
-  for (const [id, level] of Object.entries(raw as Record<string, unknown>)) {
+  for (const [id, given] of Object.entries(raw as Record<string, unknown>)) {
+    const level = given === 'error' ? 'alert' : given;
     if (DEFAULTS.has(id) && LEVELS.includes(level as Level) && level !== DEFAULTS.get(id)) out[id] = level as Level;
   }
   return out;
@@ -207,5 +211,5 @@ export function cleanPolicy(raw: unknown): Record<string, Level> {
 /** The severest of `tones`, if any. */
 export function severest(tones: Iterable<Severity | undefined>): Severity | undefined {
   const all = new Set(tones);
-  return all.has('error') ? 'error' : all.has('warning') ? 'warning' : all.has('info') ? 'info' : undefined;
+  return all.has('alert') ? 'alert' : all.has('warning') ? 'warning' : all.has('info') ? 'info' : undefined;
 }

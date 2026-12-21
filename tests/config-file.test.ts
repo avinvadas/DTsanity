@@ -4,9 +4,10 @@ import { configText, isConfigSource, settingsFrom, settingsFromConfig } from '..
 
 describe('the configuration file', () => {
   it('saves the settings in the shape it reads them back', () => {
+    // "error", as earlier versions named "alert", is read as "alert".
     const s = settingsFrom({ ...DEFAULT_SETTINGS, contrast: ['wcag'], cvdDistance: 0.2, policy: { 'scale-hue-drift': 'off', 'contrast-border': 'error' } });
     const text = configText(s);
-    expect(JSON.parse(text)).toMatchObject({ contrast: 'wcag', cvdDistance: 0.2, policy: { 'scale-hue-drift': 'off', 'contrast-border': 'error' } });
+    expect(JSON.parse(text)).toMatchObject({ contrast: 'wcag', cvdDistance: 0.2, policy: { 'scale-hue-drift': 'off', 'contrast-border': 'alert' } });
     expect(settingsFromConfig(text, DEFAULT_SETTINGS)).toEqual(s);
   });
 
