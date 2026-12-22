@@ -1,5 +1,8 @@
 // A finding's lasting name, for the maturity record (scripts/corpus.mjs).
 
+/** Where a line turns from what it is about to what was measured there. */
+const MEASURED = /Simulated:|References:/;
+
 /**
  * A finding's lasting name: its rule and what it is about (the tokens, the
  * file, the themes), without line numbers, measured values or wording, so a
@@ -7,7 +10,7 @@
  * purpose: the verdict files are for people too.
  */
 export function keyOf(rule, line) {
-  const [before] = line.split('References:');
+  const [before] = line.split(MEASURED);
   const subject = before
     .split(/: (?=[^`]*(?:`|$))/)[0]
     .replace(/:\d+(?= ›)/g, '')
@@ -49,7 +52,7 @@ const expand = (place) => {
 export const norm = (id) => id.slice(id.lastIndexOf('/') + 1);
 /** The tokens a finding's line names, with grouped places written out. */
 export function placesOf(line) {
-  const [before] = line.split('References:');
+  const [before] = line.split(MEASURED);
   return new Set([...before.matchAll(/`([^`]+)`/g)].flatMap((m) => expand(m[1])).map(norm));
 }
 /** The tokens a verdict's key names: in its subject and in its list. */

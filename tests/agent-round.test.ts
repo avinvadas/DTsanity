@@ -1,0 +1,57 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { fixPrompt } from '../src/io/prompt';
+import { loadText } from './helpers';
+import { convertLegacyValue } from '../src/legacy/values';
+import { holdsReference } from '../src/model/build';
+import { DEFAULT_SETTINGS } from '../src/model/defaults';
+import { addFiles, clearAll, store, updateSettings } from '../src/state/app';
+import { baselineOf, changeCounts, changes, compare } from '../src/state/compare';
+// @ts-expect-error plain script
+import { keyOf } from '../scripts/corpus-key.mjs';
+
+const hex = (h: string) => ({ colorSpace: 'srgb', components: [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) });
+const file = (tokens: Record<string, unknown>) => JSON.stringify({ color: { $type: 'color', ...tokens } });
+const pair = (fg: string, bg: string) => file({ text: { danger: { $value: hex(fg) } }, bg: { danger: { $value: hex(bg) } } });
+const lineOf = (rule: string) => fixPrompt(store.get()).entries.find((e) => e.rule === rule)?.line ?? '';
+
+beforeEach(() => {
+  clearAll();
+  updateSettings({ ...DEFAULT_SETTINGS });
+});
+
+describe('what a round of fixes needs to know', () => {
+  it('a pair failing its contrast says the lowest it falls to with a deficiency', () => {
+    addFiles([loadText(pair('#e70866', '#e0e4e9'), 't.tokens.json')]);
+    expect(lineOf('contrast-text')).toMatch(/has 3\.56, #e70866 on #e0e4e9\. Simulated: down to 2\.92 with Deuteranopia \(green-blind\)\./);
+  });
+
+  it('says nothing where the simulated contrast is nearly the same', () => {
+    addFiles([loadText(pair('#8f90a0', '#ffffff'), 't.tokens.json')]);
+    expect(lineOf('contrast-text')).toMatch(/has 3\.15/);
+    expect(lineOf('contrast-text')).not.toMatch(/Simulated/);
+  });
+
+  it('a pair failing only with a deficiency gives the contrast there, and keeps its lasting name', () => {
+    addFiles([loadText(pair('#ff649c', '#243346'), 't.tokens.json')]);
+    const line = lineOf('cvd-pair');
+    expect(line).toMatch(/Simulated: 3\.54 with Protanopia \(red-blind\), 4\.13 with Tritanopia \(blue-blind\)\./);
+    expect(keyOf('cvd-pair', line)).toBe(keyOf('cvd-pair', line.replace(/ Simulated:.*?\.(?= References|$)/, '')));
+  });
+
+  it('counts apart the colors that look different and those in one version only', () => {
+    addFiles([loadText(file({ a: { $value: hex('#111111') }, b: { $value: hex('#222222') }, c: { $value: hex('#333333') } }), 't.tokens.json')]);
+    store.set({ baseline: baselineOf('before', [{ name: 't.tokens.json', text: file({ a: { $value: hex('#aaaaaa') }, b: { $value: hex('#222222') } }) }], store.get().settings) });
+    expect(changeCounts(changes(compare(store.get())))).toEqual({ different: 1, oneSided: 1 });
+  });
+
+  it('reads braces around code as code, not as a reference', () => {
+    const code = '@function gap() { @return 1rem; }';
+    expect(holdsReference(code)).toBe(false);
+    expect(holdsReference('calc({size.unit} * 2)')).toBe(true);
+    expect(holdsReference('@function gap() { @return {size.unit}; }')).toBe(true);
+    const notes: string[] = [];
+    expect(convertLegacyValue('function', code, (m) => notes.push(m))).toBe(code);
+    convertLegacyValue('dimension', 'calc({size.unit} * 2)', (m) => notes.push(m));
+    expect(notes).toHaveLength(1);
+  });
+});

@@ -24,6 +24,12 @@ export function parseAlias(v: unknown): string | undefined {
   return typeof v === 'string' ? ALIAS_RE.exec(v)?.[1] : undefined;
 }
 
+/**
+ * Whether text holds a `{reference}`. Braces around statements (`@function gap() { @return 1rem; }`) are
+ * code: a token's path has no semicolon in it.
+ */
+export const holdsReference = (s: string): boolean => (s.match(/\{[^{}]+\}/g) ?? []).some((x) => !x.includes(';'));
+
 /** Replace every `{from}` reference inside a value with `{to}`. */
 export function replaceRef(v: unknown, from: string, to: string): unknown {
   if (typeof v === 'string') return v.split(`{${from}}`).join(`{${to}}`);

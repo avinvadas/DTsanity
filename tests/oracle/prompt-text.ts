@@ -47,7 +47,7 @@ export function readFindings(text: string): Read[] {
     const m = /^- #(\d+) (.*)$/.exec(l);
     if (!m) continue;
     const no = Number(m[1]);
-    const at = m[2]!.indexOf(' References: ');
+    const at = m[2]!.search(/ (?:Simulated|References): /);
     let line = at < 0 ? m[2]! : m[2]!.slice(0, at);
     const refs = at < 0 ? undefined : m[2]!.slice(at);
     if (shared && no >= shared.from && no <= shared.to) line = `${line.slice(0, -1)}${rule.startsWith('contrast-') ? ': ' : ' '}${shared.has}.`;

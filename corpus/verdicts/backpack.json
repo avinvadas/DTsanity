@@ -86,10 +86,10 @@
       "at": "2026-11-18"
     },
     "legacy-conversion · base.raw.json · props.SPACING_FUNCTION_BASE, props.SPACING_FUNCTION_LG, props.SPACING_FUNCTION_MD, props.SPACING_FUNCTION_SM, props.SPACING_FUNCTION_XL, props.SPACING_FUNCTION_XS, props.SPACING_FUNCTION_XXL, props.SPACING_FUNCTION_XXS, props.SPACING_FUNCTION_XXXL, props.SPACING_FUNCTION_XXXXL": {
-      "verdict": "right",
+      "verdict": "misreading",
       "by": "agent",
-      "why": "`props.SPACING_FUNCTION_*` are type \"function\" holding Sass source (\"@function bpk-spacing-md() { @return .5rem; }\", originalValue with {!SPACING_MD}), which has no DTCG equivalent.",
-      "at": "2026-11-18"
+      "why": "The finding says these values mix a reference with other text; the braces hold Sass code (\"{ @return .5rem; }\"), and no token is referenced. That \"function\" has no DTCG equivalent is right, and unknown-type says it for the same tokens. First reviewed as right for that second reason.",
+      "at": "2026-12-22"
     },
     "legacy-conversion · base.raw.json › `props.PRIVATE_BUTTON_LINE_HEIGHT`": {
       "verdict": "right",

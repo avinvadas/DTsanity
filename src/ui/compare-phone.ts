@@ -1,7 +1,7 @@
 import { simulate, VISIONS, type Vision } from '../color/cvd';
 import { formatColor, paintStyle, type ColorInfo } from '../color/format';
 import { ALL_THEMES, store } from '../state/app';
-import { changedIn, changes, compare, type Comparison, type Side } from '../state/compare';
+import { changedIn, changeCounts, changes, compare, type Comparison, type Side } from '../state/compare';
 import { glyphOf, type Pair } from '../semantic/pairs';
 import { h, icon, masked, plural } from './dom';
 
@@ -67,6 +67,7 @@ function item(c: Comparison, side: Side, p: Pair, theme: number, vision: Vision,
 /** The colors that changed, as text: the specimen's content for anyone who can't see it. */
 export function changeList(c: Comparison): HTMLElement {
   const list = changes(c);
+  const { different, oneSided } = changeCounts(list);
   const hex = (x?: ColorInfo) => (x ? formatColor(x, 'hex').text : 'none');
   // The same change in several themes is one line, naming them.
   const lines = new Map<string, { id: string; before?: ColorInfo; after?: ColorInfo; themes: string[] }>();
@@ -81,7 +82,7 @@ export function changeList(c: Comparison): HTMLElement {
   return h(
     'details',
     { class: 'cmp-changes' },
-    h('summary', null, `What changed: ${plural(new Set(list.map((x) => x.id)).size, 'color')}`),
+    h('summary', null, `What changed: ${plural(different, 'color')}${oneSided ? `, ${oneSided} in one version only` : ''}`),
     list.length
       ? h(
           'ul',

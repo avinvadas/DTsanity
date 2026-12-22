@@ -1,4 +1,4 @@
-import { makeIssue, parseAlias } from '../model/build';
+import { holdsReference, makeIssue, parseAlias } from '../model/build';
 import type { Issue, Model } from '../model/types';
 
 /**
@@ -36,7 +36,7 @@ export function referenceRules(model: Model): Issue[] {
 
 /** The first string in a value that embeds a reference inside other text. */
 export function findEmbedded(v: unknown): string | undefined {
-  if (typeof v === 'string') return v.includes('{') && parseAlias(v) === undefined && /\{[^{}]+\}/.test(v) ? v : undefined;
+  if (typeof v === 'string') return parseAlias(v) === undefined && holdsReference(v) ? v : undefined;
   if (Array.isArray(v)) {
     for (const x of v) {
       const found = findEmbedded(x);

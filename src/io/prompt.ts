@@ -204,13 +204,15 @@ interface Parts {
   subject: string;
   join: string;
   evidence: string;
+  /** The contrast under simulated color-vision deficiencies: each finding's own, never shared. */
+  simulated?: string;
   /** The references its tokens follow, as the whole line says them. */
   refs?: string;
   /** What holds for every finding of the rule; the prompt says it once, as `once`. */
   tail?: string;
   once?: string;
 }
-const wholeLine = (p: Parts) => `${p.subject}${p.join}${p.evidence}${p.tail ?? ''}.${p.refs ?? ''}`;
+const wholeLine = (p: Parts) => `${p.subject}${p.join}${p.evidence}${p.tail ?? ''}.${p.simulated ?? ''}${p.refs ?? ''}`;
 
 /** Findings with the same evidence next to each other, where the first of them is. */
 function besides(xs: Entry[]): Entry[][] {
@@ -472,6 +474,29 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
       hops.set(t.id, to.set(t.aliasOf, (to.get(t.aliasOf) ?? new Set()).add(theme)));
     }
   };
+  const visionLabel = (v: string) => VISIONS.find((x) => x.id === v)!.label;
+  /**
+   * The simulated contrast of a pair, theme by theme, where a deficiency takes it below its level and
+   * clearly below its contrast with typical vision: a color that only just passes otherwise fails next with that deficiency.
+   * `every` names each such deficiency; without it, only the lowest.
+   */
+  const simulated = (r: PairRow, every: boolean) => {
+    if (!counted(r.cvdTone)) return '';
+    const byTheme = models.flatMap((_, i) => {
+      const at = VISIONS.filter(({ id }) => id !== 'normal').flatMap(({ id }) =>
+        (r.seen[id][i]?.results ?? []).flatMap((x, k) => {
+          const typical = r.seen.normal[i]?.results[k];
+          // Failing already with typical vision, a drop under 5% says nothing a fix wouldn't cover.
+          const tells = typical && (typical.pass || x.value <= typical.value * 0.95);
+          return !x.pass && tells ? [{ value: x.value, text: `${formatContrast(x.value, x.level.metric)} with ${visionLabel(id)}` }] : [];
+        }),
+      );
+      if (!at.length) return [];
+      const lowest = at.reduce((a, b) => (b.value < a.value ? b : a));
+      return [`${every ? at.map((x) => x.text).join(', ') : `down to ${lowest.text}`}${themeNames[i] ? ` in ${themeNames[i]}` : ''}`];
+    });
+    return byTheme.length ? ` Simulated: ${byTheme.join('; ')}.` : '';
+  };
   for (const r of rows.filter((x) => counted(x.tone))) {
     const byLevel = new Map<string, string[]>();
     const failing: number[] = [];
@@ -488,19 +513,18 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
     const misses = [...byLevel].map(([level, where]) => (themeNames.length ? `below ${level} in ${andList(where)}` : `below ${level}: ${where.join(', ')}`));
     const use = `${r.pair.kind === 'text' ? 'text' : 'UI part'}${r.pair.source === 'list' ? ', used together by this system’s settings' : ''}`;
     for (const t of failing) for (const id of [r.pair.fg, r.pair.bg]) follow(id, t);
-    addParts(contrastRule(r.pair), { subject: `${code(r.pair.fg)} on ${code(r.pair.bg)} (${use})`, join: ': ', evidence: misses.join('; '), refs: chains(r, failing) });
+    addParts(contrastRule(r.pair), { subject: `${code(r.pair.fg)} on ${code(r.pair.bg)} (${use})`, join: ': ', evidence: misses.join('; '), simulated: simulated(r, false), refs: chains(r, failing) });
   }
 
   // Color-vision: one line per pair that passes with typical vision but not with a deficiency, naming each
   // deficiency and the themes it fails in; one per status group whose colors look alike, by theme.
-  const visionLabel = (v: string) => VISIONS.find((x) => x.id === v)!.label;
   for (const r of rows.filter((x) => counted(x.cvdTone))) {
     const withs = r.cvdFails.flatMap((v) => {
       const themes = r.seen[v].flatMap((c, i) => (c && !c.pass ? [themeNames[i] ?? ''] : []));
       if (!themes.length) return [];
       return [`${visionLabel(v)}${themes.some(Boolean) ? ` (${andList(themes.filter(Boolean))})` : ''}`];
     });
-    if (withs.length) addParts('cvd-pair', { subject: `${code(r.pair.fg)} on ${code(r.pair.bg)}`, join: ' ', evidence: `drops below its contrast level with ${andList(withs)}` });
+    if (withs.length) addParts('cvd-pair', { subject: `${code(r.pair.fg)} on ${code(r.pair.bg)}`, join: ' ', evidence: `drops below its contrast level with ${andList(withs)}`, simulated: simulated(r, true) });
   }
   const seenWith = (v: string) => (v === 'normal' ? 'typical vision' : visionLabel(v));
   for (const g of sibs.filter((x) => counted(x.tone))) {
@@ -605,8 +629,8 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
               listedEntries.push({ ...e, line });
               if (e.places) placeSections.push(`## Places #${no}: ${e.line.slice(0, e.line.indexOf(', every one listed under Places'))}`, '', e.places, '');
               if (!compact || !e.parts) return `- #${no} ${line}`;
-              const { subject, join, evidence: has, refs = '' } = e.parts;
-              return `- #${no} ${subject}${shared ? '.' : `${join}${has}.`}${tabled ? '' : refs}`;
+              const { subject, join, evidence: has, simulated = '', refs = '' } = e.parts;
+              return `- #${no} ${subject}${shared ? '.' : `${join}${has}.`}${simulated}${tabled ? '' : refs}`;
             });
             return shared ? ['', `#${first} ${g.length === 2 ? 'and' : 'to'} #${no}, each: ${g[0]!.parts!.evidence}.`, '', ...lines, ''] : lines;
           }),

@@ -71,7 +71,7 @@ describe('offline check', () => {
   });
 
   it('counts by rule with --summary', () => {
-    expect(run(join(SAMPLES, 'backpack'), '--summary').stdout).toMatch(/^153 counted \+ \d+ others\nlegacy-conversion \d+/);
+    expect(run(join(SAMPLES, 'backpack'), '--summary').stdout).toMatch(/^143 counted \+ \d+ others\nlegacy-conversion \d+/);
   });
 
   it('reports a file that is not JSON as a finding, and passes a clean folder', () => {
@@ -144,9 +144,9 @@ describe('offline check', () => {
 
   it('sums up by part, with what can be done next, by default', () => {
     const r = run(join(SAMPLES, 'backpack'));
-    expect(r.stdout).toMatch(/^153 findings · 26 notes · 60 safe fixes$/m);
+    expect(r.stdout).toMatch(/^143 findings · 26 notes · 60 safe fixes$/m);
     // Each part, then its rules: severity first, then the most places.
-    expect(r.stdout).toMatch(/^DTCG format — 146 findings · 60 safe fixes\n  ✖ alert {4}75  Missing type\n  ✖ alert {4}48  Unknown type/m);
+    expect(r.stdout).toMatch(/^DTCG format — 136 findings · 60 safe fixes\n  ✖ alert {4}75  Missing type\n  ✖ alert {4}48  Unknown type/m);
     expect(r.stdout).toMatch(/^Color contrast — 4 findings\n  ✖ alert {5}4  Low text contrast$/m);
     expect(r.stdout).toMatch(/^Tier references — 26 notes\n  ● note {5}26  Hard-coded value$/m);
     // Color helps a person at a terminal; piped (an agent, a file, CI), the words are the same and plain.

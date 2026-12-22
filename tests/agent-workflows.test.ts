@@ -112,10 +112,17 @@ describe("check an agent's own change (Primer: a lighter danger button text)", (
     log.push(['human', 'agent', 'Decision']);
     edit(dir, FILE, rest('base.color.red.5'), rest(decision));
     const last = ask();
-    expect(caused(before, last)).toEqual([]);
+    // The contrast is back to what it was. The one finding whose line differs got better: its simulated
+    // contrast now falls short in fewer themes, and in none that it didn't before.
+    const moved = caused(before, last);
+    expect(moved).toHaveLength(1);
+    const was = about(before.findings, 'button.danger.fgColor.rest').find((f) => f.line.split(' Simulated:')[0] === moved[0]!.line.split(' Simulated:')[0])!;
+    const simulated = (f: Finding) => /Simulated: (.*?)\. References/.exec(f.line)![1]!.split('; ');
+    expect(simulated(was)).toEqual(expect.arrayContaining(simulated(moved[0]!)));
+    expect(simulated(moved[0]!).length).toBeLessThan(simulated(was).length);
     // What was there before is left alone: the exit code still says findings remain.
     expect(last.status).toBe(1);
-    expect(caused(last, before)).toEqual([]);
+    expect(caused(last, before)).toEqual([was]);
 
     const toDTsanity: Handover[] = [['agent', 'dtsanity', 'Design tokens set'], ['dtsanity', 'agent', 'Findings']];
     expect(log).toEqual([...Array(4).fill(toDTsanity).flat(), ['agent', 'human', 'Open questions'], ['human', 'agent', 'Decision'], ...toDTsanity]);

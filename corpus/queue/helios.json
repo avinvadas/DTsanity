@@ -1,6 +1,6 @@
 {
   "set": "helios",
-  "build": "3b976f1+changes (offline check)",
+  "build": "818e391+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-inactive · `app-header.button.foreground.color.disabled` on `app-header.button.surface.color.disabled` (text)",
@@ -95,152 +95,152 @@
     {
       "key": "contrast-text · `foreground.color.critical` on `surface.color.critical` (text)",
       "rule": "contrast-text",
-      "line": "`foreground.color.critical` on `surface.color.critical` (text): below AA text (4.5): has 4.28, #e52228 on #fff5f5. References: `foreground.color.critical` → `core.color.red-200`; `surface.color.critical` → `core.color.red-50`."
+      "line": "`foreground.color.critical` on `surface.color.critical` (text): below AA text (4.5): has 4.28, #e52228 on #fff5f5. Simulated: down to 3.53 with Deuteranopia (green-blind). References: `foreground.color.critical` → `core.color.red-200`; `surface.color.critical` → `core.color.red-50`."
     },
     {
       "key": "contrast-text · `foreground.color.highlight` on `surface.color.highlight` (text)",
       "rule": "contrast-text",
-      "line": "`foreground.color.highlight` on `surface.color.highlight` (text): below AA text (4.5): has 4.14, #a737ff on #f9f2ff. References: `foreground.color.highlight` → `core.color.purple-200`; `surface.color.highlight` → `core.color.purple-50`."
+      "line": "`foreground.color.highlight` on `surface.color.highlight` (text): below AA text (4.5): has 4.14, #a737ff on #f9f2ff. Simulated: down to 3.85 with Deuteranopia (green-blind). References: `foreground.color.highlight` → `core.color.purple-200`; `surface.color.highlight` → `core.color.purple-50`."
     },
     {
       "key": "contrast-text · `foreground.color.success` on `surface.color.success` (text)",
       "rule": "contrast-text",
-      "line": "`foreground.color.success` on `surface.color.success` (text): below AA text (4.5): has 4.27, #008a22 on #f2fbf6. References: `foreground.color.success` → `core.color.green-200`; `surface.color.success` → `core.color.green-50`."
+      "line": "`foreground.color.success` on `surface.color.success` (text): below AA text (4.5): has 4.27, #008a22 on #f2fbf6. Simulated: down to 4.00 with Protanopia (red-blind). References: `foreground.color.success` → `core.color.green-200`; `surface.color.success` → `core.color.green-50`."
     },
     {
       "key": "contrast-text · `foreground.color.warning` on `surface.color.warning` (text)",
       "rule": "contrast-text",
-      "line": "`foreground.color.warning` on `surface.color.warning` (text): below AA text (4.5): has 4.36, #bb5a00 on #fff9e8. References: `foreground.color.warning` → `core.color.amber-200`; `surface.color.warning` → `core.color.amber-50`."
+      "line": "`foreground.color.warning` on `surface.color.warning` (text): below AA text (4.5): has 4.36, #bb5a00 on #fff9e8. Simulated: down to 3.92 with Deuteranopia (green-blind). References: `foreground.color.warning` → `core.color.amber-200`; `surface.color.warning` → `core.color.amber-50`."
     },
     {
       "key": "contrast-text · `product.nomad.foreground.color` on `product.nomad.surface.color` (text)",
       "rule": "contrast-text",
-      "line": "`product.nomad.foreground.color` on `product.nomad.surface.color` (text): below AA text (4.5): has 4.15, #008661 on #d3fdeb. References: `product.nomad.foreground.color` → `core.color.nomad-500`; `product.nomad.surface.color` → `core.color.nomad-50`."
+      "line": "`product.nomad.foreground.color` on `product.nomad.surface.color` (text): below AA text (4.5): has 4.15, #008661 on #d3fdeb. Simulated: down to 3.93 with Protanopia (red-blind). References: `product.nomad.foreground.color` → `core.color.nomad-500`; `product.nomad.surface.color` → `core.color.nomad-50`."
     },
     {
       "key": "contrast-text · `product.packer.foreground.color` on `product.packer.surface.color` (text)",
       "rule": "contrast-text",
-      "line": "`product.packer.foreground.color` on `product.packer.surface.color` (text): below AA text (4.5): has 3.86, #007eb4 on #d4f2ff. References: `product.packer.foreground.color` → `core.color.packer-500`; `product.packer.surface.color` → `core.color.packer-50`."
+      "line": "`product.packer.foreground.color` on `product.packer.surface.color` (text): below AA text (4.5): has 3.86, #007eb4 on #d4f2ff. Simulated: down to 3.49 with Tritanopia (blue-blind). References: `product.packer.foreground.color` → `core.color.packer-500`; `product.packer.surface.color` → `core.color.packer-50`."
     },
     {
       "key": "contrast-text · `product.vault-radar.foreground.color` on `product.vault-radar.surface.color` (text)",
       "rule": "contrast-text",
-      "line": "`product.vault-radar.foreground.color` on `product.vault-radar.surface.color` (text): below AA text (4.5): has 4.24, #9a6f00 on #fff9cf. References: `product.vault-radar.foreground.color` → `core.color.vault-radar-500`; `product.vault-radar.surface.color` → `core.color.vault-radar-50`."
+      "line": "`product.vault-radar.foreground.color` on `product.vault-radar.surface.color` (text): below AA text (4.5): has 4.24, #9a6f00 on #fff9cf. Simulated: down to 4.01 with Deuteranopia (green-blind). References: `product.vault-radar.foreground.color` → `core.color.vault-radar-500`; `product.vault-radar.surface.color` → `core.color.vault-radar-50`."
     },
     {
       "key": "contrast-text · `product.vault-secrets.foreground.color` on `product.vault-secrets.surface.color` (text)",
       "rule": "contrast-text",
-      "line": "`product.vault-secrets.foreground.color` on `product.vault-secrets.surface.color` (text): below AA text (4.5): has 4.24, #9a6f00 on #fff9cf. References: `product.vault-secrets.foreground.color` → `core.color.vault-secrets-500`; `product.vault-secrets.surface.color` → `core.color.vault-secrets-50`."
+      "line": "`product.vault-secrets.foreground.color` on `product.vault-secrets.surface.color` (text): below AA text (4.5): has 4.24, #9a6f00 on #fff9cf. Simulated: down to 4.01 with Deuteranopia (green-blind). References: `product.vault-secrets.foreground.color` → `core.color.vault-secrets-500`; `product.vault-secrets.surface.color` → `core.color.vault-secrets-50`."
     },
     {
       "key": "contrast-text · `product.vault.foreground.color` on `product.vault.surface.color` (text)",
       "rule": "contrast-text",
-      "line": "`product.vault.foreground.color` on `product.vault.surface.color` (text): below AA text (4.5): has 4.24, #9a6f00 on #fff9cf. References: `product.vault.foreground.color` → `core.color.vault-500`; `product.vault.surface.color` → `core.color.vault-50`."
+      "line": "`product.vault.foreground.color` on `product.vault.surface.color` (text): below AA text (4.5): has 4.24, #9a6f00 on #fff9cf. Simulated: down to 4.01 with Deuteranopia (green-blind). References: `product.vault.foreground.color` → `core.color.vault-500`; `product.vault.surface.color` → `core.color.vault-50`."
     },
     {
       "key": "contrast-text · `product.waypoint.foreground.color` on `product.waypoint.surface.color` (text)",
       "rule": "contrast-text",
-      "line": "`product.waypoint.foreground.color` on `product.waypoint.surface.color` (text): below AA text (4.5): has 4.27, #008196 on #e0fcff. References: `product.waypoint.foreground.color` → `core.color.waypoint-500`; `product.waypoint.surface.color` → `core.color.waypoint-50`."
+      "line": "`product.waypoint.foreground.color` on `product.waypoint.surface.color` (text): below AA text (4.5): has 4.27, #008196 on #e0fcff. Simulated: down to 3.95 with Protanopia (red-blind). References: `product.waypoint.foreground.color` → `core.color.waypoint-500`; `product.waypoint.surface.color` → `core.color.waypoint-50`."
     },
     {
       "key": "cvd-pair · `app-side-nav.body.list-item.foreground.color.selected` on `app-side-nav.body.list-item.surface.color.selected` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`app-side-nav.body.list-item.foreground.color.selected` on `app-side-nav.body.list-item.surface.color.selected` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+      "line": "`app-side-nav.body.list-item.foreground.color.selected` on `app-side-nav.body.list-item.surface.color.selected` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind). Simulated: 3.62 with Protanopia (red-blind), 4.43 with Deuteranopia (green-blind), 3.59 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `badge.foreground.color.critical.inverted` on `badge.surface.color.critical.inverted` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`badge.foreground.color.critical.inverted` on `badge.surface.color.critical.inverted` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+      "line": "`badge.foreground.color.critical.inverted` on `badge.surface.color.critical.inverted` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind). Simulated: 3.76 with Deuteranopia (green-blind), 4.04 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `badge.foreground.color.highlight.filled` on `badge.surface.color.highlight.filled` drops below its contrast level with Protanopia (red-blind).",
       "rule": "cvd-pair",
-      "line": "`badge.foreground.color.highlight.filled` on `badge.surface.color.highlight.filled` drops below its contrast level with Protanopia (red-blind)."
+      "line": "`badge.foreground.color.highlight.filled` on `badge.surface.color.highlight.filled` drops below its contrast level with Protanopia (red-blind). Simulated: 4.41 with Protanopia (red-blind)."
     },
     {
       "key": "cvd-pair · `badge.foreground.color.highlight.inverted` on `badge.surface.color.highlight.inverted` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`badge.foreground.color.highlight.inverted` on `badge.surface.color.highlight.inverted` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+      "line": "`badge.foreground.color.highlight.inverted` on `badge.surface.color.highlight.inverted` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind). Simulated: 4.26 with Protanopia (red-blind), 4.21 with Deuteranopia (green-blind), 4.24 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `badge.foreground.color.success.inverted` on `badge.surface.color.success.inverted` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`badge.foreground.color.success.inverted` on `badge.surface.color.success.inverted` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind)."
+      "line": "`badge.foreground.color.success.inverted` on `badge.surface.color.success.inverted` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind). Simulated: 4.19 with Protanopia (red-blind), 4.49 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `badge.foreground.color.warning.inverted` on `badge.surface.color.warning.inverted` drops below its contrast level with Deuteranopia (green-blind).",
       "rule": "cvd-pair",
-      "line": "`badge.foreground.color.warning.inverted` on `badge.surface.color.warning.inverted` drops below its contrast level with Deuteranopia (green-blind)."
+      "line": "`badge.foreground.color.warning.inverted` on `badge.surface.color.warning.inverted` drops below its contrast level with Deuteranopia (green-blind). Simulated: 4.10 with Deuteranopia (green-blind)."
     },
     {
       "key": "cvd-pair · `button.foreground.color.primary.default` on `button.surface.color.primary.default` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`button.foreground.color.primary.default` on `button.surface.color.primary.default` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind)."
+      "line": "`button.foreground.color.primary.default` on `button.surface.color.primary.default` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind). Simulated: 4.05 with Protanopia (red-blind), 4.02 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `button.foreground.color.primary.focus` on `button.surface.color.primary.focus` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`button.foreground.color.primary.focus` on `button.surface.color.primary.focus` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind)."
+      "line": "`button.foreground.color.primary.focus` on `button.surface.color.primary.focus` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind). Simulated: 4.05 with Protanopia (red-blind), 4.02 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `button.foreground.color.tertiary.active` on `button.surface.color.tertiary.active` drops below its contrast level with Protanopia (red-blind).",
       "rule": "cvd-pair",
-      "line": "`button.foreground.color.tertiary.active` on `button.surface.color.tertiary.active` drops below its contrast level with Protanopia (red-blind)."
+      "line": "`button.foreground.color.tertiary.active` on `button.surface.color.tertiary.active` drops below its contrast level with Protanopia (red-blind). Simulated: 4.44 with Protanopia (red-blind)."
     },
     {
       "key": "cvd-pair · `carbon.themes.g10.linkPrimary` on `carbon.themes.g10.background` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`carbon.themes.g10.linkPrimary` on `carbon.themes.g10.background` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+      "line": "`carbon.themes.g10.linkPrimary` on `carbon.themes.g10.background` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind). Simulated: 3.65 with Protanopia (red-blind), 4.48 with Deuteranopia (green-blind), 3.62 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `carbon.themes.g10.linkVisited` on `carbon.themes.g10.background` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`carbon.themes.g10.linkVisited` on `carbon.themes.g10.background` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+      "line": "`carbon.themes.g10.linkVisited` on `carbon.themes.g10.background` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind). Simulated: 3.98 with Protanopia (red-blind), 4.23 with Deuteranopia (green-blind), 4.23 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `carbon.themes.g10.textError` on `carbon.themes.g10.background` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`carbon.themes.g10.textError` on `carbon.themes.g10.background` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+      "line": "`carbon.themes.g10.textError` on `carbon.themes.g10.background` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind). Simulated: 3.75 with Deuteranopia (green-blind), 4.02 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `carbon.themes.g100.linkInverse` on `carbon.themes.g100.backgroundInverse` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`carbon.themes.g100.linkInverse` on `carbon.themes.g100.backgroundInverse` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+      "line": "`carbon.themes.g100.linkInverse` on `carbon.themes.g100.backgroundInverse` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind). Simulated: 3.65 with Protanopia (red-blind), 4.48 with Deuteranopia (green-blind), 3.62 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `carbon.themes.g90.linkInverse` on `carbon.themes.g90.backgroundInverse` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`carbon.themes.g90.linkInverse` on `carbon.themes.g90.backgroundInverse` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+      "line": "`carbon.themes.g90.linkInverse` on `carbon.themes.g90.backgroundInverse` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind). Simulated: 3.65 with Protanopia (red-blind), 4.48 with Deuteranopia (green-blind), 3.62 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `carbon.themes.white.linkPrimary` on `carbon.themes.white.background` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`carbon.themes.white.linkPrimary` on `carbon.themes.white.background` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind)."
+      "line": "`carbon.themes.white.linkPrimary` on `carbon.themes.white.background` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind). Simulated: 4.01 with Protanopia (red-blind), 3.98 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `carbon.themes.white.linkVisited` on `carbon.themes.white.background` drops below its contrast level with Protanopia (red-blind).",
       "rule": "cvd-pair",
-      "line": "`carbon.themes.white.linkVisited` on `carbon.themes.white.background` drops below its contrast level with Protanopia (red-blind)."
+      "line": "`carbon.themes.white.linkVisited` on `carbon.themes.white.background` drops below its contrast level with Protanopia (red-blind). Simulated: 4.37 with Protanopia (red-blind)."
     },
     {
       "key": "cvd-pair · `carbon.themes.white.textError` on `carbon.themes.white.background` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`carbon.themes.white.textError` on `carbon.themes.white.background` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+      "line": "`carbon.themes.white.textError` on `carbon.themes.white.background` drops below its contrast level with Deuteranopia (green-blind) and Tritanopia (blue-blind). Simulated: 4.13 with Deuteranopia (green-blind), 4.42 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `filter-bar.tabs.tab.foreground.color.selected.default` on `filter-bar.tabs.tab.surface.color.selected.default` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`filter-bar.tabs.tab.foreground.color.selected.default` on `filter-bar.tabs.tab.surface.color.selected.default` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind)."
+      "line": "`filter-bar.tabs.tab.foreground.color.selected.default` on `filter-bar.tabs.tab.surface.color.selected.default` drops below its contrast level with Protanopia (red-blind), Deuteranopia (green-blind) and Tritanopia (blue-blind). Simulated: 3.62 with Protanopia (red-blind), 4.43 with Deuteranopia (green-blind), 3.59 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-pair · `filter-bar.tabs.tab.foreground.color.selected.hover` on `filter-bar.tabs.tab.surface.color.selected.hover` drops below its contrast level with Protanopia (red-blind).",
       "rule": "cvd-pair",
-      "line": "`filter-bar.tabs.tab.foreground.color.selected.hover` on `filter-bar.tabs.tab.surface.color.selected.hover` drops below its contrast level with Protanopia (red-blind)."
+      "line": "`filter-bar.tabs.tab.foreground.color.selected.hover` on `filter-bar.tabs.tab.surface.color.selected.hover` drops below its contrast level with Protanopia (red-blind). Simulated: 4.44 with Protanopia (red-blind)."
     },
     {
       "key": "cvd-pair · `foreground.color.action` on `surface.color.action` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind).",
       "rule": "cvd-pair",
-      "line": "`foreground.color.action` on `surface.color.action` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind)."
+      "line": "`foreground.color.action` on `surface.color.action` drops below its contrast level with Protanopia (red-blind) and Tritanopia (blue-blind). Simulated: 3.81 with Protanopia (red-blind), 3.77 with Tritanopia (blue-blind)."
     },
     {
       "key": "cvd-siblings · Status colors `alert.border.color.success`, `alert.border.color.warning`, `alert.border.color.critical` (`alert.border.color.*`) are too close to tell apart with typical vision (0.064), Protanopia (red-blind) (0.037), Deuteranopia (green-blind) (0.014), Tritanopia (blue-blind) (0.044); the distance needed is 0.1 (ΔE OKLab).",

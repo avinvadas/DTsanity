@@ -1,11 +1,11 @@
 {
   "set": "gitlab",
-  "build": "3b976f1+changes (offline check)",
+  "build": "818e391+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `alert.info.border.color` on `background.color.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`alert.info.border.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.75, #9dc8f2 on #ffffff). References: `alert.info.border.color` → `feedback.info.border.color` → `color.blue.200`; `background.color.default` → `color.neutral.0`."
+      "line": "`alert.info.border.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.75, #9dc8f2 on #ffffff). Simulated: down to 1.66 with Protanopia (red-blind) in default; down to 2.87 with Deuteranopia (green-blind) in dark. References: `alert.info.border.color` → `feedback.info.border.color` → `color.blue.200`; `background.color.default` → `color.neutral.0`."
     },
     {
       "key": "contrast-border · `alert.neutral.border.color` on `background.color.default` (UI part)",
@@ -15,12 +15,12 @@
     {
       "key": "contrast-border · `alert.success.border.color` on `background.color.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`alert.success.border.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.74, #84d4b6 on #ffffff). References: `alert.success.border.color` → `feedback.success.border.color` → `color.green.200`; `background.color.default` → `color.neutral.0`."
+      "line": "`alert.success.border.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.74, #84d4b6 on #ffffff). Simulated: down to 1.64 with Protanopia (red-blind) in default; down to 2.89 with Deuteranopia (green-blind) in dark. References: `alert.success.border.color` → `feedback.success.border.color` → `color.green.200`; `background.color.default` → `color.neutral.0`."
     },
     {
       "key": "contrast-border · `alert.warning.border.color` on `background.color.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`alert.warning.border.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.75, #f7b951 on #ffffff). References: `alert.warning.border.color` → `feedback.warning.border.color` → `color.orange.200`; `background.color.default` → `color.neutral.0`."
+      "line": "`alert.warning.border.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.75, #f7b951 on #ffffff). Simulated: down to 1.65 with Deuteranopia (green-blind) in default; down to 2.41 with Protanopia (red-blind) in dark. References: `alert.warning.border.color` → `feedback.warning.border.color` → `color.orange.200`; `background.color.default` → `color.neutral.0`."
     },
     {
       "key": "contrast-border · `avatar.border.color.default` on `background.color.default` (UI part)",
@@ -35,12 +35,12 @@
     {
       "key": "contrast-border · `badge.danger.border.color.hover` on `background.color.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`badge.danger.border.color.hover` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.74, #ffafb8 on #ffffff). References: `badge.danger.border.color.hover` → `color.red.200`; `background.color.default` → `color.neutral.0`."
+      "line": "`badge.danger.border.color.hover` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.74, #ffafb8 on #ffffff). Simulated: down to 1.64 with Deuteranopia (green-blind) in default. References: `badge.danger.border.color.hover` → `color.red.200`; `background.color.default` → `color.neutral.0`."
     },
     {
       "key": "contrast-border · `badge.info.border.color.hover` on `background.color.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`badge.info.border.color.hover` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.75, #9dc8f2 on #ffffff). References: `badge.info.border.color.hover` → `color.blue.200`; `background.color.default` → `color.neutral.0`."
+      "line": "`badge.info.border.color.hover` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.75, #9dc8f2 on #ffffff). Simulated: down to 1.66 with Protanopia (red-blind) in default. References: `badge.info.border.color.hover` → `color.blue.200`; `background.color.default` → `color.neutral.0`."
     },
     {
       "key": "contrast-border · `badge.neutral.border.color.hover` on `background.color.default` (UI part)",
@@ -50,7 +50,7 @@
     {
       "key": "contrast-border · `badge.success.border.color.hover` on `background.color.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`badge.success.border.color.hover` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.74, #84d4b6 on #ffffff). References: `badge.success.border.color.hover` → `color.green.200`; `background.color.default` → `color.neutral.0`."
+      "line": "`badge.success.border.color.hover` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.74, #84d4b6 on #ffffff). Simulated: down to 1.64 with Protanopia (red-blind) in default. References: `badge.success.border.color.hover` → `color.green.200`; `background.color.default` → `color.neutral.0`."
     },
     {
       "key": "contrast-border · `badge.tier.border.color.hover` on `background.color.default` (UI part)",
@@ -60,12 +60,12 @@
     {
       "key": "contrast-border · `badge.warning.border.color.hover` on `background.color.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`badge.warning.border.color.hover` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.75, #f7b951 on #ffffff). References: `badge.warning.border.color.hover` → `color.orange.200`; `background.color.default` → `color.neutral.0`."
+      "line": "`badge.warning.border.color.hover` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.75, #f7b951 on #ffffff). Simulated: down to 1.65 with Deuteranopia (green-blind) in default. References: `badge.warning.border.color.hover` → `color.orange.200`; `background.color.default` → `color.neutral.0`."
     },
     {
       "key": "contrast-border · `banner.intro.border.color` on `background.color.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`banner.intro.border.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.75, #9dc8f2 on #ffffff) and dark (has 2.56, #27599f on #18171d). References: default: `banner.intro.border.color` → `color.blue.200`; `background.color.default` → `color.neutral.0` | dark: `banner.intro.border.color` → `color.blue.700`; `background.color.default` → `color.neutral.950`."
+      "line": "`banner.intro.border.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.75, #9dc8f2 on #ffffff) and dark (has 2.56, #27599f on #18171d). Simulated: down to 1.66 with Protanopia (red-blind) in default; down to 2.40 with Deuteranopia (green-blind) in dark. References: default: `banner.intro.border.color` → `color.blue.200`; `background.color.default` → `color.neutral.0` | dark: `banner.intro.border.color` → `color.blue.700`; `background.color.default` → `color.neutral.950`."
     },
     {
       "key": "contrast-border · `banner.promo.border.color` on `background.color.default` (UI part)",
@@ -170,7 +170,7 @@
     {
       "key": "cvd-pair · `text.color.danger` on `background.color.subtle` drops below its contrast level with Deuteranopia (green-blind) (default).",
       "rule": "cvd-pair",
-      "line": "`text.color.danger` on `background.color.subtle` drops below its contrast level with Deuteranopia (green-blind) (default)."
+      "line": "`text.color.danger` on `background.color.subtle` drops below its contrast level with Deuteranopia (green-blind) (default). Simulated: 4.50 with Deuteranopia (green-blind) in default."
     },
     {
       "key": "cvd-siblings · Status colors `alert.info.border.top.color`, `alert.success.border.top.color`, `alert.warning.border.top.color`, `alert.danger.border.top.color` (`alert.*.border.top.color`) are too close to tell apart in default with typical vision (0.000), Protanopia (red-blind) (0.000), Deuteranopia (green-blind) (0.000), Tritanopia (blue-blind) (0.000); in dark with typical vision (0.084), Protanopia (red-blind) (0.091), Deuteranopia (green-blind) (0.063), Tritanopia (blue-blind) (0.019); the distance needed is 0.1 (ΔE OKLab).",

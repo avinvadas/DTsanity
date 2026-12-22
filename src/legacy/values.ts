@@ -1,4 +1,5 @@
 import { cssToDtcg, toHex, type DtcgColor } from '../color/dtcg';
+import { holdsReference } from '../model/build';
 import { FONT_WEIGHT_NAMES } from './types';
 
 /**
@@ -123,7 +124,8 @@ export function convertLegacyValue(type: string | undefined, v: unknown, note: N
   if (typeof v === 'string') {
     const s = convertAliasSyntax(v);
     if (isAlias(s)) return s;
-    if (s.includes('{')) {
+    // Braces that hold code, not a reference, are part of a plain value.
+    if (s.includes('{') && (holdsReference(s) || !/\{[^{}]+\}/.test(s))) {
       note(`“${s}” mixes a reference with other text, which DTCG can't express. Left as is.`);
       return s;
     }

@@ -13,7 +13,7 @@ import { addFiles, applyFixes, clearAll, store, updateSettings, type LoadError }
 import { contrastRule, pairsOf } from '../state/pairs';
 import { severest } from '../policy/rules';
 import { isPairList, settingsFrom, withPairLists } from '../state/settings';
-import { baselineOf, changes, compare } from '../state/compare';
+import { baselineOf, changeCounts, changes, compare } from '../state/compare';
 import { mergeModels } from '../themes/merge';
 import { commitOf, filesAt, inRepository, type RawFile } from './baseline';
 
@@ -343,7 +343,7 @@ function summary(heading: string): number {
   // Rewriting a file in another format changes more than its findings: whatever reads the file needs to know.
   const whole = fixes ? rewritten() : [];
   if (whole.length) {
-    const names = whole.length > 3 ? `${whole.slice(0, 3).join(', ')} and ${plural(whole.length - 3, 'more')}` : whole.join(', ');
+    const names = whole.length > 3 ? `${whole.slice(0, 3).join(', ')} and ${whole.length - 3} more` : whole.join(', ');
     const them = whole.length === 1 ? 'it' : 'them';
     lines.push('', TONE.warning.paint(`${TONE.warning.mark} fix rewrites ${names} in the DTCG format, whole.`) + ` Values stay the same, but tools that read ${them} in ${whole.length === 1 ? 'its' : 'their'} current format will need updating.`);
   }
@@ -370,10 +370,10 @@ function before(): { label: string; files: RawFile[] } {
   return { label: asked === undefined ? `the last commit (${name})` : commit.startsWith(asked) ? `commit ${name}` : `${asked} (${name})`, files: filesAt(dir, commit, wanted) };
 }
 
-/** How many colors look different from a version of the files, in any theme. */
-function colorsChanged(label: string, files: RawFile[]): number {
+/** How many colors look different from a version of the files, in any theme, and how many are in one version only. */
+function colorsChanged(label: string, files: RawFile[]): ReturnType<typeof changeCounts> {
   store.set({ baseline: baselineOf(label, files, settings) });
-  return new Set(changes(compare(store.get())).map((x) => x.id)).size;
+  return changeCounts(changes(compare(store.get())));
 }
 
 /** The page the comparison opens in: beside this file in the package, or the repository's strict build. */
@@ -412,9 +412,9 @@ function comparison(): number {
     console.log(`Nothing changed since ${clean(label)}.${withAt < 0 ? ` To compare with an earlier version: ${next('compare')} --with HEAD~1` : ''}`);
     return 0;
   }
-  const colors = colorsChanged(label, files);
-  const more = changed.length > 10 ? [`  and ${plural(changed.length - 10, 'more')}`] : [];
-  console.log([bold(`${shown === 'this folder' ? 'This folder' : clean(shown)}, compared with ${clean(label)}`), `${plural(changed.length, 'file')} changed · ${colors ? `${plural(colors, 'color')} ${colors === 1 ? 'looks' : 'look'} different` : 'no color looks different'}`, ...changed.slice(0, 10).map((f) => `  ${clean(f)}`), ...more].join('\n'));
+  const { different: colors, oneSided } = colorsChanged(label, files);
+  const more = changed.length > 10 ? [`  and ${changed.length - 10} more`] : [];
+  console.log([bold(`${shown === 'this folder' ? 'This folder' : clean(shown)}, compared with ${clean(label)}`), `${plural(changed.length, 'file')} changed · ${colors ? `${plural(colors, 'color')} ${colors === 1 ? 'looks' : 'look'} different` : 'no color looks different'}${oneSided ? ` · ${plural(oneSided, 'token')} ${oneSided === 1 ? 'has' : 'have'} a color in one version only` : ''}`, ...changed.slice(0, 10).map((f) => `  ${clean(f)}`), ...more].join('\n'));
   const file = out ?? join(mkdtempSync(join(tmpdir(), 'dtsanity-')), 'compare.html');
   // Readable by this user only: it holds the tokens.
   writeFileSync(file, pageWith(page, { label, before: [...was].map(([name, text]) => ({ name, text })), after: texts, settings }), { mode: 0o600 });
@@ -478,7 +478,7 @@ if (command === 'summary') {
       process.exitCode = summary(applied ? 'Checked again after the fixes.' : `DTsanity checked ${shown}.`);
       // Where colors differ from the last commit, how the tokens look beside it.
       const last = applied && PAGE && commitOf(dir, 'HEAD') ? before() : undefined;
-      if (last?.files.length && colorsChanged(last.label, last.files)) console.log(`\nTo see how the tokens look, before and after:  ${cyan(next('compare'))}`);
+      if (last?.files.length && colorsChanged(last.label, last.files).different) console.log(`\nTo see how the tokens look, before and after:  ${cyan(next('compare'))}`);
     }
   }
 }

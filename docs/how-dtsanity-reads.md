@@ -280,7 +280,10 @@ Every pair is also measured as people with protanopia, deuteranopia and
 tritanopia see it (Machado, Oliveira & Fernandes 2009, at full severity, so a
 pair that passes here passes milder forms too) and with achromatopsia
 (luminance only). A pair that passes with typical vision but not under a
-simulation is `cvd-pair`.
+simulation is `cvd-pair`. The report gives the simulated contrast with
+each deficiency. A pair that already fails with typical vision stays one
+contrast finding, which also says how low its simulated contrast falls, where
+that is at least 5% lower or the theme passes otherwise.
 
 **Status siblings**: tokens whose names differ only in a status word (`danger`,
 `error`, `warning`, `caution`, `success`, `info`…) must stay told apart: their

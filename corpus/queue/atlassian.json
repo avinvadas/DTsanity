@@ -1,6 +1,6 @@
 {
   "set": "atlassian",
-  "build": "3b976f1+changes (offline check)",
+  "build": "818e391+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-inactive · `tokens.Dark increased-contrast/color.icon.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (UI part)",
@@ -45,7 +45,7 @@
     {
       "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.blue.bolder` on `tokens.Dark increased-contrast/color.background.accent.blue.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Dark increased-contrast/color.text.accent.blue.bolder` on `tokens.Dark increased-contrast/color.background.accent.blue.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.90, #e9f2fe on #1558bc)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.blue.bolder` on `tokens.Dark increased-contrast/color.background.accent.blue.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.90, #e9f2fe on #1558bc). Simulated: down to 5.08 with Tritanopia (blue-blind) in dark-increased-contrast."
     },
     {
       "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.gray.bolder` on `tokens.Dark increased-contrast/color.background.accent.gray.subtle` (text)",
@@ -65,12 +65,12 @@
     {
       "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.magenta.bolder` on `tokens.Dark increased-contrast/color.background.accent.magenta.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Dark increased-contrast/color.text.accent.magenta.bolder` on `tokens.Dark increased-contrast/color.background.accent.magenta.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.86, #ffecf8 on #943d73)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.magenta.bolder` on `tokens.Dark increased-contrast/color.background.accent.magenta.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.86, #ffecf8 on #943d73). Simulated: down to 5.43 with Deuteranopia (green-blind) in dark-increased-contrast."
     },
     {
       "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.orange.bolder` on `tokens.Dark increased-contrast/color.background.accent.orange.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Dark increased-contrast/color.text.accent.orange.bolder` on `tokens.Dark increased-contrast/color.background.accent.orange.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.54, #fff5db on #9e4c00)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.orange.bolder` on `tokens.Dark increased-contrast/color.background.accent.orange.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.54, #fff5db on #9e4c00). Simulated: down to 5.05 with Deuteranopia (green-blind) in dark-increased-contrast."
     },
     {
       "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.purple.bolder` on `tokens.Dark increased-contrast/color.background.accent.purple.subtle` (text)",
@@ -80,12 +80,12 @@
     {
       "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.red.bolder` on `tokens.Dark increased-contrast/color.background.accent.red.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Dark increased-contrast/color.text.accent.red.bolder` on `tokens.Dark increased-contrast/color.background.accent.red.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.74, #ffeceb on #ae2e24)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.red.bolder` on `tokens.Dark increased-contrast/color.background.accent.red.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.74, #ffeceb on #ae2e24). Simulated: down to 5.00 with Deuteranopia (green-blind) in dark-increased-contrast."
     },
     {
       "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.teal.bolder` on `tokens.Dark increased-contrast/color.background.accent.teal.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Dark increased-contrast/color.text.accent.teal.bolder` on `tokens.Dark increased-contrast/color.background.accent.teal.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.62, #e7f9ff on #206a83)."
+      "line": "`tokens.Dark increased-contrast/color.text.accent.teal.bolder` on `tokens.Dark increased-contrast/color.background.accent.teal.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.62, #e7f9ff on #206a83). Simulated: down to 5.25 with Protanopia (red-blind) in dark-increased-contrast."
     },
     {
       "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.yellow.bolder` on `tokens.Dark increased-contrast/color.background.accent.yellow.subtle` (text)",
@@ -95,7 +95,7 @@
     {
       "key": "contrast-text · `tokens.Dark/color.text.accent.blue.bolder` on `tokens.Dark/color.background.accent.blue.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Dark/color.text.accent.blue.bolder` on `tokens.Dark/color.background.accent.blue.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.02, #cfe1fd on #1558bc)."
+      "line": "`tokens.Dark/color.text.accent.blue.bolder` on `tokens.Dark/color.background.accent.blue.subtle` (text): below AAA text (7) in dark-increased-contrast (has 5.02, #cfe1fd on #1558bc). Simulated: down to 4.34 with Tritanopia (blue-blind) in dark; down to 4.34 with Tritanopia (blue-blind) in dark-increased-contrast."
     },
     {
       "key": "contrast-text · `tokens.Dark/color.text.accent.blue` on `tokens.Dark/color.background.accent.blue.subtler` (text)",
@@ -130,7 +130,7 @@
     {
       "key": "contrast-text · `tokens.Dark/color.text.accent.magenta.bolder` on `tokens.Dark/color.background.accent.magenta.subtle` (text)",
       "rule": "contrast-text",
-      "line": "`tokens.Dark/color.text.accent.magenta.bolder` on `tokens.Dark/color.background.accent.magenta.subtle` (text): below AAA text (7) in dark-increased-contrast (has 4.85, #fdd0ec on #943d73)."
+      "line": "`tokens.Dark/color.text.accent.magenta.bolder` on `tokens.Dark/color.background.accent.magenta.subtle` (text): below AAA text (7) in dark-increased-contrast (has 4.85, #fdd0ec on #943d73). Simulated: down to 4.57 with Deuteranopia (green-blind) in dark-increased-contrast."
     },
     {
       "key": "contrast-text · `tokens.Dark/color.text.accent.magenta` on `tokens.Dark/color.background.accent.magenta.subtler` (text)",
@@ -140,17 +140,17 @@
     {
       "key": "cvd-pair · `tokens.Dark/color.text.accent.blue` on `tokens.Dark/color.background.accent.blue.subtlest` drops below its contrast level with Deuteranopia (green-blind) (dark-increased-contrast).",
       "rule": "cvd-pair",
-      "line": "`tokens.Dark/color.text.accent.blue` on `tokens.Dark/color.background.accent.blue.subtlest` drops below its contrast level with Deuteranopia (green-blind) (dark-increased-contrast)."
+      "line": "`tokens.Dark/color.text.accent.blue` on `tokens.Dark/color.background.accent.blue.subtlest` drops below its contrast level with Deuteranopia (green-blind) (dark-increased-contrast). Simulated: 6.87 with Deuteranopia (green-blind) in dark-increased-contrast."
     },
     {
       "key": "cvd-pair · `tokens.Dark/color.text.accent.magenta` on `tokens.Dark/color.background.accent.magenta.subtlest` drops below its contrast level with Protanopia (red-blind) (dark-increased-contrast) and Tritanopia (blue-blind) (dark-increased-contrast).",
       "rule": "cvd-pair",
-      "line": "`tokens.Dark/color.text.accent.magenta` on `tokens.Dark/color.background.accent.magenta.subtlest` drops below its contrast level with Protanopia (red-blind) (dark-increased-contrast) and Tritanopia (blue-blind) (dark-increased-contrast)."
+      "line": "`tokens.Dark/color.text.accent.magenta` on `tokens.Dark/color.background.accent.magenta.subtlest` drops below its contrast level with Protanopia (red-blind) (dark-increased-contrast) and Tritanopia (blue-blind) (dark-increased-contrast). Simulated: 6.54 with Protanopia (red-blind), 6.96 with Tritanopia (blue-blind) in dark-increased-contrast."
     },
     {
       "key": "cvd-pair · `tokens.Light increased-contrast/color.text.accent.blue.bolder` on `tokens.Light increased-contrast/color.background.accent.blue.subtle` drops below its contrast level with Deuteranopia (green-blind) (light-increased-contrast).",
       "rule": "cvd-pair",
-      "line": "`tokens.Light increased-contrast/color.text.accent.blue.bolder` on `tokens.Light increased-contrast/color.background.accent.blue.subtle` drops below its contrast level with Deuteranopia (green-blind) (light-increased-contrast)."
+      "line": "`tokens.Light increased-contrast/color.text.accent.blue.bolder` on `tokens.Light increased-contrast/color.background.accent.blue.subtle` drops below its contrast level with Deuteranopia (green-blind) (light-increased-contrast). Simulated: 6.87 with Deuteranopia (green-blind) in light-increased-contrast."
     }
   ]
 }

@@ -1,11 +1,11 @@
 {
   "set": "primer",
-  "build": "3b976f1+changes (offline check)",
+  "build": "818e391+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `border.sponsors.emphasis` on `bgColor.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`border.sponsors.emphasis` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 2.94, #ae4c82 on #212830). References: `bgColor.default` → `base.color.neutral.3`."
+      "line": "`border.sponsors.emphasis` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 2.94, #ae4c82 on #212830). Simulated: down to 2.49 with Protanopia (red-blind) in dark-dimmed. References: `bgColor.default` → `base.color.neutral.3`."
     },
     {
       "key": "contrast-border · `border.success.emphasis` on `bgColor.default` (UI part)",
@@ -25,22 +25,22 @@
     {
       "key": "contrast-border · `borderColor.accent.emphasis` on `bgColor.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`borderColor.accent.emphasis` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 2.95, #316dca on #212830). References: `borderColor.accent.emphasis` → `base.color.blue.5`; `bgColor.default` → `base.color.neutral.3`."
+      "line": "`borderColor.accent.emphasis` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 2.95, #316dca on #212830). Simulated: down to 2.75 with Deuteranopia (green-blind) in dark-dimmed. References: `borderColor.accent.emphasis` → `base.color.blue.5`; `bgColor.default` → `base.color.neutral.3`."
     },
     {
       "key": "contrast-border · `borderColor.attention.emphasis` on `bgColor.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`borderColor.attention.emphasis` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 2.97, #966600 on #212830). References: `borderColor.attention.emphasis` → `base.color.yellow.5`; `bgColor.default` → `base.color.neutral.3`."
+      "line": "`borderColor.attention.emphasis` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 2.97, #966600 on #212830). Simulated: down to 2.65 with Protanopia (red-blind) in dark-dimmed. References: `borderColor.attention.emphasis` → `base.color.yellow.5`; `bgColor.default` → `base.color.neutral.3`."
     },
     {
       "key": "contrast-border · `borderColor.closed.emphasis` on `bgColor.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`borderColor.closed.emphasis` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 2.97, #c93c37 on #212830). References: `borderColor.closed.emphasis` → `borderColor.danger.emphasis` → `base.color.red.5`; `bgColor.default` → `base.color.neutral.3`."
+      "line": "`borderColor.closed.emphasis` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 2.97, #c93c37 on #212830). Simulated: down to 2.90 with Protanopia (red-blind) in dark; down to 2.18 with Protanopia (red-blind) in dark-dimmed. References: `borderColor.closed.emphasis` → `borderColor.danger.emphasis` → `base.color.red.5`; `bgColor.default` → `base.color.neutral.3`."
     },
     {
       "key": "contrast-border · `borderColor.danger.emphasis` on `bgColor.default` (UI part)",
       "rule": "contrast-border",
-      "line": "`borderColor.danger.emphasis` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 2.97, #c93c37 on #212830). References: `borderColor.danger.emphasis` → `base.color.red.5`; `bgColor.default` → `base.color.neutral.3`."
+      "line": "`borderColor.danger.emphasis` on `bgColor.default` (UI part): below AA large text & UI (3) in dark-dimmed (has 2.97, #c93c37 on #212830). Simulated: down to 2.90 with Protanopia (red-blind) in dark; down to 2.18 with Protanopia (red-blind) in dark-dimmed. References: `borderColor.danger.emphasis` → `base.color.red.5`; `bgColor.default` → `base.color.neutral.3`."
     },
     {
       "key": "contrast-border · `borderColor.default` on `bgColor.default` (UI part)",
@@ -50,7 +50,7 @@
     {
       "key": "contrast-inactive · `border.accent.muted` on `bgColor.default` (UI part)",
       "rule": "contrast-inactive",
-      "line": "`border.accent.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.36, #54aeff on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+      "line": "`border.accent.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.36, #54aeff on #ffffff). Simulated: down to 2.13 with Protanopia (red-blind) in light; down to 2.94 with Protanopia (red-blind) in light-high-contrast. References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-inactive · `border.attention.muted` on `bgColor.default` (UI part)",
@@ -60,12 +60,12 @@
     {
       "key": "contrast-inactive · `border.closed.muted` on `bgColor.default` (UI part)",
       "rule": "contrast-inactive",
-      "line": "`border.closed.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). References: `border.closed.muted` → `border.danger.muted`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+      "line": "`border.closed.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). Simulated: down to 3.00 with Protanopia (red-blind) in dark-dimmed; down to 2.16 with Deuteranopia (green-blind) in light; down to 2.91 with Deuteranopia (green-blind) in light-high-contrast. References: `border.closed.muted` → `border.danger.muted`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-inactive · `border.danger.muted` on `bgColor.default` (UI part)",
       "rule": "contrast-inactive",
-      "line": "`border.danger.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+      "line": "`border.danger.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). Simulated: down to 3.00 with Protanopia (red-blind) in dark-dimmed; down to 2.16 with Deuteranopia (green-blind) in light; down to 2.91 with Deuteranopia (green-blind) in light-high-contrast. References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-inactive · `border.disabled` on `bgColor.default` (UI part)",
@@ -95,22 +95,22 @@
     {
       "key": "contrast-inactive · `border.open.muted` on `bgColor.default` (UI part)",
       "rule": "contrast-inactive",
-      "line": "`border.open.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.28, #4ac26b on #ffffff). References: `border.open.muted` → `border.success.muted`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+      "line": "`border.open.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.28, #4ac26b on #ffffff). Simulated: down to 2.12 with Protanopia (red-blind) in light. References: `border.open.muted` → `border.success.muted`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-inactive · `border.severe.muted` on `bgColor.default` (UI part)",
       "rule": "contrast-inactive",
-      "line": "`border.severe.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.31, #fb8f44 on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+      "line": "`border.severe.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.31, #fb8f44 on #ffffff). Simulated: down to 2.08 with Deuteranopia (green-blind) in light; down to 2.99 with Deuteranopia (green-blind) in light-high-contrast. References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-inactive · `border.sponsors.muted` on `bgColor.default` (UI part)",
       "rule": "contrast-inactive",
-      "line": "`border.sponsors.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.29, #ff80c8 on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+      "line": "`border.sponsors.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.29, #ff80c8 on #ffffff). Simulated: down to 2.09 with Deuteranopia (green-blind) in light; down to 2.95 with Deuteranopia (green-blind) in light-high-contrast. References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-inactive · `border.success.muted` on `bgColor.default` (UI part)",
       "rule": "contrast-inactive",
-      "line": "`border.success.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.28, #4ac26b on #ffffff). References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+      "line": "`border.success.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.28, #4ac26b on #ffffff). Simulated: down to 2.12 with Protanopia (red-blind) in light. References: `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-inactive · `border.upsell.muted` on `bgColor.default` (UI part)",
@@ -120,7 +120,7 @@
     {
       "key": "contrast-inactive · `borderColor.accent.muted` on `bgColor.default` (UI part)",
       "rule": "contrast-inactive",
-      "line": "`borderColor.accent.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.36, #54aeff on #ffffff). References: `borderColor.accent.muted` → `base.color.blue.3`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+      "line": "`borderColor.accent.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.36, #54aeff on #ffffff). Simulated: down to 2.13 with Protanopia (red-blind) in light; down to 2.94 with Protanopia (red-blind) in light-high-contrast. References: `borderColor.accent.muted` → `base.color.blue.3`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-inactive · `borderColor.attention.muted` on `bgColor.default` (UI part)",
@@ -130,12 +130,12 @@
     {
       "key": "contrast-inactive · `borderColor.closed.muted` on `bgColor.default` (UI part)",
       "rule": "contrast-inactive",
-      "line": "`borderColor.closed.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). References: `borderColor.closed.muted` → `borderColor.danger.muted` → `base.color.red.3`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+      "line": "`borderColor.closed.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). Simulated: down to 3.00 with Protanopia (red-blind) in dark-dimmed; down to 2.16 with Deuteranopia (green-blind) in light; down to 2.91 with Deuteranopia (green-blind) in light-high-contrast. References: `borderColor.closed.muted` → `borderColor.danger.muted` → `base.color.red.3`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-inactive · `borderColor.danger.muted` on `bgColor.default` (UI part)",
       "rule": "contrast-inactive",
-      "line": "`borderColor.danger.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). References: `borderColor.danger.muted` → `base.color.red.3`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
+      "line": "`borderColor.danger.muted` on `bgColor.default` (UI part): below AA large text & UI (3) in light (has 2.41, #ff8182 on #ffffff). Simulated: down to 3.00 with Protanopia (red-blind) in dark-dimmed; down to 2.16 with Deuteranopia (green-blind) in light; down to 2.91 with Deuteranopia (green-blind) in light-high-contrast. References: `borderColor.danger.muted` → `base.color.red.3`; `bgColor.default` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-inactive · `borderColor.disabled` on `bgColor.default` (UI part)",
@@ -150,7 +150,7 @@
     {
       "key": "contrast-text · `buttonCounter.danger.fgColor.hover` on `buttonCounter.danger.bgColor.hover` (text) · button.danger.bgColor.hover",
       "rule": "contrast-text",
-      "line": "`buttonCounter.danger.fgColor.hover` on `buttonCounter.danger.bgColor.hover` (text): below AA text (4.5) in dark-dimmed (has 3.50, #cdd9e5 on #cdd9e533 over `button.danger.bgColor.hover` #ad2e2c (together #b35051)) and light (has 1.00, #ffffff on #ffffff); below AAA text (7) in light-high-contrast (has 1.00, #ffffff on #ffffff). References: dark-dimmed: `buttonCounter.danger.fgColor.hover` → `base.color.neutral.13` → `base.color.white`; `buttonCounter.danger.bgColor.hover` → `base.color.neutral.13` → `base.color.white` | light, light-high-contrast: `buttonCounter.danger.fgColor.hover` → `base.color.neutral.0` → `base.color.white`; `buttonCounter.danger.bgColor.hover` → `base.color.neutral.0` → `base.color.white`."
+      "line": "`buttonCounter.danger.fgColor.hover` on `buttonCounter.danger.bgColor.hover` (text): below AA text (4.5) in dark-dimmed (has 3.50, #cdd9e5 on #cdd9e533 over `button.danger.bgColor.hover` #ad2e2c (together #b35051)) and light (has 1.00, #ffffff on #ffffff); below AAA text (7) in light-high-contrast (has 1.00, #ffffff on #ffffff). Simulated: down to 4.03 with Deuteranopia (green-blind) in dark; down to 3.11 with Deuteranopia (green-blind) in dark-dimmed. References: dark-dimmed: `buttonCounter.danger.fgColor.hover` → `base.color.neutral.13` → `base.color.white`; `buttonCounter.danger.bgColor.hover` → `base.color.neutral.13` → `base.color.white` | light, light-high-contrast: `buttonCounter.danger.fgColor.hover` → `base.color.neutral.0` → `base.color.white`; `buttonCounter.danger.bgColor.hover` → `base.color.neutral.0` → `base.color.white`."
     },
     {
       "key": "contrast-text · `color.prettylights.syntax.markup.inserted.text` on `color.prettylights.syntax.markup.inserted.bg` (text)",
@@ -160,27 +160,27 @@
     {
       "key": "cvd-pair · `display.blue.fgColor` on `display.blue.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light) and Tritanopia (blue-blind) (light).",
       "rule": "cvd-pair",
-      "line": "`display.blue.fgColor` on `display.blue.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light) and Tritanopia (blue-blind) (light)."
+      "line": "`display.blue.fgColor` on `display.blue.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light) and Tritanopia (blue-blind) (light). Simulated: 4.48 with Protanopia (red-blind), 4.24 with Tritanopia (blue-blind) in light."
     },
     {
       "key": "cvd-pair · `display.coral.fgColor` on `display.coral.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light).",
       "rule": "cvd-pair",
-      "line": "`display.coral.fgColor` on `display.coral.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light)."
+      "line": "`display.coral.fgColor` on `display.coral.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light). Simulated: 4.34 with Deuteranopia (green-blind) in light."
     },
     {
       "key": "cvd-pair · `display.indigo.fgColor` on `display.indigo.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast) and Tritanopia (blue-blind) (light and light-high-contrast).",
       "rule": "cvd-pair",
-      "line": "`display.indigo.fgColor` on `display.indigo.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast) and Tritanopia (blue-blind) (light and light-high-contrast)."
+      "line": "`display.indigo.fgColor` on `display.indigo.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast) and Tritanopia (blue-blind) (light and light-high-contrast). Simulated: 4.27 with Protanopia (red-blind), 4.49 with Tritanopia (blue-blind) in light; 6.57 with Protanopia (red-blind), 6.97 with Tritanopia (blue-blind) in light-high-contrast."
     },
     {
       "key": "cvd-pair · `display.pink.fgColor` on `display.pink.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light).",
       "rule": "cvd-pair",
-      "line": "`display.pink.fgColor` on `display.pink.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light)."
+      "line": "`display.pink.fgColor` on `display.pink.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light). Simulated: 4.46 with Deuteranopia (green-blind) in light."
     },
     {
       "key": "cvd-pair · `display.purple.fgColor` on `display.purple.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast).",
       "rule": "cvd-pair",
-      "line": "`display.purple.fgColor` on `display.purple.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast)."
+      "line": "`display.purple.fgColor` on `display.purple.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast). Simulated: 4.26 with Protanopia (red-blind) in light; 6.95 with Protanopia (red-blind) in light-high-contrast."
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "set": "paste",
-  "build": "3b976f1+changes (offline check)",
+  "build": "818e391+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-text · `props.color-text-destructive-weak` on `props.color-background-destructive-weak` (text)",
@@ -10,17 +10,17 @@
     {
       "key": "contrast-text · `props.color-text-destructive` on `props.color-background-destructive` (text)",
       "rule": "contrast-text",
-      "line": "`props.color-text-destructive` on `props.color-background-destructive` (text): below AA text (4.5) in dark (has 1.50, #ec5b5b on #db132a), evergreen (has 1.24, #c72323 on #d14343), sendgrid (has 1.00, #db132a on #db132a), twilio (has 1.00, #c72323 on #c72323) and twilio-dark (has 1.50, #ec5b5b on #db132a)."
+      "line": "`props.color-text-destructive` on `props.color-background-destructive` (text): below AA text (4.5) in dark (has 1.50, #ec5b5b on #db132a), evergreen (has 1.24, #c72323 on #d14343), sendgrid (has 1.00, #db132a on #db132a), twilio (has 1.00, #c72323 on #c72323) and twilio-dark (has 1.50, #ec5b5b on #db132a). Simulated: down to 1.27 with Tritanopia (blue-blind) in dark; down to 1.13 with Tritanopia (blue-blind) in evergreen; down to 1.27 with Tritanopia (blue-blind) in twilio-dark."
     },
     {
       "key": "contrast-text · `props.color-text-error-weak` on `props.color-background` (text)",
       "rule": "contrast-text",
-      "line": "`props.color-text-error-weak` on `props.color-background` (text): below AA text (4.5) in evergreen (has 4.22, #d14343 on #f4f6fa), sendgrid (has 3.08, #ec5b5b on #f4f4f6) and twilio (has 3.08, #ec5b5b on #f4f4f6)."
+      "line": "`props.color-text-error-weak` on `props.color-background` (text): below AA text (4.5) in evergreen (has 4.22, #d14343 on #f4f6fa), sendgrid (has 3.08, #ec5b5b on #f4f4f6) and twilio (has 3.08, #ec5b5b on #f4f4f6). Simulated: down to 3.40 with Protanopia (red-blind) in dark; down to 3.62 with Deuteranopia (green-blind) in evergreen; down to 2.67 with Deuteranopia (green-blind) in sendgrid; down to 2.67 with Deuteranopia (green-blind) in twilio; down to 3.40 with Protanopia (red-blind) in twilio-dark."
     },
     {
       "key": "contrast-text · `props.color-text-error` on `props.color-background-error` (text)",
       "rule": "contrast-text",
-      "line": "`props.color-text-error` on `props.color-background-error` (text): below AA text (4.5) in dark (has 1.50, #ec5b5b on #db132a), evergreen (has 1.43, #a73636 on #d14343), sendgrid (has 1.00, #db132a on #db132a), twilio (has 1.00, #c72323 on #c72323) and twilio-dark (has 1.50, #ec5b5b on #db132a)."
+      "line": "`props.color-text-error` on `props.color-background-error` (text): below AA text (4.5) in dark (has 1.50, #ec5b5b on #db132a), evergreen (has 1.43, #a73636 on #d14343), sendgrid (has 1.00, #db132a on #db132a), twilio (has 1.00, #c72323 on #c72323) and twilio-dark (has 1.50, #ec5b5b on #db132a). Simulated: down to 1.27 with Tritanopia (blue-blind) in dark; down to 1.27 with Tritanopia (blue-blind) in twilio-dark."
     },
     {
       "key": "contrast-text · `props.color-text-primary-weak` on `props.color-background-primary-weak` (text)",
@@ -30,7 +30,7 @@
     {
       "key": "contrast-text · `props.color-text-primary` on `props.color-background-primary` (text)",
       "rule": "contrast-text",
-      "line": "`props.color-text-primary` on `props.color-background-primary` (text): below AA text (4.5) in dark (has 1.60, #008cff on #0263e0), evergreen (has 1.00, #3366ff on #3366ff), sendgrid (has 1.00, #0263e0 on #0263e0), twilio (has 1.18, #0263e0 on #006dfa) and twilio-dark (has 1.36, #008cff on #006dfa)."
+      "line": "`props.color-text-primary` on `props.color-background-primary` (text): below AA text (4.5) in dark (has 1.60, #008cff on #0263e0), evergreen (has 1.00, #3366ff on #3366ff), sendgrid (has 1.00, #0263e0 on #0263e0), twilio (has 1.18, #0263e0 on #006dfa) and twilio-dark (has 1.36, #008cff on #006dfa). Simulated: down to 1.49 with Deuteranopia (green-blind) in dark; down to 1.26 with Deuteranopia (green-blind) in twilio-dark."
     },
     {
       "key": "contrast-text · `props.color-text-success` on `props.color-background-success` (text)",
@@ -40,7 +40,7 @@
     {
       "key": "contrast-text · `props.color-text-warning` on `props.color-background-warning` (text)",
       "rule": "contrast-text",
-      "line": "`props.color-text-warning` on `props.color-background-warning` (text): below AA text (4.5) in dark (has 1.55, #ffb37a on #f47c22), evergreen (has 1.48, #b25e3a on #de7548), sendgrid (has 3.00, #8d3118 on #f47c22), twilio (has 3.00, #8d3118 on #f47c22) and twilio-dark (has 1.55, #ffb37a on #f47c22)."
+      "line": "`props.color-text-warning` on `props.color-background-warning` (text): below AA text (4.5) in dark (has 1.55, #ffb37a on #f47c22), evergreen (has 1.48, #b25e3a on #de7548), sendgrid (has 3.00, #8d3118 on #f47c22), twilio (has 3.00, #8d3118 on #f47c22) and twilio-dark (has 1.55, #ffb37a on #f47c22). Simulated: down to 1.46 with Deuteranopia (green-blind) in dark; down to 2.79 with Tritanopia (blue-blind) in sendgrid; down to 2.79 with Tritanopia (blue-blind) in twilio; down to 1.46 with Deuteranopia (green-blind) in twilio-dark."
     },
     {
       "key": "contrast-text · `props.color-text-weaker` on `props.color-background-weaker` (text)",
@@ -50,17 +50,17 @@
     {
       "key": "cvd-pair · `props.color-text-decorative-10` on `props.color-background-decorative-10-weakest` drops below its contrast level with Protanopia (red-blind) (evergreen).",
       "rule": "cvd-pair",
-      "line": "`props.color-text-decorative-10` on `props.color-background-decorative-10-weakest` drops below its contrast level with Protanopia (red-blind) (evergreen)."
+      "line": "`props.color-text-decorative-10` on `props.color-background-decorative-10-weakest` drops below its contrast level with Protanopia (red-blind) (evergreen). Simulated: 4.47 with Protanopia (red-blind) in evergreen."
     },
     {
       "key": "cvd-pair · `props.color-text-decorative-10` on `props.color-background` drops below its contrast level with Protanopia (red-blind) (evergreen).",
       "rule": "cvd-pair",
-      "line": "`props.color-text-decorative-10` on `props.color-background` drops below its contrast level with Protanopia (red-blind) (evergreen)."
+      "line": "`props.color-text-decorative-10` on `props.color-background` drops below its contrast level with Protanopia (red-blind) (evergreen). Simulated: 4.47 with Protanopia (red-blind) in evergreen."
     },
     {
       "key": "cvd-pair · `props.color-text-decorative-30` on `props.color-background` drops below its contrast level with Protanopia (red-blind) (sendgrid).",
       "rule": "cvd-pair",
-      "line": "`props.color-text-decorative-30` on `props.color-background` drops below its contrast level with Protanopia (red-blind) (sendgrid)."
+      "line": "`props.color-text-decorative-30` on `props.color-background` drops below its contrast level with Protanopia (red-blind) (sendgrid). Simulated: 4.50 with Protanopia (red-blind) in sendgrid."
     },
     {
       "key": "cvd-siblings · Status colors `props.color-background-destructive-stronger`, `props.color-background-error-stronger` (`props.color.background.*.stronger`) are too close to tell apart in every theme with typical vision (0.000), Protanopia (red-blind) (0.000), Deuteranopia (green-blind) (0.000), Tritanopia (blue-blind) (0.000); the distance needed is 0.1 (ΔE OKLab).",

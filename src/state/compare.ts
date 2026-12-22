@@ -123,6 +123,15 @@ const same = (a: ColorInfo | undefined, b: ColorInfo | undefined) =>
 /** Whether a token shows a different color in a theme than it did. */
 export const changedIn = (c: Comparison, id: string, theme: number) => !same(c.before.color(id, theme), c.after.color(id, theme));
 
+/**
+ * How many tokens changed: those that show one color before and another now, and those with a color in
+ * one version only (added, removed, or written in a way that can be read in just one of them).
+ */
+export function changeCounts(list: ReturnType<typeof changes>): { different: number; oneSided: number } {
+  const different = new Set(list.filter((x) => x.before && x.after).map((x) => x.id));
+  return { different: different.size, oneSided: new Set(list.map((x) => x.id).filter((id) => !different.has(id))).size };
+}
+
 /** The colors that changed, per token and theme, for the list beside the preview: every color token, in the specimen or not. */
 export function changes(c: Comparison): { id: string; theme: number; before?: ColorInfo; after?: ColorInfo }[] {
   const ids = [...new Set([...c.after.colorIds, ...c.before.colorIds])];
