@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fixPrompt } from '../src/io/prompt';
 import { addFiles, clearAll, store, updateSettings } from '../src/state/app';
 import { parse, SAMPLES, SETTINGS, setTexts } from './oracle/samples';
@@ -20,6 +20,9 @@ const dir = mkdtempSync(join(tmpdir(), 'dtsanity-cli-'));
 const cli = join(dir, 'check.mjs');
 const run = (...args: string[]) => spawnSync('node', [cli, ...args], { encoding: 'utf8' });
 const stamp = (text: string) => text.replace(/^Checked with: DTsanity build [^,]+,/m, 'Checked with: DTsanity build X,').trimEnd();
+
+// Each test starts the tool, some several times: on a busy computer that takes longer than the usual 5 seconds.
+vi.setConfig({ testTimeout: 30_000 });
 
 beforeAll(() => {
   execFileSync('node', [join(ROOT, 'scripts/build-cli.mjs'), cli], { cwd: ROOT, stdio: 'ignore' });

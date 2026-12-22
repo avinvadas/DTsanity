@@ -38,8 +38,8 @@
    "dark-dimmed · `control-borderColor-emphasis` on `bgColor-muted` (border): DTsanity measures 2.65, declared 3 (pair not detected)"
   ],
   "unmeasured": 0,
-  "detected": 441,
-  "undeclared": 342,
+  "detected": 438,
+  "undeclared": 339,
   "undeclaredBoth": [
    {
     "fg": "display-blue-fgColor",
@@ -1033,12 +1033,12 @@
  "paste": {
   "declared": 478,
   "present": 478,
-  "checked": 4,
+  "checked": 9,
   "reaches": 478,
   "below": [],
   "unmeasured": 0,
-  "detected": 21,
-  "undeclared": 17,
+  "detected": 26,
+  "undeclared": 18,
   "undeclaredBoth": [
    {
     "fg": "color-text-new",
@@ -2630,12 +2630,6 @@
     ]
    },
    {
-    "pair": "`color-text-decorative-40` on `color-background`",
-    "themes": [
-     "twilio"
-    ]
-   },
-   {
     "pair": "`color-text-decorative-40` on `color-background-body`",
     "themes": [
      "twilio"
@@ -2720,19 +2714,7 @@
     ]
    },
    {
-    "pair": "`color-text-decorative-20` on `color-background`",
-    "themes": [
-     "twilio"
-    ]
-   },
-   {
     "pair": "`color-text-decorative-20` on `color-background-body`",
-    "themes": [
-     "twilio"
-    ]
-   },
-   {
-    "pair": "`color-text-decorative-10` on `color-background`",
     "themes": [
      "twilio"
     ]
@@ -3043,12 +3025,6 @@
      "twilio",
      "twilio-dark",
      "dark"
-    ]
-   },
-   {
-    "pair": "`color-text-warning-strong` on `color-background`",
-    "themes": [
-     "twilio"
     ]
    },
    {

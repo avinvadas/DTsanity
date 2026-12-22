@@ -15,7 +15,7 @@ Source: Primer’s CI contrast test (`corpus/declared/primer.json`).
 - **Checked by DTsanity: 495 of 930 (53%)**; missed: 435 (87 distinct pairs).
 - **Reaches the declared ratio by DTsanity’s measurement: 899 of 930 (97%)**; below: 31.
 
-- **Pairs DTsanity detects that primer doesn’t declare: 342 of 441**; 19 of them join two tokens the list pairs with others.
+- **Pairs DTsanity detects that primer doesn’t declare: 339 of 438**; 19 of them join two tokens the list pairs with others.
 
 | Theme | Declared | In the sample | Checked by DTsanity | Reaches the ratio |
 |---|---|---|---|---|
@@ -108,14 +108,14 @@ Source: Primer’s CI contrast test (`corpus/declared/primer.json`).
 Source: the pairings written beside Paste’s tokens (`corpus/declared/paste.json`).
 
 - Declared pairs (by theme): 478; both tokens in the sample: 478.
-- **Checked by DTsanity: 4 of 478 (1%)**; missed: 474 (350 distinct pairs).
+- **Checked by DTsanity: 9 of 478 (2%)**; missed: 469 (346 distinct pairs).
 - **Reaches the declared ratio by DTsanity’s measurement: 478 of 478 (100%)**; below: 0.
 
-- **Pairs DTsanity detects that paste doesn’t declare: 17 of 21**; 2 of them join two tokens the list pairs with others.
+- **Pairs DTsanity detects that paste doesn’t declare: 18 of 26**; 2 of them join two tokens the list pairs with others.
 
 | Theme | Declared | In the sample | Checked by DTsanity | Reaches the ratio |
 |---|---|---|---|---|
-| twilio | 375 | 375 | 4 | 375 |
+| twilio | 375 | 375 | 9 | 375 |
 | twilio-dark | 46 | 46 | 0 | 46 |
 | dark | 57 | 57 | 0 | 57 |
 
@@ -145,7 +145,7 @@ Source: the pairings written beside Paste’s tokens (`corpus/declared/paste.jso
 - `color-border-destructive-stronger` on `color-background-success-weakest` (twilio)
 - `color-border-destructive-stronger` on `color-background-warning-weakest` (twilio)
 - `color-border-destructive-stronger` on `color-background-error-weakest` (twilio)
-- … and 326 more
+- … and 322 more
 
 ### Detected by DTsanity, not declared (both tokens in the list)
 
