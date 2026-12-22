@@ -13,6 +13,7 @@ import { collapsible, expand, setAll } from './collapsible';
 import { viewControls } from './loader';
 import { h, icon, masked, plural, severityIcon, viewHead, type Child } from './dom';
 import { TIP } from './tips';
+import { fitRoles, resizeRoles, rolesEdge } from './roles-column';
 import { swatchSelect } from './swatch-select';
 import { tokenField, type FieldStatus, type TokenOption } from './token-field';
 import { typographySection } from './typography';
@@ -80,10 +81,17 @@ export class TTSemantic extends HTMLElement {
   private reopeners = new Map<string, () => void>();
   // Canvases painted while the view is hidden have no size: paint again once it shows.
   // When the view is shown it also checks it shows the current files, in case an update was missed.
-  private resize = new ResizeObserver(() => (this.copied || this.rendered === this.inputs() ? paintAll(this) : this.render(store.get())));
+  private resize = new ResizeObserver(() => {
+    if (!this.copied && this.rendered !== this.inputs()) return this.render(store.get());
+    if (!this.copied) fitRoles(this);
+    paintAll(this);
+  });
   /** The pair inputs the view last rendered, to tell whether it is current. */
   private rendered?: unknown;
   private inputs = () => pairsOf(store.get());
+
+  /** Its tables' column edges can be dragged: set up once. */
+  private resizable = false;
 
   /** A copy that shows the files as first loaded: drawn once, by `copy`. */
   private copied = false;
@@ -109,6 +117,8 @@ export class TTSemantic extends HTMLElement {
   connectedCallback() {
     this.resize.observe(this);
     if (this.copied) return;
+    if (!this.resizable) resizeRoles(this);
+    this.resizable = true;
     this.unsub = store.select(
       (s): View => s,
       () => this.render(store.get()),
@@ -248,6 +258,7 @@ export class TTSemantic extends HTMLElement {
         view,
       ),
     );
+    if (!this.copied) fitRoles(this);
     requestAnimationFrame(() => paintAll(this));
     if (this.keepOpen) {
       const reopen = this.reopeners.get(this.keepOpen);
@@ -447,11 +458,11 @@ export class TTSemantic extends HTMLElement {
     return masked(
       h(
         'div',
-        { class: 'table-wrap roles-wrap' },
+        { class: 'table-wrap roles-wrap', style: `--themes: ${themeNames.length}` },
         h(
           'table',
           { class: 'pairs roles' },
-          h('thead', null, h('tr', null, h('th', { class: 'roles-head' }, 'Roles'), themeNames.map((n) => h('th', { class: 'case-theme' }, n ?? 'Sample')))),
+          h('thead', null, h('tr', null, h('th', { class: 'roles-head' }, 'Roles', rolesEdge()), themeNames.map((n) => h('th', { class: 'case-theme' }, n ?? 'Sample')))),
           h('tbody', null, shown.map((c) => h('tr', null, roles(c), themeNames.map((_, i) => sample(c, i))))),
         ),
       ),
@@ -542,7 +553,7 @@ export class TTSemantic extends HTMLElement {
     const button = item?.face
       ? h('button', { type: 'button', class: `${item.cls ?? ''} realias-btn`, 'aria-haspopup': 'dialog', 'aria-label': `Fix ${id}`, 'data-tip': TIP.pairFixHere }, item.face)
       : item
-      ? h('button', { type: 'button', class: `role-item realias-btn${item.tone ? ` ${item.tone}` : ''}`, 'aria-haspopup': 'dialog', 'aria-label': `Re-alias ${id}`, 'data-tip': TIP.realias }, masked(h('span', { class: 'role-name' }, id)), icon('token'))
+      ? h('button', { type: 'button', class: `role-item realias-btn${item.tone ? ` ${item.tone}` : ''}`, 'aria-haspopup': 'dialog', 'aria-label': `Re-alias ${id}`, 'data-tip': TIP.realias }, masked(h('span', { class: 'role-name' }, h('bdi', { dir: 'ltr' }, id))), icon('token'))
       : h('button', { type: 'button', class: 'ghost small realias-btn', 'aria-haspopup': 'dialog', 'aria-label': `Re-alias ${id}`, 'data-tip': TIP.realias }, icon('token'));
     const pop = h('div', { class: 'realias-pop', popover: 'auto', role: 'dialog', 'aria-label': `Re-alias ${id}` });
     const targets = v.settings.contrast;

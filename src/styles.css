@@ -959,7 +959,7 @@ button .fix-done .icon { width: 0.75rem; height: 0.75rem; stroke-width: 2.5; }
 tt-themes { display: flex; flex-direction: column; gap: var(--space-3); }
 tt-themes .meta { margin: 0; }
 table.theme-matrix { min-width: 100%; }
-table.theme-matrix td { vertical-align: middle; }
+table.theme-matrix td { vertical-align: top; }
 table.theme-matrix th small, table.theme-matrix td small { display: block; color: var(--muted); font-weight: 400; font-size: var(--font-xs); }
 table.theme-matrix td small { display: inline; }
 table.theme-matrix tfoot td { font-weight: 600; color: var(--muted); }
@@ -1466,7 +1466,22 @@ table.pairs.roles tbody tr:last-child td { border-bottom: 0; }
 table.pairs.roles .roles-head, table.pairs.roles .roles-cell { position: sticky; left: 0; z-index: 1; background: var(--surface); border-right: 1px solid var(--border); box-shadow: 6px 0 8px -6px rgb(0 0 0 / 0.12); }
 table.pairs.roles thead .roles-head { background: var(--surface-2); z-index: 2; }
 table.pairs.roles .roles-cell { padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); }
+/* The column's width (roles-column.ts), given to what is in it. The rest of the row takes at least a third of the table. */
+.roles-cell > .role-group { width: calc(var(--roles-w) - var(--space-3) - var(--space-4) - 1px); }
+/* The original beside it takes the live column's width (mirror.ts). */
+.cmp-original .roles-cell > .role-group { width: auto; }
+/* Its right edge, all the way down, is dragged to resize it. */
+.roles-head::after, .roles-cell::after { content: ''; position: absolute; top: 0; bottom: 0; right: -0.3125rem; width: 0.625rem; cursor: col-resize; touch-action: none; }
+.roles-edge { position: absolute; z-index: 1; top: 0.25rem; bottom: 0.25rem; right: -0.125rem; width: 0.25rem; border-radius: 0.125rem; background: var(--border-strong); cursor: col-resize; touch-action: none; }
+.roles-edge:hover, .resizing .roles-edge { background: var(--accent); }
+.roles-edge:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.roles-wrap.resizing { cursor: col-resize; user-select: none; }
 .role-line { display: flex; align-items: center; gap: var(--space-2); }
+.role-line > .role-item { min-width: 0; }
+.role-line > small { flex: none; }
+/* Too long for the column, a name loses its beginning: its end is what tells it from its neighbors. */
+.role-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; direction: rtl; }
+.role-item .icon { flex: none; }
 .role-line + .role-line { margin-top: 6px; }
 /* A token's path, small and quiet above it (and above the next ones that share it). */
 /* A token: a small secondary button with its name and the token mark; in its alert's color when it has one. */
@@ -1492,7 +1507,7 @@ table.pairs.roles .roles-cell { padding: var(--space-3) var(--space-4) var(--spa
 .vision-select .ss-lead .icon { width: 1rem; height: 1rem; color: var(--muted); }
 .realias-actions { display: flex; gap: var(--space-2); justify-content: flex-end; margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--border); }
 /* A theme: its sample, then each tokenized part's result. */
-table.pairs.roles .case-theme, table.pairs.roles .case-sample { width: 10rem; min-width: 10rem; padding: var(--space-3) var(--space-3); }
+table.pairs.roles .case-theme, table.pairs.roles .case-sample { --case-w: max(10rem, var(--roles-w, 0px) * 0.516 / var(--themes, 1)); width: var(--case-w); min-width: var(--case-w); padding: var(--space-3) var(--space-3); }
 table.pairs.roles thead .case-theme { padding-top: var(--space-2); padding-bottom: var(--space-2); }
 .case-sample > .case-canvas { display: block; width: 9rem; height: 5rem; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--swatch-edge); }
 .case-results { display: flex; flex-direction: column; gap: 2px; margin-top: var(--space-2); font-size: var(--font-xs); font-variant-numeric: tabular-nums; }
@@ -1531,6 +1546,7 @@ tr:hover .realias-btn, .realias-btn:focus-visible, .realias-btn:hover { color: v
   box-shadow: 0 0.5rem 1.75rem rgba(8, 10, 12, 0.25); font-family: var(--sans); font-size: var(--font-base); white-space: normal; text-align: left;
 }
 .realias-pop .realias-head { font-size: var(--font-sm); margin-bottom: var(--space-2); }
+.realias-pop .realias-head { overflow-wrap: anywhere; }
 .realias-pop .realias-head strong { font-family: var(--mono); }
 .realias-themes { display: flex; flex-direction: column; gap: var(--space-2); }
 .realias-pop .hint { margin: var(--space-2) 0 0; }

@@ -39,6 +39,7 @@ export const TIP = {
   pairCvdMiss: 'Fails only with these vision types',
   siblingsFail: 'Status colors that look too alike',
   cvdDistance: 'Smallest difference between status colors',
+  rolesEdge: 'Drag to make this column wider or narrower; double-click to fit the names',
   realias: 'Point this token at another one',
 
   // Typography styles

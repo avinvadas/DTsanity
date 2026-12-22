@@ -202,6 +202,12 @@ export function installCompare() {
   addEventListener('scroll', level, { passive: true });
   sidebar?.addEventListener('scroll', level, { passive: true });
   addEventListener('resize', level);
+  // A column's edge was dragged in the live view: the original keeps to it.
+  let fitting = 0;
+  workspace.addEventListener('columnresize', () => {
+    cancelAnimationFrame(fitting);
+    fitting = requestAnimationFrame(() => (fit(), place()));
+  });
   for (const el of [workspace, slot, bar, ...(sidebar ? [sidebar, ...sidebar.children] : [])]) size.observe(el);
 
   handle.addEventListener('keydown', (e) => {
