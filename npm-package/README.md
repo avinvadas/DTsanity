@@ -9,7 +9,7 @@ DTsanity checks design token files on your own machine:
 
 It prints a findings report that you, a script or an AI assistant can fix from and correct against, without overriding your design system's policies and preferences.
 
-Nothing is sent anywhere. It only reads your files, unless you run `fix`, which writes only the files its safe fixes change.
+Nothing is sent anywhere. It only reads your files, unless you run `fix`, which writes only the files its safe fixes change. `compare` also saves a page on your computer, to open in your browser.
 
 The same checks run in the browser at [dtsanity.com](https://dtsanity.com), with fixes you can apply and download.
 
@@ -35,6 +35,7 @@ It starts with a summary: the findings by part, how many have a safe fix, and th
 | `dtsanity report <part> [folder]` | One part's report. |
 | `dtsanity fix [folder]` | Apply the safe fixes, those that never change what a token means. Writes only the files they change. |
 | `dtsanity fix <part> [folder]` | Apply one part's safe fixes. |
+| `dtsanity compare [folder]` | Open your browser on the tokens before and after: as they were in the last git commit, beside how they are now. |
 
 The parts: `format` (DTCG format), `tiers` (tier references), `contrast` (color contrast), `vision` (color-blind accessibility), `scales` (color scales) and `typography`.
 
@@ -44,12 +45,22 @@ The parts: `format` (DTCG format), `tiers` (tier references), `contrast` (color 
 | `--json` | With `report`: each finding as data (its rule, what it stands on, its line of the report, how many places, whether it counts). |
 | `--summary` | With `report`: only the counts, by rule. |
 | `--rules a,b` | With `report`: only these rules' findings. |
+| `--with version` | With `compare`: what to compare with, a git commit, branch or tag, or another folder. By default, the last commit. |
+| `--out file` | With `compare`: save the page to this `.html` file, and don't open it. |
 | `--config file` | Settings: contrast target and level (`"contrast": "wcag"` or `"apca"`, and `"contrastLevel"`: `"AA"`, `"AAA"`, `"Lc 60"` or `"Lc 75"`), legacy formats, colors that must stay in the system (`"fixedColors": { "Brand blue": "#0062ba" }`), tokens used together whatever their names (`"pairs": [{ "foreground": "text.negative", "background": "background.brand" }]`), each rule's level. By default, `dtsanity.config.json` in the folder, if there is one. Save one from What to check on dtsanity.com (“Save as config file”). |
 | `--version`, `--help` | The version, and how to use it. |
 
 Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it can't run or finds no token files. A script or CI can stop on 1; an AI agent should look at what its own change caused (see [For AI agents](#for-ai-agents)).
 
 `fix` writes a Tokens Studio or Style Dictionary file it changes in the DTCG format, whole, as the page's fixed files are. The summary names those files before you run anything, and `fix --dry-run` lists every file it would write.
+
+## See the change
+
+`dtsanity compare path/to/tokens` opens the DTsanity page in your browser with your files loaded and one line across it: the original tokens to its left, the tokens now to its right. Drag the line, or move it with the arrow keys, and go from view to view to see pairs, scales and tokens on both sides.
+
+It shows every change since the last commit, whoever made it: `fix`, an agent, or you in an editor. Without git, keep a copy of the folder before you change it and name it: `dtsanity compare path/to/tokens --with path/to/copy`.
+
+The page is a file on your computer, with both versions of your tokens in it. It sends nothing. If you save it with `--out` and give it to someone, they have your tokens too. What you change on the page stays there until you download the fixed files.
 
 ## For AI agents
 

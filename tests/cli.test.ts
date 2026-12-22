@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -266,5 +266,80 @@ describe('the maturity record', () => {
     expect(idsOfKey('missing-type · a.json · tokens.size-s, tokens.size-m')).toEqual(['tokens.size-s', 'tokens.size-m']);
     expect(idsOfKey('legacy-value · b.json › `x.1` (medium · Primary · Dark, Light only)')).toEqual(['x.1']);
     expect(idsOfKey('missing-type · tokens.Dark/a.json · tokens.Dark/color.text')).toEqual(['color.text']);
+  });
+});
+
+describe('compare', () => {
+  const color = (n: number) => ({ $type: 'color', $value: { colorSpace: 'srgb', components: [n, n, n] } });
+  const write = (at: string, name: string, tokens: unknown) => writeFileSync(join(at, name), typeof tokens === 'string' ? tokens : JSON.stringify(tokens));
+  const git = (at: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd: at, stdio: 'ignore' });
+  /** What the saved page holds. */
+  const inPage = (file: string) => JSON.parse(/<script type="application\/json" id="tt-comparison">(.*?)<\/script>/s.exec(readFileSync(file, 'utf8'))![1]!) as { label: string; before: { name: string; text: string }[]; after: { name: string; text: string }[] };
+  const repo = mkdtempSync(join(tmpdir(), 'dtsanity-compare-'));
+  const tokens = join(repo, 'design/tokens');
+  const out = join(repo, 'out.html');
+
+  beforeAll(() => {
+    // The page beside the command, as in the package: only its place for the comparison matters here.
+    writeFileSync(join(dir, 'compare.html'), '<head><!-- tt:comparison --></head>');
+    mkdirSync(tokens, { recursive: true });
+    write(tokens, 'base.json', { gray: { 1: color(0.5) } });
+    write(tokens, 'old.json', { teal: color(0.3) });
+    write(tokens, 'package.json', { name: 'not tokens' });
+    git(repo, 'init', '-q');
+    git(repo, 'add', '-A');
+    git(repo, 'commit', '-qm', 'one');
+  });
+
+  it('says so when nothing changed since the last commit, whatever the line endings', () => {
+    write(tokens, 'base.json', `${JSON.stringify({ gray: { 1: color(0.5) } })}`);
+    write(tokens, 'package.json', { name: 'still not tokens' });
+    const r = run('compare', tokens, '--out', out);
+    expect(r.stdout).toContain('Nothing changed since the last commit');
+    expect(r.status).toBe(0);
+    expect(existsSync(out)).toBe(false);
+  });
+
+  it('puts both versions in the page, and nothing in a file can end its script', () => {
+    write(tokens, 'base.json', { gray: { 1: { ...color(0.2), $description: '</script><b>$&' } } });
+    write(tokens, 'new.json', { plum: color(0.7) });
+    rmSync(join(tokens, 'old.json'));
+    const r = run('compare', tokens, '--out', out);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('3 files changed');
+    expect(r.stdout).toContain('new.json (new)');
+    expect(r.stdout).toContain('old.json (gone)');
+    const data = inPage(out);
+    expect(data.label).toMatch(/^the last commit \([0-9a-f]{7}\)$/);
+    expect(data.before.map((f) => f.name)).toEqual(['base.json', 'old.json']);
+    expect(data.after.map((f) => f.name)).toEqual(['base.json', 'new.json']);
+    expect(data.before[0]!.text).toContain('0.5');
+    expect(data.after[0]!.text).toContain('</script><b>$&');
+    // Saved over only when it is a comparison.
+    expect(run('compare', tokens, '--out', out).status).toBe(0);
+    write(repo, 'mine.html', 'mine');
+    expect(run('compare', tokens, '--out', join(repo, 'mine.html')).status).toBe(2);
+    expect(readFileSync(join(repo, 'mine.html'), 'utf8')).toBe('mine');
+  });
+
+  it('compares with another commit or a folder, and says when it cannot', () => {
+    expect(run('compare', tokens, '--with', 'HEAD', '--out', out).status).toBe(0);
+    expect(run('compare', tokens, '--with', 'nowhere').stderr).toContain('named nowhere');
+    expect(run('compare', tokens, '--with').status).toBe(2);
+    expect(run('report', tokens, '--with', 'HEAD').status).toBe(2);
+    const alone = mkdtempSync(join(tmpdir(), 'dtsanity-alone-'));
+    write(alone, 'base.json', { gray: { 1: color(0.9) } });
+    const lost = run('compare', alone);
+    expect(lost.status).toBe(2);
+    expect(lost.stderr).toContain('--with path/to/earlier');
+    expect(run('compare', tokens, '--with', alone, '--out', out).status).toBe(0);
+    expect(inPage(out).before.map((f) => f.name)).toEqual(['base.json']);
+  });
+
+  it('says when the page is missing', () => {
+    renameSync(join(dir, 'compare.html'), join(dir, 'away.html'));
+    const r = run('compare', tokens, '--out', out);
+    renameSync(join(dir, 'away.html'), join(dir, 'compare.html'));
+    expect(r.status).toBe(2);
   });
 });

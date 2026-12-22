@@ -1,5 +1,9 @@
-import { existsSync, lstatSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { basename, join, relative, resolve } from 'node:path';
+import { spawn } from 'node:child_process';
+import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { COMPARISON_ID, pageWith, sameText } from '../io/comparison';
 import { exportText, isUnchanged } from '../io/export';
 import { isLoadError, parseSource } from '../io/load';
 import { basisOf, fixPrompt, type PromptScope } from '../io/prompt';
@@ -9,7 +13,9 @@ import { addFiles, applyFixes, clearAll, store, updateSettings, type LoadError }
 import { contrastRule, pairsOf } from '../state/pairs';
 import { severest } from '../policy/rules';
 import { isPairList, settingsFrom, withPairLists } from '../state/settings';
+import { baselineOf, changes, compare } from '../state/compare';
 import { mergeModels } from '../themes/merge';
+import { commitOf, filesAt, inRepository, type RawFile } from './baseline';
 
 /**
  * DTsanity's check, offline, for a folder of token files:
@@ -17,6 +23,7 @@ import { mergeModels } from '../themes/merge';
  *   dtsanity [folder]                    a summary of the findings, by part, with what can be done next
  *   dtsanity report [part] [folder]      the findings report (all parts, or one), as the page copies it
  *   dtsanity fix [part] [folder]         apply the safe fixes (all parts, or one) to the files
+ *   dtsanity compare [folder]            open the page in the browser, on the files before and after
  *
  * The parts are the page's: the DTCG format, tier references, color contrast, color-blind
  * accessibility, color scales and typography. The report says what is wrong, where, and when
@@ -26,7 +33,7 @@ import { mergeModels } from '../themes/merge';
  * Settings come from a configuration file: --config, or dtsanity.config.json in the folder (the
  * same settings the page keeps: contrast target and level, the color-vision distance, legacy formats, and
  * each check's level). See docs/how-dtsanity-reads.md. Nothing is sent anywhere; only `fix`
- * writes, and only the files its fixes change. Legacy formats are accepted, as in the round tests.
+ * writes to the folder, and only the files its fixes change. Legacy formats are accepted, as in the round tests.
  */
 
 const PARTS = {
@@ -65,7 +72,7 @@ const RUN = !__PACKAGE__ || process.env.npm_command !== 'exec' ? 'dtsanity' : /[
 
 const HELP = `DTsanity: checks design token files against the DTCG format, tier references,
 color contrast (WCAG 2.2 or APCA) and color-blind accessibility. Nothing is sent
-anywhere; only "fix" writes, and only the files its fixes change.
+anywhere; only "fix" changes your files, and only those its fixes change.
 
 Usage:
   dtsanity [folder]                   A summary of the findings, by part, and what to do next.
@@ -73,6 +80,8 @@ Usage:
                                       done. Written for a person or an assistant to act on.
   dtsanity fix [part] [folder]        Apply the safe fixes: those that never change what a
                                       token means. The rest are left to you.
+  dtsanity compare [folder]           See the tokens before and after, in your browser: as they
+                                      were in the last git commit, beside how they are now.
 
 ${__PACKAGE__ ? `  Install it first: "npm install --save-dev ${__PACKAGE__}" in a project, then run it there
   as "npx --no -- dtsanity"; or "npm install -g ${__PACKAGE__}" for the whole computer.\n\n` : ''}  part      ${Object.keys(PARTS).join(', ')}. Without one, every part.
@@ -84,6 +93,10 @@ Options:
   --summary        report: only the counts, by rule.
   --rules a,b      report: only these rules' findings.
   --dry-run        fix: say what would change, and write nothing.
+  --with version   compare: the "before": a git commit, branch or tag, or another folder.
+                   Default: the last commit (HEAD).
+  --out file       compare: save the page to this .html file, and don't open it. The page
+                   holds your tokens: whoever you give it to has them.
   --config file    Settings (contrast target and level, legacy formats, fixed colors, pairs
                    used together whatever their names, each rule's level).
                    Default: dtsanity.config.json in the folder, if there is one.
@@ -126,20 +139,25 @@ const dryRun = args.includes('--dry-run');
 const rulesAt = args.indexOf('--rules');
 const configAt = args.indexOf('--config');
 const rules = rulesAt >= 0 ? (args[rulesAt + 1] ?? '').split(',').filter(Boolean) : [];
-const valueAt = new Set([rulesAt + 1, configAt + 1].filter((i) => i > 0));
-const unknown = args.filter((a, i) => a.startsWith('-') && !valueAt.has(i) && !['--summary', '--json', '--rules', '--config', '--dry-run'].includes(a));
+const withAt = args.indexOf('--with');
+const outAt = args.indexOf('--out');
+const valueAt = new Set([rulesAt + 1, configAt + 1, withAt + 1, outAt + 1].filter((i) => i > 0));
+const unknown = args.filter((a, i) => a.startsWith('-') && !valueAt.has(i) && !['--summary', '--json', '--rules', '--config', '--dry-run', '--with', '--out'].includes(a));
 if (unknown.length) fail(`unknown option ${unknown.join(', ')}`);
 
-// Words, then the folder: [report | fix] [part] [folder]. The report's options alone mean the report.
+// Words, then the folder: [report | fix | compare] [part] [folder]. The report's options alone mean the report.
 const words = args.filter((a, i) => !a.startsWith('-') && !valueAt.has(i));
-const command: 'summary' | 'report' | 'fix' = words[0] === 'report' || words[0] === 'fix' ? (words.shift() as 'report' | 'fix') : summaryOnly || json || rules.length ? 'report' : 'summary';
-const part = command !== 'summary' && isPart(words[0]) ? (words.shift() as Part) : undefined;
+type Command = 'summary' | 'report' | 'fix' | 'compare';
+const command: Command = ['report', 'fix', 'compare'].includes(words[0]!) ? (words.shift() as Command) : summaryOnly || json || rules.length ? 'report' : 'summary';
+const part = (command === 'report' || command === 'fix') && isPart(words[0]) ? (words.shift() as Part) : undefined;
 if (words.length > 1) fail(`one folder at a time, not ${words.join(', ')}`);
 const given = words[0];
 // The folder as the heading names it: "this folder" for the current one, and a folder's name for a path of dots ("..").
 const shown = given === undefined || resolve(given) === process.cwd() ? 'this folder' : /^[./\\]+$/.test(given) ? basename(resolve(given)) : given;
 const dir = resolve(given ?? '.');
 if (!existsSync(dir) || !statSync(dir).isDirectory()) fail(`no folder at ${dir}${command === 'summary' && given && !given.includes('/') ? ` (to ${given} the files, write "dtsanity report ${given}" or "dtsanity fix ${given}")` : ''}`);
+if ((withAt >= 0 || outAt >= 0) && command !== 'compare') fail('--with and --out go with compare');
+for (const [at, what] of [[withAt, 'a commit or a folder'], [outAt, 'a file name']] as const) if (at >= 0 && (!args[at + 1] || args[at + 1]!.startsWith('-'))) fail(`${args[at]} needs ${what}`);
 if (dryRun && command !== 'fix') fail('--dry-run goes with fix');
 if ((json || summaryOnly || rules.length) && command !== 'report') fail('--json, --summary and --rules go with report');
 if (rules.length && part) fail('a part or --rules, not both');
@@ -149,6 +167,9 @@ const CONFIG = 'dtsanity.config.json';
 if (configAt >= 0 && !existsSync(resolve(args[configAt + 1] ?? ''))) fail(`no configuration file at ${resolve(args[configAt + 1] ?? '')}`);
 const configPath = configAt >= 0 ? resolve(args[configAt + 1]!) : existsSync(join(dir, CONFIG)) ? join(dir, CONFIG) : undefined;
 
+/** A token file by its name; the configuration isn't one. */
+const isToken = (n: string) => /\.json[5c]?$/.test(n) && n !== CONFIG;
+const isSkipped = (folder: string) => folder === 'node_modules' || folder.startsWith('.');
 const walk = (d: string): string[] =>
   readdirSync(d)
     .sort()
@@ -158,8 +179,8 @@ const walk = (d: string): string[] =>
       // Links are skipped: one can lead outside the folder (where fix would write) or back into it, without end.
       if (st.isSymbolicLink()) return [];
       // Installed packages and hidden folders (.git) hold no token files of the project's own.
-      if (st.isDirectory()) return n === 'node_modules' || n.startsWith('.') ? [] : walk(p);
-      return /\.json[5c]?$/.test(n) && n !== CONFIG ? [p] : [];
+      if (st.isDirectory()) return isSkipped(n) ? [] : walk(p);
+      return isToken(n) ? [p] : [];
     });
 
 // Legacy formats are accepted unless the configuration says otherwise.
@@ -168,15 +189,20 @@ const lists = walk(dir).map((p) => ({ text: readFileSync(p, 'utf8') })).filter((
 const settings = withPairLists(settingsFrom({ ...DEFAULT_SETTINGS, acceptLegacy: true, ...(configPath ? JSON.parse(readFileSync(configPath, 'utf8')) : {}) }), lists);
 let unreadable: LoadError[] = [];
 let read = 0;
+/** The token files as read, with those that can't be parsed: what "compare" shows. */
+let texts: RawFile[] = [];
 /** Read the folder's files, as the page loads them. */
 function load() {
   const files: SourceFile[] = [];
   unreadable = [];
   read = 0;
+  texts = [];
   for (const p of walk(dir)) {
     read++;
     const name = relative(dir, p);
-    const r = parseSource({ name, text: readFileSync(p, 'utf8'), origin: 'file' }, settings);
+    const text = readFileSync(p, 'utf8');
+    const r = parseSource({ name, text, origin: 'file' }, settings);
+    if (!isLoadError(r) || !r.skipped) texts.push({ name, text });
     // A file with no design tokens in it is set aside, as on the page: not a finding.
     if (isLoadError(r)) {
       if (!r.skipped) unreadable.push(r);
@@ -326,8 +352,81 @@ function summary(heading: string): number {
   return all.count ? 1 : 0;
 }
 
+/** The files before: a folder's, or a git commit's (the last one by default). `label` says which, in words. */
+function before(): { label: string; files: RawFile[] } {
+  const asked = withAt >= 0 ? args[withAt + 1]! : undefined;
+  if (asked !== undefined && existsSync(resolve(asked)) && statSync(resolve(asked)).isDirectory()) {
+    const from = resolve(asked);
+    if (from === dir) fail('--with names the same folder: there is nothing to compare');
+    return { label: `the folder ${basename(from)}`, files: walk(from).map((p) => ({ name: relative(from, p), text: readFileSync(p, 'utf8') })) };
+  }
+  if (!inRepository(dir)) fail(`${asked === undefined ? "this folder isn't in a git repository, so there is no last commit to compare with" : `no folder at ${resolve(asked)}, and the tokens aren't in a git repository`}; name the folder that holds the earlier version: ${next('compare')} --with path/to/earlier`);
+  const commit = commitOf(dir, asked ?? 'HEAD') ?? fail(asked === undefined ? 'the repository has no commit yet to compare with' : `no folder, commit, branch or tag named ${clean(asked)}`);
+  const wanted = (path: string) => {
+    const folders = path.split('/');
+    return isToken(folders.pop()!) && !folders.some(isSkipped);
+  };
+  const name = commit.slice(0, 7);
+  return { label: asked === undefined ? `the last commit (${name})` : commit.startsWith(asked) ? `commit ${name}` : `${asked} (${name})`, files: filesAt(dir, commit, wanted) };
+}
+
+/** How many colors look different from a version of the files, in any theme. */
+function colorsChanged(label: string, files: RawFile[]): number {
+  store.set({ baseline: baselineOf(label, files, settings) });
+  return new Set(changes(compare(store.get())).map((x) => x.id)).size;
+}
+
+/** The page the comparison opens in: beside this file in the package, or the repository's strict build. */
+const PAGE = ['./compare.html', '../dist-strict/index.html'].map((p) => fileURLToPath(new URL(p, import.meta.url))).find((p) => existsSync(p));
+
+/** Open a file in the browser. Says so when it can't, as on a server: the page's address is already printed. */
+function openPage(file: string) {
+  const [program, ...rest] = process.platform === 'darwin' ? ['open', file] : process.platform === 'win32' ? ['explorer.exe', file] : ['xdg-open', file];
+  const child = spawn(program!, rest, { detached: true, stdio: 'ignore' });
+  child.on('error', () => console.log("\nThe browser couldn't be opened from here: open that address yourself."));
+  child.unref();
+}
+
+/** The page, on the files before and after, opened in the browser (or saved with --out). */
+function comparison(): number {
+  const page = PAGE ? readFileSync(PAGE, 'utf8') : fail("this copy has no comparison page; in DTsanity's repository, run npm run build:strict first");
+  const out = outAt >= 0 ? resolve(args[outAt + 1]!) : undefined;
+  if (out) {
+    if (!/\.html?$/i.test(out)) fail('--out needs a file name that ends in .html');
+    if (!existsSync(dirname(out))) fail(`no folder at ${dirname(out)}`);
+    // Only a comparison saved before is written over.
+    if (existsSync(out) && !(statSync(out).isFile() && readFileSync(out, 'utf8').includes(`id="${COMPARISON_ID}"`))) fail(`${out} already exists, and isn't a comparison: name another file`);
+  }
+  const { label, files } = before();
+  const baseline = baselineOf(label, files, settings);
+  if (!baseline.files.length) fail(`no token files in ${clean(label)}${withAt < 0 ? ': these files were never committed' : ''}; compare with another version: ${next('compare')} --with <commit or folder>`);
+  // Files with no tokens in them are no part of the comparison, so none counts as a change.
+  const tokenNames = new Set([...baseline.files.map((f) => f.name), ...texts.map((f) => f.name)]);
+  const was = new Map(files.filter((f) => tokenNames.has(f.name)).map((f) => [f.name, f.text]));
+  const now = new Map(texts.map((f) => [f.name, f.text]));
+  const changed = [
+    ...[...now].flatMap(([name, text]) => (!was.has(name) ? [`${name} (new)`] : sameText(text, was.get(name)!) ? [] : [name])),
+    ...[...was.keys()].filter((name) => !now.has(name)).map((name) => `${name} (gone)`),
+  ];
+  if (!changed.length) {
+    console.log(`Nothing changed since ${clean(label)}.${withAt < 0 ? ` To compare with an earlier version: ${next('compare')} --with HEAD~1` : ''}`);
+    return 0;
+  }
+  const colors = colorsChanged(label, files);
+  const more = changed.length > 10 ? [`  and ${plural(changed.length - 10, 'more')}`] : [];
+  console.log([bold(`${shown === 'this folder' ? 'This folder' : clean(shown)}, compared with ${clean(label)}`), `${plural(changed.length, 'file')} changed · ${colors ? `${plural(colors, 'color')} ${colors === 1 ? 'looks' : 'look'} different` : 'no color looks different'}`, ...changed.slice(0, 10).map((f) => `  ${clean(f)}`), ...more].join('\n'));
+  const file = out ?? join(mkdtempSync(join(tmpdir(), 'dtsanity-')), 'compare.html');
+  // Readable by this user only: it holds the tokens.
+  writeFileSync(file, pageWith(page, { label, before: [...was].map(([name, text]) => ({ name, text })), after: texts, settings }), { mode: 0o600 });
+  console.log(`\n${out ? 'Saved' : 'Opening in your browser'}: ${cyan(pathToFileURL(file).href)}\n${dim('The page is a file on this computer. It holds your tokens and sends nothing.')}`);
+  if (!out) openPage(file);
+  return 0;
+}
+
 if (command === 'summary') {
   process.exitCode = summary(`DTsanity checked ${shown}.`);
+} else if (command === 'compare') {
+  process.exitCode = comparison();
 } else if (command === 'report') {
   const only = new Set(rules);
   const scope: PromptScope | undefined = part
@@ -377,6 +476,9 @@ if (command === 'summary') {
       // Read again from disk, so this is what the next run says.
       if (applied) load();
       process.exitCode = summary(applied ? 'Checked again after the fixes.' : `DTsanity checked ${shown}.`);
+      // Where colors differ from the last commit, how the tokens look beside it.
+      const last = applied && PAGE && commitOf(dir, 'HEAD') ? before() : undefined;
+      if (last?.files.length && colorsChanged(last.label, last.files)) console.log(`\nTo see how the tokens look, before and after:  ${cyan(next('compare'))}`);
     }
   }
 }

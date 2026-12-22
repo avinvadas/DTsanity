@@ -1,6 +1,6 @@
 # Publishing the npm package
 
-The package is DTsanity's offline check (`src/cli/check.ts`) as one file, `dtsanity.mjs`, with no dependencies. This folder holds what npm publishes; `package.json` and `README.md` are kept in git, the rest is built.
+The package is DTsanity's offline check (`src/cli/check.ts`) as one file, `dtsanity.mjs`, with no dependencies, and the page its `compare` command opens, `compare.html` (the strict build). This folder holds what npm publishes; `package.json` and `README.md` are kept in git, the rest is built.
 
 ## Each release
 
@@ -30,7 +30,7 @@ If GitHub can't publish, the old way still works while token publishing is allow
 ```bash
 npm test
 npm run build:npm
-npm pack --dry-run ./npm-package   # five files: dtsanity.mjs, package.json, README.md, LICENSE, THIRD-PARTY-NOTICES.txt
+npm pack --dry-run ./npm-package   # six files: dtsanity.mjs, compare.html, package.json, README.md, LICENSE, THIRD-PARTY-NOTICES.txt
 npm publish ./npm-package          # signed in with npm login; npm asks for your two-factor approval
 ```
 

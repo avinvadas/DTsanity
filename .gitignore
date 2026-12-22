@@ -13,6 +13,7 @@ corrected/
 
 # The npm package's built files (npm run build:npm); its package.json and README are kept.
 npm-package/dtsanity.mjs
+npm-package/compare.html
 npm-package/LICENSE
 npm-package/THIRD-PARTY-NOTICES.txt
 

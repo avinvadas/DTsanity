@@ -137,7 +137,12 @@ export function withSetLists(s: Settings, files: readonly { name: string; text: 
   return withPairLists({ ...s, fixedColors: stated?.fixedColors ?? {}, pairs: stated?.pairs ?? [] }, lists);
 }
 
+let kept = true;
+/** Settings changed from now on last for this page only, and leave the browser's saved ones as they are. */
+export const keepSettingsHere = () => void (kept = false);
+
 export function saveSettings(s: Settings) {
+  if (!kept) return;
   try {
     // Fixed colors and listed pairs are one token set's, not a preference: they stay out of the browser's storage.
     // So do the checks' levels and legacy formats (the legacy check's switch): every load starts with every check on.

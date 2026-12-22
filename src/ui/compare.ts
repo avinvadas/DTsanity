@@ -33,7 +33,7 @@ type Copyable = HTMLElement & { copy(): HTMLElement };
 
 export function installCompare() {
   const workspace = document.querySelector<HTMLElement>('main.workspace');
-  if (!workspace) return;
+  if (!workspace) return undefined;
   const wide = matchMedia('(min-width: 821px)');
   const phone = matchMedia('(max-width: 640px)');
   /** How much of the width shows the original, from the left, 0–100. */
@@ -53,7 +53,8 @@ export function installCompare() {
   const line = h('div', { class: 'cmp-line', hidden: true }, h('span', { class: 'cmp-side cmp-side-before', 'aria-hidden': 'true' }, 'Original'), h('span', { class: 'cmp-side cmp-side-after', 'aria-hidden': 'true' }, 'Fixed'), handle);
   const buttons = ([['Original', 100], ['Split', 50], ['Fixed', 0]] as const).map(([label, at]) => h('button', { type: 'button', 'data-at': String(at), onclick: () => setSplit(at) }, label));
   const list = h('div');
-  const bar = masked(h('div', { class: 'cmp-switch', hidden: true }, list, h('div', { class: 'segmented', role: 'group', 'aria-label': 'Compare with the original', 'data-tip': TIP.compare }, buttons)));
+  const choices = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Compare with the original', 'data-tip': TIP.compare }, buttons);
+  const bar = masked(h('div', { class: 'cmp-switch', hidden: true }, list, choices));
   workspace.append(original, bar);
   // Right after the sidebar in reading order, as it is on screen.
   const sidebar = document.querySelector<HTMLElement>('.sidebar');
@@ -154,6 +155,8 @@ export function installCompare() {
     if (view && view !== next) view.style.minHeight = '';
     view = next;
     workspace.classList.toggle('can-compare', on);
+    const { baseline } = store.get();
+    for (const el of [handle, choices]) el.dataset.tip = baseline ? TIP.compareWith(baseline.label) : TIP.compare;
     line.hidden = bar.hidden = toggle.hidden = !on;
     if (!on) {
       settleRows();
@@ -289,4 +292,11 @@ export function installCompare() {
 
   setSplit(0);
   sync();
+  return {
+    /** Open the comparison halfway, in the view on screen. */
+    open() {
+      split = 50;
+      sync();
+    },
+  };
 }

@@ -6,6 +6,7 @@ import { placedAt, tierTitle, type Tier } from '../model/tiers';
 import type { Fix, Model, Severity } from '../model/types';
 import { aliasCandidates, checkColors, levelOf, colorRef, colorSlot, glyphOf, parse, pointColor, tokenColor, hasRole, words, type AliasCandidate, type ContrastLevel, type PairKind } from '../semantic/pairs';
 import { addPair, allModels, removePair, resetPairs, setPairKind, store, updateSettings, type AppState } from '../state/app';
+import { originalState } from '../state/compare';
 import { pairsOf, siblingFails, type PairRow, type SiblingRow } from '../state/pairs';
 import { severest } from '../policy/rules';
 import { caseCanvas, displayGamut, paintAll } from './canvas';
@@ -151,10 +152,13 @@ export class TTSemantic extends HTMLElement {
     if (files !== this.seenFor) {
       this.seenFor = files;
       this.seenFailing.clear();
+      // Beside another version of the files, what failed there and passes now is resolved.
+      const was = store.get();
+      if (was.baseline && !this.copied) for (const r of pairsOf(originalState(was)).rows) if (!r.pass || r.cvdFails.length) this.seenFailing.add(r.pair.id);
     }
     for (const r of anyFail) this.seenFailing.add(r.pair.id);
     const resolved = rows.filter((r) => r.pass && !r.cvdFails.length && this.seenFailing.has(r.pair.id));
-    this.onlyFailing = this.onlyFailingChoice ?? anyFail.length + resolved.length > 0;
+    this.onlyFailing = this.onlyFailingChoice ?? (!store.get().baseline && anyFail.length + resolved.length > 0);
     const shown = this.onlyFailing ? [...anyFail, ...resolved] : rows;
     const targets = v.settings.contrast;
     const themeNames = v.themeModels.length ? v.themeModels.map((m) => m.theme.name) : [null];

@@ -34,5 +34,7 @@ await build({
   banner: { js: '#!/usr/bin/env node\n// DTsanity offline check. Reads token files and prints a report; sends nothing anywhere.' },
   logLevel: 'warning',
 });
+// The page `dtsanity compare` opens: the strict build, which counts nothing and sends nothing.
+if (npm) copyFileSync('dist-strict/index.html', 'npm-package/compare.html');
 if (npm) for (const f of ['LICENSE', 'THIRD-PARTY-NOTICES.txt']) copyFileSync(f, `npm-package/${f}`);
 console.log(`Built ${out}`);

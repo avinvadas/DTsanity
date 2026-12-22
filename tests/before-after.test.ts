@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { formatColor } from '../src/color/format';
 import { addFiles, applyEdits, applyFixes, clearAll, reading, setPins, store, undo, updateSettings } from '../src/state/app';
-import { changes, compare, hasChanges, originalState } from '../src/state/compare';
+import { baselineOf, changes, compare, hasChanges, originalState } from '../src/state/compare';
 import { pairsOf } from '../src/state/pairs';
 import { realias } from '../src/semantic/pairs';
 import { loadText } from './helpers';
@@ -86,5 +86,27 @@ describe('drawing a view from the original files', () => {
     originalState(store.get());
     setPins('color.gray', ['400']);
     expect(originalState(store.get()).pins).toEqual({ 'color.gray': ['400'] });
+  });
+
+  it('compares with another version of the set, files and themes gone or new included', () => {
+    const c = (h: string) => ({ $type: 'color', ...hex(h) });
+    const theme = (to: string) => ({ text: { $type: 'color', $value: `{${to}}` } });
+    const set = (files: Record<string, unknown>) => Object.entries(files).map(([name, t]) => ({ name, text: JSON.stringify(t) }));
+    const before = set({ 'base.json': { gray: c('#777777') }, 'old.json': { teal: c('#008080') }, 'semantic.dark.json': theme('teal'), 'semantic.light.json': theme('gray') });
+    const after = set({ 'base.json': { gray: c('#777777') }, 'new.json': { plum: c('#702060') }, 'semantic.dark.json': theme('plum'), 'semantic.light.json': theme('gray') });
+    clearAll();
+    addFiles(after.map((f) => loadText(f.text, f.name)));
+    expect(hasChanges(store.get())).toBe(false);
+    store.set({ baseline: baselineOf('a commit', before, store.get().settings) });
+    expect(hasChanges(store.get())).toBe(true);
+    const now = compare(store.get());
+    const shown = changes(now).filter((x) => x.id === 'text');
+    // Only the theme that changed, its color then read from a file that is gone.
+    expect(shown.map((x) => now.themes[x.theme])).toEqual(['dark']);
+    expect([formatColor(shown[0]!.before!, 'hex').text, formatColor(shown[0]!.after!, 'hex').text]).toEqual(['#008080', '#702060']);
+    store.set({ baseline: baselineOf('a commit', after, store.get().settings) });
+    expect(hasChanges(store.get())).toBe(false);
+    clearAll();
+    expect(store.get().baseline).toBeNull();
   });
 });

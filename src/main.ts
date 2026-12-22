@@ -5,6 +5,7 @@ import { TTFiles } from './ui/files';
 import { TTIssues } from './ui/issues';
 import { confirmClearAll, filesBar, ingest, markNoTokens, reloadAll, TTLoader } from './ui/loader';
 import { installCompare } from './ui/compare';
+import { startComparison } from './ui/comparison-start';
 import { installSetAsideNote } from './ui/set-aside';
 import { watchWrappingTags } from './ui/wrap-watch';
 import { openFilesDialog } from './ui/files-dialog';
@@ -41,7 +42,7 @@ customElements.define('tt-policy', TTPolicy);
 customElements.define('tt-principles', TTPrinciples);
 installTooltips();
 installSetAsideNote();
-installCompare();
+const comparison = installCompare();
 initTheme();
 // Top right of the viewport; the phone layout carries its own in its header.
 // The same switch serves the landing and the loaded views, so it never moves between them.
@@ -157,6 +158,9 @@ document.addEventListener('keydown', (e) => {
   if (e.shiftKey) redo();
   else undo();
 });
+
+// A copy written by `dtsanity compare` starts on its two versions of the files.
+if (comparison) startComparison(comparison.open);
 
 // Which build this is, for telling a hosted copy from a newer one: in the console and the page source (tt-version), not on the page.
 console.info(`DTsanity build ${__VERSION__}`);

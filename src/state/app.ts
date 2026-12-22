@@ -67,6 +67,8 @@ export interface AppState {
   /** The user's changes to the foreground/background pairs found by name. In memory only. */
   pairEdits: PairEdits;
   files: SourceFile[];
+  /** The version the files are compared with, when it isn't the files as loaded: a commit or another folder, from `dtsanity compare`. */
+  baseline: Baseline | null;
   /**
    * Themes (light/dark, brands…). Detected from the files until the user edits
    * them. Kept in memory only: theme and file names are token data.
@@ -89,6 +91,12 @@ export interface AppState {
   future: Command[];
 }
 
+/** An earlier version of the whole set, and what it is, in words. */
+export interface Baseline {
+  label: string;
+  files: SourceFile[];
+}
+
 /** Prepare a file again from its original text under new settings (legacy conversion on or off). */
 function reprepare(f: SourceFile, settings: Settings): SourceFile {
   const { name, text, origin, url, handle, blob } = f;
@@ -105,6 +113,7 @@ const initial = (settings: Settings): AppState => ({
   pins: {},
   pairEdits: NO_PAIR_EDITS,
   files: [],
+  baseline: null,
   themes: [],
   themesCustomized: false,
   activeTheme: ALL_THEMES,
@@ -182,8 +191,8 @@ function activeModel(themeModels: ThemeModel[], active: string): Model {
 }
 
 /** `files` checked under the state's own themes and settings, without loading them. */
-export const checked = (s: AppState, files: SourceFile[]): Pick<AppState, 'files' | 'themeModels' | 'model'> => {
-  const { themeModels, model } = derive(s, files, s.settings, s.themes);
+export const checked = (s: AppState, files: SourceFile[], themes: Theme[] = s.themes): Pick<AppState, 'files' | 'themeModels' | 'model'> => {
+  const { themeModels, model } = derive(s, files, s.settings, themes);
   return { files, themeModels, model };
 };
 

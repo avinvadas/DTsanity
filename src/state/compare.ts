@@ -1,19 +1,47 @@
 import type { ColorInfo } from '../color/format';
-import { isUnchanged } from '../io/export';
+import { exportText, isUnchanged } from '../io/export';
+import { sameText } from '../io/comparison';
+import { isLoadError, parseSource } from '../io/load';
 import { parseJson } from '../json/cst';
-import type { Model, SourceFile } from '../model/types';
+import type { Model, Settings, SourceFile } from '../model/types';
 import { pageBackground, tokenColor, type Pair } from '../semantic/pairs';
-import { allModels, checked, modelFor, type AppState } from './app';
+import { detectThemes, type Theme } from '../themes/detect';
+import { allModels, checked, modelFor, type AppState, type Baseline } from './app';
 import { keep } from './keep';
 import { pairsOf } from './pairs';
 
 /**
  * Before and after: the files as first loaded against the files now, for the
- * preview that shows how the change looks. Read only; nothing here edits.
+ * preview that shows how the change looks. Or against another version of the
+ * set (a commit, a folder) when there is one: see `dtsanity compare`. Read only;
+ * nothing here edits.
  */
 
-/** Whether anything in the loaded files changed since they were loaded. */
-export const hasChanges = (s: AppState): boolean => s.files.some((f) => !isUnchanged(f));
+/** Another version of the set to compare with, from its files' texts. Older formats are read whatever the settings: see originalState. */
+export function baselineOf(label: string, before: readonly { name: string; text: string }[], settings: Settings): Baseline {
+  const files = before.map((f) => parseSource({ ...f, origin: 'file' }, { ...settings, acceptLegacy: true })).filter((r): r is SourceFile => !isLoadError(r));
+  return { label, files };
+}
+
+const keptDiffers = keep<boolean>(1);
+/** Whether the files differ from what they are compared with: as they were loaded, or the baseline. */
+export function hasChanges(s: AppState): boolean {
+  const { baseline, files } = s;
+  if (!baseline) return files.some((f) => !isUnchanged(f));
+  return keptDiffers([files, baseline], () => {
+    const was = new Map(baseline.files.map((f) => [f.name, f]));
+    return files.length !== was.size || files.some((f) => !was.has(f.name) || !(isUnchanged(f) && sameText(f.text, was.get(f.name)!.text)) && exportText(f) !== was.get(f.name)!.baseText);
+  });
+}
+
+/** The baseline's files under the ids of the files of the same name now, and which of them each theme now reads. */
+function fromBaseline(s: AppState, baseline: Baseline): { files: SourceFile[]; themes: Theme[] } {
+  const ids = new Map(s.files.map((f) => [f.name, f.id]));
+  const files = baseline.files.map((f) => ({ ...f, id: ids.get(f.name) ?? f.id }));
+  // A theme read then what it read then, files gone since included; one that is new, or edited here, reads what it does now.
+  const was = new Map(s.themesCustomized ? [] : detectThemes(files, s.settings).map((t) => [t.name, t]));
+  return { files, themes: s.themes.map((t) => ({ ...(was.get(t.name) ?? t), id: t.id })) };
+}
 
 /** A file as it was first loaded (or converted, for an older format). */
 function original(f: SourceFile): SourceFile {
@@ -36,7 +64,11 @@ const keptSettings = keep<AppState['settings']>(1);
  */
 export function originalState(now: AppState): AppState {
   const s = now.settings.acceptLegacy ? now : { ...now, settings: keptSettings([now.settings], () => ({ ...now.settings, acceptLegacy: true })) };
-  const was = kept([s.files, s.themes, s.settings], () => checked(s, s.files.map(original)));
+  const was = kept([s.files, s.themes, s.settings, s.baseline], () => {
+    if (!s.baseline) return checked(s, s.files.map(original));
+    const { files, themes } = fromBaseline(s, s.baseline);
+    return checked(s, files, themes);
+  });
   const model = was.themeModels.length ? keptModel([was, s.activeTheme], () => modelFor(was.themeModels, s.activeTheme)) : was.model;
   return { ...s, ...was, model };
 }

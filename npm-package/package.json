@@ -9,6 +9,7 @@
   },
   "files": [
     "dtsanity.mjs",
+    "compare.html",
     "README.md",
     "LICENSE",
     "THIRD-PARTY-NOTICES.txt"
