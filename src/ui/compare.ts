@@ -49,7 +49,7 @@ export function installCompare() {
   const handle = h('div', { class: 'cmp-handle', role: 'slider', tabindex: '0', 'aria-label': 'Compare original and fixed', 'aria-orientation': 'horizontal', 'aria-valuemin': '0', 'aria-valuemax': '100', 'data-tip': TIP.compare });
   /** What the line is for, in words, beside its handle in the sidebar: opens the comparison halfway, and closes it from anywhere. */
   const toggleLabel = h('span', {}, 'Compare with original');
-  const toggle = h('button', { type: 'button', class: 'nav-item cmp-toggle', hidden: true, onclick: () => setSplit(split ? 0 : 50) }, icon('compare-filled'), icon('compare-off-filled'), toggleLabel);
+  const toggle = h('button', { type: 'button', class: 'nav-item cmp-toggle', hidden: true, onclick: () => setSplit(split ? 0 : 50) }, icon('compare'), icon('compare-off'), toggleLabel);
   const line = h('div', { class: 'cmp-line', hidden: true }, h('span', { class: 'cmp-side cmp-side-before', 'aria-hidden': 'true' }, 'Original'), h('span', { class: 'cmp-side cmp-side-after', 'aria-hidden': 'true' }, 'Fixed'), handle);
   const buttons = ([['Original', 100], ['Split', 50], ['Fixed', 0]] as const).map(([label, at]) => h('button', { type: 'button', 'data-at': String(at), onclick: () => setSplit(at) }, label));
   const list = h('div');
