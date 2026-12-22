@@ -14,7 +14,7 @@ import { analyze } from '../validate';
 import { fixedColorIssues } from '../validate/fixed';
 import { listedPairIssues } from '../validate/listed';
 import { loadSettings, saveSettings } from './settings';
-import { createStore } from './store';
+import { createStore, type Store } from './store';
 
 export type { Edit } from '../model/types';
 
@@ -118,7 +118,21 @@ const initial = (settings: Settings): AppState => ({
   future: [],
 });
 
-export const store = createStore<AppState>(initial(loadSettings()));
+const live = createStore<AppState>(initial(loadSettings()));
+/** The state `reading` puts in place of the live one. */
+let shown: AppState | undefined;
+export const store: Store<AppState> = { ...live, get: () => shown ?? live.get() };
+
+/** Run `fn` with `store.get()` giving `s` instead: how a view draws the files as first loaded. Nothing in `fn` may wait or write. */
+export function reading<T>(s: AppState, fn: () => T): T {
+  const outer = shown;
+  shown = s;
+  try {
+    return fn();
+  } finally {
+    shown = outer;
+  }
+}
 
 type Derived = Pick<AppState, 'files' | 'themes' | 'themesCustomized' | 'activeTheme' | 'themeModels' | 'model'>;
 
@@ -166,6 +180,15 @@ function missingIssues(theme: Theme, resolver: SourceFile | undefined): Issue[] 
 function activeModel(themeModels: ThemeModel[], active: string): Model {
   return themeModels.find((m) => m.theme.id === active)?.model ?? mergeModels(themeModels);
 }
+
+/** `files` checked under the state's own themes and settings, without loading them. */
+export const checked = (s: AppState, files: SourceFile[]): Pick<AppState, 'files' | 'themeModels' | 'model'> => {
+  const { themeModels, model } = derive(s, files, s.settings, s.themes);
+  return { files, themeModels, model };
+};
+
+/** The model shown for a theme id, or for all themes merged. */
+export const modelFor = activeModel;
 
 /** Every model in play: one per theme, or the single model without themes. */
 export const allModels = (s: AppState): Model[] => (s.themeModels.length ? s.themeModels.map((m) => m.model) : [s.model]);

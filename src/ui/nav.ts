@@ -117,7 +117,7 @@ function show(id: ViewId) {
   if (id !== current && ASIDE.includes(id) && !ASIDE.includes(current)) previous = current;
   document.body.classList.toggle('page-only', PAGES.includes(id));
   for (const el of document.querySelectorAll<HTMLElement>('[data-only-on]')) el.hidden = !el.dataset.onlyOn!.split(' ').includes(id);
-  for (const el of document.querySelectorAll<HTMLElement>('.view')) el.hidden = el.dataset.view !== id;
+  for (const el of document.querySelectorAll<HTMLElement>('.view[data-view]')) el.hidden = el.dataset.view !== id;
   for (const a of document.querySelectorAll<HTMLElement>('[data-nav], [data-nav-to]')) {
     if (a.dataset.navTo) {
       a.setAttribute('aria-pressed', String(a.dataset.navTo === id));
@@ -346,7 +346,6 @@ export class TTNav extends HTMLElement {
       icon('copy'),
       h('span', null, 'Copy all as prompt'),
     );
-    // Nothing left to fix: the reward in place of the prompt; the fixed set stays if anything was fixed here.
     // Nothing left to fix: no prompt; what was fixed here is the one way out, made prominent.
     if (allClear(store.get())) return edited.length ? (save.classList.add('primary-neutral'), h('div', { class: 'nav-actions' }, save)) : '';
     // The prompt is the main way out: it works whether or not anything was fixed here.

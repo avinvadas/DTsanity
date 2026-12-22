@@ -80,13 +80,35 @@ export class TTSemantic extends HTMLElement {
   private reopeners = new Map<string, () => void>();
   // Canvases painted while the view is hidden have no size: paint again once it shows.
   // When the view is shown it also checks it shows the current files, in case an update was missed.
-  private resize = new ResizeObserver(() => (this.rendered === this.inputs() ? paintAll(this) : this.render(store.get())));
+  private resize = new ResizeObserver(() => (this.copied || this.rendered === this.inputs() ? paintAll(this) : this.render(store.get())));
   /** The pair inputs the view last rendered, to tell whether it is current. */
   private rendered?: unknown;
   private inputs = () => pairsOf(store.get());
 
+  /** A copy that shows the files as first loaded: drawn once, by `copy`. */
+  private copied = false;
+  /** In a copy: the component sections open in the view it copies. */
+  private openSections = new Set<string>();
+
+  /** The values this view shows, drawn from the state being read (see `reading`): their places come from the view itself (see mirror.ts). */
+  copy(): HTMLElement {
+    const c = document.createElement('tt-semantic') as TTSemantic;
+    c.copied = true;
+    c.setAttribute('tier', this.tier);
+    c.onlyFailingChoice = this.onlyFailing;
+    c.vision = this.vision;
+    c.query = this.query;
+    for (const d of this.querySelectorAll<HTMLDetailsElement>('.component-section[open]')) c.openSections.add(d.dataset.component!);
+    // Every pair shown here has its values there, failing or not.
+    c.seenFor = this.seenFor;
+    c.seenFailing = new Set(this.seenFailing);
+    c.render(store.get());
+    return c;
+  }
+
   connectedCallback() {
     this.resize.observe(this);
+    if (this.copied) return;
     this.unsub = store.select(
       (s): View => s,
       () => this.render(store.get()),
@@ -132,9 +154,9 @@ export class TTSemantic extends HTMLElement {
     { class: 'toolbar' },
     h(
       'div',
-      { class: 'segmented', role: 'radiogroup', 'aria-label': 'Pairs shown' },
+      { class: 'segmented', role: 'radiogroup', 'aria-label': 'Pairs shown', 'data-slot': 'filter' },
       [
-        [true, `Failing (${anyFail.length})${resolved.length ? ` · ${resolved.length} resolved` : ''}`],
+        [true, `Failing (${anyFail.length})${resolved.length && !this.copied ? ` · ${resolved.length} resolved` : ''}`],
         [false, `All (${rows.length})`],
       ].map(([value, label]) =>
         h(
@@ -198,7 +220,7 @@ export class TTSemantic extends HTMLElement {
         rows.length
           ? h(
               'p',
-              { class: 'meta tier-intro' },
+              { class: 'meta tier-intro', 'data-slot': 'intro' },
               component ? 'Each is one component’s own use of a color. ' : 'Pairs are found from token names, and from the list in your configuration file (“pairs”). ',
               'Each pair is checked in every theme and fails if it fails in any.',
               targets.includes('wcag') ? wcagLevels(rows) : null,
@@ -351,6 +373,8 @@ export class TTSemantic extends HTMLElement {
     // The roles from the top down: content, foreground, border, then the background they all sit on.
     const ORDER: Part[] = ['text', 'icon', 'border'];
     const item = (role: Part | 'bg', name: Child[]) => h('div', { class: `role-line ${role}` }, name);
+    // Each cell's name, the same whichever files its values come from.
+    const slotOf = (c: Case) => `${rows[0]?.component ?? ''}|${c.key}|${c.bg}`;
     const roles = (c: Case) => {
       const own = Object.values(c.parts).find((r) => r && r.pair.bg === c.bg) ?? Object.values(c.parts).find(Boolean)!;
       const lines = [
@@ -374,21 +398,22 @@ export class TTSemantic extends HTMLElement {
       }
       return h(
         'td',
-        { class: 'roles-cell' },
+        { class: 'roles-cell', 'data-slot': `roles:${slotOf(c)}` },
         groups.map((g) => h('div', { class: 'role-group' }, g.placed ? h('span', { class: 'tier-tag' }, `Placed at ${g.placed}`) : null, g.els)),
       );
     };
     const sample = (c: Case, i: number) => {
+      const slot = `case:${i}:${slotOf(c)}`;
       // As seen with the vision type picked: the colors simulated, and each part measured as seen.
       const seenAs = this.vision;
       const present = ORDER.flatMap((part) => (c.parts[part]?.seen[seenAs][i] ? [{ part, r: c.parts[part]!, check: c.parts[part]!.seen[seenAs][i]! }] : []));
-      if (!present.length) return h('td', { class: 'case-sample' }, h('span', { class: 'muted', 'data-tip': TIP.pairMissing }, '—'));
+      if (!present.length) return h('td', { class: 'case-sample', 'data-slot': slot }, h('span', { class: 'muted', 'data-tip': TIP.pairMissing }, '—'));
       // The case's background as its content or foreground sees it; a border alone shows on the one it is checked against.
       const bg = (present.find((x) => x.part !== 'border') ?? present[0]!).check.bg;
       const shownPart = (part: Part) => present.find((x) => x.part === part)?.check.shown;
       return h(
         'td',
-        { class: 'case-sample' },
+        { class: 'case-sample', 'data-slot': slot },
         caseCanvas(bg, { text: shownPart('text'), icon: shownPart('icon'), border: shownPart('border') }, gamut),
         h(
           'div',
@@ -407,9 +432,14 @@ export class TTSemantic extends HTMLElement {
               cvd.length ? h('small', { class: 'cvd-miss', 'data-tip': TIP.pairCvdMiss }, cvd.map((x) => x.short).join(', ')) : null,
             ];
             // A line with a problem opens its token's fix, for this theme.
-            if (!check.pass || cvd.length) return this.realiasButton(r, 'fg', v, { face, cls: `case-result ${cls}`, theme: i });
-            const fixed = isResolved(r);
-            return h('span', { class: `case-result ${cls}${fixed ? ' resolved' : ''}`, 'data-tip': first ? `${LABEL[part]}: ${first.level.label}, passes${first.level.metric === 'wcag' && r.pair.kind === 'text' && first.value >= 7 && first.level.id !== 'aaa' ? '; reaches AAA' : ''}${fixed ? '; resolved since it failed' : ''}` : undefined }, face, fixed ? h('small', { class: 'resolved-note' }, 'Resolved') : null);
+            if (!check.pass || cvd.length) {
+              const button = this.realiasButton(r, 'fg', v, { face, cls: `case-result ${cls}`, theme: i });
+              button[0]!.dataset.line = part;
+              return button;
+            }
+            // As loaded, nothing was resolved yet.
+            const fixed = !this.copied && isResolved(r);
+            return h('span', { class: `case-result ${cls}${fixed ? ' resolved' : ''}`, 'data-line': part, 'data-tip': first ? `${LABEL[part]}: ${first.level.label}, passes${first.level.metric === 'wcag' && r.pair.kind === 'text' && first.value >= 7 && first.level.id !== 'aaa' ? '; reaches AAA' : ''}${fixed ? '; resolved since it failed' : ''}` : undefined }, face, fixed ? h('small', { class: 'resolved-note' }, 'Resolved') : null);
           }),
         ),
       );
@@ -638,8 +668,8 @@ export class TTSemantic extends HTMLElement {
       const failCvd = own.filter((r) => r.pass && r.cvdFails.length).length;
       const search = [name, ...own.flatMap((r) => [r.pair.fg, r.pair.bg]), ...groups.flatMap((g) => g.group.members)].join(' ').toLowerCase();
       const section = collapsible({
-        key: `component:${name}`,
-        open: !many || failing.length + groupFails > 0,
+        // A copy opens what is open in the view it copies.
+        ...(this.copied ? { open: this.openSections.has(name) } : { key: `component:${name}`, open: !many || failing.length + groupFails > 0 }),
         variant: 'row',
         class: 'component-section',
         attrs: { 'data-component': name, 'data-search': search },
@@ -650,7 +680,7 @@ export class TTSemantic extends HTMLElement {
           failUi ? chip(toneOf(own.filter((r) => !r.pass && r.pair.kind === 'ui').map((r) => r.tone)), undefined, `${failUi} UI`) : null,
           failCvd ? chip(toneOf(own.map((r) => r.cvdTone)), undefined, `${failCvd} CVD`) : null,
           groupFails ? h('span', { class: 'chip warning' }, severityIcon('warning'), `${plural(groupFails, 'status group')} too close`) : null,
-          !failing.length && !groupFails ? h('span', { class: 'badge ok' }, icon('check'), resolved.length ? ' Resolved' : ' Pass') : null,
+          !failing.length && !groupFails ? h('span', { class: 'badge ok' }, icon('check'), resolved.length && !this.copied ? ' Resolved' : ' Pass') : null,
         ],
         // Built when first opened, so large libraries stay quick.
         content: () => [
@@ -658,6 +688,7 @@ export class TTSemantic extends HTMLElement {
         ],
         onToggle: (open) => open && requestAnimationFrame(() => paintAll(section)),
       });
+      section.querySelector<HTMLElement>('.cl-label')!.dataset.slot = `section:${name}`;
       return [section];
     });
     const wrap = masked(h('div', { class: 'component-sections' }, sections, h('p', { class: 'empty no-component-match', hidden: true }, 'No component or token matches.')));

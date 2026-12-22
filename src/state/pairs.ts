@@ -5,6 +5,7 @@ import { componentOf, tiersOf, type Tier } from '../model/tiers';
 import { severityOf } from '../policy/rules';
 import type { Severity } from '../model/types';
 import { allModels, type AppState } from './app';
+import { keep } from './keep';
 
 export interface PairRow {
   pair: Pair;
@@ -60,17 +61,19 @@ export function contrastRule(pair: Pair): 'contrast-text' | 'contrast-ui' | 'con
   return glyphOf(pair) === 'border' ? 'contrast-border' : 'contrast-ui';
 }
 
-let cache: { key: unknown[]; result: PairsResult } | undefined;
+const kept = keep<PairsResult>();
 
 const passes = (checks: (PairCheck | undefined)[]) => checks.every((c) => !c || c.pass);
 
 /** Pairs and sibling groups for the current state, checked in every theme and vision type; recomputed only when their inputs change. */
 export function pairsOf(s: AppState): PairsResult {
-  const key = [s.model, s.themeModels, s.pairEdits, s.settings.contrast, s.settings.contrastLevel, s.settings.cvdDistance, s.settings.policy, s.settings.pairs];
+  return kept([s.model, s.themeModels, s.pairEdits, s.settings.contrast, s.settings.contrastLevel, s.settings.cvdDistance, s.settings.policy, s.settings.pairs], () => findPairs(s));
+}
+
+function findPairs(s: AppState): PairsResult {
   const policy = s.settings.policy;
   const cvdLevel = severityOf(policy, 'cvd-pair');
   const siblingLevel = severityOf(policy, 'cvd-siblings');
-  if (cache && cache.key.every((k, i) => k === key[i])) return cache.result;
   const models = allModels(s);
   const colorIds = colorTokenIds(models);
   const descriptions = new Map<string, string>();
@@ -139,9 +142,7 @@ export function pairsOf(s: AppState): PairsResult {
     ...(siblingLevel ? { tone: siblingLevel } : {}),
   }));
   const e = s.pairEdits;
-  const result = { colorIds, rows, siblings, edited: e.added.length + e.removed.length + Object.keys(e.kinds).length > 0 };
-  cache = { key, result };
-  return result;
+  return { colorIds, rows, siblings, edited: e.added.length + e.removed.length + Object.keys(e.kinds).length > 0 };
 }
 
 /** Whether a sibling group can't be told apart in some theme: with any vision type but achromatopsia (rare, so only informational). */

@@ -1,4 +1,5 @@
 import { download, FIXED_FOLDER, fixedSet, isUnchanged } from '../io/export';
+import { openCompare } from './compare-phone';
 import { fixPrompt } from '../io/prompt';
 import type { Fix, Issue, Severity } from '../model/types';
 import { allModels, applyFixes, removeFile, store, undo, type AppState } from '../state/app';
@@ -340,13 +341,16 @@ export class TTMobile extends HTMLElement {
       s.files.length === 1 ? 'Get fixed file' : 'Get fixed files',
     );
     const copyButton = h('button', { type: 'button', class: 'm-primary', onclick: copy }, icon('copy'), 'Copy all as prompt');
+    // Once anything changed: how it looks, original against fixed. A square button, beside the two ways out.
+    const look = changed ? h('button', { type: 'button', class: 'm-secondary m-look', 'aria-label': 'Preview changes', onclick: () => openCompare() }, icon('eye')) : null;
     // Nothing left to fix: no prompt; what was fixed here is the one way out, filling the footer.
-    if (allClear(s)) return changed ? h('footer', { class: 'm-foot clear' }, (save.classList.replace('m-secondary', 'm-primary'), save)) : '';
+    if (allClear(s)) return changed ? h('footer', { class: 'm-foot clear has-look' }, (save.classList.replace('m-secondary', 'm-primary'), save), look) : '';
     return h(
       'footer',
-      { class: 'm-foot' },
+      { class: `m-foot${look ? ' has-look' : ''}` },
       copyButton,
       save,
+      look,
     );
   }
 }

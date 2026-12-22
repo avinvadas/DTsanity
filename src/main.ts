@@ -4,6 +4,7 @@ import { redo, store, undo } from './state/app';
 import { TTFiles } from './ui/files';
 import { TTIssues } from './ui/issues';
 import { confirmClearAll, filesBar, ingest, markNoTokens, reloadAll, TTLoader } from './ui/loader';
+import { installCompare } from './ui/compare';
 import { installSetAsideNote } from './ui/set-aside';
 import { watchWrappingTags } from './ui/wrap-watch';
 import { openFilesDialog } from './ui/files-dialog';
@@ -40,6 +41,7 @@ customElements.define('tt-policy', TTPolicy);
 customElements.define('tt-principles', TTPrinciples);
 installTooltips();
 installSetAsideNote();
+installCompare();
 initTheme();
 // Top right of the viewport; the phone layout carries its own in its header.
 // The same switch serves the landing and the loaded views, so it never moves between them.

@@ -53,7 +53,7 @@ export function contrastControls(settings: Settings, set: PaletteSet, view: Cont
     const step = groups.flatMap((g) => g.tokens).find((t) => t.id === current.name)?.step;
     return h(
       'span',
-      { class: 'end-picker' },
+      { class: 'end-picker', 'data-slot': `end:${end}` },
       h('span', { class: 'end-label', 'data-tip': TIP.endPicker }, `${END_LABEL[end]}:`),
       tokenField({
         label: END_LABEL[end],
@@ -148,7 +148,7 @@ export function parityPanel(view: ContrastView, palettes: Palette[]) {
   }
   return h(
     'section',
-    { class: 'parity' },
+    { class: 'parity', 'data-slot': 'parity' },
     h('h3', null, 'Contrast parity across palettes'),
     h('p', { class: 'meta' }, 'Palettes that share step names should pass at the same step, so a role can switch palettes (danger.600 for info.600) safely.'),
     groups.size === 0

@@ -9,7 +9,8 @@ import type { Settings } from '../model/types';
 import { ALL_THEMES, setPaletteIncluded, setPins, store, updateSettings, type AppState } from '../state/app';
 import { contrastOf, type ContrastView } from '../state/contrast';
 import { palettesOf } from '../state/palettes';
-import { severest } from '../policy/rules';
+import { tokenColor } from '../semantic/pairs';
+import { severest, withPolicy } from '../policy/rules';
 import { preview } from '../state/preview';
 import { displayGamut, paintAll, swatchCanvas } from './canvas';
 import { collapsible, disclosure, isOpen } from './collapsible';
@@ -87,13 +88,47 @@ function previewed(p: Palette, colors: ReadonlyMap<string, ColorInfo>, gamut: Se
   return q;
 }
 
+/**
+ * The scales shown now, in the colors their tokens had in `s`: the same palettes and steps, whether or not
+ * the files as loaded had them as scales (a reference that was given a value of its own is a base color only
+ * since). A token without a color there is left out.
+ */
+function asIn(set: PaletteSet, s: AppState): PaletteSet {
+  const recolor = (swatches: Swatch[]) =>
+    swatches.flatMap((x) => {
+      const info = tokenColor(s.model.tokens.get(x.token.id), s.model.settings.acceptLegacy);
+      return info ? [{ ...x, info }] : [];
+    });
+  const palettes = set.palettes.flatMap((p) => {
+    const swatches = recolor(p.swatches);
+    return swatches.length ? [{ ...p, swatches, flags: p.flags.filter((f) => f.kind === 'unordered') }] : [];
+  });
+  checkPalettes(palettes.filter((p) => p.included), s.settings.gamut);
+  return { ...set, palettes: palettes.map((p) => ({ ...p, flags: withPolicy(p.flags, s.settings.policy, (f) => `scale-${f.kind}`) })), loose: recolor(set.loose) };
+}
+
 export class TTPalettes extends HTMLElement {
   private unsubs: (() => void)[] = [];
   private reload = viewControls();
   private resize = new ResizeObserver(() => paintAll(this));
   private frame = 0;
+  /** A copy that shows the files as first loaded: drawn once, by `copy`. */
+  private copied = false;
+  /** The scales last shown; in a copy, those of the view it copies. */
+  private set?: PaletteSet;
+
+  /** The values this view shows, drawn from the state being read (see `reading`): their places come from the view itself (see mirror.ts). */
+  copy(): HTMLElement {
+    const c = document.createElement('tt-palettes') as TTPalettes;
+    c.copied = true;
+    c.set = this.set;
+    c.render(store.get());
+    return c;
+  }
 
   connectedCallback() {
+    this.resize.observe(this);
+    if (this.copied) return;
     this.unsubs.push(
       store.select(
         (s): View => s,
@@ -104,7 +139,6 @@ export class TTPalettes extends HTMLElement {
       preview.select((s) => s.colors, () => this.schedule()),
       this.reload.unsub,
     );
-    this.resize.observe(this);
   }
 
   disconnectedCallback() {
@@ -123,7 +157,8 @@ export class TTPalettes extends HTMLElement {
   }
 
   private render(v: View) {
-    const set = palettesOf(store.get());
+    const set = this.copied && this.set ? asIn(this.set, store.get()) : palettesOf(store.get());
+    this.set = set;
     const contrast = contrastOf(store.get());
     const { settings } = v;
     const shown = displayGamut(settings.gamut);
@@ -163,7 +198,7 @@ export class TTPalettes extends HTMLElement {
             ? h('p', { class: 'empty' }, 'No colors found here. This view shows color tokens that hold a value rather than a reference.')
             : null,
         // The scale findings have no one-click fix: one findings report for all of them.
-        scaleFindings(included) ? h('div', { class: 'prompt-row scale-findings' }, h('span', { class: 'prompt-row-text' }, `${plural(scaleFindings(included), 'scale finding')} ${scaleFindings(included) === 1 ? 'needs' : 'need'} your change`), promptButton({ scales: true })) : null,
+        scaleFindings(included) ? h('div', { class: 'prompt-row scale-findings', 'data-slot': 'scale-findings' }, h('span', { class: 'prompt-row-text' }, `${plural(scaleFindings(included), 'scale finding')} ${scaleFindings(included) === 1 ? 'needs' : 'need'} your change`), promptButton({ scales: true })) : null,
         this.systems(set.palettes, settings, shown, contrast),
         parityPanel(contrast, included),
         set.loose.length ? this.loose(set, settings, shown) : null,
@@ -191,7 +226,8 @@ export class TTPalettes extends HTMLElement {
   private systems(all: Palette[], settings: Settings, shown: Settings['gamut'], contrast: ContrastView) {
     // The global ends scope every row: columns come from the steps within them.
     const whole = new Map(all.map((p) => [p.id, p]));
-    const { stacks: list, orphans } = stacks(all.map((p) => (p.included ? (contrast.within.get(p.id) ?? p) : p)));
+    // A copy keeps every step: which ones show is up to the view it copies, whose ends can be others.
+    const { stacks: list, orphans } = stacks(all.map((p) => (p.included && !this.copied ? (contrast.within.get(p.id) ?? p) : p)));
     return [
       ...list.map((g) => this.system(g, settings, shown, contrast, whole)),
       orphans.length ? this.system({ columns: [], palettes: [], members: orphans }, settings, shown, contrast, whole) : null,
@@ -205,7 +241,7 @@ export class TTPalettes extends HTMLElement {
       cells.push(at(h('span', { class: 'col-corner col-end' }), 1, endSpan(g.columns.length)));
     }
     let row = 2;
-    const editing = preview.get().colors;
+    const editing: ReadonlyMap<string, ReadonlyMap<string, ColorInfo>> = this.copied ? new Map() : preview.get().colors;
     for (const original of g.members) {
       if (!original.included) {
         row = this.hiddenRow(cells, row, g.columns.length, original);
@@ -217,8 +253,10 @@ export class TTPalettes extends HTMLElement {
       const p = live ? withinEnds(full, contrast.ends) : original;
       const past = beyondEnds(full, contrast.ends);
       // A row's own ends follow its colors, so a previewed row gets them re-derived.
-      const ends = live ? rowEnds(p, contrast.ends, settings.gamut) : (contrast.rowEnds.get(p.id) ?? contrast.ends);
-      const result = live && contrast.levels.length ? analyzePalette(p, ends, contrast.levels) : contrast.results.get(p.id);
+      // So does a copy's, whose scales are its own.
+      const own = !!live || this.copied;
+      const ends = own ? rowEnds(p, contrast.ends, settings.gamut) : (contrast.rowEnds.get(p.id) ?? contrast.ends);
+      const result = own && contrast.levels.length ? analyzePalette(p, ends, contrast.levels) : contrast.results.get(p.id);
       // The row's pin (one at most), shared with the curve editor; by default the step a curve edit starts from.
       const pins = store.get().pins[original.id] ?? (p.swatches.length ? [p.swatches[defaultAnchor(p)]!.step] : []);
       row = this.paletteRows(cells, row, g.columns, (step) => columnOf(g, original.id, step), p, !!live, settings, shown, contrast, result, past, pins);
@@ -312,7 +350,7 @@ export class TTPalettes extends HTMLElement {
       );
       columns.forEach((_, i) => {
         const m = marks.get(STEP_COL + i);
-        cells.push(at(h('span', { class: `rail-cell${i === 0 ? ' labelled' : ''}${m ? ` mark ${m.side === 'start' ? 'pp-l' : 'pp-r'}` : ''}` }, m?.badges ?? null), row, STEP_COL + i));
+        cells.push(at(h('span', { 'data-slot': `rail:${p.id}:${end}:${byColumn.get(columns[i]!)?.step ?? columns[i]}`, class: `rail-cell${i === 0 ? ' labelled' : ''}${m ? ` mark ${m.side === 'start' ? 'pp-l' : 'pp-r'}` : ''}` }, m?.badges ?? null), row, STEP_COL + i));
       });
       cells.push(at(h('span', { class: 'row-end' }), row, ends));
       row++;
@@ -333,7 +371,7 @@ export class TTPalettes extends HTMLElement {
           at(
             h(
               'span',
-              { class: 'gap-item' },
+              { class: 'gap-item', 'data-slot': `gap:${p.id}:${ch}:${s.step}` },
               hits.length
                 ? hits.map((f) => h('span', { class: 'punch', 'data-tip': FLAG_TIP[f.kind] }, PAIR_LABEL[f.kind] ?? f.kind))
                 : h('span', { class: 'dl', 'data-tip': TIP.delta[ch] }, delta(ch, a.info, s.info)),
@@ -366,7 +404,7 @@ export class TTPalettes extends HTMLElement {
         at(
           h(
             'div',
-            { class: 'row-notes' },
+            { class: 'row-notes', 'data-slot': `notes:${p.id}` },
             h(
               'div',
               { class: 'row-notes-inner' },
@@ -388,7 +426,7 @@ export class TTPalettes extends HTMLElement {
   private heading(p: Palette, live: boolean, past: { step: string; end: EndId }[], open = true, toggle?: HTMLElement) {
     return h(
       'div',
-      { class: `row-heading${live ? ' live' : ''}`, 'data-palette': p.id },
+      { class: `row-heading${live ? ' live' : ''}`, 'data-palette': p.id, 'data-slot': `heading:${p.id}` },
       h(
         'div',
         { class: 'row-heading-inner' },
@@ -441,6 +479,7 @@ export class TTPalettes extends HTMLElement {
       'div',
       {
         class: 'unit',
+        'data-slot': `unit:${s.token.id}`,
         role: 'button',
         tabindex: '0',
         'aria-label': `Copy ${s.token.id}`,

@@ -1,6 +1,6 @@
 import { colorInfo, formatColor } from '../color/format';
 import type { Model, Settings, Token } from '../model/types';
-import { ALL_THEMES, store } from '../state/app';
+import { ALL_THEMES, store, type AppState } from '../state/app';
 import type { ThemeModel } from '../themes/merge';
 import { displayGamut, paintAll, swatchCanvas } from './canvas';
 import { h, icon, masked, plural, soft, viewHead } from './dom';
@@ -47,9 +47,37 @@ export class TTTokens extends HTMLElement {
   private blocked = h('div', { class: 'blocked-slot' });
   private typeSelect = h('select', { 'aria-label': 'Filter by type' });
 
+  /** A copy that shows the files as first loaded: drawn once, by `copy`. */
+  private copied = false;
+  /** In a copy: the tokens to draw, those listed in the view it copies. */
+  private only?: Set<string>;
+  /** The tokens listed now. */
+  private listed: string[] = [];
+
+  /** The values this view shows, drawn from the state being read (see `reading`): their places come from the view itself (see mirror.ts). */
+  copy(): HTMLElement {
+    const c = document.createElement('tt-tokens') as TTTokens;
+    c.copied = true;
+    // The tokens listed here, whatever the filter would find in their original values.
+    c.only = new Set(this.listed);
+    c.build();
+    c.update(store.get());
+    return c;
+  }
+
   connectedCallback() {
     this.resize.observe(this.table);
-    const search = h('input', { type: 'search', placeholder: 'Filter by name or value', 'aria-label': 'Filter tokens' });
+    if (this.copied) return;
+    this.build();
+    this.unsub = store.select(
+      (s) => s,
+      (s) => this.update(s),
+      (a, b) => a.model === b.model && a.settings.colorFormat === b.settings.colorFormat && a.settings.gamut === b.settings.gamut && a.themeModels === b.themeModels && a.activeTheme === b.activeTheme,
+    );
+  }
+
+  private build() {
+    const search = h('input', { type: 'search', placeholder: 'Filter by name or value', 'aria-label': 'Filter tokens', value: this.query });
     search.addEventListener('input', () => {
       this.query = search.value.trim().toLowerCase();
       this.limit = PAGE;
@@ -74,22 +102,19 @@ export class TTTokens extends HTMLElement {
         ),
       ),
     );
-    this.unsub = store.select(
-      (s) => [s.model, s.settings.colorFormat, s.settings.gamut, s.themeModels, s.activeTheme] as const,
-      ([m, format, , themeModels, active]) => {
-        this.model = m;
-        this.format = format;
-        this.themes = active === ALL_THEMES && themeModels.length > 1 ? themeModels : [];
-        this.renderHead();
-        this.renderTypes();
-        this.renderRows();
-        // Why there are no tokens, or fewer than the files hold, and where that is handled: in place of the table when empty.
-        const diag = diagnosisFor('tokens', this.tokens().length, 'No tokens to show');
-        this.blocked.replaceChildren(diag.empty ?? diag.line ?? '');
-        this.toggleAttribute('data-empty-view', !!diag.empty);
-      },
-      (a, b) => a.every((x, i) => x === b[i]),
-    );
+  }
+
+  private update({ model, settings, themeModels, activeTheme }: AppState) {
+    this.model = model;
+    this.format = settings.colorFormat;
+    this.themes = activeTheme === ALL_THEMES && themeModels.length > 1 ? themeModels : [];
+    this.renderHead();
+    this.renderTypes();
+    this.renderRows();
+    // Why there are no tokens, or fewer than the files hold, and where that is handled: in place of the table when empty.
+    const diag = diagnosisFor('tokens', this.tokens().length, 'No tokens to show');
+    this.blocked.replaceChildren(diag.empty ?? diag.line ?? '');
+    this.toggleAttribute('data-empty-view', !!diag.empty);
   }
 
   private renderHead() {
@@ -129,10 +154,12 @@ export class TTTokens extends HTMLElement {
     const q = this.query;
     const rows = all.filter(
       (t) =>
-        (!this.type || (t.type ?? '(no type)') === this.type) &&
-        (!q || t.id.toLowerCase().includes(q) || formatValue(t.rawValue).toLowerCase().includes(q)),
+        this.only?.has(t.id) ??
+        ((!this.type || (t.type ?? '(no type)') === this.type) &&
+        (!q || t.id.toLowerCase().includes(q) || formatValue(t.rawValue).toLowerCase().includes(q))),
     );
-    const shown = rows.slice(0, this.limit);
+    const shown = this.only ? rows : rows.slice(0, this.limit);
+    this.listed = shown.map((t) => t.id);
     this.summary.replaceChildren(rows.length === all.length ? plural(all.length, 'token') : `${rows.length} of ${plural(all.length, 'token')}`);
     if (rows.length > shown.length) {
       this.summary.append(' · ', h('button', { class: 'link', onclick: () => ((this.limit = Infinity), this.renderRows()) }, `Show all ${rows.length}`));
@@ -313,7 +340,7 @@ function codeRow(id: string, versions: Version[], cols: number) {
   };
   say(start);
   setOpen(opened.has(id));
-  return h('tr', { class: 'boxes' }, h('td', { colspan: cols }, h('div', { class: 'token-code' }, h('div', { class: 'version-bar' }, toggle, control, note), content)));
+  return h('tr', { class: 'boxes' }, h('td', { colspan: cols, 'data-slot': `code:${id}` }, h('div', { class: 'token-code' }, h('div', { class: 'version-bar' }, toggle, control, note), content)));
 }
 
 function row(t: Token, format: Settings['colorFormat']) {
@@ -328,7 +355,7 @@ function row(t: Token, format: Settings['colorFormat']) {
     t,
     broken,
     2,
-    h('tr', { class: 'boxes' }, h('td', { class: 'value' }, alias(t) ?? text(t.rawValue, format)), h('td', { class: 'resolved' }, broken ? unresolved() : text(t.value, format))),
+    h('tr', { class: 'boxes' }, h('td', { class: 'value', 'data-slot': `value:${t.id}` }, alias(t) ?? text(t.rawValue, format)), h('td', { class: 'resolved', 'data-slot': `resolved:${t.id}` }, broken ? unresolved() : text(t.value, format))),
   );
 }
 
@@ -347,7 +374,7 @@ function themedRow(first: Token, themes: ThemeModel[], format: Settings['colorFo
     h(
       'tr',
       { class: 'boxes' },
-      per.map((t) => h('td', { class: 'resolved' }, !t ? missing() : [alias(t), t.aliasOf ? h('br') : null, t.resolution === 'broken' ? unresolved() : text(t.value, format)])),
+      per.map((t, i) => h('td', { class: 'resolved', 'data-slot': `resolved:${first.id}:${i}` }, !t ? missing() : [alias(t), t.aliasOf ? h('br') : null, t.resolution === 'broken' ? unresolved() : text(t.value, format)])),
     ),
   );
 }

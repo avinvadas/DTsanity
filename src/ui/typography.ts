@@ -96,7 +96,7 @@ export function typographySection(tier: Tier, onlyIssues: boolean, issues: reado
     host.replaceChildren(
       h(
         'div',
-        { class: 'type-head-row' },
+        { class: 'type-head-row', 'data-slot': 'type-head' },
         h('h3', null, 'Typography'),
         counts.styles ? h('span', { class: 'chip warning', 'data-tip': TIP.typeStyleAlerts }, severityIcon('warning'), `${plural(counts.styles, 'style')} to check`) : null,
         // The range alerts by what they are in the system, as the list below marks them.
@@ -277,14 +277,14 @@ function row(e: Entry, st: TypeStyle, at: number, models: Model[], names: (strin
     { class: `type-row${open ? ' open' : ''}` },
     h(
       'div',
-      { class: 'type-row-main' },
+      { class: 'type-row-main', 'data-slot': `type:${e.id}` },
       h('div', { class: 'type-row-text' }, sample, h('span', { class: 'token-id' }, e.id), marks.map((m) => h('span', { class: 'type-mark' }, severityIcon('warning'), m))),
       h('span', { class: 'type-row-actions' }, worst && !open ? h('span', { class: `type-flag ${worst}`, role: 'img', 'aria-label': worst === 'alert' ? 'Has alerts' : 'Has warnings', 'data-tip': TIP.typeRowAlerts }, severityIcon(worst)) : null, toggle),
     ),
     open
       ? h(
           'div',
-          { class: 'type-edit', id: panelId },
+          { class: 'type-edit', id: panelId, 'data-slot': `type-edit:${e.id}` },
           h('div', { class: 'type-parts' }, st.aliasOf ? partRows(e.id, undefined, present(e, models, names, at), tier, e.issues) : null, PARTS.map((p) => partRows(e.id, p.key, present(e, models, names, at), tier, e.issues, e.refs.get(p.key) ?? []))), issueList(e, st, ownValue),
         )
       : null,
