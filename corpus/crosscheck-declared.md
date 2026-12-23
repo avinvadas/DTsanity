@@ -95,12 +95,12 @@ Source: Primer’s CI contrast test (`corpus/declared/primer.json`).
 - dark-dimmed · `fgColor-upsell` on `bgColor-muted` (text): DTsanity measures 3.79, declared 4.5
 - dark-dimmed · `fgColor-sponsors` on `bgColor-default` (text): DTsanity measures 4.00, declared 4.5
 - dark-dimmed · `fgColor-sponsors` on `bgColor-muted` (text): DTsanity measures 3.78, declared 4.5
-- dark-dimmed · `fgColor-neutral` on `bgColor-neutral-muted` (text): DTsanity measures 4.22, declared 4.5, translucent background
-- dark-dimmed · `fgColor-accent` on `bgColor-accent-muted` (text): DTsanity measures 3.82, declared 4.5, translucent background
-- dark-dimmed · `fgColor-success` on `bgColor-success-muted` (text): DTsanity measures 4.32, declared 4.5, translucent background
-- dark-dimmed · `fgColor-open` on `bgColor-open-muted` (text): DTsanity measures 4.32, declared 4.5, translucent background
-- dark-dimmed · `fgColor-danger` on `bgColor-danger-muted` (text): DTsanity measures 3.63, declared 4.5, translucent background
-- dark-dimmed · `fgColor-closed` on `bgColor-closed-muted` (text): DTsanity measures 3.63, declared 4.5, translucent background
+- dark-dimmed · `fgColor-neutral` on `bgColor-neutral-muted` (text): DTsanity measures 3.77, declared 4.5, translucent background
+- dark-dimmed · `fgColor-accent` on `bgColor-accent-muted` (text): DTsanity measures 3.38, declared 4.5, translucent background
+- dark-dimmed · `fgColor-success` on `bgColor-success-muted` (text): DTsanity measures 3.84, declared 4.5, translucent background
+- dark-dimmed · `fgColor-open` on `bgColor-open-muted` (text): DTsanity measures 3.84, declared 4.5, translucent background
+- dark-dimmed · `fgColor-danger` on `bgColor-danger-muted` (text): DTsanity measures 3.21, declared 4.5, translucent background
+- dark-dimmed · `fgColor-closed` on `bgColor-closed-muted` (text): DTsanity measures 3.21, declared 4.5, translucent background
 - … and 7 more
 
 ## paste
