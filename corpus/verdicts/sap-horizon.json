@@ -240,6 +240,102 @@
       "by": "agent",
       "why": "sap_horizon.json is SAP's own theming-parameter format (\"value\"/\"type\" without \"$\", type \"internal\", hsla() expressions over references), so most tokens (4736 of 6171) can't be read as DTCG.",
       "at": "2026-11-18"
+    },
+    "contrast-text · `Indication.sapIndicationColor_1b_TextColor` on `Indication.sapIndicationColor_1b_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The text color for elements showing a less prominent shade of indication 1.” and “The background color for elements showing a less prominent shade of indication 1.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Indication.sapIndicationColor_5b_TextColor` on `Indication.sapIndicationColor_5b_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The text color for elements showing a less prominent shade of indication 5.” and “The background color for elements showing a less prominent shade of indication 5.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Button.Attention.sapButton_Attention_Hover_TextColor` on `Button.Attention.sapButton_Attention_Hover_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The hover state text and icon color of attention buttons.” and “The hover state background color of attention buttons.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Button.Critical.sapButton_Critical_Hover_TextColor` on `Button.Critical.sapButton_Critical_Hover_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The hover state text and icon color of critical buttons.” and “The hover state background color of critical buttons.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Button.Critical.sapButton_Critical_TextColor` on `Button.Critical.sapButton_Critical_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The text and icon color of critical buttons.” and “The background color of critical buttons.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Button.Information.sapButton_Information_Hover_TextColor` on `Button.Information.sapButton_Information_Hover_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The hover state text and icon color of information buttons.” and “The hover state background color of information buttons.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Button.Negative.sapButton_Negative_TextColor` on `Button.Negative.sapButton_Negative_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The text and icon color of negative buttons.” and “The background color of negative buttons.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Button.Neutral.sapButton_Neutral_Hover_TextColor` on `Button.Neutral.sapButton_Neutral_Hover_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The hover state text and icon color of neutral buttons.” and “The hover state background color of neutral buttons.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Button.Success.sapButton_Success_TextColor` on `Button.Success.sapButton_Success_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The text and icon color of success buttons.” and “The background color of success buttons.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Button.Switch.sapButton_Track_Negative_TextColor` on `Button.Switch.sapButton_Track_Negative_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The text and icon color for the track of negative button controls such as the switch.” and “The background color for the track of negative button controls such as the switch.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Button.Switch.sapButton_Track_Positive_TextColor` on `Button.Switch.sapButton_Track_Positive_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The text and icon color for the track of positive button controls such as the switch.” and “The background color for the track of positive button controls such as the switch.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Button.Switch.sapButton_Track_TextColor` on `Button.Switch.sapButton_Track_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The text and icon color for the track of button controls such as the switch.” and “The background color for the track of button controls such as the switch.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Indication.sapIndicationColor_1_Active_TextColor` on `Indication.sapIndicationColor_1_Active_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The active (down) state text and icon color for elements showing indication 1.” and “The active (down) state background color for elements showing indication 1.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Indication.sapIndicationColor_1_Selected_TextColor` on `Indication.sapIndicationColor_1_Selected_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The selected (toggled) state text and icon color for elements showing indication 1.” and “The selected (toggled) state background color for elements showing indication 1.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Indication.sapIndicationColor_10_TextColor` on `Indication.sapIndicationColor_10_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The text and icon color for elements showing indication 10.” and “The background color for elements showing indication 10.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
+    },
+    "contrast-text · `Indication.sapIndicationColor_3_TextColor` on `Indication.sapIndicationColor_3_Background` (text)": {
+      "verdict": "right",
+      "by": "agent",
+      "why": "The files describe the two for one place: “The text and icon color for elements showing indication 3.” and “The background color for elements showing indication 3.” The formulas were calculated separately and give the reported colors, below the level.",
+      "at": "2026-12-23"
     }
   },
   "misses": []

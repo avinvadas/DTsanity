@@ -21,7 +21,7 @@ export class TTSettings extends HTMLElement {
           'label',
           { for: id },
           h('strong', null, 'Accept legacy formats'),
-          h('span', null, 'Converts files in older formats (Tokens Studio, Style Dictionary v3 and similar) to DTCG.'),
+          h('span', null, 'Converts files in older formats (Tokens Studio, Style Dictionary v3 and similar) to DTCG, and calculates colors written as formulas or changed by modifiers.'),
         ),
       ),
     );

@@ -1,7 +1,8 @@
 import { wcagGrade } from '../contrast/levels';
 import { formatContrast } from '../contrast/metrics';
 import { simulate, VISIONS, type Vision } from '../color/cvd';
-import { distance, type ColorInfo } from '../color/format';
+import { colorInfo, distance, type ColorInfo } from '../color/format';
+import { modified, modifierText } from '../color/modify';
 import { placedAt, tierTitle, type Tier } from '../model/tiers';
 import type { Fix, Model, Severity } from '../model/types';
 import { aliasCandidates, checkColors, levelOf, colorRef, colorSlot, glyphOf, parse, pointColor, tokenColor, hasRole, words, type AliasCandidate, type ContrastLevel, type PairKind } from '../semantic/pairs';
@@ -487,13 +488,17 @@ export class TTSemantic extends HTMLElement {
       const why = t.aliasOf ? `Takes its color from ${t.aliasOf}` : 'Copied in by $extends';
       return h('div', { class: 'alias-side' }, h('span', { class: 'label' }, label), h('span', { class: 'muted', 'data-tip': t.aliasOf ? TIP.pairBorderAlias : TIP.pairOwnValue }, why));
     }
-    const own = slot.target === undefined;
+    /** A formula over other tokens: no value of its own, and nothing is offered in one click that would drop it. */
+    const computed = t.computedFrom;
+    const own = slot.target === undefined && !computed;
     // The worst of: the pair failing here, an issue on the token, a value of its own.
     const issues = v.model.issues.filter((i) => i.target === id && i.severity !== 'info');
     const worst: FieldStatus | undefined =
       status === 'alert' || issues.some((i) => i.severity === 'alert') ? 'alert' : status || issues.length || own ? 'warning' : undefined;
     const file = store.get().files.find((f) => f.id === t.fileId)?.name;
-    const candidates = aliasCandidates(model, id);
+    // The token's own modifier stays whatever it points at, so each option is shown and measured through it.
+    const mod = t.modifier;
+    const candidates = aliasCandidates(model, id).map((g) => (mod ? { ...g, tokens: g.tokens.map((c) => ({ ...c, info: colorInfo(modified(model.tokens.get(c.id)?.value, mod)) ?? c.info })) } : g));
     const editKey = `color-edit:${this.tier}:${theme ?? ''}:${id}`;
     const pick = (target: string) => {
       const edit = pointColor(model, id, target, mode);
@@ -514,11 +519,11 @@ export class TTSemantic extends HTMLElement {
         label: g.label,
         options: g.tokens.map((cand) => ({ value: cand.id, label: cand.id, meta: meta(cand), info: cand.info })),
       })),
-      ...(own ? {} : { value: slot.target }),
-      shown: { label: slot.target ?? 'Raw value', info: fallback },
+      ...(slot.target === undefined ? {} : { value: slot.target }),
+      shown: { label: slot.target ?? (computed ? 'Calculated' : 'Raw value'), info: fallback },
       ...(worst ? { status: worst } : {}),
       gamut: displayGamut(v.settings.gamut),
-      ...(own ? { tip: TIP.pairOwnValue } : {}),
+      ...(own ? { tip: TIP.pairOwnValue } : computed ? { tip: TIP.pairCalculated } : {}),
       onPick: pick,
     });
     // A fix: once clicked it stays, with Undo, though the raw value it replaced (and so the suggestion) is gone.
@@ -540,7 +545,7 @@ export class TTSemantic extends HTMLElement {
       : hasApplied(nearKey)
         ? fixButton(nearKey, { fixes: [], label: '', class: 'small nearest-btn', apply: () => 0 })
         : null;
-    return h('div', { class: 'alias-side' }, h('span', { class: 'label' }, label), h('span', { class: 'field-row' }, field, editUndo(editKey)), suggest, h('small', { class: 'muted', 'data-tip': TIP.pairRealiasFile }, `in ${file ?? 'its file'}`));
+    return h('div', { class: 'alias-side' }, h('span', { class: 'label' }, label), h('span', { class: 'field-row' }, field, editUndo(editKey)), suggest, computed ? h('small', { class: 'muted' }, `Calculated from ${plural(computed.length, 'token')}. Picking one here replaces the formula.`) : null, mod ? h('small', { class: 'muted' }, `Changed by its modifier: ${modifierText(mod)}. It stays with any token picked here.`) : null, h('small', { class: 'muted', 'data-tip': TIP.pairRealiasFile }, `in ${file ?? 'its file'}`));
   }
 
   /**

@@ -60,6 +60,8 @@ Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it ca
 
 It shows every change since the last commit, whoever made it: `fix`, an agent, or you in an editor. Without git, keep a copy of the folder before you change it and name it: `dtsanity compare path/to/tokens --with path/to/copy`.
 
+Colors the original wrote as a formula over other tokens, such as `hsla({brand.h}, {brand.s}, {brand.l} - 5%, 1)`, are calculated for this view, so both sides show them.
+
 The page is a file on your computer, with both versions of your tokens in it. It sends nothing. If you save it with `--out` and give it to someone, they have your tokens too. What you change on the page stays there until you download the fixed files.
 
 ## For AI agents

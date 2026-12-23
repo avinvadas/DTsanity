@@ -200,6 +200,10 @@ the standard says.
 - “Write the value instead” writes the type a token had only through its
   reference, so the token keeps its type (DTCG 5.2.2), and waits while its own
   type disagrees with the reference's.
+- A color written as a formula over other tokens (`hsla({h}, {s}, {l} - 5%, {a})`)
+  is calculated as CSS defines it, with legacy formats on. It holds no raw value,
+  so it isn't hard-coded. *SAP Horizon: 8 misreadings of tier-hardcoded gone, and
+  its pairs measured for the first time (30 below their level).*
 - State variants of a step (`70Hover`, `500-hover`) aren't steps of a scale.
 - `on-color` names no fill, so it gets no pair; the states of an inverse
   foreground pair with the inverse background.

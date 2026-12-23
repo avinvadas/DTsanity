@@ -640,7 +640,7 @@ export function aliasCandidates(model: Model, id?: string): { label: string; tok
 /** Tokens whose references lead to `id`, directly or through others. */
 export function leadsTo(model: Model, id: string): Set<string> {
   const back = new Map<string, string[]>();
-  for (const t of model.tokens.values()) for (const r of t.refs) back.set(r, [...(back.get(r) ?? []), t.id]);
+  for (const t of model.tokens.values()) for (const r of [...t.refs, ...(t.computedFrom ?? [])]) back.set(r, [...(back.get(r) ?? []), t.id]);
   const found = new Set<string>();
   const queue = [id];
   while (queue.length) for (const from of back.get(queue.pop()!) ?? []) if (!found.has(from)) found.add(from), queue.push(from);

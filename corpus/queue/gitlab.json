@@ -1,6 +1,6 @@
 {
   "set": "gitlab",
-  "build": "818e391+changes (offline check)",
+  "build": "4780dd1+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `alert.info.border.color` on `background.color.default` (UI part)",

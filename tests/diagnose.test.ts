@@ -54,7 +54,10 @@ describe('why a view is empty', { timeout: 60_000 }, () => {
 
   it('names colors computed from expressions', () => {
     load('sap-horizon', true);
-    expect(empty('base')?.text).toMatch(/colors are computed from an expression/);
+    // Read with legacy formats on: the pairs have their colors, and no scale is made of them.
+    expect(empty('base')).toMatchObject({ kind: 'nothing', text: expect.stringMatching(/^1156 colors are calculated from other tokens/) });
+    // The one left is no color: a border width, typed as one.
+    expect(diagnose('semantic', 85).partial?.text).toMatch(/^1 color is computed from an expression that can’t be read/);
   });
 
   it('names values by mode inside "$value", for colors and for themes', () => {

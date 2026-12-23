@@ -52,7 +52,7 @@ const STATE_STEP = /^(?:\d+(?:\.\d+)?|[a-z]+)[-_]?(hover|hovered|active|pressed|
 
 /** True for tokens that hold their own color value (tier 1). */
 export function isBaseColor(t: Token): boolean {
-  return t.type === 'color' && !t.aliasOf && t.refs.length === 0 && t.resolution === 'ok' && !t.extendedFrom;
+  return t.type === 'color' && !t.aliasOf && t.refs.length === 0 && !t.computedFrom && t.resolution === 'ok' && !t.extendedFrom;
 }
 
 export function detectPalettes(model: Model, overrides: Readonly<Record<string, boolean>>, gamut: Gamut): PaletteSet {

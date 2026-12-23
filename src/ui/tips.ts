@@ -35,6 +35,7 @@ export const TIP = {
   pairNearest: 'The closest color token to this value',
   pairFixHere: 'Pick another token in this theme',
   pairOwnValue: 'Raw value: pick a token to reference',
+  pairCalculated: 'Calculated from other tokens: picking a token here replaces the formula',
   pairRealiasFile: 'The file this reference is written in',
   pairFailCvd: 'Pairs that fail only with color blindness',
   pairCvdMiss: 'Fails only with these vision types',

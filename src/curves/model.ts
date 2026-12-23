@@ -395,6 +395,8 @@ export function toEdits(p: Palette, gen: GenStep[]): Edit[] {
     if (sw.derived || sameColor(sw.info, g.info)) return;
     const t = sw.token;
     edits.push({ fileId: t.fileId, path: [...t.keyPath, ...t.valuePath], value: fromColorJs(g.info.source, t.rawValue as never) });
+    // The color written is the one shown, its modifier already in it.
+    if (t.modifier) edits.push({ fileId: t.fileId, path: [...t.keyPath, '$extensions', 'studio.tokens', 'modify'], delete: true });
   });
   return edits;
 }

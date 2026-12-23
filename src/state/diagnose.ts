@@ -41,8 +41,8 @@ const COLOR_CAUSE: Record<string, (n: number, via: number) => string> = {
   // Not a finding: a value by mode inside "$value", found in the token itself.
   modes: (n, via) => `${plural(n, 'color holds', 'colors hold')} one value per mode inside “$value”${more(via)}. DTCG doesn’t define that; with legacy formats on, the modes are read as themes.`,
   'legacy-value': (n, via) => `${plural(n, 'color is', 'colors are')} written as CSS strings, such as "#0c1927"${more(via)}. DTCG reads colors only as color objects.`,
-  'legacy-conversion': (n, via) => `${plural(n, 'color is', 'colors are')} computed from an expression${more(via)}. DTCG doesn’t read expressions.`,
-  'embedded-reference': (n, via) => `${plural(n, 'color is', 'colors are')} computed from an expression${more(via)}. DTCG doesn’t read expressions.`,
+  'legacy-conversion': (n, via) => `${plural(n, 'color is', 'colors are')} computed from an expression that can’t be read${more(via)}. DTCG doesn’t read expressions.`,
+  'embedded-reference': (n, via) => `${plural(n, 'color is', 'colors are')} computed from an expression that can’t be read${more(via)}. DTCG doesn’t read expressions.`,
   'invalid-value': (n, via) => `${plural(n, 'color value doesn’t', 'color values don’t')} fit the color type${more(via)}.`,
   'alias-type-mismatch': (n, via) => `${plural(n, 'color refers', 'colors refer')} to a token of another type${more(via)}.`,
   'unresolved-reference': (n, via) => `${plural(n, 'color refers', 'colors refer')} to a token that isn’t loaded${more(via)}.`,
@@ -183,7 +183,9 @@ export function diagnose(view: DiagnosedView, shown: number): Diagnosis {
   if (view === 'base') {
     // Colors written as CSS strings have their own line in the view, with the switch: no second line for them here.
     const line = hard ?? colorProblems.find((c) => !c.text.includes('CSS strings')) ?? soft;
-    const own = colorTyped.filter((t) => t.type === 'color' && !t.aliasOf && t.refs.length === 0 && !t.extendedFrom);
+    const own = colorTyped.filter((t) => t.type === 'color' && !t.aliasOf && t.refs.length === 0 && !t.computedFrom && !t.extendedFrom);
+    const computed = colorTyped.filter((t) => t.computedFrom).length;
+    if (!own.some((t) => colorInfo(t.value, legacy)) && computed) return at(hard ?? { kind: 'nothing', text: `${plural(computed, 'color is', 'colors are')} calculated from other tokens, so no scale holds colors of its own.`, weight: 0 }, line);
     if (!own.length) return at(hard ?? { kind: 'nothing', text: 'Every color in the loaded files refers to another token. Load the files that hold the values.', weight: 0, to: 'files' }, line);
     // Stage 6, tier: what is left is read as another tier.
     const tiers = tiersOf(s.model);

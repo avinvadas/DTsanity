@@ -15,6 +15,8 @@
 - **Unsupported formats**: a file that is neither DTCG nor a supported legacy format is flagged once, for the file, saying what stops it, when most of its tokens can't be read (values per mode inside `$value`, types or properties of its own, names that break references) or when it holds values but no tokens. Its tokens' own findings are still listed.
 - Colors written as CSS strings (`"#0c1927"`), an older form, are reported as legacy values. With legacy formats on they are read as colors (palettes, contrast, color blindness), as legacy files are; with them off they are left out, and the base tier says how many and why.
 - **Legacy formats** (optional): Tokens Studio and Style Dictionary v3 files are converted to DTCG on load.
+- **Colors written as formulas** over other tokens (`hsla({brand.h}, {brand.s}, {brand.l} - 5%, 1)`) are calculated with legacy formats on, so their contrast and color blindness are checked. DTCG has no formulas, so each is still reported. The report names the tokens each failing color is calculated from.
+- **Tokens Studio color modifiers** (`alpha`, `mix`, `lighten`, `darken`, kept beside the value) are applied with legacy formats on, as Tokens Studio's own build does: text at 30% opacity is checked at 30%. The report and a pair's menu name the modifier.
 
 ## Tiers
 
@@ -105,6 +107,7 @@ The findings report reports; the design system decides. It opens by saying its f
 
 - `dtsanity <folder>`, once installed from npm (`@avinvadas/dtsanity`), runs the same checks offline and starts with a summary: findings by part and rule, with their severity, how many have a safe fix, and the commands for what's next. Color at a terminal; plain words when piped to an agent, a file or CI.
 - `dtsanity compare <folder>` opens the browser on the tokens before and after: as they were in the last git commit, or in another commit or folder (`--with`), beside how they are now. The page is a file on the computer that runs it; `--out` saves it without opening it.
+- In the original, colors written as a formula over other tokens (`hsla({brand.h}, {brand.s}, {brand.l} - 5%, 1)`) are always calculated, so they can be seen beside the fixed ones. Where an original color can't be read, "What changed" says how many and why.
 - `report [part]` prints the page's findings report, for every part or one (`format`, `tiers`, `contrast`, `vision`, `scales`, `typography`); `--json` gives each finding as data.
 - `fix [part]` applies the page's safe fixes and writes only the files they change; `--dry-run` writes nothing. When it would rewrite a Tokens Studio or Style Dictionary file in the DTCG format, the summary says so first.
 - Exit code 0 when nothing counted is found, 1 while findings remain, 2 when it can't run or finds no token files, so an agent or a script can check its own changes. [llms.txt](../public/llms.txt) tells AI agents how to use it.

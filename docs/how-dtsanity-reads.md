@@ -79,7 +79,33 @@ kept under `$extensions.com.dtsanity.legacy`, and written back when exported.
 A legacy token's own description (a Figma export's `attributes.description`)
 is read as its description.
 
-*Code: `src/model/format.ts`, `src/legacy/`.*
+**Colors written as a formula** over other tokens, such as
+`hsla({brand.h}, {brand.s}, {brand.l} - 5%, 1)`, are calculated under the same
+setting, so their pairs are checked like any other:
+
+1. Each reference is followed to the value it holds, through as many tokens as
+   it takes. One that leads nowhere, or back to itself, ends it.
+2. Sums are worked out: `+ - * /` and parentheses, on numbers of one unit.
+3. The result is read as a CSS color: `rgb()` and `hsl()` with their parts as
+   formulas, any CSS color function whose references give plain values, and
+   `oklch(from {color} l c h / 0.5)` where only the alpha is new. Values out of
+   range are clamped, as CSS does.
+4. Anything else stays text: DTsanity never guesses a color.
+
+DTCG has no formulas, so the finding on the value stays. A calculated color
+holds no value of its own and points at no token, so it isn't a step of a
+scale, and the tier checks count it neither as hard-coded nor as a reference.
+
+**Tokens Studio color modifiers** (`$extensions["studio.tokens"].modify`) are
+applied under the same setting, the way Tokens Studio's own transform does:
+`alpha` sets the opacity, `mix` blends another color in, `lighten` and `darken`
+move the color toward white or black, in the color space the modifier names.
+References in the amount and the mixed color are followed. A token pointing at
+a modified one gets the modified color. A modifier that can't be told is left
+out and the color read as written.
+
+*Code: `src/model/format.ts`, `src/legacy/`, `src/color/computed.ts`,
+`src/color/modify.ts`.*
 
 ### 3. Finding the themes
 

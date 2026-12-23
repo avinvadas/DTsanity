@@ -1,7 +1,8 @@
 import { simulate, VISIONS, type Vision } from '../color/cvd';
 import { formatColor, paintStyle, type ColorInfo } from '../color/format';
-import { ALL_THEMES, store } from '../state/app';
-import { changedIn, changeCounts, changes, compare, type Comparison, type Side } from '../state/compare';
+import { ALL_THEMES, reading, store } from '../state/app';
+import { changedIn, changeCounts, changes, compare, originalState, unreadBefore, type Comparison, type Side } from '../state/compare';
+import { diagnose } from '../state/diagnose';
 import { glyphOf, type Pair } from '../semantic/pairs';
 import { h, icon, masked, plural } from './dom';
 
@@ -68,6 +69,10 @@ function item(c: Comparison, side: Side, p: Pair, theme: number, vision: Vision,
 export function changeList(c: Comparison): HTMLElement {
   const list = changes(c);
   const { different, oneSided } = changeCounts(list);
+  const unread = unreadBefore(c);
+  // Why, as the views say it of files they can't read.
+  const cause = unread ? reading(originalState(store.get()), () => diagnose('semantic', 1).partial) : undefined;
+  const alone = oneSided - unread;
   const hex = (x?: ColorInfo) => (x ? formatColor(x, 'hex').text : 'none');
   // The same change in several themes is one line, naming them.
   const lines = new Map<string, { id: string; before?: ColorInfo; after?: ColorInfo; themes: string[] }>();
@@ -82,7 +87,8 @@ export function changeList(c: Comparison): HTMLElement {
   return h(
     'details',
     { class: 'cmp-changes' },
-    h('summary', null, `What changed: ${plural(different, 'color')}${oneSided ? `, ${oneSided} in one version only` : ''}`),
+    h('summary', null, `What changed: ${plural(different, 'color')}${alone > 0 ? `, ${alone} in one version only` : ''}${unread ? `, ${unread} unreadable in the original` : ''}`),
+    unread ? h('p', { class: 'cmp-unread' }, `The original has no color to show for ${plural(unread, 'token')}.${cause ? ` In the original, ${cause.text}` : ''}`) : null,
     list.length
       ? h(
           'ul',

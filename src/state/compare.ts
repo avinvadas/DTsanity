@@ -1,4 +1,6 @@
-import type { ColorInfo } from '../color/format';
+import { hasFormulas } from '../color/computed';
+import { hasModifiers } from '../color/modify';
+import { formatColor, type ColorInfo } from '../color/format';
 import { exportText, isUnchanged } from '../io/export';
 import { sameText } from '../io/comparison';
 import { isLoadError, parseSource } from '../io/load';
@@ -59,8 +61,8 @@ const keptSettings = keep<AppState['settings']>(1);
 
 /**
  * The app state as it was when the files were loaded: the same themes, settings and choices, over the original files.
- * One setting differs: older ways of writing a value are always read. A fix may be what converted them, and the
- * original has to show the colors that were there, not that they were written in a form the checks leave out.
+ * One setting differs: older ways of writing a value, formulas over other tokens included, are always read. A fix may be what converted them, and the original has to show the colors that were
+ * there, not that they were written in a form the checks leave out.
  */
 export function originalState(now: AppState): AppState {
   const s = now.settings.acceptLegacy ? now : { ...now, settings: keptSettings([now.settings], () => ({ ...now.settings, acceptLegacy: true })) };
@@ -71,6 +73,15 @@ export function originalState(now: AppState): AppState {
   });
   const model = was.themeModels.length ? keptModel([was, s.activeTheme], () => modelFor(was.themeModels, s.activeTheme)) : was.model;
   return { ...s, ...was, model };
+}
+
+const keptNow = keep<ReturnType<typeof checked>>(1);
+const nowSettings = keep<AppState['settings']>(1);
+/** The files now, with formulas calculated as in the original: one that nobody touched is no change. */
+function readableNow(s: AppState): AppState {
+  if (s.settings.acceptLegacy || !s.files.some((f) => hasFormulas(f.text) || hasModifiers(f.text))) return s;
+  const settings = nowSettings([s.settings], () => ({ ...s.settings, acceptLegacy: true }));
+  return { ...s, settings, ...keptNow([s.files, s.themes, settings], () => checked({ ...s, settings }, s.files)) };
 }
 
 export interface Side {
@@ -107,7 +118,7 @@ export interface Comparison {
 
 export function compare(s: AppState): Comparison {
   const before = sideOf(originalState(s));
-  const after = sideOf(s);
+  const after = sideOf(readableNow(s));
   const ids = new Set(after.pairs.map((p) => p.id));
   return {
     before,
@@ -117,8 +128,18 @@ export function compare(s: AppState): Comparison {
   };
 }
 
-const same = (a: ColorInfo | undefined, b: ColorInfo | undefined) =>
-  a === b || (!!a && !!b && (['l', 'c', 'h', 'alpha'] as const).every((k) => Object.is(a.oklch[k], b.oklch[k])));
+/**
+ * The same color to look at. One written another way, or calculated, comes out a hair off: by a few decimals,
+ * or by less than a step of 8-bit color where it was rounded to hex, so both still have the same hex.
+ */
+const same = (a: ColorInfo | undefined, b: ColorInfo | undefined) => {
+  if (a === b || !a || !b) return a === b;
+  if (Math.abs(a.oklch.alpha - b.oklch.alpha) >= 0.002) return false;
+  // A gray has no hue, which counts as none of its chroma.
+  const [x, y] = [a, b].map(({ oklch: { l, c, h } }) => [l, ...(Number.isNaN(h) ? [0, 0] : [c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)])]) as [number[], number[]];
+  const apart = Math.hypot(...x.map((v, i) => v - y[i]!));
+  return apart < 0.0005 || (apart < 0.02 && a.inSrgb && b.inSrgb && formatColor(a, 'hex').text === formatColor(b, 'hex').text);
+};
 
 /** Whether a token shows a different color in a theme than it did. */
 export const changedIn = (c: Comparison, id: string, theme: number) => !same(c.before.color(id, theme), c.after.color(id, theme));
@@ -136,4 +157,9 @@ export function changeCounts(list: ReturnType<typeof changes>): { different: num
 export function changes(c: Comparison): { id: string; theme: number; before?: ColorInfo; after?: ColorInfo }[] {
   const ids = [...new Set([...c.after.colorIds, ...c.before.colorIds])];
   return ids.flatMap((id) => c.themes.flatMap((_, t) => (changedIn(c, id, t) ? [{ id, theme: t, before: c.before.color(id, t), after: c.after.color(id, t) }] : [])));
+}
+
+/** Tokens the original has, whose color can be read now but not in the original: their places there stay empty. */
+export function unreadBefore(c: Comparison): number {
+  return new Set(changes(c).filter((x) => !x.before && c.before.models[x.theme]?.tokens.has(x.id)).map((x) => x.id)).size;
 }

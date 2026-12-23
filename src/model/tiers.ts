@@ -132,6 +132,8 @@ const cache = new WeakMap<Model, Map<string, Tier>>();
  */
 export function pointsAt(t: Token, model: Model): string[] {
   if (t.refs.length) return t.refs;
+  // A calculated color takes its parts from other tokens: no value of its own.
+  if (t.computedFrom) return t.computedFrom;
   const original = (t.extensions?.[LEGACY_EXT] as { originalValue?: unknown } | undefined)?.originalValue;
   const m = typeof original === 'string' ? /^\{!?([^{}]+)\}$/.exec(original.trim()) : null;
   if (!m) return [];

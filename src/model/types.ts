@@ -1,3 +1,4 @@
+import type { Modifier } from '../color/modify';
 import type { DuplicateKey, JDoc, JPath, Pos } from '../json/cst';
 import type { Level } from '../policy/rules';
 
@@ -123,6 +124,13 @@ export interface Token {
   aliasOf?: string;
   /** Every token this one references directly, in order of appearance. */
   refs: string[];
+  /**
+   * The tokens a color written as a formula is calculated from (`hsla({brand.h}, {brand.s}, {brand.l} - 5%, 1)`), read
+   * with legacy formats only. Not among `refs`: the formula takes parts of the color from them, it doesn't point at them.
+   */
+  computedFrom?: string[];
+  /** The Tokens Studio modifier `value` has been through, read with legacy formats only. */
+  modifier?: Modifier;
   resolution: Resolution;
   description?: string;
   extensions?: Record<string, unknown>;

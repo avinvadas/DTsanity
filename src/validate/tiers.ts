@@ -43,13 +43,15 @@ export function tierRules(model: Model): Issue[] {
       const own = t.declaredType ?? t.inheritedType;
       const theirs = t.aliasOf ? model.tokens.get(t.aliasOf)?.type : undefined;
       const typed = own === undefined ? t.type !== undefined && (DTCG_TYPES as readonly string[]).includes(t.type) : theirs === undefined || own === theirs;
+      // A modifier stays beside the value and still applies, so the value written is the one before it.
+      const value = t.modifier ? model.tokens.get(t.aliasOf ?? '')?.value : t.value;
       const fix =
-        t.aliasOf && t.resolution === 'ok' && t.value !== undefined && typed
+        t.aliasOf && t.resolution === 'ok' && value !== undefined && typed
           ? {
               label: 'Write the value instead',
-              preview: { before: String(t.rawValue), after: short(t.value) },
+              preview: { before: String(t.rawValue), after: short(value) },
               edits: [
-                { fileId: t.fileId, path: [...t.keyPath, ...t.valuePath], value: t.value },
+                { fileId: t.fileId, path: [...t.keyPath, ...t.valuePath], value },
                 ...(own === undefined ? [{ fileId: t.fileId, path: [...t.keyPath, '$type'], value: t.type! }] : []),
               ],
             }

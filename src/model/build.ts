@@ -4,7 +4,9 @@ import { DEFAULT_SETTINGS } from './defaults';
 import { closest } from './suggest';
 import { isMetaFile } from './format';
 import { isSetsToken, modeAlpha, modeValue, modeValues, ownModes } from './modes';
-import { cssToDtcg } from '../color/dtcg';
+import { cssOf, cssToDtcg, toColorJs, type DtcgColor } from '../color/dtcg';
+import { amount, computeColor } from '../color/computed';
+import { modified, writtenModifier, type Modifier } from '../color/modify';
 import type { Category, Fix, Group, Issue, Model, Settings, Severity, SourceFile, ThemeScope, Token } from './types';
 
 /**
@@ -377,6 +379,8 @@ function resolveAll(ctx: Ctx) {
     stack.push(id);
     const st: Status = { broken: false };
     t.refs = [];
+    delete t.computedFrom;
+    delete t.modifier;
     const value = resolveValue(t, t.rawValue, st, true);
     stack.pop();
     if (st.broken) {
@@ -389,6 +393,12 @@ function resolveAll(ctx: Ctx) {
     const target = t.aliasOf ? model.tokens.get(t.aliasOf) : undefined;
     const type = t.declaredType ?? t.inheritedType ?? target?.type;
     if (type !== undefined) t.type = type;
+    const modifier = t.type === 'color' && t.resolution === 'ok' ? modifierOf(t, [id]) : undefined;
+    const shown = modifier && modified(t.value, modifier);
+    if (shown) {
+      t.modifier = modifier;
+      t.value = shown;
+    }
     const own = t.declaredType ?? t.inheritedType;
     if (own && target?.type && own !== target.type && t.resolution === 'ok' && !t.extendedFrom) {
       // Removing the token's own $type helps only if what remains (group type or the reference's type) matches.
@@ -513,7 +523,60 @@ function resolveAll(ctx: Ctx) {
       }
       return out;
     }
+    if (model.settings.acceptLegacy && typeof v === 'string' && holdsReference(v)) {
+      const text = written(v, []);
+      const color = text === undefined ? undefined : computeColor(text);
+      if (color) {
+        owner.computedFrom = [...new Set([...(owner.computedFrom ?? []), ...[...v.matchAll(/\{([^{}]+)\}/g)].map((m) => m[1]!)])];
+        return color;
+      }
+    }
     return v;
+  };
+
+  /** Text with each reference replaced by what that token holds, down to values. Undefined where one leads nowhere, or back. */
+  const written = (v: string, via: string[]): string | undefined => {
+    let ok = true;
+    const text = v.replace(/\{([^{}]+)\}/g, (_, id: string) => {
+      const t = via.includes(id) ? undefined : model.tokens.get(id);
+      const raw = t && modifierOf(t, [...via, id]) ? colorAt(`{${id}}`, via) : t?.rawValue;
+      const own = typeof raw === 'string' ? written(raw, [...via, id]) : typeof raw === 'number' ? String(raw) : cssOf(raw);
+      if (own === undefined) ok = false;
+      // Its own sum stays a unit in the formula around it.
+      return own !== undefined && /\s[-+*/]\s/.test(own) && !/^[a-z-]+\(/i.test(own) ? `(${own})` : (own ?? '');
+    });
+    return ok ? text : undefined;
+  };
+
+  /**
+   * A token's Tokens Studio modifier with its references followed, with legacy formats on. Undefined where part of it can't
+   * be told: the color is then read as it is, as Tokens Studio's own transform leaves it. Nothing is reported from here.
+   */
+  const modifierOf = (t: Token, via: string[]): Modifier | undefined => {
+    const m = model.settings.acceptLegacy && t.valuePath[0] === '$value' ? writtenModifier(t.extensions) : undefined;
+    if (!m) return undefined;
+    const text = written(m.value, via);
+    const a = text === undefined ? undefined : amount(text);
+    // An amount taken from an opacity token may be a percentage (Tokens Studio writes those so); one written here can't.
+    if (!a || (a.unit && (a.unit !== '%' || text === m.value))) return undefined;
+    const color = m.color === undefined ? undefined : colorAt(m.color, via);
+    if (m.type === 'mix' && !color) return undefined;
+    return { type: m.type, amount: a.unit ? a.n / 100 : a.n, space: m.space, ...(color ? { color } : {}) };
+  };
+
+  /** The color some text gives: a color, a formula, or a reference with every modifier on the way. */
+  const colorAt = (v: string, via: string[]): DtcgColor | undefined => {
+    const id = parseAlias(v);
+    if (id === undefined) {
+      const text = written(v, via);
+      return text === undefined ? undefined : computeColor(text);
+    }
+    const t = via.includes(id) ? undefined : model.tokens.get(id);
+    if (!t) return undefined;
+    const raw = t.rawValue;
+    const own = typeof raw === 'string' ? colorAt(raw, [...via, id]) : toColorJs(raw) ? (raw as DtcgColor) : undefined;
+    const m = own && modifierOf(t, [...via, id]);
+    return m ? modified(own, m) : own;
   };
 
   for (const id of model.tokens.keys()) resolveToken(id);

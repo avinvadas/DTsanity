@@ -126,6 +126,12 @@ export function cssToDtcg(css: string, digits = 4): DtcgColor | undefined {
   return out;
 }
 
+/** Any DTCG color as CSS text, in its own space; undefined for anything else. */
+export function cssOf(v: unknown): string | undefined {
+  const c = toColorJs(v);
+  return c && serialize(c, { precision: 6 });
+}
+
 /** A short CSS-like display string for a DTCG color, without conversion. */
 export function describeColor(v: DtcgColor): string {
   const alpha = typeof v.alpha === 'number' && v.alpha !== 1 ? ` / ${v.alpha}` : '';

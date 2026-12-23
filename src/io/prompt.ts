@@ -13,6 +13,7 @@ import { RULES, withPolicy } from '../policy/rules';
 import { BASIS, basisLabel } from '../policy/basis';
 import { CRITERIA, UNREADABLE, type Criterion } from '../policy/criteria';
 import { formatColor, type ColorInfo } from '../color/format';
+import { modifierText } from '../color/modify';
 import type { Model } from '../model/types';
 import { rangeNotes, typeStyle, typographyIds } from '../semantic/typography';
 import { allModels } from '../state/app';
@@ -223,6 +224,11 @@ function besides(xs: Entry[]): Entry[][] {
   });
   return [...groups.values()];
 }
+
+/** What a color written as a formula over other tokens has in place of a reference. */
+const CALCULATED = 'is calculated from';
+/** What changes a token's color after its value or reference is read. */
+const MODIFIER = 'modifier';
 
 /** The rules in the order the prompt lists them: unread files first, then as the Policy page groups them. */
 const RULE_ORDER = [UNREADABLE, ...RULES.map((r) => r.id)];
@@ -448,10 +454,16 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
   // each token follows to its value, so the reader sees which token holds the color.
   const counted = (tone: string | undefined) => tone !== undefined && tone !== 'info';
   const hex = (c: ColorInfo) => formatColor(c, 'hex').text;
+  /** A token on the way, with the modifier it puts on the color. */
+  const step = (id: string, m: Model | undefined) => {
+    const mod = m?.tokens.get(id)?.modifier;
+    return `${code(id)}${mod ? ` (${MODIFIER}: ${modifierText(mod)})` : ''}`;
+  };
   const chain = (id: string, m: Model | undefined) => {
     const ids = [id];
     for (let t = m?.tokens.get(id); t?.aliasOf && !ids.includes(t.aliasOf); t = m?.tokens.get(t.aliasOf)) ids.push(t.aliasOf);
-    return ids.length > 1 ? ids.map(code).join(' → ') : '';
+    const from = m?.tokens.get(ids.at(-1)!)?.computedFrom;
+    return ids.length > 1 || from || m?.tokens.get(id)?.modifier ? `${ids.map((x) => step(x, m)).join(' → ')}${from ? ` ${CALCULATED} ${from.map(code).join(', ')}` : ''}` : '';
   };
   /** The references both tokens follow, once when every theme named agrees, else per theme. */
   const chains = (r: PairRow, themes: number[]) => {
@@ -465,11 +477,18 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
   };
   // What each token on the way points at, by theme, for the table of references.
   const hops = new Map<string, Map<string, Set<number>>>();
+  /** The tokens on the way whose color is calculated, by what it is calculated from. */
+  const calculated = new Map<string, Set<string>>();
+  /** The tokens on the way that change the color, by how. */
+  const changed = new Map<string, Set<string>>();
   const follow = (id: string, theme: number) => {
     const m = models[theme];
     const seen = new Set<string>();
-    for (let t = m?.tokens.get(id); t?.aliasOf && !seen.has(t.id); t = m?.tokens.get(t.aliasOf)) {
+    for (let t = m?.tokens.get(id); t && !seen.has(t.id); t = t.aliasOf ? m?.tokens.get(t.aliasOf) : undefined) {
       seen.add(t.id);
+      if (t.modifier) changed.set(t.id, (changed.get(t.id) ?? new Set()).add(modifierText(t.modifier)));
+      if (t.computedFrom) calculated.set(t.id, (calculated.get(t.id) ?? new Set()).add(t.computedFrom.map(code).join(', ')));
+      if (!t.aliasOf) break;
       const to = hops.get(t.id) ?? new Map<string, Set<number>>();
       hops.set(t.id, to.set(t.aliasOf, (to.get(t.aliasOf) ?? new Set()).add(theme)));
     }
@@ -593,10 +612,12 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
     'What the tokens in the contrast findings point at, in the themes those findings name. Follow a token from line to line; one with no line for a theme holds its value there.',
     '',
     ...[...byTarget].map(([target, from]) => `- ${pathParts(from).join(', ')} → ${target}`),
+    ...[...calculated].flatMap(([id, from]) => [...from].map((f) => `- ${code(id)} ${CALCULATED} ${f}`)),
+    ...[...changed].map(([id, how]) => `- ${code(id)} changes the color it gets, by its ${MODIFIER}: ${[...how].join(' or ')}`),
     '',
   ];
   const inlineRefs = entries.reduce((k, e) => k + (e.parts?.refs?.length ?? 0), 0);
-  const tabled = compact && hops.size > 0 && table.join('\n').length < inlineRefs;
+  const tabled = compact && hops.size + calculated.size + changed.size > 0 && table.join('\n').length < inlineRefs;
   const ruleIds = [...byRule.keys()].sort((a, b) => rank(a) - rank(b));
   let no = 0;
   const listedEntries: Entry[] = [];
