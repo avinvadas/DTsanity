@@ -158,7 +158,7 @@ export const PROMPT_RULES: readonly PromptRule[] = [
   },
   {
     when: 'always',
-    text: 'A person approves what people will see. If your change alters how a color looks, show it before and after, before it is committed or handed over: with “dtsanity compare” where DTsanity is installed. Then wait for their yes. If they say no to a change, undo only your own edits. If nobody can answer, leave the change uncommitted and say that it waits for approval.',
+    text: 'A person approves what people will see. If your change alters how a color looks, show the whole change once, before and after, when your edits are done and before they are committed or handed over: with “dtsanity compare” where DTsanity is installed. Don’t ask color by color. Then wait for their yes. If they say no to a change, undo only your own edits. If nobody can answer, leave the change uncommitted and say that it waits for approval.',
   },
   {
     when: 'always',
