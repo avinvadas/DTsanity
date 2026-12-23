@@ -269,6 +269,20 @@ together:
   screen shows it: the page background, or, for a component nested in another
   (`buttonCounter` in `button`), its parent's background of the same variant
   and state.
+- Where a set has **no plain page background**, or it isn't opaque in a theme,
+  the plainest opaque surface stands for it: one whose name has only words for a
+  page (`background.1`, `bg.body`, `canvas`, `elevation.surface`), its set's
+  prefix and its theme (`canvas.day` under `button.day.background`, never under
+  a `night` one). The report names the surface. With none in the files, the pair
+  isn't measured: a see-through background is never taken as solid.
+- Most sets have **several page surfaces** in a theme, for elevation and
+  emphasis (`surface.raised`, `background.subtle`, `bg.alt`, `overlay`), and
+  nothing says which one a see-through background is on. So it is measured over
+  each of them, and the one where the pair holds least is reported by name. When
+  its description names the surface, only that one counts. Never counted: a
+  status, brand, component, inverse or see-through surface, a backdrop, and one
+  too far from the page's color to be its elevation (1.6:1, or 1.2:1 when named
+  strong or emphasis).
 
 **Exempt pairs.** A disabled or inactive state, or a line named subtle, muted,
 faint or decorative (a divider, a separator), is reported as “Low contrast,

@@ -1,6 +1,6 @@
 {
   "set": "primer",
-  "build": "4780dd1+changes (offline check)",
+  "build": "cb80308+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `border.sponsors.emphasis` on `bgColor.default` (UI part)",
@@ -153,6 +153,11 @@
       "line": "`buttonCounter.danger.fgColor.hover` on `buttonCounter.danger.bgColor.hover` (text): below AA text (4.5) in dark-dimmed (has 3.50, #cdd9e5 on #cdd9e533 over `button.danger.bgColor.hover` #ad2e2c (together #b35051)) and light (has 1.00, #ffffff on #ffffff); below AAA text (7) in light-high-contrast (has 1.00, #ffffff on #ffffff). Simulated: down to 4.03 with Deuteranopia (green-blind) in dark; down to 3.11 with Deuteranopia (green-blind) in dark-dimmed. References: dark-dimmed: `buttonCounter.danger.fgColor.hover` → `base.color.neutral.13` → `base.color.white`; `buttonCounter.danger.bgColor.hover` → `base.color.neutral.13` → `base.color.white` | light, light-high-contrast: `buttonCounter.danger.fgColor.hover` → `base.color.neutral.0` → `base.color.white`; `buttonCounter.danger.bgColor.hover` → `base.color.neutral.0` → `base.color.white`."
     },
     {
+      "key": "contrast-text · `color.prettylights.syntax.invalid.illegal.text` on `color.prettylights.syntax.invalid.illegal.bg` (text) · overlay.bgColor",
+      "rule": "contrast-text",
+      "line": "`color.prettylights.syntax.invalid.illegal.text` on `color.prettylights.syntax.invalid.illegal.bg` (text): below AA text (4.5) in dark-dimmed (has 3.21, #e5534b on #e5534b1a over `overlay.bgColor` #2a313c (together #3d343d)). Simulated: down to 3.43 with Protanopia (red-blind) in dark; down to 2.45 with Protanopia (red-blind) in dark-dimmed; down to 6.06 with Protanopia (red-blind) in dark-high-contrast; down to 3.86 with Deuteranopia (green-blind) in light; down to 6.93 with Deuteranopia (green-blind) in light-high-contrast. References: `color.prettylights.syntax.invalid.illegal.text` → `prettylights.syntax.invalidIllegal.text` → `fgColor.danger` → `base.color.red.4`; `color.prettylights.syntax.invalid.illegal.bg` → `prettylights.syntax.invalidIllegal.bg` → `bgColor.danger.muted` → `base.color.red.4`."
+    },
+    {
       "key": "contrast-text · `color.prettylights.syntax.markup.inserted.text` on `color.prettylights.syntax.markup.inserted.bg` (text)",
       "rule": "contrast-text",
       "line": "`color.prettylights.syntax.markup.inserted.text` on `color.prettylights.syntax.markup.inserted.bg` (text): below AAA text (7) in dark-high-contrast (has 4.57, #acf7b6 on #007728). References: `color.prettylights.syntax.markup.inserted.text` → `prettylights.syntax.markup.inserted.text` → `base.color.green.0`; `color.prettylights.syntax.markup.inserted.bg` → `prettylights.syntax.markup.inserted.bg` → `base.color.green.8`."
@@ -181,6 +186,16 @@
       "key": "cvd-pair · `display.purple.fgColor` on `display.purple.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast).",
       "rule": "cvd-pair",
       "line": "`display.purple.fgColor` on `display.purple.bgColor.muted` drops below its contrast level with Protanopia (red-blind) (light and light-high-contrast). Simulated: 4.26 with Protanopia (red-blind) in light; 6.95 with Protanopia (red-blind) in light-high-contrast."
+    },
+    {
+      "key": "cvd-pair · `display.red.fgColor` on `display.red.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light) and Tritanopia (blue-blind) (light).",
+      "rule": "cvd-pair",
+      "line": "`display.red.fgColor` on `display.red.bgColor.muted` drops below its contrast level with Deuteranopia (green-blind) (light) and Tritanopia (blue-blind) (light). Simulated: 4.19 with Deuteranopia (green-blind), 4.24 with Tritanopia (blue-blind) in light."
+    },
+    {
+      "key": "cvd-pair · `fgColor.accent` on `bgColor.inset` drops below its contrast level with Protanopia (red-blind) (light) and Tritanopia (blue-blind) (light).",
+      "rule": "cvd-pair",
+      "line": "`fgColor.accent` on `bgColor.inset` drops below its contrast level with Protanopia (red-blind) (light) and Tritanopia (blue-blind) (light). Simulated: 4.24 with Protanopia (red-blind), 4.11 with Tritanopia (blue-blind) in light."
     }
   ]
 }

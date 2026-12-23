@@ -1,6 +1,6 @@
 {
   "set": "patternfly",
-  "build": "4780dd1+changes (offline check)",
+  "build": "cb80308+changes (offline check)",
   "waiting": [
     {
       "key": "alias-type-mismatch · default/light/semantic.dimension.json · global.font.family.body, global.font.family.heading, global.font.family.mono, global.text-decoration.{editable-text.line, link.line, help-text.line}.{default, hover}, global.text-decoration.{editable-text.style, link.style, help-text.style}.{default, hover}",
@@ -103,9 +103,9 @@
       "line": "`global.text.color.400` on `global.background.color.400` (text): below AAA text (7) in highcontrast (has 5.29, #f4784a on #292929) and highcontrast-dark (has 5.29, #f4784a on #292929). Simulated: down to 4.26 with Protanopia (red-blind) in dark; down to 4.26 with Protanopia (red-blind) in highcontrast; down to 4.26 with Protanopia (red-blind) in highcontrast-dark. References: `global.text.color.400` → `color.red-orange.40`; `global.background.color.400` → `color.gray.80`."
     },
     {
-      "key": "contrast-text · `global.text.color.500` on `global.background.color.500` (text)",
+      "key": "contrast-text · `global.text.color.500` on `global.background.color.500` (text) · global.background.color.primary.default, global.background.color.secondary.default",
       "rule": "contrast-text",
-      "line": "`global.text.color.500` on `global.background.color.500` (text): below AA text (4.5) in dark (has 1.67, #731f00 on #15151566); below AAA text (7) in highcontrast (has 1.67, #731f00 on #15151566) and highcontrast-dark (has 1.67, #731f00 on #15151566). Simulated: down to 1.40 with Protanopia (red-blind) in dark; down to 1.40 with Protanopia (red-blind) in highcontrast; down to 1.40 with Protanopia (red-blind) in highcontrast-dark. References: `global.text.color.500` → `color.red-orange.70`."
+      "line": "`global.text.color.500` on `global.background.color.500` (text): below AA text (4.5) in dark (has 3.86, #731f00 on #15151566 over `global.background.color.secondary.default` #f2f2f2 (together #9a9a9a)); below AAA text (7) in highcontrast (has 3.86, #731f00 on #15151566 over `global.background.color.secondary.default` #f2f2f2 (together #9a9a9a)) and highcontrast-dark (has 1.83, #731f00 on #15151566 over `global.background.color.primary.default` #000000 (together #080808)). Simulated: down to 3.48 with Deuteranopia (green-blind) in dark; down to 3.48 with Deuteranopia (green-blind) in highcontrast; down to 1.53 with Protanopia (red-blind) in highcontrast-dark. References: `global.text.color.500` → `color.red-orange.70`."
     },
     {
       "key": "contrast-text · `global.text.color.status.on-custom.default` on `global.color.status.custom.default` (text)",

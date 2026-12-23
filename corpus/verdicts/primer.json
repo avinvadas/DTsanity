@@ -301,11 +301,11 @@
       "why": "control.checked is “Colors for checked/selected state of checkboxes, radio buttons, and toggle switches” (functional/color/control.json5): its fgColor is the checkmark or dot, a graphic held to 3:1, not text. Read as text (4.5, or 7 in high contrast); at 3:1 the pair passes under every simulation (lowest about 3.9, dark tritanopia).",
       "at": "2026-11-18"
     },
-    "cvd-pair · `control.danger.fgColor.hover` on `control.danger.bgColor.hover` drops below its contrast level with Protanopia (red-blind) (dark-dimmed), Deuteranopia (green-blind) (dark-high-contrast, light and light-high-contrast) and Tritanopia (blue-blind) (dark-dimmed, dark-high-contrast and light).": {
+    "contrast-text · `control.danger.fgColor.hover` on `control.danger.bgColor.hover` (text)": {
       "verdict": "right",
       "by": "agent",
-      "why": "Danger control label on its hover fill (“destructive actions like delete buttons”): fgColor.danger #d1242f on red.0 #ffebe9 is 3.86 with simulated deuteranopia in light; white on #a0111f is 6.90 in light-high-contrast; red.3 on 10% red.4 is 3.73 protanopia in dark-dimmed.",
-      "at": "2026-11-18"
+      "why": "Danger control label on its hover fill, 10% red over what is under it. Buttons sit in overlays too: over overlay.bgColor #2a313c in dark-dimmed it has 4.17, below 4.5 with typical vision. Was recorded as color blindness only, when the page alone was taken to be under it.",
+      "at": "2026-12-23"
     },
     "cvd-pair · `diffBlob.deletionWord.fgColor` on `diffBlob.deletionWord.bgColor` drops below its contrast level with Deuteranopia (green-blind) (dark-high-contrast and light-high-contrast) and Tritanopia (blue-blind) (dark-high-contrast).": {
       "verdict": "right",
@@ -313,11 +313,11 @@
       "why": "Deleted-word text on its highlight: white on red #a0111f / #ad0116 in the high-contrast themes is 6.90 / 6.30 with simulated deuteranopia (6.50 tritanopia in dark-high-contrast), below 7.",
       "at": "2026-11-18"
     },
-    "cvd-pair · `diffBlob.hunkLine.fgColor` on `diffBlob.hunkLine.bgColor` drops below its contrast level with Protanopia (red-blind) (dark-dimmed) and Tritanopia (blue-blind) (dark-dimmed).": {
-      "verdict": "right",
+    "contrast-text · `diffBlob.hunkLine.fgColor` on `diffBlob.hunkLine.bgColor` (text)": {
+      "verdict": "depends",
       "by": "agent",
-      "why": "Diff hunk header text fgColor.muted #9198a1 on blue.4 at 10% over #212830 in dark-dimmed: 4.51 typical, 4.45 protanopia and 4.49 tritanopia, just below 4.5.",
-      "at": "2026-11-18"
+      "why": "Diff hunk header on a 10% blue tint: 4.51 over the page in dark-dimmed, 3.99 over overlay.bgColor. The files don’t say whether a diff is ever shown in an overlay. With color blindness it falls just below 4.5 on the page too (4.45 and 4.49).",
+      "at": "2026-12-23"
     },
     "cvd-pair · `diffBlob.hunkNum.fgColor.hover` on `diffBlob.hunkNum.bgColor.hover` drops below its contrast level with Protanopia (red-blind) (dark, dark-dimmed, dark-high-contrast, light and light-high-contrast) and Tritanopia (blue-blind) (dark, dark-dimmed, dark-high-contrast, light and light-high-contrast).": {
       "verdict": "right",

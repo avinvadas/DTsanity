@@ -1,5 +1,5 @@
 import { VISIONS, type Vision } from '../color/cvd';
-import { applyPairEdits, checkPair, offPage, parentBackgrounds, colorTokenIds, listedPairs, describedBackgrounds, detectPairs, glyphOf, isInactive, tokenColor, levelOf, pageBackground, type Pair, type PairCheck } from '../semantic/pairs';
+import { applyPairEdits, checkPair, describedOn, offPage, parentBackgrounds, colorTokenIds, listedPairs, describedBackgrounds, detectPairs, glyphOf, isInactive, tokenColor, levelOf, pageBackground, pageSurfacesFor, type Pair, type PairCheck } from '../semantic/pairs';
 import { checkSiblings, detectSiblings, type SiblingCheck, type SiblingGroup } from '../semantic/siblings';
 import { componentOf, tiersOf, type Tier } from '../model/tiers';
 import { severityOf } from '../policy/rules';
@@ -116,7 +116,8 @@ function findPairs(s: AppState): PairsResult {
     if (t && isComponent(id)) placed.set(id, { path: t.path, at: t.path.indexOf(componentOf(t)) });
   }
   const page = pageBackground(colorIds);
-  const beneath = { page, parents: parentBackgrounds(placed), offPage: offPage(colorIds, descriptions, page) };
+  const surfaces = pageSurfacesFor(colorIds);
+  const beneath = { page, parents: parentBackgrounds(placed), surfaces, described: describedOn(descriptions), offPage: offPage(colorIds, descriptions, page, surfaces) };
   // A guessed pair that can't be measured in any theme (its background is seen through to a surface the
   // files don't give) isn't shown: what it would be checked on is unknown. Listed or added, it is kept.
   const added = new Set([...own, ...s.pairEdits.added.map((p) => p.id)]);

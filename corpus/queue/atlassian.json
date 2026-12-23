@@ -1,46 +1,46 @@
 {
   "set": "atlassian",
-  "build": "4780dd1+changes (offline check)",
+  "build": "cb80308+changes (offline check)",
   "waiting": [
     {
-      "key": "contrast-inactive · `tokens.Dark increased-contrast/color.icon.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (UI part)",
+      "key": "contrast-inactive · `tokens.Dark increased-contrast/color.icon.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (UI part) · tokens.Dark increased-contrast/elevation.surface.overlay",
       "rule": "contrast-inactive",
-      "line": "`tokens.Dark increased-contrast/color.icon.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (UI part): below AA large text & UI (3) in dark-increased-contrast (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3)."
+      "line": "`tokens.Dark increased-contrast/color.icon.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (UI part): below AA large text & UI (3) in dark-increased-contrast (has 1.91, #e5e9f640 on #e3e4f21f over `tokens.Dark increased-contrast/elevation.surface.overlay` #2b2c2f (together #414247), shown as #6a6c73)."
     },
     {
-      "key": "contrast-inactive · `tokens.Dark increased-contrast/color.text.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (text)",
+      "key": "contrast-inactive · `tokens.Dark increased-contrast/color.text.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (text) · tokens.Dark increased-contrast/elevation.surface.overlay",
       "rule": "contrast-inactive",
-      "line": "`tokens.Dark increased-contrast/color.text.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (text): below AAA text (7) in dark-increased-contrast (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3)."
+      "line": "`tokens.Dark increased-contrast/color.text.disabled` on `tokens.Dark increased-contrast/color.background.disabled` (text): below AAA text (7) in dark-increased-contrast (has 1.91, #e5e9f640 on #e3e4f21f over `tokens.Dark increased-contrast/elevation.surface.overlay` #2b2c2f (together #414247), shown as #6a6c73)."
     },
     {
-      "key": "contrast-inactive · `tokens.Dark/color.icon.disabled` on `tokens.Dark/color.background.disabled` (UI part)",
+      "key": "contrast-inactive · `tokens.Dark/color.icon.disabled` on `tokens.Dark/color.background.disabled` (UI part) · tokens.Dark/elevation.surface.overlay",
       "rule": "contrast-inactive",
-      "line": "`tokens.Dark/color.icon.disabled` on `tokens.Dark/color.background.disabled` (UI part): below AA large text & UI (3) in dark (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3) and dark-increased-contrast (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3)."
+      "line": "`tokens.Dark/color.icon.disabled` on `tokens.Dark/color.background.disabled` (UI part): below AA large text & UI (3) in dark (has 1.91, #e5e9f640 on #e3e4f21f over `tokens.Dark/elevation.surface.overlay` #2b2c2f (together #414247), shown as #6a6c73) and dark-increased-contrast (has 1.91, #e5e9f640 on #e3e4f21f over `tokens.Dark/elevation.surface.overlay` #2b2c2f (together #414247), shown as #6a6c73)."
     },
     {
-      "key": "contrast-inactive · `tokens.Dark/color.text.disabled` on `tokens.Dark/color.background.disabled` (text)",
+      "key": "contrast-inactive · `tokens.Dark/color.text.disabled` on `tokens.Dark/color.background.disabled` (text) · tokens.Dark/elevation.surface.overlay",
       "rule": "contrast-inactive",
-      "line": "`tokens.Dark/color.text.disabled` on `tokens.Dark/color.background.disabled` (text): below AA text (4.5) in dark (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3); below AAA text (7) in dark-increased-contrast (has 1.01, #e5e9f640 on #e3e4f21f, shown as #e4e5f3)."
+      "line": "`tokens.Dark/color.text.disabled` on `tokens.Dark/color.background.disabled` (text): below AA text (4.5) in dark (has 1.91, #e5e9f640 on #e3e4f21f over `tokens.Dark/elevation.surface.overlay` #2b2c2f (together #414247), shown as #6a6c73); below AAA text (7) in dark-increased-contrast (has 1.91, #e5e9f640 on #e3e4f21f over `tokens.Dark/elevation.surface.overlay` #2b2c2f (together #414247), shown as #6a6c73)."
     },
     {
-      "key": "contrast-inactive · `tokens.Light increased-contrast/color.icon.disabled` on `tokens.Light increased-contrast/color.background.disabled` (UI part)",
+      "key": "contrast-inactive · `tokens.Light increased-contrast/color.icon.disabled` on `tokens.Light increased-contrast/color.background.disabled` (UI part) · tokens.Light/elevation.surface.sunken",
       "rule": "contrast-inactive",
-      "line": "`tokens.Light increased-contrast/color.icon.disabled` on `tokens.Light increased-contrast/color.background.disabled` (UI part): below AA large text & UI (3) in light-increased-contrast (has 1.01, #080f214a on #0515240f, shown as #061323)."
+      "line": "`tokens.Light increased-contrast/color.icon.disabled` on `tokens.Light increased-contrast/color.background.disabled` (UI part): below AA large text & UI (3) in light-increased-contrast (has 1.92, #080f214a on #0515240f over `tokens.Light/elevation.surface.sunken` #f8f8f8 (together #eaebec), shown as #a8abb1)."
     },
     {
-      "key": "contrast-inactive · `tokens.Light increased-contrast/color.text.disabled` on `tokens.Light increased-contrast/color.background.disabled` (text)",
+      "key": "contrast-inactive · `tokens.Light increased-contrast/color.text.disabled` on `tokens.Light increased-contrast/color.background.disabled` (text) · tokens.Light/elevation.surface.sunken",
       "rule": "contrast-inactive",
-      "line": "`tokens.Light increased-contrast/color.text.disabled` on `tokens.Light increased-contrast/color.background.disabled` (text): below AAA text (7) in light-increased-contrast (has 1.01, #080f214a on #0515240f, shown as #061323)."
+      "line": "`tokens.Light increased-contrast/color.text.disabled` on `tokens.Light increased-contrast/color.background.disabled` (text): below AAA text (7) in light-increased-contrast (has 1.92, #080f214a on #0515240f over `tokens.Light/elevation.surface.sunken` #f8f8f8 (together #eaebec), shown as #a8abb1)."
     },
     {
-      "key": "contrast-inactive · `tokens.Light/color.icon.disabled` on `tokens.Light/color.background.disabled` (UI part)",
+      "key": "contrast-inactive · `tokens.Light/color.icon.disabled` on `tokens.Light/color.background.disabled` (UI part) · tokens.Light/elevation.surface.sunken",
       "rule": "contrast-inactive",
-      "line": "`tokens.Light/color.icon.disabled` on `tokens.Light/color.background.disabled` (UI part): below AA large text & UI (3) in light (has 1.01, #080f214a on #0515240f, shown as #061323) and light-increased-contrast (has 1.01, #080f214a on #0515240f, shown as #061323)."
+      "line": "`tokens.Light/color.icon.disabled` on `tokens.Light/color.background.disabled` (UI part): below AA large text & UI (3) in light (has 1.92, #080f214a on #0515240f over `tokens.Light/elevation.surface.sunken` #f8f8f8 (together #eaebec), shown as #a8abb1) and light-increased-contrast (has 1.92, #080f214a on #0515240f over `tokens.Light/elevation.surface.sunken` #f8f8f8 (together #eaebec), shown as #a8abb1)."
     },
     {
-      "key": "contrast-inactive · `tokens.Light/color.text.disabled` on `tokens.Light/color.background.disabled` (text)",
+      "key": "contrast-inactive · `tokens.Light/color.text.disabled` on `tokens.Light/color.background.disabled` (text) · tokens.Light/elevation.surface.sunken",
       "rule": "contrast-inactive",
-      "line": "`tokens.Light/color.text.disabled` on `tokens.Light/color.background.disabled` (text): below AA text (4.5) in light (has 1.01, #080f214a on #0515240f, shown as #061323); below AAA text (7) in light-increased-contrast (has 1.01, #080f214a on #0515240f, shown as #061323)."
+      "line": "`tokens.Light/color.text.disabled` on `tokens.Light/color.background.disabled` (text): below AA text (4.5) in light (has 1.92, #080f214a on #0515240f over `tokens.Light/elevation.surface.sunken` #f8f8f8 (together #eaebec), shown as #a8abb1); below AAA text (7) in light-increased-contrast (has 1.92, #080f214a on #0515240f over `tokens.Light/elevation.surface.sunken` #f8f8f8 (together #eaebec), shown as #a8abb1)."
     },
     {
       "key": "contrast-text · `tokens.Dark increased-contrast/color.text.accent.blue.bolder` on `tokens.Dark increased-contrast/color.background.accent.blue.subtle` (text)",

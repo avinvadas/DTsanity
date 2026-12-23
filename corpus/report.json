@@ -1,5 +1,5 @@
 {
-  "build": "4780dd1+changes (offline check)",
+  "build": "cb80308+changes (offline check)",
   "systems": 15,
   "checks": 65,
   "grades": [
@@ -52,15 +52,15 @@
       "rule": "contrast-text",
       "systems": 5,
       "foundIn": 10,
-      "found": 300,
-      "reviewed": 43,
-      "right": 36,
+      "found": 301,
+      "reviewed": 45,
+      "right": 37,
       "misreading": 7,
-      "depends": 0,
-      "contested": 0,
+      "depends": 1,
+      "contested": 0.022222222222222223,
       "human": 0,
       "misses": 1,
-      "precision": 0.7912280701754385,
+      "precision": 0.7933333333333333,
       "grade": "Experimental"
     },
     {
@@ -82,16 +82,16 @@
       "rule": "cvd-pair",
       "systems": 5,
       "foundIn": 10,
-      "found": 177,
-      "reviewed": 30,
-      "right": 28,
+      "found": 187,
+      "reviewed": 28,
+      "right": 26,
       "misreading": 2,
       "depends": 0,
       "contested": 0,
       "human": 0,
       "misses": 0,
-      "precision": 0.8866666666666667,
-      "grade": "Beta"
+      "precision": 0.8846153846153847,
+      "grade": "Experimental"
     },
     {
       "rule": "value-per-mode",
@@ -531,7 +531,7 @@
       "rule": "contrast-inactive",
       "systems": 0,
       "foundIn": 9,
-      "found": 158,
+      "found": 150,
       "reviewed": 0,
       "right": 0,
       "misreading": 0,
@@ -615,15 +615,15 @@
     },
     {
       "set": "gitlab",
-      "findings": 168,
+      "findings": 180,
       "reviewed": 110,
-      "waiting": 37
+      "waiting": 51
     },
     {
       "set": "helios",
-      "findings": 227,
+      "findings": 236,
       "reviewed": 0,
-      "waiting": 144
+      "waiting": 145
     },
     {
       "set": "open-props",
@@ -647,7 +647,7 @@
       "set": "primer",
       "findings": 411,
       "reviewed": 142,
-      "waiting": 36
+      "waiting": 39
     },
     {
       "set": "sap-horizon",
@@ -663,9 +663,9 @@
     },
     {
       "set": "swisspost",
-      "findings": 140,
+      "findings": 122,
       "reviewed": 0,
-      "waiting": 124
+      "waiting": 109
     }
   ],
   "regressions": [],

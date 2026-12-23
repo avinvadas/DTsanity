@@ -1,6 +1,6 @@
 {
   "set": "gitlab",
-  "build": "4780dd1+changes (offline check)",
+  "build": "cb80308+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `alert.info.border.color` on `background.color.default` (UI part)",
@@ -128,9 +128,9 @@
       "line": "`button.disabled.border.color` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.38, #dcdbd9 on #ffffff). References: `button.disabled.border.color` → `color.neutral.100`; `background.color.default` → `color.neutral.0`."
     },
     {
-      "key": "contrast-inactive · `button.disabled.foreground.color` on `button.disabled.background.color` (text)",
+      "key": "contrast-inactive · `button.disabled.foreground.color` on `button.disabled.background.color` (text) · background.color.section",
       "rule": "contrast-inactive",
-      "line": "`button.disabled.foreground.color` on `button.disabled.background.color` (text): below AA text (4.5) in default (has 4.45, #747273 on #f7f7f5) and dark (has 4.09, #8a8888 on #89888d29 over the page #18171d (together #2a292f)). References: default: `button.disabled.foreground.color` → `color.neutral.500`; `button.disabled.background.color` → `color.neutral.10` | dark: `button.disabled.foreground.color` → `color.neutral.400`."
+      "line": "`button.disabled.foreground.color` on `button.disabled.background.color` (text): below AA text (4.5) in default (has 4.45, #747273 on #f7f7f5) and dark (has 2.70, #8a8888 on #89888d29 over `background.color.section` #3a383d (together #47454a)). References: default: `button.disabled.foreground.color` → `color.neutral.500`; `button.disabled.background.color` → `color.neutral.10` | dark: `button.disabled.foreground.color` → `color.neutral.400`."
     },
     {
       "key": "contrast-inactive · `control.border.color.disabled` on `background.color.default` (UI part)",
@@ -163,9 +163,79 @@
       "line": "`toggle.switch.track.border.color.unchecked.disabled` on `background.color.default` (UI part): below AA large text & UI (3) in default (has 1.38, #dcdbd9 on #ffffff) and dark (has 1.54, #3a383d on #18171d). References: default: `toggle.switch.track.border.color.unchecked.disabled` → `action.disabled.border.color` → `color.neutral.100`; `background.color.default` → `color.neutral.0` | dark: `toggle.switch.track.border.color.unchecked.disabled` → `action.disabled.border.color` → `color.neutral.800`; `background.color.default` → `color.neutral.950`."
     },
     {
+      "key": "contrast-text · `avatar.fallback.text.color.blue` on `avatar.fallback.background.color.blue` (text) · background.color.section",
+      "rule": "contrast-text",
+      "line": "`avatar.fallback.text.color.blue` on `avatar.fallback.background.color.blue` (text): below AA text (4.5) in dark (has 3.95, #9dc8f2 on #9dc8f23d over `background.color.section` #3a383d (together #525a68)). References: `avatar.fallback.text.color.blue` → `color.blue.200`."
+    },
+    {
+      "key": "contrast-text · `avatar.fallback.text.color.green` on `avatar.fallback.background.color.green` (text) · background.color.section",
+      "rule": "contrast-text",
+      "line": "`avatar.fallback.text.color.green` on `avatar.fallback.background.color.green` (text): below AA text (4.5) in dark (has 3.99, #84d4b6 on #84d4b63d over `background.color.section` #3a383d (together #4c5d5a)). References: `avatar.fallback.text.color.green` → `color.green.200`."
+    },
+    {
+      "key": "contrast-text · `avatar.fallback.text.color.neutral` on `avatar.fallback.background.color.neutral` (text) · background.color.section",
+      "rule": "contrast-text",
+      "line": "`avatar.fallback.text.color.neutral` on `avatar.fallback.background.color.neutral` (text): below AA text (4.5) in dark (has 3.83, #c1bfbe on #bfbfc33d over `background.color.section` #3a383d (together #5a585d)). References: `avatar.fallback.text.color.neutral` → `color.neutral.200`."
+    },
+    {
+      "key": "contrast-text · `avatar.fallback.text.color.orange` on `avatar.fallback.background.color.orange` (text) · background.color.section",
+      "rule": "contrast-text",
+      "line": "`avatar.fallback.text.color.orange` on `avatar.fallback.background.color.orange` (text): below AA text (4.5) in dark (has 3.98, #f7b951 on #f7b9513d over `background.color.section` #3a383d (together #675742)). Simulated: down to 3.74 with Protanopia (red-blind) in dark. References: `avatar.fallback.text.color.orange` → `color.orange.200`."
+    },
+    {
+      "key": "contrast-text · `avatar.fallback.text.color.purple` on `avatar.fallback.background.color.purple` (text) · background.color.section",
+      "rule": "contrast-text",
+      "line": "`avatar.fallback.text.color.purple` on `avatar.fallback.background.color.purple` (text): below AA text (4.5) in dark (has 3.96, #c9beef on #c9beef3d over `background.color.section` #3a383d (together #5c5868)). References: `avatar.fallback.text.color.purple` → `color.purple.200`."
+    },
+    {
+      "key": "contrast-text · `avatar.fallback.text.color.red` on `avatar.fallback.background.color.red` (text) · background.color.section",
+      "rule": "contrast-text",
+      "line": "`avatar.fallback.text.color.red` on `avatar.fallback.background.color.red` (text): below AA text (4.5) in dark (has 3.98, #ffafb8 on #ffafb83d over `background.color.section` #3a383d (together #69545a)). Simulated: down to 3.74 with Protanopia (red-blind) in dark. References: `avatar.fallback.text.color.red` → `color.red.200`."
+    },
+    {
+      "key": "contrast-text · `button.confirm.secondary.foreground.color.focus` on `button.confirm.secondary.background.color.focus` (text) · background.color.section",
+      "rule": "contrast-text",
+      "line": "`button.confirm.secondary.foreground.color.focus` on `button.confirm.secondary.background.color.focus` (text): below AA text (4.5) in dark (has 3.30, #f7f7f5 on #ffffff66 over `background.color.section` #3a383d (together #89888b)). References: `button.confirm.secondary.foreground.color.focus` → `button.confirm.secondary.foreground.color.hover` → `color.neutral.10`; `button.confirm.secondary.background.color.focus` → `button.confirm.secondary.background.color.hover` → `color.alpha.light.40`."
+    },
+    {
+      "key": "contrast-text · `button.confirm.secondary.foreground.color.hover` on `button.confirm.secondary.background.color.hover` (text) · background.color.section",
+      "rule": "contrast-text",
+      "line": "`button.confirm.secondary.foreground.color.hover` on `button.confirm.secondary.background.color.hover` (text): below AA text (4.5) in dark (has 3.30, #f7f7f5 on #ffffff66 over `background.color.section` #3a383d (together #89888b)). References: `button.confirm.secondary.foreground.color.hover` → `color.neutral.10`; `button.confirm.secondary.background.color.hover` → `color.alpha.light.40`."
+    },
+    {
+      "key": "contrast-text · `button.default.primary.foreground.color.focus` on `button.default.primary.background.color.focus` (text) · background.color.section",
+      "rule": "contrast-text",
+      "line": "`button.default.primary.foreground.color.focus` on `button.default.primary.background.color.focus` (text): below AA text (4.5) in dark (has 4.42, #ecebea on #89888da3 over `background.color.section` #3a383d (together #6d6b70)). References: `button.default.primary.foreground.color.focus` → `button.default.primary.foreground.color.default` → `color.neutral.50`; `button.default.primary.background.color.focus` → `button.default.primary.background.color.hover`."
+    },
+    {
+      "key": "contrast-text · `button.default.primary.foreground.color.hover` on `button.default.primary.background.color.hover` (text) · background.color.section",
+      "rule": "contrast-text",
+      "line": "`button.default.primary.foreground.color.hover` on `button.default.primary.background.color.hover` (text): below AA text (4.5) in dark (has 4.42, #ecebea on #89888da3 over `background.color.section` #3a383d (together #6d6b70)). References: `button.default.primary.foreground.color.hover` → `button.default.primary.foreground.color.default` → `color.neutral.50`."
+    },
+    {
       "key": "contrast-text · `text.tertiary` on `background.color.subtle` (text)",
       "rule": "contrast-text",
       "line": "`text.tertiary` on `background.color.subtle` (text): below AA text (4.5) in default (has 3.29, #8a8888 on #f7f7f5) and dark (has 4.20, #8a8888 on #28272d). References: default: `text.tertiary` → `text.color.disabled` → `color.neutral.400`; `background.color.subtle` → `color.neutral.10` | dark: `text.tertiary` → `text.color.disabled` → `color.neutral.400`; `background.color.subtle` → `color.neutral.900`."
+    },
+    {
+      "key": "cvd-pair · `action.danger.foreground.color.default` on `action.danger.background.color.default` drops below its contrast level with Deuteranopia (green-blind) (default) and Tritanopia (blue-blind) (default).",
+      "rule": "cvd-pair",
+      "line": "`action.danger.foreground.color.default` on `action.danger.background.color.default` drops below its contrast level with Deuteranopia (green-blind) (default) and Tritanopia (blue-blind) (default). Simulated: 4.06 with Deuteranopia (green-blind), 4.43 with Tritanopia (blue-blind) in default."
+    },
+    {
+      "key": "cvd-pair · `button.danger.secondary.foreground.color.focus` on `button.danger.secondary.background.color.focus` drops below its contrast level with Deuteranopia (green-blind) (dark).",
+      "rule": "cvd-pair",
+      "line": "`button.danger.secondary.foreground.color.focus` on `button.danger.secondary.background.color.focus` drops below its contrast level with Deuteranopia (green-blind) (dark). Simulated: 4.33 with Deuteranopia (green-blind) in dark."
+    },
+    {
+      "key": "cvd-pair · `button.danger.secondary.foreground.color.hover` on `button.danger.secondary.background.color.hover` drops below its contrast level with Deuteranopia (green-blind) (dark).",
+      "rule": "cvd-pair",
+      "line": "`button.danger.secondary.foreground.color.hover` on `button.danger.secondary.background.color.hover` drops below its contrast level with Deuteranopia (green-blind) (dark). Simulated: 4.33 with Deuteranopia (green-blind) in dark."
+    },
+    {
+      "key": "cvd-pair · `button.danger.tertiary.foreground.color.default` on `button.danger.tertiary.background.color.default` drops below its contrast level with Deuteranopia (green-blind) (default) and Tritanopia (blue-blind) (default).",
+      "rule": "cvd-pair",
+      "line": "`button.danger.tertiary.foreground.color.default` on `button.danger.tertiary.background.color.default` drops below its contrast level with Deuteranopia (green-blind) (default) and Tritanopia (blue-blind) (default). Simulated: 4.06 with Deuteranopia (green-blind), 4.43 with Tritanopia (blue-blind) in default."
     },
     {
       "key": "cvd-pair · `text.color.danger` on `background.color.subtle` drops below its contrast level with Deuteranopia (green-blind) (default).",

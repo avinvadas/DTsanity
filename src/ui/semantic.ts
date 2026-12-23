@@ -588,10 +588,14 @@ export class TTSemantic extends HTMLElement {
             // One theme: the header already names it, so the line is labelled by its role.
             const rowLabel = item?.theme !== undefined ? label : names[i] ?? label;
             if (!c) return h('div', { class: 'alias-side' }, h('span', { class: 'label' }, rowLabel), h('span', { class: 'muted' }, 'This pair is not in this theme'));
-            return this.aliasField(model, id, rowLabel, names[i] ?? null, role === 'fg' ? c.fg : c.bg, (cand) => {
+            const field = this.aliasField(model, id, rowLabel, names[i] ?? null, role === 'fg' ? c.fg : c.bg, (cand) => {
               const level = levelOf(store.get().settings.contrastLevel, store.get().themeModels[i]?.theme.contrast);
               return role === 'fg' ? meta(cand.info, c.bg, level) : meta(c.fg, cand.info, level);
             }, v, () => (this.keepOpen = key), c.pass || r.tone === 'info' ? undefined : r.tone, ownMode(i, id));
+            // The background is see-through: the contrast is what it gives over this surface, the one where the pair holds least.
+            if (!c.under) return field;
+            const beneath = c.under.parent ?? c.under.surface;
+            return h('div', null, field, h('small', { class: 'muted' }, 'The background is see-through. Measured over ', beneath ? masked(h('span', { class: 'token-id' }, beneath)) : 'the page background', '.'));
           }),
         ),
         h('p', { class: 'hint' }, `Each option shows its contrast against the ${role === 'fg' ? 'background' : 'foreground'} and whether it still passes with every color-vision deficiency (CVD). Only the reference changes; ⌘Z undoes it.`),

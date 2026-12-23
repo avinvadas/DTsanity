@@ -139,6 +139,27 @@ reviewed as right was lost.
 **What it gives up.** A nested component shown on a parent of another variant
 or state is still measured over the parent of its own.
 
+**Where no token is named as the page** (*2026-12-23*), a see-through background
+used to be measured as if it were solid. It is now taken to sit on the set's
+plainest opaque surface (`background.1`, `bg.body`, `CANVAS_DAY`, `page.bg-default`),
+in its own theme, unless its name or description says otherwise. With no such
+surface, it isn't measured. *Swiss Post: 18 findings gone, all from hover and disabled
+buttons taken as solid.*
+
+**A page has several surfaces** (*2026-12-23*). Most sets hold more than one background
+per theme for elevation and emphasis, and nothing says which one a see-through background
+is on. The pair has to hold on each, so it is measured over all of them and reported on
+the one where it holds least. A surface counts when its name has only words for a page, an
+elevation or an emphasis, and its color is near the page's: within 1.6:1, or 1.2:1 when
+named strong or emphasis, since those are often fills with text of their own (Primer's
+`bgColor.emphasis`, GitLab's `strong` in dark). *GitLab: 12 more findings, avatars and
+buttons that hold on the page but not on `background.color.section` in dark; Primer: the
+same number, two of them now below their level and not only with color blindness; Helios:
+9 more, on transparent buttons that weren't measured before.*
+
+**What it gives up.** A component never placed on some surface is still measured there.
+The finding names the surface, so it can be declined.
+
 ## 5. Text sits on the page's surfaces, and intensity words say which
 
 *2026-12-06 · contrast-text, contrast-ui, cvd-pair*

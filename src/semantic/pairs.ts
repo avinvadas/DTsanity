@@ -366,18 +366,91 @@ export function pageBackground(ids: readonly string[]): string | undefined {
   return ids.map(parse).find((p) => p.role === 'bg' && p.key === '')?.id;
 }
 
+/** Words that leave a background a plain surface of the page: `bg.body`, `surface.primary`, `elevation.surface`, `background.1`. */
+const PLAIN = new Set(['page', 'body', 'app', 'root', '$root', 'global', 'primary', 'standard', 'elevation', 'layer', 'level', '0', '1', '00', '01']);
+/** What lies over a page rather than being one. */
+const SCRIM = new Set(['backdrop', 'overlay', 'scrim', 'fill']);
+/** Words for the theme a name belongs to, where the themes are written into the names (`CANVAS_DAY`, `Dark.elevation.surface`). */
+const THEME = new Set(['light', 'dark', 'day', 'night', 'dim', 'dimmer', 'dimmed', 'increased', 'contrast']);
+/** Those that name a mode outright: a surface of one isn't under a background of another. */
+const MODE = new Set(['light', 'dark', 'day', 'night']);
+const pieces = (id: string) => words(id).flatMap((w) => w.split(/[^a-z0-9$]+/)).filter(Boolean);
+
+/**
+ * Words for a surface's elevation or emphasis among the others of its theme (`surface.raised`,
+ * `background.subtle`, `bg.secondary`): a page has several, and what is see-through may lie on any.
+ */
+const ELEVATION = new Set([
+  ...LOW, ...HIGH,
+  'secondary', 'tertiary', 'quaternary', 'alternative', 'alternate', 'alt', 'raised', 'elevated', 'sunken', 'floating', 'overlay', 'sticky', 'section', 'card', 'panel', 'lowest', 'low', 'high', 'highest',
+]);
+/** A surface further than this from the page's own color is a fill, not an elevation of it. */
+const ELEVATION_CONTRAST = 1.6;
+/**
+ * A strong one is a fill sooner: some systems' "strong" is one step from the page (Helios), others' carries
+ * text of its own (Primer's `bgColor.emphasis`, GitLab's `strong` in its dark theme).
+ */
+const STRONG_CONTRAST = 1.2;
+const surfaceLimit = (id: string) => (words(id).some((w) => HIGH.has(w)) ? STRONG_CONTRAST : ELEVATION_CONTRAST);
+
+export interface Surfaces {
+  /** Stand-ins for the page background, the plainest first. */
+  plain: string[];
+  /** Every surface of the page: plain, elevated or emphasized. */
+  all: string[];
+}
+
+/**
+ * What a see-through background may sit on: the set's surfaces, to be used in the themes where they
+ * are opaque. A surface's name has nothing beyond words for a page (PLAIN) or an elevation, the words
+ * most color tokens of the set share (a prefix), and the theme's, which must be the background's own.
+ * So a status, a brand, a component or an inverse surface is never one. A background named for a mode
+ * (`badge.dark-mode.background`) sits on surfaces of that mode only: on another, it isn't known what
+ * is under it.
+ */
+export function pageSurfacesFor(ids: readonly string[]): (id: string) => Surfaces {
+  const count = new Map<string, number>();
+  for (const id of ids) for (const w of new Set(pieces(id))) count.set(w, (count.get(w) ?? 0) + 1);
+  const shared = (w: string) => (count.get(w) ?? 0) > ids.length / 2;
+  const surfaces = ids.flatMap((id) => {
+    if (parse(id).role !== 'bg') return [];
+    const ws = pieces(id);
+    const extra = ws.filter((w) => !BG.has(w) && !NOISE.has(w) && !shared(w));
+    const theme = extra.filter((w) => THEME.has(w));
+    const rest = extra.filter((w) => !THEME.has(w));
+    // Never what covers a page (a backdrop), nor a role's tint (`primary.weak`), though `primary` alone is a page.
+    if (ws.some((w) => w === 'fill' || w === 'backdrop' || w === 'scrim') || (rest.includes('primary') && rest.length > 1) || (ws.includes('container') && rest.some((w) => !PLAIN.has(w))) || rest.some((w) => !PLAIN.has(w) && !ELEVATION.has(w) && !/^\d{1,2}$/.test(w))) return [];
+    const plain = !ws.some((w) => SCRIM.has(w)) && rest.every((w) => PLAIN.has(w));
+    // A container is a part of the page; a canvas or background is the page itself.
+    return [{ id, theme, plain, rank: rest.length + (ws.includes('container') ? 2 : 0) }];
+  });
+  return (id) => {
+    const own = new Set(pieces(id));
+    const fit = surfaces
+      .filter((s) => s.id !== id && s.theme.every((w) => own.has(w)) && [...own].every((w) => !MODE.has(w) || shared(w) || s.theme.includes(w)))
+      .sort((a, b) => b.theme.length - a.theme.length || a.rank - b.rank);
+    return { plain: fit.filter((s) => s.plain).map((s) => s.id), all: fit.map((s) => s.id) };
+  };
+}
+
+/** For each background whose description names the surface it is on, which surfaces fit it. */
+export const describedOn = (descriptions: ReadonlyMap<string, string>) => (id: string) => {
+  const surface = describedSurface(descriptions.get(id));
+  return surface && ((s: string) => fits(surface, s, descriptions.get(s)));
+};
+
 /**
  * Backgrounds the page isn't beneath, though nothing else is known to be: one named for an
  * inverse surface (`button.tertiary.bg-inverted`), or one whose description puts it on a
  * surface the page isn't ("the remove button background on a dark background color"). Seen
  * through, such a background shows a surface the files don't give, so it can't be measured.
  */
-export function offPage(ids: readonly string[], descriptions: ReadonlyMap<string, string>, page: string | undefined): Set<string> {
+export function offPage(ids: readonly string[], descriptions: ReadonlyMap<string, string>, page: string | undefined, surfaces?: (id: string) => Surfaces): Set<string> {
   const out = new Set<string>();
   for (const p of ids.map(parse)) {
     if (p.role !== 'bg' || p.id === page) continue;
     const surface = describedSurface(descriptions.get(p.id));
-    if (p.key.split(' ').some((w) => INVERSE.has(w)) || (surface && !(page && fits(surface, page, descriptions.get(page))))) out.add(p.id);
+    if (p.key.split(' ').some((w) => INVERSE.has(w)) || (surface && ![...(page ? [page] : []), ...(surfaces?.(p.id).all ?? [])].some((s) => fits(surface, s, descriptions.get(s))))) out.add(p.id);
   }
   return out;
 }
@@ -468,6 +541,8 @@ export interface PairCheck {
     page: ColorInfo;
     /** The parent component's background it sits on; undefined when it sits on the page. */
     parent?: string;
+    /** The surface of the page it holds least on, where that isn't the page background itself. */
+    surface?: string;
   };
 }
 
@@ -563,7 +638,7 @@ export function checkColors(fg: ColorInfo, bg: ColorInfo, kind: PairKind, target
  * What backgrounds are drawn on: the page (its token id), and the parent
  * component backgrounds nested components sit on (see parentBackgrounds).
  */
-export type Beneath = string | { page?: string; parents: ReadonlyMap<string, string>; offPage?: ReadonlySet<string> };
+export type Beneath = string | { page?: string; parents: ReadonlyMap<string, string>; offPage?: ReadonlySet<string>; /** Whether a surface is one the background's description names, where it names any. */ described?: (id: string) => ((surface: string) => boolean) | undefined; surfaces?: (id: string) => Surfaces };
 
 /**
  * Check a pair in one model (theme), as seen with `vision`. Undefined when
@@ -583,7 +658,13 @@ export function checkPair(pair: Pair, model: Model, targets: readonly ContrastTa
   const page = typeof beneath === 'object' ? beneath.page : beneath;
   const parentOf = (id: string) => (typeof beneath === 'object' ? beneath.parents.get(id) : undefined);
   // The page is beneath a background not nested in another, unless its name or description puts it elsewhere (see offPage).
-  const below = (id: string) => parentOf(id) ?? (typeof beneath === 'object' && beneath.offPage?.has(id) ? undefined : page);
+  // Where the set has no page background that is opaque here, the plainest surface that is stands for it.
+  const surfaceOf = (id: string) => {
+    const solid = (s: string) => s !== id && (colorOf(model, s)?.oklch.alpha ?? 0) >= 1;
+    if (page && solid(page)) return page;
+    return (typeof beneath === 'object' ? beneath.surfaces?.(id).plain.find(solid) : undefined) ?? page;
+  };
+  const below = (id: string) => parentOf(id) ?? (typeof beneath === 'object' && beneath.offPage?.has(id) ? undefined : surfaceOf(id));
   // The opaque color a token shows as: itself, or itself blended over what is beneath it, down to the page.
   const opaque = (id: string, seen: Set<string>): ColorInfo | undefined => {
     const c = colorOf(model, id);
@@ -593,17 +674,34 @@ export function checkPair(pair: Pair, model: Model, targets: readonly ContrastTa
     const u = opaque(next, seen.add(next));
     return u ? over(c, u) : undefined;
   };
-  // A translucent background shows what is beneath it through it: measure the blend, as a screen shows it.
-  const next = raw.oklch.alpha < 1 ? below(pair.bg) : undefined;
-  const under = next && next !== pair.bg ? opaque(next, new Set([pair.bg, next])) : undefined;
-  // With nothing known beneath it, a fully transparent background has no color to measure against.
-  // Nor has a translucent one the page isn't beneath.
-  if (!under && (raw.oklch.alpha === 0 || (raw.oklch.alpha < 1 && typeof beneath === 'object' && beneath.offPage?.has(pair.bg)))) return undefined;
-  const bg = under ? over(raw, under) : raw;
-  const check = checkColors(simulate(fg, vision), simulate(bg, vision), pair.kind, targets, level);
-  if (!under) return check;
+  if (raw.oklch.alpha >= 1) return checkColors(simulate(fg, vision), simulate(raw, vision), pair.kind, targets, level);
+  // A translucent background shows what is beneath it through it: measure the blend, as a screen shows it. The page has
+  // more than one surface (a raised card, a subtle section), and nothing says which one this is on: it has to hold on
+  // each, so the one where it holds least is reported. A nested component has one place: its parent.
+  const next = below(pair.bg);
+  const first = next && next !== pair.bg ? opaque(next, new Set([pair.bg, next])) : undefined;
+  // With nothing known beneath it, a background seen through has no color to measure against: as written, it would
+  // count as solid.
+  if (!first) return raw.oklch.alpha === 0 || typeof beneath === 'object' ? undefined : checkColors(simulate(fg, vision), simulate(raw, vision), pair.kind, targets, level);
   const parent = parentOf(pair.bg);
-  return { ...check, under: { bg: raw, page: under, ...(parent ? { parent } : {}) } };
+  const described = typeof beneath === 'object' ? beneath.described?.(pair.bg) : undefined;
+  const places = [{ id: next!, color: first }];
+  if (!parent && typeof beneath === 'object')
+    for (const id of beneath.surfaces?.(pair.bg).all ?? []) {
+      const c = id === next ? undefined : colorOf(model, id);
+      if (c && c.oklch.alpha >= 1 && contrast(c, first, 'wcag') < surfaceLimit(id)) places.push({ id, color: c });
+    }
+  const named = described ? places.filter((x) => described(x.id)) : [];
+  let worst: PairCheck | undefined;
+  let least = Infinity;
+  for (const { id, color } of named.length ? named : places) {
+    const check = checkColors(simulate(fg, vision), simulate(over(raw, color), vision), pair.kind, targets, level);
+    const margin = Math.min(...check.results.map((r) => r.value / r.level.threshold));
+    if (worst && !(margin < least)) continue;
+    least = margin;
+    worst = { ...check, under: { bg: raw, page: color, ...(parent ? { parent } : id !== page ? { surface: id } : {}) } };
+  }
+  return worst;
 }
 
 export interface AliasCandidate {
