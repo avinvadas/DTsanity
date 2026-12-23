@@ -158,6 +158,10 @@ export const PROMPT_RULES: readonly PromptRule[] = [
   },
   {
     when: 'always',
+    text: 'A person approves what people will see. If your change alters how a color looks, show it before and after, before it is committed or handed over: with “dtsanity compare” where DTsanity is installed. Then wait for their yes. If they say no to a change, undo only your own edits. If nobody can answer, leave the change uncommitted and say that it waits for approval.',
+  },
+  {
+    when: 'always',
     text: 'End with a report that lists every finding by its number (#1, #2…): done, or declined and why. Then every token whose resolved value changed, in which theme and why, and your questions.',
   },
 ];
@@ -169,7 +173,7 @@ export const COMMAND_LINE = {
     'The same checks run on your own machine, with nothing sent anywhere. It starts with a summary of the findings by part and the commands for what’s next. Nothing more happens unless you ask:',
   commands: [
     ['report [part]', 'the findings report, as above: every part, or one of format, tiers, contrast, vision, scales, typography'],
-    ['fix [part]', 'the safe fixes, those that never change what a token means; with --dry-run, what they would change, writing nothing'],
+    ['fix [part]', 'the safe fixes, those that never change what a token means: it shows what changes and asks before it writes; with --dry-run, what they would change, writing nothing'],
   ] as const,
   agents:
     'An AI agent, such as Claude Code, can run it on your files, before and after it changes them, to see what its change caused, and ask you about the design decisions. It exits with 0 when nothing counted is found, 1 while findings remain and 2 when it can’t run or finds no token files, so it suits a script or CI too. Installed, the command is just dtsanity. It needs Node.js 18 or later.',

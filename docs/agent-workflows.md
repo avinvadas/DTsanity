@@ -145,7 +145,8 @@ Help me clean up the findings DTsanity reports on this project's design token fi
 4. Run `npx --no -- dtsanity path/to/tokens` and show me the summary by part. Ask me which part to start with.
 5. For that part, work in rounds. Read `npx --no -- dtsanity report <part> path/to/tokens`, change the tokens by our design system's own rules,
    then run the check again on the whole system: a change in one part can cause findings in another. Compare each round with the one before.
-6. When a round brings no improvement, stop. Tell me what changed, what remains and why, and anything that needs a design decision.
+6. When a round brings no improvement, stop. If any color looks different, open the before and after for me with `npx --no -- dtsanity compare path/to/tokens`.
+   Tell me what changed, what remains and why, and anything that needs a design decision.
 7. Go on to the next part only once I approve this one. A part doesn't have to reach zero findings.
 
 Ask before running `fix`, changing the check's settings or making a design decision. Don't rename or delete tokens to make a finding go away. Don't commit.

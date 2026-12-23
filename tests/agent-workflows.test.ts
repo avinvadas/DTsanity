@@ -337,7 +337,7 @@ describe('clean up an existing system (Backpack: contrast, then the format)', ()
     expect(run('fix', 'format', '--dry-run', dir).stdout).toMatch(/Would apply 60 safe fixes/);
     expect(readFileSync(join(dir, FILE), 'utf8')).toBe(text);
     log.push(['agent', 'human', 'Refined part'], ['human', 'agent', 'Approval']);
-    expect(run('fix', 'format', dir).stdout).toMatch(/Applied 60 safe fixes/);
+    expect(run('fix', '--yes', 'format', dir).stdout).toMatch(/Applied 60 safe fixes/);
     const four = round();
     const format = check(dir, 'format');
     expect(format.count).toBeLessThan(check(join(SAMPLES, 'backpack'), 'format').count);

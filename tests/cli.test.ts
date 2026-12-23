@@ -18,7 +18,8 @@ import { parse, SAMPLES, SETTINGS, setTexts } from './oracle/samples';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), 'dtsanity-cli-'));
 const cli = join(dir, 'check.mjs');
-const run = (...args: string[]) => spawnSync('node', [cli, ...args], { encoding: 'utf8' });
+// CI: nobody to look, so no browser opens.
+const run = (...args: string[]) => spawnSync('node', [cli, ...args], { encoding: 'utf8', env: { ...process.env, CI: '1' } });
 const stamp = (text: string) => text.replace(/^Checked with: DTsanity build [^,]+,/m, 'Checked with: DTsanity build X,').trimEnd();
 
 // Each test starts the tool, some several times: on a busy computer that takes longer than the usual 5 seconds.
@@ -183,7 +184,15 @@ describe('offline check', () => {
     // A part without safe fixes says so, and writes nothing.
     expect(run('fix', 'contrast', copy).stdout).toMatch(/^Color contrast has no safe fixes/);
     expect(readFileSync(file, 'utf8')).toBe(before);
-    const fixed = run('fix', copy);
+    // Where nobody can be asked, it says how to go on once someone agreed, and writes nothing.
+    const unasked = run('fix', copy);
+    expect(unasked.stdout).toMatch(/^Would apply 60 safe fixes, in 1 file:/);
+    expect(unasked.stdout).toMatch(/Nothing was written\. Nobody could be asked here\. Once a person has agreed: .*fix --yes/);
+    expect(unasked.status).toBe(1);
+    expect(readFileSync(file, 'utf8')).toBe(before);
+    expect(run('fix', '--yes', '--dry-run', copy).status).toBe(2);
+    expect(run('report', '--yes', copy).status).toBe(2);
+    const fixed = run('fix', '--yes', copy);
     expect(fixed.stdout).toMatch(/^Applied 60 safe fixes, in 1 file:/);
     expect(readFileSync(file, 'utf8')).not.toBe(before);
     const after = (t: string) => t.slice(t.search(/^\d[\d,]* findings/m));
@@ -208,7 +217,7 @@ describe('hostile token files', () => {
     writeFileSync(join(root, 'tokens', 'own.json'), text);
     symlinkSync(outside, join(root, 'tokens', 'link.json'));
     symlinkSync('..', join(root, 'tokens', 'loop'));
-    const r = run('fix', join(root, 'tokens'));
+    const r = run('fix', '--yes', join(root, 'tokens'));
     expect(r.stderr).toBe('');
     expect(r.stdout).toContain('own.json');
     expect(r.stdout).not.toContain('link.json');

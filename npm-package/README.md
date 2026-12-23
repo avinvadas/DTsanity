@@ -33,7 +33,7 @@ It starts with a summary: the findings by part, how many have a safe fix, and th
 | `dtsanity [folder]` | The summary. |
 | `dtsanity report [folder]` | The findings report, every part: what is wrong, where, and when it's done. |
 | `dtsanity report <part> [folder]` | One part's report. |
-| `dtsanity fix [folder]` | Apply the safe fixes, those that never change what a token means. Writes only the files they change. |
+| `dtsanity fix [folder]` | Apply the safe fixes, those that never change what a token means. Shows what they change and asks first; then writes only the files they change. |
 | `dtsanity fix <part> [folder]` | Apply one part's safe fixes. |
 | `dtsanity compare [folder]` | Open your browser on the tokens before and after: as they were in the last git commit, beside how they are now. |
 
@@ -42,6 +42,7 @@ The parts: `format` (DTCG format), `tiers` (tier references), `contrast` (color 
 | Option | What it does |
 |---|---|
 | `--dry-run` | With `fix`: say what would change, and write nothing. |
+| `--yes` | With `fix`: write without asking, for a script or once a person has agreed. |
 | `--json` | With `report`: each finding as data (its rule, what it stands on, its line of the report, how many places, whether it counts). |
 | `--summary` | With `report`: only the counts, by rule. |
 | `--rules a,b` | With `report`: only these rules' findings. |
@@ -54,11 +55,13 @@ Exit code: 0 when nothing counted is found, 1 when findings remain, 2 when it ca
 
 `fix` writes a Tokens Studio or Style Dictionary file it changes in the DTCG format, whole, as the page's fixed files are. The summary names those files before you run anything, and `fix --dry-run` lists every file it would write.
 
+`fix` asks before it writes. It lists the files, opens the before and after in your browser where a color changes, and waits for your answer. Where nobody can be asked, as when an agent or a script runs it, it writes nothing unless you add `--yes`.
+
 ## See the change
 
 `dtsanity compare path/to/tokens` opens the DTsanity page in your browser with your files loaded and one line across it: the original tokens to its left, the tokens now to its right. Drag the line, or move it with the arrow keys, and go from view to view to see pairs, scales and tokens on both sides.
 
-It shows every change since the last commit, whoever made it: `fix`, an agent, or you in an editor. Without git, keep a copy of the folder before you change it and name it: `dtsanity compare path/to/tokens --with path/to/copy`.
+It shows every change since the last commit, whoever made it: `fix`, an agent, or you in an editor. So you can look at a change, an agent's for one, while it can still be undone: compare first, and commit once you're happy with it. Without git, keep a copy of the folder before you change it and name it: `dtsanity compare path/to/tokens --with path/to/copy`.
 
 Colors the original wrote as a formula over other tokens, such as `hsla({brand.h}, {brand.s}, {brand.l} - 5%, 1)`, are calculated for this view, so both sides show them.
 
@@ -88,7 +91,8 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 3. Run the same command into `/tmp/after.json` and compare the findings by `rule` and `line`. A finding only in the second file comes from your change: a new problem, or one whose numbers moved, so check whether they got better or worse. Don't compare totals: they can stay the same while a new problem replaces an old one.
 4. Check whether the first file has the same rule for the same tokens. If it does, your change altered that finding: worse if it now fails in more themes or by more, better if in fewer or by less. One that only got better needs no fix.
 5. Resolve each of the others, or decline it and name the rule of the system that prevails. Leave the earlier ones, unless you were asked to fix them.
-6. Say what you resolved, what you declined and why, and what needs a person's decision.
+6. If your change alters how a color looks, show it before it is final: run `npx --no -- dtsanity compare path/to/tokens`, which opens the person's browser on the tokens before and after, and wait for their yes before you commit or hand over. If they say no to a change, undo only your own edits, never theirs. If nobody can answer, leave the change uncommitted and say that it waits for approval.
+7. Say what you resolved, what you declined and why, and what needs a person's decision.
 
 **When you're asked to clean up a system that already has findings**
 
@@ -110,7 +114,7 @@ Nothing found means these checks pass, not that the design is right.
 
 - Don't make a finding go away without solving it: by renaming a token "subtle" or "disabled", deleting it, or loosening `dtsanity.config.json`. The settings belong to the system's owners.
 - Don't guess a design decision, such as which color a token should use. Ask.
-- Don't run `fix` without asking. It writes files.
+- Don't run `fix --yes` before a person has agreed. Without `--yes`, `fix` shows what it would change and writes nothing until someone at the terminal says yes.
 
 Other places it fits, such as a pull request gate or a review, are shown with diagrams in [DTsanity in agentic workflows](https://github.com/avinvadas/DTsanity/blob/main/docs/agent-workflows.md).
 
