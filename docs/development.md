@@ -8,20 +8,24 @@ Plain TypeScript with native custom elements, no framework. Vite is used only to
 src/json/      lossless JSON parser/serializer (keeps key order and formatting byte-for-byte)
 src/model/     token model: collection, $type inheritance, $extends, alias and $ref resolution, Tokens Studio sets
 src/validate/  DTCG 2025.10 rules (structure, types, values, references, metadata) with suggested fixes
+src/policy/    every check with its level, what it stands on, and the texts the page and the report share
 src/legacy/    Tokens Studio / Style Dictionary v3 ↔ DTCG conversion
-src/color/     Color.js bridge: DTCG colors, OKLCH analysis, display formats, gamut mapping
+src/color/     Color.js bridge: DTCG colors, OKLCH analysis, display formats, gamut mapping, colors calculated from formulas and modifiers
 src/palette/   base-tier palettes, step order and lightness placement, scale checks
-src/semantic/  foreground/background pairs, re-aliasing, status-color siblings
+src/semantic/  foreground/background pairs, re-aliasing, status-color siblings, typography styles
 src/contrast/  WCAG 2.2 / APCA levels, pass ranges, step distance, cross-palette parity
 src/curves/    curve model: monotone splines, anchor, presets, gamut fitting, contrast-targeted lightness, batch mapping
 src/themes/    theme detection (file names, Tokens Studio $themes, $extensions modes) and the all-themes view
-src/state/     store, settings, undoable edits and fixes
-src/io/        loading (file, drop, URL), export, the fixed-set zip with CHANGES.md, the findings report
+src/state/     store, settings, undoable edits and fixes, what changed since the original
+src/io/        loading (file, drop, URL), export, the fixed-set zip with CHANGES.md, the findings report, the page `compare` writes
+src/cli/       the command line: summary, report, fix, undo, compare
 src/ui/        custom elements
 tests/         Vitest suites and fixture token files
 ```
 
 The diagrams in [agent-workflows.md](agent-workflows.md) are drawn by `node scripts/workflow-graphs.mjs`, into `docs/images/`. Each image's title and alt text on that page repeat the diagram's title and subtitle: change them together.
+
+`tests/docs.test.ts` checks that the command line's commands and options are in the documents that list them, and that the instructions for agents read the same wherever they are repeated.
 
 ## The wide set
 

@@ -53,7 +53,7 @@ export const PAIR_PRINCIPLES: readonly Principle[] = [
   },
   {
     title: 'Only where the system shows them together',
-    text: 'A description that puts a token on a surface (“text on subtle accent backgrounds”) wins over its name. Every pair found is taken as in use: a foreground the same color as its background, or fully transparent, fails at 1:1. Two tokens the same color in every theme share a role and aren’t paired, and a transparent border draws no edge to measure. A transparent background is measured over the page, unless its name or description puts it on another surface.',
+    text: 'A description that puts a token on a surface (“text on subtle accent backgrounds”) wins over its name. Every pair found is taken as in use: a foreground the same color as its background, or fully transparent, fails at 1:1. Two tokens the same color in every theme share a role and aren’t paired, and a transparent border draws no edge to measure. A see-through background is measured over the page and its raised or emphasized surfaces, and reported on the one where it holds least, unless its name or description puts it on another surface.',
   },
   {
     title: 'At their level, in every theme',
@@ -89,7 +89,7 @@ export const FIX_PRINCIPLES: readonly Principle[] = [
   },
   {
     title: 'Shown first, and undoable',
-    text: 'Every fix shows its change before you apply it, and can be undone, one at a time or as a batch.',
+    text: 'Every fix shows its change before you apply it, and can be undone, one at a time or as a batch. “Compare with original”, in the sidebar, shows your tokens as you loaded them beside how they are now, in the views that show colors and tokens.',
   },
   {
     title: 'Design values are yours',
@@ -173,10 +173,12 @@ export const COMMAND_LINE = {
     'The same checks run on your own machine, with nothing sent anywhere. It starts with a summary of the findings by part and the commands for what’s next. Nothing more happens unless you ask:',
   commands: [
     ['report [part]', 'the findings report, as above: every part, or one of format, tiers, contrast, vision, scales, typography'],
-    ['fix [part]', 'the safe fixes, those that never change what a token means: it shows what changes and asks before it writes; with --dry-run, what they would change, writing nothing'],
+    ['fix [part]', 'the safe fixes, those that never change what a token means: it says what it found, what stays unfixed and what it would fix, and asks before it writes. If any color would come out different, it writes nothing. With --dry-run, it only says what would change'],
+    ['undo', 'puts the files back as they were before the last fix; a file edited since is never overwritten'],
+    ['compare', 'opens your browser on the tokens before and after: as they were in the last git commit, or in another version you name, beside how they are now'],
   ] as const,
   agents:
-    'An AI agent, such as Claude Code, can run it on your files, before and after it changes them, to see what its change caused, and ask you about the design decisions. It exits with 0 when nothing counted is found, 1 while findings remain and 2 when it can’t run or finds no token files, so it suits a script or CI too. Installed, the command is just dtsanity. It needs Node.js 18 or later.',
+    'An AI agent, such as Claude Code, can run it on your files, before and after it changes them, to see what its change caused, and ask you about the design decisions. Its instructions are to work in a copy, show you the whole change once, and change your files only after your yes. It exits with 0 when nothing counted is found, 1 while findings remain and 2 when it can’t run or finds no token files, so it suits a script or CI too. Installed, the command is just dtsanity. It needs Node.js 18 or later.',
 };
 
 /** Why the findings report describes findings instead of prescribing fixes, for the page. */

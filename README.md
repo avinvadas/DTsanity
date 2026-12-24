@@ -7,13 +7,14 @@
 - **DTCG format**: structure, types, values, references and metadata (spec 2025.10), with one-click fixes you can undo.
 - **Color contrast**: every text and UI pair against WCAG 2.2 AA or AAA, or APCA Lc 60 or Lc 75, in every theme, with the level each pair reaches.
 - **Color-blind accessibility**: pairs and status colors (danger, success…) simulated for protanopia, deuteranopia, tritanopia and achromatopsia.
-- **Tier references**: which tokens hold raw values, and whether each points at the right tier.
+- **Tier references**: which tokens hold raw values, and whether each points at the right tier. Also a token named for one color whose value is clearly another.
 - **Color scales**: lightness order, near-duplicates, hue drift, gamut (sRGB, P3), with a curve editor to reshape them.
 - **Themes**: light, dark and brand variants, each checked on its own.
 - **Legacy formats**: Tokens Studio and Style Dictionary v3, converted to DTCG and back.
 
 ## Close the loop
 
+- **Compare with original**: drag a line across any view that shows colors or tokens to see them as you loaded them, beside how they are now.
 - **Get fixed files**: the whole token set as you loaded it, with your changes, in one zip with a `CHANGES.md`.
 - **Copy as prompt**: every remaining finding as one prompt to paste into your AI assistant, which can work through each one by your design system's rules. It also suits your own tooling or a ticket.
 
@@ -103,7 +104,7 @@ DTsanity is tested against the token files of open-source design systems. Every 
 - [DTsanity in agentic workflows](docs/agent-workflows.md), with diagrams
 - [Features in detail](docs/features.md)
 - [Development: project layout](docs/development.md)
-- [Plan](PLAN.md)
+- [The original plan](PLAN.md), kept as a record
 - [Sample token sets](samples/README.md) from fifteen open-source design systems, for testing
 
 ## License

@@ -212,7 +212,7 @@ export const FLAG_TIP: Record<FlagKind, string> = {
 };
 
 export const SEVERITY_TIP: Record<Severity, string> = {
-  alert: 'Alert: breaks the DTCG format',
+  alert: 'Alert: breaks the DTCG format, or fails contrast for text or with color blindness',
   warning: 'Warning: valid, but likely a mistake',
   info: 'Info: a suggestion',
 };

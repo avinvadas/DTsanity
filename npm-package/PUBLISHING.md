@@ -6,7 +6,7 @@ The package is DTsanity's offline check (`src/cli/check.ts`) as one file, `dtsan
 
 Releases are published by GitHub, from the workflow `.github/workflows/release.yml`, with no npm token and no approval link. npm trusts that workflow (see [Trusted publishing](#trusted-publishing)) and adds provenance: each version on npm links to the commit and the run that built it.
 
-1. Set the version in `npm-package/package.json` (0.1.0, then 0.1.1 for fixes, 0.2.0 for new checks or changed output).
+1. Set the version in `npm-package/package.json` (the last number for fixes, the middle one for new commands or checks, or changed output).
 2. Run the cross-checks on this machine and read what changed ([Before a release](../docs/development.md#before-a-release)). They need the sample sets and tools that stay local, so the workflow doesn't run them:
 
    ```bash
@@ -33,6 +33,8 @@ npm run build:npm
 npm pack --dry-run ./npm-package   # six files: dtsanity.mjs, compare.html, package.json, README.md, LICENSE, THIRD-PARTY-NOTICES.txt
 npm publish ./npm-package          # signed in with npm login; npm asks for your two-factor approval
 ```
+
+The approval link expires after about 5 minutes. Don't push the version's tag afterwards, and don't re-run a failed release of it: the workflow would try to publish the same version again, and npm refuses that.
 
 ## Trusted publishing
 

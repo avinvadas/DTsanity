@@ -13,7 +13,7 @@
 - Rules from the DTCG spec (2025.10): structure, names, types, values, references (aliases and `$ref` pointers, cycles, typos) and metadata.
 - Most issues come with a suggested fix and a before/after preview. Apply fixes one at a time or a whole category at once; every change can be undone.
 - **Unsupported formats**: a file that is neither DTCG nor a supported legacy format is flagged once, for the file, saying what stops it, when most of its tokens can't be read (values per mode inside `$value`, types or properties of its own, names that break references) or when it holds values but no tokens. Its tokens' own findings are still listed.
-- Colors written as CSS strings (`"#0c1927"`), an older form, are reported as legacy values. With legacy formats on they are read as colors (palettes, contrast, color blindness), as legacy files are; with them off they are left out, and the base tier says how many and why.
+- Colors written as CSS strings (`"#0c1927"`), an older form, are reported as legacy values. With legacy formats on they are read as colors (palettes, contrast, color blindness), as legacy files are, in a legacy file also without a type when nothing else could be meant (hex, `rgba(…)`); with them off they are left out, and the base tier says how many and why.
 - **Legacy formats** (optional): Tokens Studio and Style Dictionary v3 files are converted to DTCG on load.
 - **Colors written as formulas** over other tokens (`hsla({brand.h}, {brand.s}, {brand.l} - 5%, 1)`) are calculated with legacy formats on, so their contrast and color blindness are checked. DTCG has no formulas, so each is still reported. The report names the tokens each failing color is calculated from.
 - **Tokens Studio color modifiers** (`alpha`, `mix`, `lighten`, `darken`, kept beside the value) are applied with legacy formats on, as Tokens Studio's own build does: text at 30% opacity is checked at 30%. The report and a pair's menu name the modifier.
@@ -28,6 +28,7 @@
   - Each tier finding, and each tier tag's tooltip, says why the token was read so.
 - Tab names follow the words your files use.
 - Rules: base tokens hold values; semantic tokens point at base or semantic tokens; component tokens point at semantic or base tokens.
+- A token named for one color (“red”) whose value is clearly another (a blue) is a warning. Near-grays, names that only go with a color (“on-red”) and themes made for color blindness are left out.
 
 ## Base tier: color scales
 
@@ -44,6 +45,7 @@
 - A pair is checked only where the system shows it is seen together. A token whose description puts it on a surface (“text on subtle accent backgrounds”, “on layer 01”) is paired only with backgrounds of that surface, or not at all. Every pair found is taken as in use and measured in every theme: a foreground the same color as its background, or fully transparent, there fails at 1:1. Two tokens the same color in every theme share a role and aren't paired. A transparent border draws no edge, so it isn't measured in that theme. A transparent or translucent background is measured over the page and its elevated or emphasized surfaces, and reported on the one where it holds least, unless its name or description puts it on another surface the files don't give; then it isn't paired.
 - Disabled and inactive states, and lines named subtle, muted or decorative (dividers, separators), are reported as “Low contrast, exempt”, a warning by default: WCAG asks no contrast of them, but people still need to see that they are there. A pair that passes with typical vision but not with a color-vision deficiency is an alert by default. Either level can be changed in What to check. How these were decided, and on which design systems, is in [corpus/decisions.md](../corpus/decisions.md).
 - Borders are drawn as a line around the background; text as "Aa"; icons as a mark.
+- The column of token names can be made wider or narrower: drag its right edge, or use the arrow keys on its grip. Double-click fits the names again. A name that doesn't fit is shortened at its start.
 - **Re-alias** any token to another existing one, theme by theme, without editing values.
 - The component tier is grouped by component, with search and expand/collapse all.
 - Typography styles are listed by hierarchy: display, headings (h1 before h2), titles, subtitles, body, labels, captions, then code. Each family (`body`, `body.short`) stays together and runs from its largest step to its smallest, by its size word (`2xl` … `xs`), heading level or numbered step, or else by font size.
@@ -65,13 +67,13 @@
 
 ## What to check
 
-- Every check reports at a level: **alert** (breaks the DTCG format, or text fails contrast), **warning** (valid but likely wrong, or a non-text accessibility failure) or **info** (a suggestion, listed apart and not counted).
+- Every check reports at a level: **alert** (breaks the DTCG format, or fails contrast for text or with color blindness), **warning** (valid but likely wrong, or another accessibility failure) or **info** (a suggestion, listed apart and not counted).
 - The cog beside the appearance switch opens **What to check**, on desktop and on phones. Its sections follow the findings (Format, Tiers, Contrast, Color blindness, Color scales, Typography); each is collapsed, with a switch that turns all its checks off or back on, to work on one kind of finding at a time. Open a section for one line per check, with a switch to turn it off and its level. While it's open, a back arrow appears beside the cog; either one returns to where you were. Changes apply right away to every file and view, including the findings report, until the page is reloaded: each load starts with every check at its own level, unless a configuration file loaded with the tokens sets them. Reset to defaults, at the bottom, brings back the built-in levels.
 - Alerts are red with a filled triangle, warnings yellow with an outlined one, info gray with a circled “i”. Each color passes WCAG AA (4.5:1) on every surface it sits on, in light and dark mode.
 
 ## What DTsanity fixes, and what it doesn't
 
-Not every finding can be fixed for you, and DTsanity says which ones it fixes. Each check is labelled on the policy page:
+Not every finding can be fixed for you, and DTsanity says which ones it fixes. Each check is labelled on the What to check page:
 
 - **Auto-fix:** every finding comes with a one-click fix (empty groups, legacy values, non-text descriptions, turning on legacy support).
 - **Fix when clear:** a fix when the right change is clear, such as a broken reference with one close match, a type that can be inferred from the value, or a name that can be cleaned up. Otherwise the change is yours.
@@ -90,12 +92,20 @@ One-click fixes change the format, never the design:
 - **The DTCG spec decides what is right:** fixes bring files to the DTCG format (2025.10); no house style.
 - **Nothing is lost:** properties DTCG has no place for move under `$extensions` and are written back on export to the original format.
 - **The smallest edit:** only the lines a fix is about change; files without fixes download as loaded.
-- **Shown first, and undoable:** every fix previews its change and can be undone.
+- **Shown first, and undoable:** every fix previews its change and can be undone. “Compare with original” shows the whole set before and after.
 - **Design values are yours:** colors, sizes and token meaning are never changed for you; contrast, color blindness, scales and typography come with tools instead.
 
 Two fixes go a step further, and are kept because they are previewed and undoable: **Write the value instead** (a base token that points at another gets the resolved value) and **Remove the empty group** (the one fix that deletes, for a group with nothing in it).
 
 The findings report reports; the design system decides. It opens by saying its findings are flags, not instructions: where one conflicts with the system's own rules, the system prevails, and the finding is declined with that rule, a required one too, naming the standard it departs from (a file that can't be read is the exception). It never offers a fix, picks a token or points at a DTsanity screen. Its general rules: each finding gives the problem, the evidence and what must be true when it is done, and how to get there is the system's choice (at the source, when the files are generated); required findings are done when their check passes, and advice may be declined with the reason; keep names, structure and every resolved value no finding is about; add no finding of its own; report every finding by its number, done or declined and why.
+
+## Compare with the original
+
+- **Compare with original**, in the sidebar, puts a line across the view: the tokens as you loaded them to its left, as they are now to its right. Drag it, move it with the arrow keys, or choose Original, Split or Fixed. It works in the views that show colors and tokens, and stays as you go from one to the next; **Collapse compare view** closes it.
+- Both sides have the same layout, so every color sits in the same place on each.
+- Each view says how much of it changed, and **Show changes only** leaves out the rest: a pair or a scale with a change in it stays whole. Where nothing looks different, it says so: only how the values are written has changed. Removed tokens, which have no row, are listed beside it.
+- In the original, colors written as a formula over other tokens are always calculated, so they can be seen beside the fixed ones. Where an original color can't be read, the comparison says how many and why.
+- On a phone, one side shows at a time, with a list of what changed.
 
 ## Close the loop
 
@@ -106,11 +116,9 @@ The findings report reports; the design system decides. It opens by saying its f
 ## On the command line
 
 - `dtsanity <folder>`, once installed from npm (`@avinvadas/dtsanity`), runs the same checks offline and starts with a summary: findings by part and rule, with their severity, how many have a safe fix, and the commands for what's next. Color at a terminal; plain words when piped to an agent, a file or CI.
-- `dtsanity compare <folder>` opens the browser on the tokens before and after: as they were in the last git commit, or in another commit or folder (`--with`), beside how they are now. The page is a file on the computer that runs it; `--out` saves it without opening it.
-- In a comparison, each view says how much of it changed, and "Show changes only" leaves out the rest: a pair or a scale with a change in it stays whole. Where nothing looks different, it says so: only how the values are written has changed. Removed tokens, which have no row, are listed beside it.
-- In the original, colors written as a formula over other tokens (`hsla({brand.h}, {brand.s}, {brand.l} - 5%, 1)`) are always calculated, so they can be seen beside the fixed ones. Where an original color can't be read, the comparison says how many and why.
-- `report [part]` prints the page's findings report, for every part or one (`format`, `tiers`, `contrast`, `vision`, `scales`, `typography`); `--json` gives each finding as data.
-- `fix [part]` applies the page's safe fixes and writes only the files they change, after it has said what was found, what stays unfixed and what would be fixed (and shown it in the browser where a color can be read only after the fixes) and been told yes. `--yes` skips the question; without a terminal to ask at, `fix` writes only with it. `--dry-run` writes nothing. It saves the original files on the computer before it writes. The findings report asks an AI agent for the same care: to work in a copy, say what was found, changed and left, show a change that alters a color's look, and wait for approval before the real files change. When it would rewrite a Tokens Studio or Style Dictionary file in the DTCG format, the summary says so first.
+- `dtsanity compare <folder>` opens the browser on the tokens before and after: as they were in the last git commit, or in another commit or folder (`--with`), beside how they are now. The page is a file on the computer that runs it; `--out` saves it without opening it. It is the page's own comparison ([Compare with the original](#compare-with-the-original)).
+- `report [part]` prints the page's findings report, for every part or one (`format`, `tiers`, `contrast`, `vision`, `scales`, `typography`); `--json` gives each finding as data, `--summary` only the counts by rule, and `--rules` only the rules you name.
+- `fix [part]` applies the page's safe fixes and writes only the files they change, after it has said what was found, what stays unfixed and what would be fixed (and shown it in the browser where a color can be read only after the fixes) and been told yes. `--yes` skips the question; without a terminal to ask at, `fix` writes only with it. Every color is compared before and after, also those inside shadows, gradients and borders: if one would come out different, `fix` writes nothing and names it. `--dry-run` writes nothing. It saves the original files on the computer before it writes. The findings report asks an AI agent for the same care: to work in a copy, say what was found, changed and left, show a change that alters a color's look, and wait for approval before the real files change. When it would rewrite a Tokens Studio or Style Dictionary file in the DTCG format, the summary says so first.
 - `undo` puts the files back as they were before the last fix, up to ten fixes back. A file edited since is never overwritten: `undo` stops and says which, and `--out` saves the originals to a new folder instead.
 - Exit code 0 when nothing counted is found, 1 while findings remain, 2 when it can't run or finds no token files, so an agent or a script can check its own changes. [llms.txt](../public/llms.txt) tells AI agents how to use it.
 

@@ -76,7 +76,7 @@ npx --no -- dtsanity compare path/to/tokens            # opens the user's browse
 ## What it checks
 
 - DTCG format: file structure, `$type` and `$value` shapes, references, names, metadata.
-- Tier references: which tokens hold raw values, and what the others point at.
+- Tier references: which tokens hold raw values, and what the others point at. Also a token named for one color whose value is clearly another.
 - Color contrast: text, UI parts and borders against their background, in every theme.
 - Color-blind accessibility: pairs and status colors as people with color-vision deficiencies see them.
 - Color scales and typography scales.

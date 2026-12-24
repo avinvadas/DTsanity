@@ -1,0 +1,55 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { COMMAND_LINE } from '../src/policy/principles';
+import { LEVELS, RULES } from '../src/policy/rules';
+
+/** The documents say what the tool does now: its commands and options, and one set of instructions for agents. */
+
+const read = (path: string) => readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8');
+const help = read('src/cli/check.ts');
+const COMMANDS = [...new Set([...help.matchAll(/^ {2}dtsanity ([a-z]+) /gm)].map((m) => m[1]!))];
+const OPTIONS = [...new Set([...help.matchAll(/^ {2}(--[a-z-]+)/gm)].map((m) => m[1]!))];
+
+describe('the documents', () => {
+  it('reads the commands and options from the help text', () => {
+    expect(COMMANDS).toEqual(expect.arrayContaining(['report', 'fix', 'undo', 'compare']));
+    expect(OPTIONS.length).toBeGreaterThan(6);
+  });
+
+  it.each(['README.md', 'npm-package/README.md', 'public/llms.txt', 'docs/features.md'])('%s names every command', (path) => {
+    const text = read(path);
+    expect(COMMANDS.filter((c) => !new RegExp(`(dtsanity |\`)${c}\\b`).test(text))).toEqual([]);
+  });
+
+  it('the page names every command', () => {
+    const named = COMMAND_LINE.commands.map(([c]) => c.split(' ')[0]);
+    expect(COMMANDS.filter((c) => !named.includes(c))).toEqual([]);
+  });
+
+  it('the npm README lists every option', () => {
+    const text = read('npm-package/README.md');
+    expect(OPTIONS.filter((o) => !text.includes(`\`${o}`))).toEqual([]);
+  });
+
+  it('the instructions for agents read the same wherever they are repeated', () => {
+    const npm = read('npm-package/README.md');
+    const flows = read('docs/agent-workflows.md');
+    const block = /```markdown\n(When you change design token files[\s\S]*?)```/.exec(npm)![1]!;
+    expect(flows).toContain(block);
+    expect(flows).toContain(block.trimEnd().split('\n').map((l) => `   ${l}`).join('\n'));
+
+    const part = (text: string, from: string, to: string) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)));
+    const guide = part(npm, '**Before you start**', 'Other places it fits').trim();
+    expect(guide.length).toBeGreaterThan(1000);
+    expect(read('public/llms.txt')).toContain(guide);
+  });
+
+  it('the example configuration uses checks and levels that exist', () => {
+    const { policy } = JSON.parse(read('dtsanity.config.example.json')) as { policy: Record<string, string> };
+    for (const [id, level] of Object.entries(policy)) {
+      expect(RULES.map((r) => r.id)).toContain(id);
+      expect(LEVELS).toContain(level);
+    }
+  });
+});

@@ -74,7 +74,7 @@ The originals are kept on your computer, in `.dtsanity/undo` in your user folder
 
 ## See the change
 
-`dtsanity compare path/to/tokens` opens the DTsanity page in your browser with your files loaded and one line across it: the original tokens to its left, the tokens now to its right. Drag the line, or move it with the arrow keys, and go from view to view to see pairs, scales and tokens on both sides.
+`dtsanity compare path/to/tokens` opens the DTsanity page in your browser with your files loaded and one line across it: the original tokens to its left, the tokens now to its right. Drag the line, or move it with the arrow keys, and go from view to view to see pairs, scales and tokens on both sides. Each view says how much of it changed, and “Show changes only” leaves out the rest. Where nothing looks different, it says so.
 
 It shows every change since the last commit, whoever made it: `fix`, an agent, or you in an editor. So you can look at a change, an agent's for one, while it can still be undone: compare first, and commit once you're happy with it. Without git, keep a copy of the folder before you change it and name it: `dtsanity compare path/to/tokens --with path/to/copy`.
 

@@ -1,5 +1,7 @@
 # DTsanity — Plan
 
+> The plan DTsanity started from, kept as a record. Much has changed since. For what it does today, see [Features in detail](docs/features.md) and [How DTsanity reads a token system](docs/how-dtsanity-reads.md).
+
 A single-page, browser-only evaluator for design-token files. All parsing, validation, color math and export happen locally in the browser. Token data never leaves the user's machine.
 
 ---

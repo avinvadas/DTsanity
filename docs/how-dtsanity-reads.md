@@ -77,7 +77,9 @@ converted to DTCG in place: `value` → `$value`, `type` → `$type`, and
 `description` or `comment` → `$description`. Anything DTCG has no place for is
 kept under `$extensions.com.dtsanity.legacy`, and written back when exported.
 A legacy token's own description (a Figma export's `attributes.description`)
-is read as its description.
+is read as its description. A legacy token with no type is read as a color only
+when its value can be nothing else: hex, or a whole CSS color function such as
+`rgba(2, 99, 224, 0.7)`.
 
 **Colors written as a formula** over other tokens, such as
 `hsla({brand.h}, {brand.s}, {brand.l} - 5%, 1)`, are calculated under the same
@@ -181,7 +183,7 @@ purpose. The files can't show whether the name or the value is the mistake.
 Then the reference rules: base tokens hold values; semantic tokens point at
 base or semantic ones; component tokens at semantic or base ones.
 
-*Code: `src/model/tiers.ts`. Tunable: `BASE`, `SEMANTIC`, `COMPONENT_GROUP`,
+*Code: `src/model/tiers.ts`, `src/validate/hue.ts`. Tunable: `HUES`, `MARGIN`, `BASE`, `SEMANTIC`, `COMPONENT_GROUP`,
 `COMPONENTS`, `AMBIGUOUS`.*
 
 ### 7. Color scales
@@ -355,9 +357,9 @@ than 1.1× with the same family and weight (`type-close`), text below 12px
 
 ### 11. Severity
 
-Each check reports at a level: **alert** (breaks the DTCG format, or text
-fails contrast; an alert, not an error, as DTsanity flags what it reads and
-can't know every use), **warning** (valid but likely wrong, or a non-text
+Each check reports at a level: **alert** (breaks the DTCG format, or fails
+contrast for text or with color blindness; an alert, not an error, as DTsanity flags what it reads and
+can't know every use), **warning** (valid but likely wrong, or another
 accessibility failure) or **info** (listed apart, not counted). Each check
 also says what it stands on: **required** (a standard: DTCG, WCAG, JSON) or
 **advice** (a convention). Text and icon contrast say **required if used
@@ -379,12 +381,30 @@ decides that, and a fresh check confirms it.
 
 *Code: `src/io/prompt.ts`, `src/policy/principles.ts`.*
 
+### 13. Fixes, and checking their outcome
+
+A fix is offered only where the right change is certain, and it changes how a
+value is written, never what it means. On the command line, `fix` also checks the
+outcome as a whole before it asks: every color is compared before and after, in
+every theme, also those inside shadows, gradients and borders. If one it could
+read comes out different, or can't be read anymore, it writes nothing and names
+the color. It covers colors, not sizes or fonts, and not edits made on the page
+or by an agent.
+
+The originals are saved before anything is written, and `undo` puts them back. A
+comparison judges two values by what they mean, so `320` rewritten as `320px`
+is no change.
+
+*Code: `src/cli/check.ts`, `src/cli/originals.ts`, `src/state/compare.ts`,
+`src/state/changed.ts`.*
+
 ## Make it yours
 
 ### Without changing code: settings and the configuration file
 
-The page keeps your settings in your browser. The offline check reads the
-same settings from a file: `--config <file>`, or `dtsanity.config.json` in the
+The page keeps your preferences in your browser, except the checks' levels and
+legacy formats, which start over on each load. The offline check reads the
+settings from a file: `--config <file>`, or `dtsanity.config.json` in the
 folder it checks. Keep it beside your tokens so everyone checks the same way.
 
 On the page, “Save as config file” on What to check downloads the settings as

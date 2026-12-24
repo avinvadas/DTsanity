@@ -8,6 +8,6 @@
   "policy": {
     "tier-reference": "info",
     "scale-hue-drift": "off",
-    "contrast-border": "error"
+    "contrast-border": "alert"
   }
 }
