@@ -1,7 +1,7 @@
 {
-  "build": "cb80308+changes (offline check)",
+  "build": "ba2e5de+changes (offline check)",
   "systems": 15,
-  "checks": 65,
+  "checks": 66,
   "grades": [
     {
       "rule": "legacy-value",
@@ -142,7 +142,7 @@
       "rule": "missing-type",
       "systems": 5,
       "foundIn": 7,
-      "found": 23,
+      "found": 22,
       "reviewed": 17,
       "right": 17,
       "misreading": 0,
@@ -633,9 +633,9 @@
     },
     {
       "set": "paste",
-      "findings": 44,
+      "findings": 43,
       "reviewed": 0,
-      "waiting": 44
+      "waiting": 43
     },
     {
       "set": "patternfly",

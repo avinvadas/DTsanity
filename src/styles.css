@@ -1117,7 +1117,7 @@ button.pin-btn { display: inline-flex; align-items: center; justify-content: cen
 button.pin-btn:hover:not(:disabled) { background: transparent; opacity: 0.66; }
 button.pin-btn.on, button.pin-btn.on:hover:not(:disabled) { opacity: 1; }
 button.pin-btn .icon { width: 0.8125rem; height: 0.8125rem; }
-.unit-val .unit-name { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; }
+.unit-val .unit-name { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.25rem; }
 .unit-fill { position: relative; padding: 0.375rem 0.375rem 0; }
 .unit-fill .swatch-canvas { height: 3rem; }
 .unit-fill .value-chip { position: absolute; top: 0.625rem; right: 0.625rem; }
@@ -1160,10 +1160,9 @@ button.pin-btn .icon { width: 0.8125rem; height: 0.8125rem; }
 .loose { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-4); }
 /* A series of colors: wraps like a row of cards, each line (name, swatch, value, LCH) level across a row. */
 .unit-row { display: grid; grid-template-columns: repeat(auto-fill, var(--unit-w)); column-gap: var(--space-2); row-gap: 0; }
-.unit-row > .unit-named { display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 0; padding-bottom: var(--space-2); }
-.unit-row > .unit-named > .unit { grid-row: span 3; }
+.unit-row > .unit-named { display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 0; padding-bottom: var(--space-4); }
+.unit-row > .unit-named > .unit { grid-row: span 4; }
 .unit-named { width: var(--unit-w); display: flex; flex-direction: column; }
-.unit-named .col-head { font-family: var(--mono); font-weight: 500; font-size: var(--font-2xs); margin-bottom: var(--space-1); }
 /* Other base colors: series (one collapsible row per group) and singles (one row each), ruled like palette rows. */
 .loose-rows { display: flex; flex-direction: column; }
 .loose-series h3, .loose-single h3 { font-family: var(--mono); font-size: var(--font-md); margin: 0; }
@@ -2654,7 +2653,9 @@ button.nav-item.cmp-toggle[hidden] { display: none; }
 .cmp-line:is(.at-start, .at-end) .cmp-side { display: none; }
 /* The same three choices as buttons, at the end of the row beneath the view's title; that row keeps clear of them. */
 .cmp-switch { position: absolute; z-index: 5; display: flex; align-items: center; gap: var(--space-3); background: var(--bg); padding-left: var(--space-2); }
-.cmp-switch[hidden] { display: none; }
+.cmp-switch[hidden], .cmp-field[hidden] { display: none; }
+.cmp-switch .cmp-field { white-space: nowrap; }
+.cmp-only { cursor: pointer; }
 .cmp-switch .segmented button { white-space: nowrap; }
 .workspace.can-compare .view:not([hidden]) .vh-summary { padding-right: var(--cmp-w, 0px); }
 .cmp-switch .cmp-changes { position: relative; }

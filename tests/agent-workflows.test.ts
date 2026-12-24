@@ -33,7 +33,7 @@ interface Report {
   status: number | null;
 }
 
-const run = (...args: string[]) => spawnSync('node', [cli, ...args], { encoding: 'utf8', maxBuffer: 1e9 });
+const run = (...args: string[]) => spawnSync('node', [cli, ...args], { encoding: 'utf8', maxBuffer: 1e9, env: { ...process.env, CI: '1', DTSANITY_HOME: join(temp, 'home') } });
 const check = (dir: string, ...part: string[]): Report => {
   const r = run('report', ...part, dir, '--json');
   return { ...(JSON.parse(r.stdout) as Report), status: r.status };
@@ -334,10 +334,10 @@ describe('clean up an existing system (Backpack: contrast, then the format)', ()
 
     // The next part. The safe fixes write files, so they are shown first and run once approved.
     const text = readFileSync(join(dir, FILE), 'utf8');
-    expect(run('fix', 'format', '--dry-run', dir).stdout).toMatch(/Would apply 60 safe fixes/);
+    expect(run('fix', 'format', '--dry-run', dir).stdout).toMatch(/What would be fixed \(DTCG format only\): 60 safe fixes/);
     expect(readFileSync(join(dir, FILE), 'utf8')).toBe(text);
     log.push(['agent', 'human', 'Refined part'], ['human', 'agent', 'Approval']);
-    expect(run('fix', '--yes', 'format', dir).stdout).toMatch(/Applied 60 safe fixes/);
+    expect(run('fix', '--yes', 'format', dir).stdout).toMatch(/What is fixed \(DTCG format only\): 60 safe fixes/);
     const four = round();
     const format = check(dir, 'format');
     expect(format.count).toBeLessThan(check(join(SAMPLES, 'backpack'), 'format').count);

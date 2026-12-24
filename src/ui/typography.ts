@@ -37,8 +37,9 @@ interface Entry {
  * style's parts: the token each one references can be changed to another
  * token of its type. Alerts cover single styles (format, own values) and
  * the range (styles that look the same, sizes too close, text too small).
+ * `only`: the tokens that changed, when nothing else is to be shown.
  */
-export function typographySection(tier: Tier, onlyIssues: boolean, issues: readonly Issue[]): HTMLElement | null {
+export function typographySection(tier: Tier, onlyIssues: boolean, issues: readonly Issue[], only?: ReadonlyMap<string, unknown>): HTMLElement | null {
   const s = store.get();
   const models = allModels(s);
   const names = s.themeModels.length ? s.themeModels.map((m) => m.theme.name) : [null];
@@ -87,7 +88,7 @@ export function typographySection(tier: Tier, onlyIssues: boolean, issues: reado
     const ordered = orderStyles(shown.map((x) => ({ ...x, id: x.e.id, order: x.st.token.order, px: x.st.value ? (sizePx(x.st.value.fontSize) ?? -1) : -1 })));
     const inNote = new Set(notes.flatMap((n) => n.ids));
     const flagged = (e: Entry) => e.issues.length > 0 || refAlerts(e).length > 0 || ownValue(e) || inNote.has(e.id);
-    const rows = ordered.filter((x) => !onlyIssues || flagged(x.e));
+    const rows = ordered.filter((x) => (!onlyIssues || flagged(x.e)) && (!only || only.has(x.e.id)));
     const system = systemMarks(rows, notes);
     const counts = { styles: shown.filter(({ e }) => e.issues.length || refAlerts(e).length || ownValue(e)).length };
     // What the view's head counts for this section: the styles to check and the range alerts, at the worst severity.
@@ -156,7 +157,7 @@ export function typographySection(tier: Tier, onlyIssues: boolean, issues: reado
               }),
             ),
           )
-        : h('p', { class: 'empty' }, 'Every typography style is fine.'),
+        : h('p', { class: 'empty' }, only ? 'No typography style changed.' : 'Every typography style is fine.'),
     );
   };
   draw();

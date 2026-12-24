@@ -7,6 +7,7 @@ import { placedAt, tierTitle, type Tier } from '../model/tiers';
 import type { Fix, Model, Severity } from '../model/types';
 import { aliasCandidates, checkColors, levelOf, colorRef, colorSlot, glyphOf, parse, pointColor, tokenColor, hasRole, words, type AliasCandidate, type ContrastLevel, type PairKind } from '../semantic/pairs';
 import { addPair, allModels, removePair, resetPairs, setPairKind, store, updateSettings, type AppState } from '../state/app';
+import { changesShown, onlyChanges, type Changed, type ViewChanges } from '../state/changed';
 import { originalState } from '../state/compare';
 import { pairsOf, siblingFails, type PairRow, type SiblingRow } from '../state/pairs';
 import { severest } from '../policy/rules';
@@ -18,6 +19,7 @@ import { TIP } from './tips';
 import { fitRoles, resizeRoles, rolesEdge } from './roles-column';
 import { swatchSelect } from './swatch-select';
 import { tokenField, type FieldStatus, type TokenOption } from './token-field';
+import { typographyIdsIn } from '../semantic/typography';
 import { typographySection } from './typography';
 import { editWithToast } from './toasts';
 import { editUndo, fixButton, hasApplied, trackEdit } from './fix-button';
@@ -70,6 +72,11 @@ export class TTSemantic extends HTMLElement {
   /** Failing pairs only. Undefined until the user picks: then failing ones first, when there are any. */
   private onlyFailingChoice: boolean | undefined;
   private onlyFailing = true;
+  /** Only what changed is shown (see changed.ts): the changes, or nothing when everything is. */
+  private changed?: Changed;
+  /** What was picked before only changes were shown, to come back to. */
+  private choiceBefore: boolean | undefined;
+  private unsubOnly?: () => void;
   /** Pairs this view has shown failing, by id, for the files loaded (`seenFor`): fixed, they stay in the failing list, marked resolved. */
   private seenFailing = new Set<string>();
   private seenFor = '';
@@ -108,6 +115,7 @@ export class TTSemantic extends HTMLElement {
     c.onlyFailingChoice = this.onlyFailing;
     c.vision = this.vision;
     c.query = this.query;
+    c.changed = this.changed;
     for (const d of this.querySelectorAll<HTMLDetailsElement>('.component-section[open]')) c.openSections.add(d.dataset.component!);
     // Every pair shown here has its values there, failing or not.
     c.seenFor = this.seenFor;
@@ -126,12 +134,28 @@ export class TTSemantic extends HTMLElement {
       () => this.render(store.get()),
       (a, b) => a.model === b.model && a.themeModels === b.themeModels && a.pairEdits === b.pairEdits && a.settings === b.settings,
     );
+    this.unsubOnly = onlyChanges.subscribe(({ on }) => {
+      // Every change to begin with, those that pass included.
+      if (on) this.choiceBefore = this.onlyFailingChoice;
+      this.onlyFailingChoice = on ? undefined : this.choiceBefore;
+      this.render(store.get());
+    });
   }
 
   disconnectedCallback() {
     this.unsub?.();
+    this.unsubOnly?.();
     this.reload.unsub();
     this.resize.disconnect();
+  }
+
+  /** How many of this tier's pairs changed; its typography styles count with them. */
+  changeCount({ tokens, pairs }: Changed): ViewChanges {
+    const s = store.get();
+    const rows = pairsOf(s).rows.filter((r) => r.tier === this.tier);
+    const styles = typographyIdsIn(allModels(s), this.tier);
+    const n = rows.filter((r) => pairs.has(r.pair.id)).length + styles.filter((id) => tokens.has(id)).length;
+    return { n, total: rows.length + styles.length, what: !styles.length ? 'pair' : rows.length ? 'pair and style' : 'style' };
   }
 
   private render(v: View) {
@@ -140,6 +164,7 @@ export class TTSemantic extends HTMLElement {
     this.rendered = result;
     const { colorIds, edited } = result;
     const rows = result.rows.filter((r) => r.tier === this.tier);
+    if (!this.copied) this.changed = changesShown(store.get(), (c) => this.changeCount(c));
     const siblings = result.siblings.filter((g) => g.tier === this.tier);
     const component = this.tier === 'component';
     const failing = rows.filter((r) => !r.pass);
@@ -159,8 +184,10 @@ export class TTSemantic extends HTMLElement {
     }
     for (const r of anyFail) this.seenFailing.add(r.pair.id);
     const resolved = rows.filter((r) => r.pass && !r.cvdFails.length && this.seenFailing.has(r.pair.id));
-    this.onlyFailing = this.onlyFailingChoice ?? (!store.get().baseline && anyFail.length + resolved.length > 0);
-    const shown = this.onlyFailing ? [...anyFail, ...resolved] : rows;
+    this.onlyFailing = this.onlyFailingChoice ?? (!store.get().baseline && !this.changed && anyFail.length + resolved.length > 0);
+    const kept = <T extends PairRow>(list: T[]) => (this.changed ? list.filter((r) => this.changed!.pairs.has(r.pair.id)) : list);
+    const shown = kept(this.onlyFailing ? [...anyFail, ...resolved] : rows);
+    const resolvedShown = kept(resolved).length;
     const targets = v.settings.contrast;
     const themeNames = v.themeModels.length ? v.themeModels.map((m) => m.theme.name) : [null];
 
@@ -171,8 +198,8 @@ export class TTSemantic extends HTMLElement {
       'div',
       { class: 'segmented', role: 'radiogroup', 'aria-label': 'Pairs shown', 'data-slot': 'filter' },
       [
-        [true, `Failing (${anyFail.length})${resolved.length && !this.copied ? ` · ${resolved.length} resolved` : ''}`],
-        [false, `All (${rows.length})`],
+        [true, `Failing (${kept(anyFail).length})${resolvedShown && !this.copied ? ` · ${resolvedShown} resolved` : ''}`],
+        [false, `All (${kept(rows).length})`],
       ].map(([value, label]) =>
         h(
           'button',
@@ -199,7 +226,7 @@ export class TTSemantic extends HTMLElement {
     const toolbarAndTable = component || !shown.length ? toolbar : h('div', { class: 'pairs-block' }, toolbar, this.table(rows, themeNames, v));
     // Why there are no pairs, or fewer than the files hold, and where that is handled.
     const diag = diagnosisFor(this.tier, rows.length, component ? 'No component pairs to show' : 'No pairs to show');
-    const typography = typographySection(this.tier, this.onlyFailing, v.model.issues);
+    const typography = typographySection(this.tier, this.onlyFailing, v.model.issues, this.changed?.tokens);
     // The head counts issues by section, each at the worst severity it has, and leads to it.
     const view = component ? 'components' : 'semantic';
     const colorIssues = anyFail.length + failSiblings;
@@ -255,7 +282,7 @@ export class TTSemantic extends HTMLElement {
           ? [this.componentSections(rows, siblings, themeNames, v)]
           : [
               // The table is drawn with the toolbar above (see toolbarAndTable); with nothing failing, it says so.
-              !shown.length && rows.length ? h('p', { class: 'empty' }, 'Every pair passes.') : '',
+              shown.length || !rows.length ? '' : h('p', { class: 'empty' }, !this.changed ? 'Every pair passes.' : kept(rows).length ? 'Every pair that changed passes.' : 'No color pair changed.'),
             ]),
         colorIds.length ? this.addForm(colorIds) : '',
         ],
@@ -382,7 +409,9 @@ export class TTSemantic extends HTMLElement {
     const firstAt = new Map<string, number>();
     cases.forEach((c, i) => firstAt.has(c.key) || firstAt.set(c.key, i));
     const ordered = cases.map((c, i) => ({ c, i })).sort((a, b) => firstAt.get(a.c.key)! - firstAt.get(b.c.key)! || a.i - b.i).map((x) => x.c);
-    const shown = this.onlyFailing ? ordered.filter((c) => Object.values(c.parts).some((r) => r && (fails(r) || isResolved(r)))) : ordered;
+    // A case stays whole: with the parts beside the one that changed, or fails.
+    const has = (c: Case, test: (r: PairRow) => boolean) => Object.values(c.parts).some((r) => r && test(r));
+    const shown = ordered.filter((c) => (!this.onlyFailing || has(c, (r) => fails(r) || isResolved(r))) && (!this.changed || has(c, (r) => this.changed!.pairs.has(r.pair.id))));
 
     const gamut = displayGamut(v.settings.gamut);
     const LABEL: Record<Part, string> = { text: 'Content', icon: 'Foreground', border: 'Border' };
@@ -685,6 +714,7 @@ export class TTSemantic extends HTMLElement {
       const failing = own.filter(fails);
       const resolved = own.filter((r) => !fails(r) && this.seenFailing.has(r.pair.id));
       const groupFails = groups.filter((g) => siblingFails(g)).length;
+      if (this.changed && !own.some((r) => this.changed!.pairs.has(r.pair.id)) && !groups.some((g) => g.group.members.some((m) => this.changed!.tokens.has(m)))) return [];
       if (this.onlyFailing && !failing.length && !resolved.length && !groupFails) return [];
       const shown = this.onlyFailing ? [...failing, ...resolved] : own;
       const failText = own.filter((r) => !r.pass && r.pair.kind === 'text').length;
@@ -715,6 +745,7 @@ export class TTSemantic extends HTMLElement {
       section.querySelector<HTMLElement>('.cl-label')!.dataset.slot = `section:${name}`;
       return [section];
     });
+    if (this.changed && !sections.length) return h('p', { class: 'empty' }, this.onlyFailing ? 'No component that changed fails.' : 'No component’s colors changed.');
     const wrap = masked(h('div', { class: 'component-sections' }, sections, h('p', { class: 'empty no-component-match', hidden: true }, 'No component or token matches.')));
     requestAnimationFrame(() => this.applyQuery());
     return wrap;

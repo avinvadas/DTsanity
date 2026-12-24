@@ -2,9 +2,11 @@ import { simulate, VISIONS, type Vision } from '../color/cvd';
 import { formatColor, paintStyle, type ColorInfo } from '../color/format';
 import { ALL_THEMES, reading, store } from '../state/app';
 import { changedIn, changeCounts, changes, compare, originalState, unreadBefore, type Comparison, type Side } from '../state/compare';
+import { changedOf } from '../state/changed';
 import { diagnose } from '../state/diagnose';
 import { glyphOf, type Pair } from '../semantic/pairs';
 import { h, icon, masked, plural } from './dom';
+import { TIP } from './tips';
 
 /**
  * Phones: how the change looks, as a specimen painted with the tokens as they
@@ -65,39 +67,66 @@ function item(c: Comparison, side: Side, p: Pair, theme: number, vision: Vision,
   return h('div', { class: `cmp-text${cls}`, style: fg ? `color:${fg}` : undefined }, h('span', { class: 'cmp-aa' }, 'Aa'), h('span', null, name));
 }
 
-/** The colors that changed, as text: the specimen's content for anyone who can't see it. */
-export function changeList(c: Comparison): HTMLElement {
-  const list = changes(c);
-  const { different, oneSided } = changeCounts(list);
-  const unread = unreadBefore(c);
-  // Why, as the views say it of files they can't read.
-  const cause = unread ? reading(originalState(store.get()), () => diagnose('semantic', 1).partial) : undefined;
-  const alone = oneSided - unread;
-  const hex = (x?: ColorInfo) => (x ? formatColor(x, 'hex').text : 'none');
+const hexOf = (x?: ColorInfo) => (x ? formatColor(x, 'hex').text : 'none');
+const changeSwatch = (x?: ColorInfo) => h('span', { class: 'cmp-chip', style: x ? `background:${paintStyle(x, store.get().settings.gamut)}` : undefined, 'aria-hidden': 'true' });
+
+/** Every change as text, before and after: for anyone who can't see the views, or has none (phones). */
+export function changeLines(c: Comparison, keepTo: (id: string) => boolean = () => true): HTMLElement | null {
+  const list = changes(c).filter((x) => keepTo(x.id));
   // The same change in several themes is one line, naming them.
   const lines = new Map<string, { id: string; before?: ColorInfo; after?: ColorInfo; themes: string[] }>();
   for (const x of list) {
-    const key = `${x.id}|${hex(x.before)}|${hex(x.after)}`;
+    const key = `${x.id}|${hexOf(x.before)}|${hexOf(x.after)}`;
     const line = lines.get(key) ?? { id: x.id, before: x.before, after: x.after, themes: [] };
     line.themes.push(c.themes[x.theme]!);
     lines.set(key, line);
   }
+  // What isn't a color, or holds one within it, as a shadow does.
+  const colors = new Set(list.map((x) => x.id));
+  const others = [...changedOf(store.get()).tokens].filter(([id]) => !colors.has(id) && keepTo(id));
   const where = (themes: string[]) => (c.themes.length < 2 ? null : h('span', { class: 'cmp-theme' }, themes.length === c.themes.length ? 'all themes' : themes.join(', ')));
-  const swatch = (x?: ColorInfo) => h('span', { class: 'cmp-chip', style: x ? `background:${paintStyle(x, store.get().settings.gamut)}` : undefined, 'aria-hidden': 'true' });
+  if (!lines.size && !others.length) return null;
+  return h(
+    'ul',
+    null,
+    [...lines.values()].map((x) =>
+      h('li', null, h('code', null, x.id), where(x.themes), h('span', { class: 'cmp-values' }, changeSwatch(x.before), hexOf(x.before), ' → ', changeSwatch(x.after), hexOf(x.after))),
+    ),
+    others.map(([id, at]) => h('li', null, h('code', null, id), where([...at].map((t) => c.themes[t]!)))),
+  );
+}
+
+/** Why the original has no color for some tokens, as the views say it of files they can't read. */
+function unreadNote(unread: number): HTMLElement | null {
+  if (!unread) return null;
+  const cause = reading(originalState(store.get()), () => diagnose('semantic', 1).partial);
+  return h('p', { class: 'cmp-unread' }, `The original has no color to show for ${plural(unread, 'token')}.${cause ? ` In the original, ${cause.text}` : ''}`);
+}
+
+/** The changes no view has a place for: tokens that are gone, and colors the original can't show. Nothing when there are none. */
+export function changesUnseen(c: Comparison): HTMLElement | null {
+  const gone = new Set(changedOf(store.get()).gone);
+  const unread = unreadBefore(c);
+  if (!gone.size && !unread) return null;
+  return h(
+    'details',
+    { class: 'cmp-changes' },
+    h('summary', null, [gone.size ? `${gone.size} removed` : '', unread ? `${unread} unreadable in the original` : ''].filter(Boolean).join(', ')),
+    h('div', null, unreadNote(unread), gone.size ? changeLines(c, (id) => gone.has(id)) : null),
+  );
+}
+
+/** Everything that changed, listed: the phone's only place for it. */
+function changeList(c: Comparison): HTMLElement {
+  const { different, oneSided } = changeCounts(changes(c));
+  const unread = unreadBefore(c);
+  const alone = oneSided - unread;
   return h(
     'details',
     { class: 'cmp-changes' },
     h('summary', null, `What changed: ${plural(different, 'color')}${alone > 0 ? `, ${alone} in one version only` : ''}${unread ? `, ${unread} unreadable in the original` : ''}`),
-    unread ? h('p', { class: 'cmp-unread' }, `The original has no color to show for ${plural(unread, 'token')}.${cause ? ` In the original, ${cause.text}` : ''}`) : null,
-    list.length
-      ? h(
-          'ul',
-          null,
-          [...lines.values()].map((x) =>
-            h('li', null, h('code', null, x.id), where(x.themes), h('span', { class: 'cmp-values' }, swatch(x.before), hex(x.before), ' → ', swatch(x.after), hex(x.after))),
-          ),
-        )
-      : h('p', null, 'No color changed.'),
+    unreadNote(unread),
+    changeLines(c) ?? h('p', null, TIP.nothingDifferent),
   );
 }
 

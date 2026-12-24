@@ -63,7 +63,7 @@ describe('Tokens Studio → DTCG', () => {
     expect(back.global!.space).toEqual({ sm: { value: '4px', type: 'spacing' }, md: orig.global!.space && (orig.global!.space as Record<string, unknown>).md, lg: { value: '1.5rem', type: 'sizing' } });
     expect(back.global!.radius).toEqual(orig.global!.radius);
     expect(back.global!.case).toEqual(orig.global!.case);
-    expect(back.global!.blue).toEqual({ 500: orig.global!.blue && (orig.global!.blue as Record<string, unknown>)[500], 700: { value: '#1d4ed8e6', type: 'color' } });
+    expect(back.global!.blue).toEqual({ 500: orig.global!.blue && (orig.global!.blue as Record<string, unknown>)[500], 700: { value: 'rgba(29, 78, 216, 0.9)', type: 'color' } });
     expect(back.light).toEqual({ bg: { value: '{blue.500}', type: 'color' } });
     expect(back.$metadata).toEqual(orig.$metadata);
   });

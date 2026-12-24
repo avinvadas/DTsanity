@@ -158,7 +158,7 @@ export const PROMPT_RULES: readonly PromptRule[] = [
   },
   {
     when: 'always',
-    text: 'A person approves what people will see. If your change alters how a color looks, show the whole change once, before and after, when your edits are done and before they are committed or handed over: with “dtsanity compare” where DTsanity is installed. Don’t ask color by color. Then wait for their yes. If they say no to a change, undo only your own edits. If nobody can answer, leave the change uncommitted and say that it waits for approval.',
+    text: 'A person approves every change before their files change: other products use these tokens. Edit a copy of the tokens folder, with its settings, kept outside it, never their files. When all your edits are done, ask once, not token by token: say what was found, what you changed, what stays unfixed and why, and how to go back. Where a color looks different, show it too, before and after: with “dtsanity compare path/to/copy --with path/to/tokens” where DTsanity is installed. Then wait for their yes. Only then write the changes to their files, if those haven’t changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.',
   },
   {
     when: 'always',

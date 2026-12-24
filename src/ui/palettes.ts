@@ -12,6 +12,7 @@ import { palettesOf } from '../state/palettes';
 import { tokenColor } from '../semantic/pairs';
 import { severest, withPolicy } from '../policy/rules';
 import { preview } from '../state/preview';
+import { changesShown, onlyChanges, themesOnScreen, type Changed, type ViewChanges } from '../state/changed';
 import { displayGamut, paintAll, swatchCanvas } from './canvas';
 import { collapsible, disclosure, isOpen } from './collapsible';
 import { contrastControls, paletteContrast, parityPanel } from './contrast';
@@ -107,6 +108,12 @@ function asIn(set: PaletteSet, s: AppState): PaletteSet {
   return { ...set, palettes: palettes.map((p) => ({ ...p, flags: withPolicy(p.flags, s.settings.policy, (f) => `scale-${f.kind}`) })), loose: recolor(set.loose) };
 }
 
+/** Only the scales with a step that changed in a theme, each whole, and the single colors that did. */
+function withChanges(set: PaletteSet, { tokens }: Changed, theme: number): PaletteSet {
+  const did = (x: Swatch) => !!tokens.get(x.token.id)?.has(theme);
+  return { ...set, palettes: set.palettes.filter((p) => p.included && p.swatches.some(did)), loose: set.loose.filter(did) };
+}
+
 export class TTPalettes extends HTMLElement {
   private unsubs: (() => void)[] = [];
   private reload = viewControls();
@@ -116,12 +123,15 @@ export class TTPalettes extends HTMLElement {
   private copied = false;
   /** The scales last shown; in a copy, those of the view it copies. */
   private set?: PaletteSet;
+  /** Of those, the ones drawn: all, or only those with a change. */
+  private shown?: PaletteSet;
 
   /** The values this view shows, drawn from the state being read (see `reading`): their places come from the view itself (see mirror.ts). */
   copy(): HTMLElement {
     const c = document.createElement('tt-palettes') as TTPalettes;
     c.copied = true;
     c.set = this.set;
+    c.shown = this.shown;
     c.render(store.get());
     return c;
   }
@@ -138,6 +148,7 @@ export class TTPalettes extends HTMLElement {
       // Curve drags update the preview many times a second: draw at most once per frame.
       preview.select((s) => s.colors, () => this.schedule()),
       this.reload.unsub,
+      onlyChanges.subscribe(() => this.schedule()),
     );
   }
 
@@ -146,6 +157,14 @@ export class TTPalettes extends HTMLElement {
     this.unsubs = [];
     this.resize.disconnect();
     cancelAnimationFrame(this.frame);
+  }
+
+  /** How many of the colors changed, in the theme they are shown for. */
+  changeCount({ tokens }: Changed): ViewChanges {
+    const s = store.get();
+    const theme = themesOnScreen(s)[0]!;
+    const all = this.set ? [...this.set.palettes.filter((p) => p.included).flatMap((p) => p.swatches), ...this.set.loose] : [];
+    return { n: all.filter((x) => tokens.get(x.token.id)?.has(theme)).length, total: all.length, what: 'color', theme: s.themeModels.length > 1 ? s.themeModels[theme]!.theme.name : undefined };
   }
 
   private schedule() {
@@ -159,6 +178,9 @@ export class TTPalettes extends HTMLElement {
   private render(v: View) {
     const set = this.copied && this.set ? asIn(this.set, store.get()) : palettesOf(store.get());
     this.set = set;
+    const changed = this.copied ? undefined : changesShown(store.get(), (c) => this.changeCount(c));
+    const drawn = this.copied ? (this.shown ? asIn(this.shown, store.get()) : set) : changed ? withChanges(set, changed, themesOnScreen(store.get())[0]!) : set;
+    this.shown = drawn;
     const contrast = contrastOf(store.get());
     const { settings } = v;
     const shown = displayGamut(settings.gamut);
@@ -199,9 +221,9 @@ export class TTPalettes extends HTMLElement {
             : null,
         // The scale findings have no one-click fix: one findings report for all of them.
         scaleFindings(included) ? h('div', { class: 'prompt-row scale-findings', 'data-slot': 'scale-findings' }, h('span', { class: 'prompt-row-text' }, `${plural(scaleFindings(included), 'scale finding')} ${scaleFindings(included) === 1 ? 'needs' : 'need'} your change`), promptButton({ scales: true })) : null,
-        this.systems(set.palettes, settings, shown, contrast),
+        this.systems(drawn.palettes, settings, shown, contrast),
         parityPanel(contrast, included),
-        set.loose.length ? this.loose(set, settings, shown) : null,
+        drawn.loose.length ? this.loose(drawn, settings, shown) : null,
       ),
     );
     // Keep each grid's horizontal position across re-renders (curve drags re-render often).
@@ -448,9 +470,8 @@ export class TTPalettes extends HTMLElement {
   }
 
   /** One token as a fixed-size unit: its color, and the checks about its value alone. */
-  /** `named`: lead with the step name (off where the full token id is shown above, as for loose colors). */
-  /** `pin`: the step's pin toggle in a palette row (absent for loose colors, whose full id is shown above). */
-  private unit(s: Swatch, settings: Settings, shown: Settings['gamut'], offScale?: ScaleFlag, pin?: { pinned: boolean; toggle: () => void }) {
+  /** `pin`: the step's pin toggle in a palette row; 'named' shows the name alone, as in a series. Without it the unit has no name: a single color's id is its heading. */
+  private unit(s: Swatch, settings: Settings, shown: Settings['gamut'], offScale?: ScaleFlag, pin?: { pinned: boolean; toggle: () => void } | 'named') {
     const value = formatColor(s.info, settings.colorFormat);
     const r = lch(s.info);
     const gamut = !s.info.inP3
@@ -502,7 +523,7 @@ export class TTPalettes extends HTMLElement {
       h(
         'div',
         { class: 'unit-val' },
-        pin ? h('span', { class: 'unit-name' }, h('span', { 'data-tip': TIP.unitName }, s.step), pinButton(pin.pinned, s.step, TIP.pinUnit, pin.toggle)) : null,
+        pin ? h('span', { class: 'unit-name' }, h('span', { 'data-tip': TIP.unitName }, s.step), pin === 'named' ? null : pinButton(pin.pinned, s.step, TIP.pinUnit, pin.toggle)) : null,
         h('code', { class: 'value', 'data-tip': TIP.value }, value.approx ? h('span', { class: 'outl', 'data-tip': TIP.approx }, '≈') : null, value.text),
         h('span', { class: 'lch' }, h('span', { 'data-tip': TIP.l }, r.l), h('span', { 'data-tip': TIP.c }, r.c), h('span', { 'data-tip': TIP.h }, r.h)),
       ),
@@ -533,7 +554,7 @@ export class TTPalettes extends HTMLElement {
               h(
                 'div',
                 { class: 'unit-row' },
-                swatches.map((s) => h('div', { class: 'unit-named' }, h('code', { class: 'col-head', 'data-tip': TIP.unitName }, s.step), this.unit(s, settings, shown))),
+                swatches.map((s) => h('div', { class: 'unit-named' }, this.unit(s, settings, shown, undefined, 'named'))),
               ),
           })
         : swatches.map((s) =>

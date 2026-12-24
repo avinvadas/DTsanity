@@ -1,6 +1,7 @@
 import { colorInfo, formatColor } from '../color/format';
 import type { Model, Settings, Token } from '../model/types';
 import { ALL_THEMES, store, type AppState } from '../state/app';
+import { changesShown, onlyChanges, themeOnScreen, themesOnScreen, type Changed, type ViewChanges } from '../state/changed';
 import type { ThemeModel } from '../themes/merge';
 import { displayGamut, paintAll, swatchCanvas } from './canvas';
 import { h, icon, masked, plural, soft, viewHead } from './dom';
@@ -31,6 +32,7 @@ export function formatValue(v: unknown, format: Settings['colorFormat'] = 'oklch
 
 export class TTTokens extends HTMLElement {
   private unsub?: () => void;
+  private unsubOnly?: () => void;
   private reload = viewControls();
   private model?: Model;
   private format: Settings['colorFormat'] = 'oklch';
@@ -40,7 +42,8 @@ export class TTTokens extends HTMLElement {
   private table = h('table', { class: 'tokens' });
   private head = h('thead');
   // Thumbnails are painted once they have a size: when the view is shown or its width changes.
-  private resize = new ResizeObserver(() => paintAll(this.table));
+  // From the view, not its table: in a copy the cells move to another table (see mirror.ts).
+  private resize = new ResizeObserver(() => paintAll(this));
   /** In the all-themes view: one model per theme, shown as one column each. */
   private themes: ThemeModel[] = [];
   private summary = h('p', { class: 'summary' });
@@ -66,7 +69,7 @@ export class TTTokens extends HTMLElement {
   }
 
   connectedCallback() {
-    this.resize.observe(this.table);
+    this.resize.observe(this);
     if (this.copied) return;
     this.build();
     this.unsub = store.select(
@@ -74,6 +77,7 @@ export class TTTokens extends HTMLElement {
       (s) => this.update(s),
       (a, b) => a.model === b.model && a.settings.colorFormat === b.settings.colorFormat && a.settings.gamut === b.settings.gamut && a.themeModels === b.themeModels && a.activeTheme === b.activeTheme,
     );
+    this.unsubOnly = onlyChanges.subscribe(() => ((this.limit = PAGE), this.renderRows()));
   }
 
   private build() {
@@ -127,6 +131,7 @@ export class TTTokens extends HTMLElement {
   disconnectedCallback() {
     this.resize.disconnect();
     this.unsub?.();
+    this.unsubOnly?.();
     this.reload.unsub();
   }
 
@@ -149,13 +154,25 @@ export class TTTokens extends HTMLElement {
     return [...seen.values()];
   }
 
+  /** How many of the tokens changed, in the themes on screen. */
+  changeCount({ tokens }: Changed): ViewChanges {
+    const s = store.get();
+    const all = this.tokens();
+    const themes = themesOnScreen(s);
+    return { n: all.filter((t) => themes.some((i) => tokens.get(t.id)?.has(i))).length, total: all.length, what: 'token', theme: themeOnScreen(s) };
+  }
+
   private renderRows() {
     const all = this.tokens();
     const q = this.query;
+    const s = store.get();
+    const changed = this.only ? undefined : changesShown(s, (c) => this.changeCount(c));
+    const themes = themesOnScreen(s);
     const rows = all.filter(
       (t) =>
         this.only?.has(t.id) ??
-        ((!this.type || (t.type ?? '(no type)') === this.type) &&
+        ((!changed || themes.some((i) => changed.tokens.get(t.id)?.has(i))) &&
+        (!this.type || (t.type ?? '(no type)') === this.type) &&
         (!q || t.id.toLowerCase().includes(q) || formatValue(t.rawValue).toLowerCase().includes(q))),
     );
     const shown = this.only ? rows : rows.slice(0, this.limit);
@@ -165,7 +182,7 @@ export class TTTokens extends HTMLElement {
       this.summary.append(' · ', h('button', { class: 'link', onclick: () => ((this.limit = Infinity), this.renderRows()) }, `Show all ${rows.length}`));
     }
     this.table.replaceChildren(this.head, ...shown.map((t) => (this.themes.length ? themedRow(t, this.themes, this.format) : row(t, this.format))));
-    requestAnimationFrame(() => paintAll(this.table));
+    requestAnimationFrame(() => paintAll(this));
     // Column headings only over columns: not when every token listed shows as code.
     this.head.hidden = shown.length > 0 && !this.table.querySelector('.boxes > td:not([colspan])');
   }

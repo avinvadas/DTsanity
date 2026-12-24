@@ -86,6 +86,7 @@ export const BASIS: Record<string, Basis> = {
   'tier-reference': convention('token tiers: each tier points at the tiers below it'),
   'tier-hardcoded': convention('token tiers: tokens above the lowest tier point at other tokens'),
   'tier-name-mismatch': convention('token tiers: a tier’s name and what its tokens do agree'),
+  'tier-color-name': convention('a token named for a color holds that color'),
   'tier-fixed-color': { source: 'Your settings', ref: 'fixedColors', standing: 'required' },
   // Metadata
   'invalid-description': dtcg('Format 5.2.1 Description'),

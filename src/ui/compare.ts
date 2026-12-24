@@ -1,7 +1,8 @@
 import { reading, store } from '../state/app';
+import { changedOf, onlyChanges, type Changed, type ViewChanges } from '../state/changed';
 import { compare, hasChanges, originalState } from '../state/compare';
-import { changeList } from './compare-phone';
-import { h, icon, masked } from './dom';
+import { changeLines, changesUnseen } from './compare-phone';
+import { h, icon, masked, plural } from './dom';
 import { align, mirror } from './mirror';
 import { TIP } from './tips';
 
@@ -15,7 +16,7 @@ import { TIP } from './tips';
  * in it (see mirror.ts), so both sides always overlap; it is laid over the live
  * one and cut at the line. It is only to
  * look at: it takes no clicks and no focus, and assistive technology is given
- * the list of changed colors instead.
+ * a list of what changed instead.
  *
  * The line is a slider for the keyboard and screen readers. The same three
  * choices are buttons in the row beneath the view's title, for anyone who
@@ -29,7 +30,7 @@ const PAGE = 10;
 /** How long the live view has to hold still before the original is drawn again. */
 const SETTLE_MS = 150;
 
-type Copyable = HTMLElement & { copy(): HTMLElement };
+type Copyable = HTMLElement & { copy(): HTMLElement; changeCount(c: Changed): ViewChanges };
 
 export function installCompare() {
   const workspace = document.querySelector<HTMLElement>('main.workspace');
@@ -54,7 +55,14 @@ export function installCompare() {
   const buttons = ([['Original', 100], ['Split', 50], ['Fixed', 0]] as const).map(([label, at]) => h('button', { type: 'button', 'data-at': String(at), onclick: () => setSplit(at) }, label));
   const list = h('div');
   const choices = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Compare with the original', 'data-tip': TIP.compare }, buttons);
-  const bar = masked(h('div', { class: 'cmp-switch', hidden: true }, list, choices));
+  /** Leaves out of every compared view what comes out the same. It stays on from one view to the next, line or no line. */
+  const only = h('input', { type: 'checkbox', onchange: () => onlyChanges.set({ on: only.checked }) });
+  const onlyText = h('span');
+  const onlyLabel = h('label', { class: 'cmp-field cmp-check cmp-only', 'data-tip': TIP.onlyChanges, hidden: true }, only, onlyText);
+  /** In its place where the view has no change to show. */
+  const none = h('span', { class: 'cmp-field cmp-none-here', hidden: true });
+  const spoken = h('div', { class: 'visually-hidden' });
+  const bar = masked(h('div', { class: 'cmp-switch', hidden: true }, list, onlyLabel, none, choices, spoken));
   workspace.append(original, bar);
   // Right after the sidebar in reading order, as it is on screen.
   const sidebar = document.querySelector<HTMLElement>('.sidebar');
@@ -72,6 +80,27 @@ export function installCompare() {
     line.style.setProperty('--cmp-y', `${Math.max(y, half + 8)}px`);
   };
 
+  /** How much of this view changed: with the choice to see only that, or, where nothing did, said alone. */
+  const tally = () => {
+    const live = view?.querySelector<Copyable>('tt-semantic, tt-palettes, tt-tokens');
+    if (!live) return;
+    const all = changedOf(store.get());
+    const { n, total, what, theme } = live.changeCount(all);
+    const count = `${n} of ${what === 'pair and style' ? `${total} pairs and styles` : plural(total, what)}`;
+    const where = theme ? ` in ${theme}` : '';
+    onlyLabel.hidden = !n;
+    none.hidden = !!n;
+    onlyText.textContent = `Show changes only (${count}${where})`;
+    const elsewhere = all.tokens.size - all.gone.length;
+    if (all.tokens.size) none.removeAttribute('data-tip');
+    else none.dataset.tip = TIP.nothingDifferent;
+    none.replaceChildren(
+      ...(!all.tokens.size
+        ? ['Nothing looks different, only written differently']
+        : [total ? `${count} changed${where}` : `No ${what}s here`, ...(elsewhere && !(view!.dataset.view === 'tokens' && !theme) ? [h('a', { href: '#tokens' }, `See the ${plural(elsewhere, 'changed token')}`)] : [])]),
+    );
+  };
+
   const draw = () => {
     if (!view || !split) return;
     const live = view.querySelector<Copyable>('tt-semantic, tt-palettes, tt-tokens');
@@ -84,9 +113,11 @@ export function installCompare() {
     settleRows = align(live, copy);
     for (const cls of scrollers) followSideways(cls);
     const open = list.querySelector('details')?.open ?? false;
-    const changed = changeList(compare(s)) as HTMLDetailsElement;
-    changed.open = open;
-    list.replaceChildren(changed);
+    const c = compare(s);
+    const unseen = changesUnseen(c) as HTMLDetailsElement | null;
+    if (unseen) unseen.open = open;
+    list.replaceChildren(unseen ?? '');
+    spoken.replaceChildren(changeLines(c) ?? '');
   };
 
   /** Give the live view's rows their own heights back. */
@@ -142,6 +173,7 @@ export function installCompare() {
       settleRows();
       slot.replaceChildren();
       list.replaceChildren();
+      spoken.replaceChildren();
       drawn = undefined;
     }
     place();
@@ -164,11 +196,16 @@ export function installCompare() {
       slot.replaceChildren();
       drawn = undefined;
       // Undone back to the original: there is no line left to come back to.
-      if (!hasChanges(store.get())) split = 0;
+      if (!hasChanges(store.get())) {
+        split = 0;
+        only.checked = false;
+        if (onlyChanges.get().on) onlyChanges.set({ on: false });
+      }
       return;
     }
     // No sidebar, no line: all of one or all of the other.
     if (!wide.matches && split > 0 && split < 100) split = 100;
+    tally();
     setSplit(split);
   };
 
@@ -177,6 +214,7 @@ export function installCompare() {
   const settle = () => {
     clearTimeout(timer);
     timer = window.setTimeout(() => {
+      if (view) tally();
       if (split && view) draw();
       place();
     }, SETTLE_MS);

@@ -1,4 +1,4 @@
-import { cssToDtcg, toHex, type DtcgColor } from '../color/dtcg';
+import { cssToDtcg, round, toHex, type DtcgColor } from '../color/dtcg';
 import { holdsReference } from '../model/build';
 import { FONT_WEIGHT_NAMES } from './types';
 
@@ -20,6 +20,8 @@ const ALIAS_RE = /^\{[^{}]+\}$/;
 
 export const isAlias = (v: unknown): boolean => typeof v === 'string' && ALIAS_RE.test(v);
 export const looksLikeHex = (v: unknown) => typeof v === 'string' && /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v.trim());
+/** A color nothing else could be: hex, or a whole CSS color function (`rgba(2, 99, 224, 0.7)`) that reads as one. Not a bare word such as "red", nor a formula over references. */
+export const looksLikeColor = (v: unknown) => looksLikeHex(v) || (typeof v === 'string' && /^(?:(?:rgb|hsl)a?|hwb|lab|lch|oklab|oklch|color)\([^(){}]*\)$/i.test(v.trim()) && parseColor(v) !== undefined);
 
 export interface Dimension {
   value: number;
@@ -230,8 +232,11 @@ function colorToString(v: unknown): unknown {
   if (!isObj(v) || typeof v.colorSpace !== 'string') return v;
   const hex = (typeof v.hex === 'string' && v.colorSpace === 'srgb' ? v.hex : undefined) ?? toHex(v);
   if (!hex) return v;
-  const alpha = typeof v.alpha === 'number' && v.alpha < 1 ? Math.round(v.alpha * 255).toString(16).padStart(2, '0') : '';
-  return hex + alpha;
+  if (typeof v.alpha !== 'number' || v.alpha >= 1) return hex;
+  const step = Math.round(v.alpha * 255);
+  // An opacity between two of hex's 256 steps (0.08) is written out, so it reads back as it was.
+  if (round(step / 255) !== round(v.alpha)) return `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${round(v.alpha)})`;
+  return hex + step.toString(16).padStart(2, '0');
 }
 
 /** Convert a DTCG value back to the string forms legacy tools expect. */

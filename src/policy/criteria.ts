@@ -225,6 +225,11 @@ export const CRITERIA: Record<string, Criterion> = {
     problem: 'The system’s settings list colors that must stay part of it (“fixedColors”), and one isn’t there: no token that holds a value has it. Tokens that use a fixed color are checked as any other.',
     done: 'Each color named is the value of at least one token that holds a value, at any step and under any name, in at least one theme.',
   },
+  'tier-color-name': {
+    problem: 'The token’s name says one color and its value shows a clearly different one, so whoever picks it by name gets a color they didn’t expect. Either of the two may be the mistake; the files can’t show which.',
+    done: 'The name and the hue of each token named agree, in every theme named.',
+    decline: 'the name is meant to stay while the color differs (a theme that swaps hues, a color word that is a product’s or a feature’s name). Say which.',
+  },
   // Metadata
   'invalid-description': { problem: 'A “$description” that isn’t text.', done: 'Every “$description” is a string.' },
   'invalid-type-property': { problem: 'A “$type” that isn’t text.', done: 'Every “$type” is a string naming a DTCG type.' },

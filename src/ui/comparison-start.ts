@@ -2,6 +2,7 @@ import { COMPARISON_ID, type ComparisonData } from '../io/comparison';
 import { isLoadError, parseSource } from '../io/load';
 import { store, addFiles, updateSettings, type LoadError } from '../state/app';
 import { baselineOf, changes, compare } from '../state/compare';
+import { palettesOf } from '../state/palettes';
 import { pairsOf } from '../state/pairs';
 import { keepSettingsHere } from '../state/settings';
 import type { SourceFile } from '../model/types';
@@ -10,10 +11,15 @@ import { goTo, type ViewId } from './nav';
 /** The view where the change shows: pairs first, then the scales, else the tokens themselves. */
 function viewOfChange(): ViewId {
   const s = store.get();
-  const changed = new Set(changes(compare(s)).map((x) => x.id));
+  const list = changes(compare(s));
+  const changed = new Set(list.map((x) => x.id));
   if (!changed.size) return 'tokens';
   const rows = pairsOf(s).rows.filter((r) => changed.has(r.pair.fg) || changed.has(r.pair.bg));
-  return rows.some((r) => r.tier === 'semantic') ? 'semantic' : rows.length ? 'components' : 'colors';
+  if (rows.length) return rows.some((r) => r.tier === 'semantic') ? 'semantic' : 'components';
+  // The scales show one theme, the first: a change in another is seen in the list, which has them all.
+  const scales = palettesOf(s);
+  const base = new Set([...scales.palettes.filter((p) => p.included).flatMap((p) => p.swatches), ...scales.loose].map((x) => x.token.id));
+  return list.some((x) => x.theme === 0 && base.has(x.id)) ? 'colors' : 'tokens';
 }
 
 /** Start on the comparison `dtsanity compare` wrote into this copy of the page, if it is one. */

@@ -132,7 +132,7 @@ export function compare(s: AppState): Comparison {
  * The same color to look at. One written another way, or calculated, comes out a hair off: by a few decimals,
  * or by less than a step of 8-bit color where it was rounded to hex, so both still have the same hex.
  */
-const same = (a: ColorInfo | undefined, b: ColorInfo | undefined) => {
+export const sameColor = (a: ColorInfo | undefined, b: ColorInfo | undefined) => {
   if (a === b || !a || !b) return a === b;
   if (Math.abs(a.oklch.alpha - b.oklch.alpha) >= 0.002) return false;
   // A gray has no hue, which counts as none of its chroma.
@@ -142,7 +142,7 @@ const same = (a: ColorInfo | undefined, b: ColorInfo | undefined) => {
 };
 
 /** Whether a token shows a different color in a theme than it did. */
-export const changedIn = (c: Comparison, id: string, theme: number) => !same(c.before.color(id, theme), c.after.color(id, theme));
+export const changedIn = (c: Comparison, id: string, theme: number) => !sameColor(c.before.color(id, theme), c.after.color(id, theme));
 
 /**
  * How many tokens changed: those that show one color before and another now, and those with a color in
@@ -151,6 +151,19 @@ export const changedIn = (c: Comparison, id: string, theme: number) => !same(c.b
 export function changeCounts(list: ReturnType<typeof changes>): { different: number; oneSided: number } {
   const different = new Set(list.filter((x) => x.before && x.after).map((x) => x.id));
   return { different: different.size, oneSided: new Set(list.map((x) => x.id).filter((id) => !different.has(id))).size };
+}
+
+/**
+ * Colors a change that should keep them all has lost or altered: a token that showed a color and now shows another, or
+ * none. A renamed token keeps its color under the new name; one that couldn't be read before has nothing to lose.
+ */
+export function colorsBroken(c: Comparison): { id: string; theme: number; before: ColorInfo; after?: ColorInfo }[] {
+  const had = c.themes.map((_, t) => c.before.models[t]?.tokens);
+  return changes(c).flatMap(({ id, theme, before, after }) => {
+    if (!before) return [];
+    const renamed = !after && !c.after.models[theme]?.tokens.has(id) && c.after.colorIds.some((x) => !had[theme]?.has(x) && sameColor(before, c.after.color(x, theme)));
+    return renamed ? [] : [{ id, theme, before, after }];
+  });
 }
 
 /** The colors that changed, per token and theme, for the list beside the preview: every color token, in the specimen or not. */

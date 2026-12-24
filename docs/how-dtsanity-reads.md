@@ -170,6 +170,14 @@ contradicted by its tokens as a whole, DTsanity asks once
 (`tier-name-mismatch`) instead of overriding the name. Every tier shown says
 why it was read so.
 
+A color token's name is also read against its value (`tier-color-name`): one
+named for a color ("red") whose value is clearly another (a blue) is a finding.
+Only plain color words count, and each covers a wide range of OKLCH hues, so a
+blue that leans to violet is still a blue. Left out: near-grays, names that only
+go with a color ("on-red"), a scale that bends step by step (a dark yellow
+toward brown), and themes made for color blindness, which swap hues on
+purpose. The files can't show whether the name or the value is the mistake.
+
 Then the reference rules: base tokens hold values; semantic tokens point at
 base or semantic ones; component tokens at semantic or base ones.
 

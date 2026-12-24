@@ -5,6 +5,7 @@ import { ruleTitle } from '../model/rules';
 import { issuesWithPolicy } from '../policy/rules';
 import { isMetaFile } from '../model/format';
 import type { Issue, Model, Settings, SourceFile, ThemeScope } from '../model/types';
+import { hueRules } from './hue';
 import { metadataRules } from './metadata';
 import { referenceRules } from './references';
 import { structureRules } from './structure';
@@ -36,7 +37,7 @@ function outsidePasted(issues: Issue[], files: SourceFile[]): Issue[] {
 /** Build the model and run every rule. The result's `issues` holds model and rule findings together. */
 export function analyze(files: SourceFile[], settings: Settings, scope: ThemeScope = {}): Model {
   const model = buildModel(files, settings, scope);
-  const ruleIssues = [...structureRules(model), ...typeAndValueRules(model), ...referenceRules(model), ...metadataRules(model), ...tierRules(model)];
+  const ruleIssues = [...structureRules(model), ...typeAndValueRules(model), ...referenceRules(model), ...metadataRules(model), ...tierRules(model), ...hueRules(model, scope)];
 
   // A legacy property in a group (`"value": "#fff"`) is reported, with a fix,
   // by the structure rules; drop the model's generic "not a token or group" for it.

@@ -12,6 +12,8 @@ export const TIP = {
   policy: 'Choose what to check, and how it reports',
   compare: 'See this view with your tokens as they were loaded, beside how they are now',
   compareWith: (label: string) => `See this view with your tokens as they were in ${label}, beside how they are now`,
+  nothingDifferent: 'Every token comes out the same as before. Only how the values are written changed.',
+  onlyChanges: 'Leave out everything that comes out the same as before',
   policyReset: 'Set every rule back to its built-in level',
   policySave: 'Download these settings as dtsanity.config.json. Keep it beside your tokens: the offline check uses it, and this page applies it when it is loaded with them',
   policyBack: 'Back to where you were',

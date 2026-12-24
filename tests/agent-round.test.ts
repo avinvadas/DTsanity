@@ -5,7 +5,7 @@ import { convertLegacyValue } from '../src/legacy/values';
 import { holdsReference } from '../src/model/build';
 import { DEFAULT_SETTINGS } from '../src/model/defaults';
 import { addFiles, clearAll, store, updateSettings } from '../src/state/app';
-import { baselineOf, changeCounts, changes, compare } from '../src/state/compare';
+import { baselineOf, changeCounts, changes, colorsBroken, compare, unreadBefore } from '../src/state/compare';
 // @ts-expect-error plain script
 import { keyOf } from '../scripts/corpus-key.mjs';
 
@@ -42,6 +42,16 @@ describe('what a round of fixes needs to know', () => {
     addFiles([loadText(file({ a: { $value: hex('#111111') }, b: { $value: hex('#222222') }, c: { $value: hex('#333333') } }), 't.tokens.json')]);
     store.set({ baseline: baselineOf('before', [{ name: 't.tokens.json', text: file({ a: { $value: hex('#aaaaaa') }, b: { $value: hex('#222222') } }) }], store.get().settings) });
     expect(changeCounts(changes(compare(store.get())))).toEqual({ different: 1, oneSided: 1 });
+  });
+
+  it('names every color a change altered or lost, but not one that was renamed or could not be read', () => {
+    const now = file({ red: { $value: hex('#0263e0') }, kept: { $value: hex('#222222') }, renamed: { $value: hex('#abcdef') }, read: { $value: hex('#444444') } });
+    const was = file({ red: { $value: hex('#750c0c') }, kept: { $value: '#222222' }, 'old name': { $value: hex('#abcdef') }, lost: { $value: hex('#333333') }, read: { $value: 'not a color' } });
+    addFiles([loadText(now, 't.tokens.json')]);
+    store.set({ baseline: baselineOf('before', [{ name: 't.tokens.json', text: was }], store.get().settings) });
+    const c = compare(store.get());
+    expect(colorsBroken(c).map((x) => [x.id, !!x.after]).sort()).toEqual([['color.lost', false], ['color.red', true]]);
+    expect(unreadBefore(c)).toBe(1);
   });
 
   it('reads braces around code as code, not as a reference', () => {

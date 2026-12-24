@@ -1,7 +1,7 @@
 import { entry, isInline, reshape, setChild, toJS, type JDoc, type JEntry, type JNode, type JObject, type JStyle } from '../json/cst';
 import type { ConversionNote, LegacyKind } from '../model/types';
 import { DTCG_TYPES, LEGACY_EXT, LEGACY_EXT_OLD, LEGACY_TO_DTCG, TOKENS_STUDIO_TYPES, VALUE_EXTRAS } from './types';
-import { addValueSuffix, convertLegacyValue, looksLikeHex, toLegacyValue } from './values';
+import { addValueSuffix, convertLegacyValue, looksLikeColor, toLegacyValue } from './values';
 
 /**
  * Converting whole legacy documents (Tokens Studio, Style Dictionary v3) to
@@ -110,7 +110,7 @@ export function legacyToDtcg(doc: JDoc): { doc: JDoc; notes: ConversionNote[] } 
     const rawValue = toJS(entry(node, 'value')!.value);
     let dtcgType = typeName !== undefined ? LEGACY_TO_DTCG[typeName] : undefined;
     // Untyped Style Dictionary colors are unambiguous; type them so they convert.
-    if (typeName === undefined && looksLikeHex(rawValue)) dtcgType = 'color';
+    if (typeName === undefined && looksLikeColor(rawValue)) dtcgType = 'color';
     const note = (message: string) => notes.push({ keyPath, message });
     const extras: Record<string, unknown> = {};
     if (typeName !== undefined && dtcgType !== typeName) extras.type = typeName;

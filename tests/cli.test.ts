@@ -18,8 +18,9 @@ import { parse, SAMPLES, SETTINGS, setTexts } from './oracle/samples';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), 'dtsanity-cli-'));
 const cli = join(dir, 'check.mjs');
-// CI: nobody to look, so no browser opens.
-const run = (...args: string[]) => spawnSync('node', [cli, ...args], { encoding: 'utf8', env: { ...process.env, CI: '1' } });
+// CI: nobody to look, so no browser opens. The originals fix saves stay out of the user's own folder.
+const home = join(dir, 'home');
+const run = (...args: string[]) => spawnSync('node', [cli, ...args], { encoding: 'utf8', env: { ...process.env, CI: '1', DTSANITY_HOME: home } });
 const stamp = (text: string) => text.replace(/^Checked with: DTsanity build [^,]+,/m, 'Checked with: DTsanity build X,').trimEnd();
 
 // Each test starts the tool, some several times: on a busy computer that takes longer than the usual 5 seconds.
@@ -179,24 +180,92 @@ describe('offline check', () => {
     const file = join(copy, 'base.raw.json');
     const before = readFileSync(file, 'utf8');
     const dry = run('fix', '--dry-run', copy);
-    expect(dry.stdout).toMatch(/^Would apply 60 safe fixes, in 1 file:\n  base\.raw\.json \(written in the DTCG format\)/);
+    // In this order: what was found, what stays, what would be fixed, and how to go back.
+    expect(dry.stdout).toMatch(/^DTsanity checked .*Nothing has been changed\.\n\nWhat DTsanity found: 143 findings\n[\s\S]*\nWhat stays unfixed: \d+ findings\n[\s\S]*Low text contrast\n[\s\S]*\nWhat would be fixed: 60 safe fixes, in 1 file\n[\s\S]*\n {4}base\.raw\.json \(rewritten whole, in the DTCG format\)\n[\s\S]*\nTo go back: .*dtsanity undo /);
     expect(readFileSync(file, 'utf8')).toBe(before);
     // A part without safe fixes says so, and writes nothing.
     expect(run('fix', 'contrast', copy).stdout).toMatch(/^Color contrast has no safe fixes/);
     expect(readFileSync(file, 'utf8')).toBe(before);
     // Where nobody can be asked, it says how to go on once someone agreed, and writes nothing.
     const unasked = run('fix', copy);
-    expect(unasked.stdout).toMatch(/^Would apply 60 safe fixes, in 1 file:/);
+    expect(unasked.stdout).toMatch(/^What would be fixed: 60 safe fixes, in 1 file$/m);
     expect(unasked.stdout).toMatch(/Nothing was written\. Nobody could be asked here\. Once a person has agreed: .*fix --yes/);
     expect(unasked.status).toBe(1);
     expect(readFileSync(file, 'utf8')).toBe(before);
     expect(run('fix', '--yes', '--dry-run', copy).status).toBe(2);
     expect(run('report', '--yes', copy).status).toBe(2);
     const fixed = run('fix', '--yes', copy);
-    expect(fixed.stdout).toMatch(/^Applied 60 safe fixes, in 1 file:/);
+    expect(fixed.stdout).toMatch(/^What is fixed: 60 safe fixes, in 1 file$/m);
     expect(readFileSync(file, 'utf8')).not.toBe(before);
     const after = (t: string) => t.slice(t.search(/^\d[\d,]* findings/m));
     expect(after(fixed.stdout)).toBe(after(run(copy).stdout));
+    // What was said to stay is what the next check finds.
+    expect(run(copy).stdout).toMatch(new RegExp(`^${/What stays unfixed: (\d+) findings/.exec(dry.stdout)![1]} findings`, 'm'));
+  });
+
+  describe('undo', () => {
+    /** A file with one safe fix in it. */
+    const old = (name: string) => `{"${name}":{"$type":"color","$value":"#FFF"}}`;
+    const set = (files: Record<string, string | Buffer>) => {
+      const at = mkdtempSync(join(tmpdir(), 'dtsanity-undo-'));
+      mkdirSync(join(at, 'sub'));
+      for (const [name, text] of Object.entries(files)) writeFileSync(join(at, name), text);
+      return at;
+    };
+
+    it('puts every file back byte for byte, one fix at a time', () => {
+      // A byte order mark, Windows line endings and a name in a subfolder all come back.
+      const first = Buffer.from(`\ufeff${old('one')}\r\n`);
+      const at = set({ 'one.json': first, 'sub/two.json': old('two'), 'other.json': '{"name":"not tokens"}' });
+      const one = () => readFileSync(join(at, 'one.json'));
+      expect(run('undo', at).status).toBe(2);
+      expect(run('fix', '--yes', at).stdout).toContain(`dtsanity undo ${at}`);
+      expect(one().equals(first)).toBe(false);
+      const fixedOnce = one();
+      writeFileSync(join(at, 'three.json'), old('three'));
+      run('fix', '--yes', at);
+      expect(run('undo', at).stdout).toContain('three.json');
+      expect(readFileSync(join(at, 'three.json'), 'utf8')).toBe(old('three'));
+      expect(one().equals(fixedOnce)).toBe(true);
+      const r = run('undo', at);
+      expect(r.stdout).toMatch(/2 files put back as they were/);
+      expect(r.status).toBe(0);
+      expect(one().equals(first)).toBe(true);
+      expect(readFileSync(join(at, 'sub/two.json'), 'utf8')).toBe(old('two'));
+      expect(run('undo', at).stderr).toContain('no fix to undo');
+    });
+
+    it('never overwrites a file edited, deleted or replaced by a link since, and can still give the originals', () => {
+      const at = set({ 'one.json': old('one'), 'sub/two.json': old('two') });
+      run('fix', '--yes', at);
+      const [one, two] = [join(at, 'one.json'), join(at, 'sub/two.json')];
+      const fixed = readFileSync(two, 'utf8');
+      const outside = join(set({}), 'outside.json');
+      writeFileSync(outside, fixed);
+      for (const change of [() => writeFileSync(two, `${fixed} `), () => rmSync(two), () => symlinkSync(outside, two)]) {
+        change();
+        const was = readFileSync(one, 'utf8');
+        const r = run('undo', at);
+        expect(r.status).toBe(2);
+        expect(r.stderr).toContain('nothing was changed: sub');
+        expect(readFileSync(one, 'utf8')).toBe(was);
+      }
+      expect(readFileSync(outside, 'utf8')).toBe(fixed);
+      const to = join(set({}), 'originals');
+      expect(run('undo', at, '--out', to).status).toBe(0);
+      expect(readFileSync(join(to, 'sub/two.json'), 'utf8')).toBe(old('two'));
+      expect(run('undo', at, '--out', to).status).toBe(2);
+    });
+
+    it('writes no fix when the originals cannot be saved', () => {
+      const at = set({ 'one.json': old('one') });
+      const blocked = join(at, 'blocked');
+      writeFileSync(blocked, '');
+      const r = spawnSync('node', [cli, 'fix', '--yes', at], { encoding: 'utf8', env: { ...process.env, CI: '1', DTSANITY_HOME: blocked } });
+      expect(r.status).toBe(2);
+      expect(r.stderr).toContain('nothing was written');
+      expect(readFileSync(join(at, 'one.json'), 'utf8')).toBe(old('one'));
+    });
   });
 
   it('keeps only the named rules with --rules, as a group prompt does', () => {
