@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { formatColor } from '../src/color/format';
 import { fixPrompt } from '../src/io/prompt';
 import { loadText } from './helpers';
 import { convertLegacyValue } from '../src/legacy/values';
@@ -52,6 +53,22 @@ describe('what a round of fixes needs to know', () => {
     const c = compare(store.get());
     expect(colorsBroken(c).map((x) => [x.id, !!x.after]).sort()).toEqual([['color.lost', false], ['color.red', true]]);
     expect(unreadBefore(c)).toBe(1);
+  });
+
+  it('looks at the colors within shadows, gradients and borders, however each is written', () => {
+    const set = (tokens: Record<string, unknown>) => JSON.stringify(tokens);
+    const px = (value: number) => ({ value, unit: 'px' });
+    const shadow = (h: string) => ({ $type: 'shadow', $value: { offsetX: px(0), offsetY: px(1), blur: px(2), spread: px(0), color: hex(h) } });
+    const stops = (...h: string[]) => ({ $type: 'gradient', $value: h.map((x, i) => ({ color: hex(x), position: i })) });
+    const was = set({ kept: { $value: '0 1px 2px 0 #750c0c' }, turned: shadow('#750c0c'), fade: stops('#111111', '#222222'), line: { $value: '1px solid black' }, 'old name': shadow('#abcdef'), font: { $type: 'fontFamily', $value: 'Tan' } });
+    const now = set({ kept: shadow('#750c0c'), turned: shadow('#0263e0'), fade: stops('#111111', '#333333'), line: { $value: '1px solid red' }, renamed: shadow('#abcdef'), font: { $type: 'fontFamily', $value: ['Tan'] } });
+    addFiles([loadText(now, 't.tokens.json')]);
+    store.set({ baseline: baselineOf('before', [{ name: 't.tokens.json', text: was }], store.get().settings) });
+    expect(colorsBroken(compare(store.get())).map((x) => [x.id, x.within, formatColor(x.before, 'hex').text, x.after && formatColor(x.after, 'hex').text])).toEqual([
+      ['turned', true, '#750c0c', '#0263e0'],
+      ['fade', true, '#222222', '#333333'],
+      ['line', true, '#000000', '#ff0000'],
+    ]);
   });
 
   it('reads braces around code as code, not as a reference', () => {

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { addFiles, clearAll, store, updateSettings } from '../src/state/app';
-import { changedOf, changesShown, onlyChanges, sameValue } from '../src/state/changed';
+import { changedOf, otherChanges, changesShown, onlyChanges, sameValue } from '../src/state/changed';
 import { baselineOf } from '../src/state/compare';
 import { loadText } from './helpers';
 import { SETTINGS } from './oracle/samples';
@@ -56,6 +56,15 @@ describe('what changed', () => {
     expect(changesShown(store.get(), some)?.tokens.has('color.red.80')).toBe(true);
     expect(changesShown(store.get(), () => ({ ...some(), n: 0 }))).toBeUndefined();
     onlyChanges.set({ on: false });
+  });
+
+  it('is not a value a fix only wrote as the format does', () => {
+    const px = (value: number) => ({ value, unit: 'px' });
+    const was = { gap: { $type: 'dimension', $value: 320 }, grow: { $type: 'number', $value: '110%' }, font: { $type: 'fontFamily', $value: "'Mona Sans', Arial" }, style: { $type: 'typography', $value: { fontSize: '60', fontWeight: 'Medium', lineHeight: '130%', letterSpacing: '-1%', textCase: 'uppercase' } }, kept: { $type: 'dimension', $value: '4px' } };
+    const now = { gap: { $type: 'dimension', $value: px(320) }, grow: { $type: 'number', $value: 1.1 }, font: { $type: 'fontFamily', $value: ['Mona Sans', 'Arial'] }, style: { $type: 'typography', $value: { fontSize: px(60), fontWeight: 'medium', lineHeight: 1.3, letterSpacing: '-1%' }, $extensions: { 'com.dtsanity.legacy': { valueProps: { textCase: 'uppercase' } } } }, kept: { $type: 'dimension', $value: px(5) } };
+    load(was, now);
+    expect([...changedOf(store.get()).tokens.keys()]).toEqual(['kept']);
+    expect(otherChanges(store.get())).toEqual({ different: 1, oneSided: 0 });
   });
 
   it('names the tokens that are gone', () => {

@@ -1,7 +1,9 @@
 import { colorInfo } from '../color/format';
+import { LEGACY_EXT, VALUE_EXTRAS } from '../legacy/types';
+import { convertLegacyValue } from '../legacy/values';
 import type { Token } from '../model/types';
 import { ALL_THEMES, type AppState } from './app';
-import { changedIn, compare, hasChanges, originalState, sameColor, type Comparison } from './compare';
+import { changedIn, changes, compare, hasChanges, originalState, sameColor, type Comparison } from './compare';
 import { keep } from './keep';
 import { pairsOf } from './pairs';
 import { createStore } from './store';
@@ -32,20 +34,49 @@ export function sameValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   const [x, y] = [asColor(a), asColor(b)];
   if (x && y) return sameColor(x, y);
-  const [p, q] = [plain(a), plain(b)];
-  if (p !== undefined || q !== undefined) return p === q;
   if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => sameValue(v, b[i]));
+  const [p, q] = [plain(a), plain(b)];
+  if (p !== undefined && q !== undefined) return p === q;
+  // A part left out is the same as one that says there is none.
+  if (a === undefined || b === undefined) return /^(none|0(px|rem)?|false)$/i.test(p ?? q ?? '');
   if (!isObj(a) || !isObj(b)) return false;
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => sameValue(a[k], b[k]));
 }
 
 const shownValue = (t: Token) => (t.resolution === 'broken' ? t.rawValue : t.value);
+/** Parts of a text style DTCG has no place for (uppercase, paragraph spacing), where a fix has moved them: beside the value. */
+const movedParts = (t: Token): Record<string, unknown> => {
+  const parts = (t.extensions?.[LEGACY_EXT] as Record<string, unknown> | undefined)?.[VALUE_EXTRAS];
+  return isObj(parts) ? parts : {};
+};
+/** A token's value without the parts that are only moved in the other version, still written the same. */
+function comparedValue(t: Token, other: Token): unknown {
+  const v = shownValue(t);
+  const moved = movedParts(other);
+  const raw = t.rawValue;
+  if (!isObj(v) || !isObj(raw) || !Object.keys(moved).length) return v;
+  return Object.fromEntries(Object.entries(v).filter(([k]) => !(k in moved && sameValue(raw[k], moved[k]))));
+}
+
+/** Whether a token gives the same value on both sides. Where the texts differ, both are read as the format writes that type: 320 as 320px, a list of fonts, a shadow's older parts. */
+function sameToken(was: Token, now: Token): boolean {
+  const [a, b] = [comparedValue(was, now), comparedValue(now, was)];
+  if (sameValue(a, b)) return true;
+  const type = now.type ?? was.type;
+  const read = (v: unknown) => convertLegacyValue(type, v, () => {});
+  if (sameValue(read(a), read(b))) return true;
+  // A text style's line height and spacing can be read against its size, or each by itself.
+  if (type !== 'typography' || !isObj(a) || !isObj(b)) return false;
+  const parts = (v: Record<string, unknown>) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, STYLE_PARTS[k] ? convertLegacyValue(STYLE_PARTS[k], x, () => {}) : x]));
+  return sameValue(parts(a), parts(b));
+}
+const STYLE_PARTS: Record<string, string> = { fontFamily: 'fontFamily', fontSize: 'dimension', fontWeight: 'fontWeight', letterSpacing: 'dimension', lineHeight: 'number' };
 
 function tokenChanged(c: Comparison, id: string, theme: number): boolean {
   if (c.before.color(id, theme) || c.after.color(id, theme)) return changedIn(c, id, theme);
   const [was, now] = [c.before, c.after].map((side) => side.models[theme]?.tokens.get(id));
   if (!was || !now) return was !== now;
-  return !sameValue(shownValue(was), shownValue(now));
+  return !sameToken(was, now);
 }
 
 export interface Changed {
@@ -90,6 +121,16 @@ export function changedOf(s: AppState): Changed {
     }
     return { tokens, pairs, gone: [...tokens.keys()].filter((id) => !c.after.models.some((m) => m.tokens.has(id))) };
   });
+}
+
+/** The changed tokens that aren't colors, or hold one within them: how many come out different, and how many one version doesn't have. */
+export function otherChanges(s: AppState): { different: number; oneSided: number } {
+  const c = compare(s);
+  const colors = new Set(changes(c).map((x) => x.id));
+  const others = [...changedOf(s).tokens.keys()].filter((id) => !colors.has(id));
+  const inBoth = (id: string) => [c.before, c.after].every((side) => side.models.some((m) => m.tokens.has(id)));
+  const different = others.filter(inBoth).length;
+  return { different, oneSided: others.length - different };
 }
 
 /** The changes a view is to keep to; nothing when it shows everything, as one does where nothing changed. */

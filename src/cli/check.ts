@@ -15,6 +15,7 @@ import { addFiles, applyFixes, clearAll, store, updateSettings, type LoadError }
 import { contrastRule, pairsOf } from '../state/pairs';
 import { severest } from '../policy/rules';
 import { isPairList, settingsFrom, withPairLists } from '../state/settings';
+import { otherChanges } from '../state/changed';
 import { baselineOf, changeCounts, changes, colorsBroken, compare, unreadBefore } from '../state/compare';
 import { mergeModels } from '../themes/merge';
 import { commitOf, filesAt, inRepository, type RawFile } from './baseline';
@@ -410,10 +411,10 @@ function before(): { label: string; files: RawFile[] } {
   return { label: asked === undefined ? `the last commit (${name})` : commit.startsWith(asked) ? `commit ${name}` : `${asked} (${name})`, files: filesAt(dir, commit, wanted) };
 }
 
-/** How many colors look different from a version of the files, in any theme, and how many are in one version only. */
-function colorsChanged(label: string, files: RawFile[]): ReturnType<typeof changeCounts> {
+/** What comes out different from a version of the files, in any theme, and what is in one version only: colors, and the other values, shadows included. */
+function whatChanged(label: string, files: RawFile[]) {
   store.set({ baseline: baselineOf(label, files, settings) });
-  return changeCounts(changes(compare(store.get())));
+  return { colors: changeCounts(changes(compare(store.get()))), others: otherChanges(store.get()) };
 }
 
 /**
@@ -430,7 +431,7 @@ function holdColors(): number {
   const hex = (x: (typeof broken)[number]['after']) => (x ? formatColor(x, 'hex').text : 'no color');
   const lines = [...ids].slice(0, 10).map((id) => {
     const x = broken.find((b) => b.id === id)!;
-    return `  ${clean(id)}: ${hex(x.before)} → ${hex(x.after)}${c.themes[x.theme] ? ` (${clean(c.themes[x.theme]!)})` : ''}`;
+    return `  ${clean(id)}${x.within ? ', a color within it' : ''}: ${hex(x.before)} → ${hex(x.after)}${c.themes[x.theme] ? ` (${clean(c.themes[x.theme]!)})` : ''}`;
   });
   if (ids.size > lines.length) lines.push(`  and ${ids.size - lines.length} more`);
   return fail(`the fixes would change ${plural(ids.size, 'color')}, which a safe fix never may, so nothing was written:\n${lines.join('\n')}\nThis is a fault in DTsanity, not in your tokens.${part ? '' : ` Fixing one part at a time may still work: ${next('fix', 'format')}`}`);
@@ -612,9 +613,16 @@ function comparison(): number {
     console.log(`Nothing changed since ${clean(label)}.${withAt < 0 ? ` To compare with an earlier version: ${next('compare')} --with HEAD~1` : ''}`);
     return 0;
   }
-  const { different: colors, oneSided } = colorsChanged(label, files);
+  const { colors, others } = whatChanged(label, files);
+  const differ = [colors.different ? plural(colors.different, 'color') : '', others.different ? plural(others.different, 'other value') : ''].filter(Boolean);
+  const facts = [
+    `${plural(changed.length, 'file')} changed`,
+    differ.length ? `${differ.join(' and ')} ${colors.different + others.different === 1 ? 'comes' : 'come'} out different` : 'nothing looks different',
+    colors.oneSided ? `${plural(colors.oneSided, 'token')} ${colors.oneSided === 1 ? 'has' : 'have'} a color in one version only` : '',
+    others.oneSided ? `${plural(others.oneSided, 'other token')} ${others.oneSided === 1 ? 'is' : 'are'} in one version only` : '',
+  ].filter(Boolean);
   const more = changed.length > 10 ? [`  and ${changed.length - 10} more`] : [];
-  console.log([bold(`${shown === 'this folder' ? 'This folder' : clean(shown)}, compared with ${clean(label)}`), `${plural(changed.length, 'file')} changed · ${colors ? `${plural(colors, 'color')} ${colors === 1 ? 'looks' : 'look'} different` : 'no color looks different'}${oneSided ? ` · ${plural(oneSided, 'token')} ${oneSided === 1 ? 'has' : 'have'} a color in one version only` : ''}`, ...changed.slice(0, 10).map((f) => `  ${clean(f)}`), ...more].join('\n'));
+  console.log([bold(`${shown === 'this folder' ? 'This folder' : clean(shown)}, compared with ${clean(label)}`), facts.join(' · '), ...changed.slice(0, 10).map((f) => `  ${clean(f)}`), ...more].join('\n'));
   const file = writePage(page, { label, before: [...was].map(([name, text]) => ({ name, text })), after: texts, settings }, out);
   if (!out) openPage(file);
   return 0;
@@ -683,7 +691,7 @@ if (command === 'undo') {
         sayStays(left);
         sayFixed(`What would be fixed${only}`, applied, files, was, left);
         // Checked above: no color that could be read comes out different. What can change is which can be read.
-        console.log(`  Every color was compared before and after: none looks different.${readable ? ` ${plural(readable, 'color')} that can't be read now can be after the fixes.` : ''}`);
+        console.log(`  Every color was compared before and after, those in shadows, gradients and borders too: none looks different.${readable ? ` ${plural(readable, 'color')} that can't be read now can be after the fixes.` : ''}`);
         const canAsk = !dryRun && !!process.stdin.isTTY && !!process.stdout.isTTY;
         // On a build server there is no one to look.
         if (!dryRun && readable > 0 && !process.env.CI) showFixes(fixed);
@@ -707,7 +715,8 @@ if (command === 'undo') {
         process.exitCode = summary('Checked again after the fixes.');
         // Where colors differ from the last commit, how the tokens look beside it.
         const last = PAGE && commitOf(dir, 'HEAD') ? before() : undefined;
-        if (last?.files.length && colorsChanged(last.label, last.files).different) console.log(`\nTo see how the tokens look, before and after:  ${cyan(next('compare'))}`);
+        const since = last?.files.length ? whatChanged(last.label, last.files) : undefined;
+        if (since && since.colors.different + since.others.different) console.log(`\nTo see how the tokens look, before and after:  ${cyan(next('compare'))}`);
       }
     }
   }

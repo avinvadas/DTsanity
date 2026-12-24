@@ -1,6 +1,6 @@
 import { hasFormulas } from '../color/computed';
 import { hasModifiers } from '../color/modify';
-import { formatColor, type ColorInfo } from '../color/format';
+import { colorInfo, formatColor, type ColorInfo } from '../color/format';
 import { exportText, isUnchanged } from '../io/export';
 import { sameText } from '../io/comparison';
 import { isLoadError, parseSource } from '../io/load';
@@ -157,13 +157,55 @@ export function changeCounts(list: ReturnType<typeof changes>): { different: num
  * Colors a change that should keep them all has lost or altered: a token that showed a color and now shows another, or
  * none. A renamed token keeps its color under the new name; one that couldn't be read before has nothing to lose.
  */
-export function colorsBroken(c: Comparison): { id: string; theme: number; before: ColorInfo; after?: ColorInfo }[] {
+export function colorsBroken(c: Comparison): { id: string; theme: number; before: ColorInfo; after?: ColorInfo; /** A color within the token's value, as a shadow's. */ within?: true }[] {
   const had = c.themes.map((_, t) => c.before.models[t]?.tokens);
-  return changes(c).flatMap(({ id, theme, before, after }) => {
+  const own = changes(c).flatMap(({ id, theme, before, after }) => {
     if (!before) return [];
     const renamed = !after && !c.after.models[theme]?.tokens.has(id) && c.after.colorIds.some((x) => !had[theme]?.has(x) && sameColor(before, c.after.color(x, theme)));
     return renamed ? [] : [{ id, theme, before, after }];
   });
+  const within = c.themes.flatMap((_, theme) => {
+    const now = c.after.models[theme]?.tokens;
+    let added: ColorInfo[][] | undefined;
+    return [...(had[theme] ?? [])].flatMap(([id, t]) => {
+      if (c.before.color(id, theme)) return [];
+      const was = colorsWithin(t.value);
+      const lost = was.length ? firstMissing(was, colorsWithin(now?.get(id)?.value)) : -1;
+      if (lost < 0) return [];
+      if (!now?.has(id)) {
+        added ??= [...(now ?? [])].filter(([x]) => !had[theme]!.has(x)).map(([, x]) => colorsWithin(x.value));
+        if (added.some((list) => firstMissing(was, list) < 0)) return [];
+      }
+      const list = colorsWithin(now?.get(id)?.value);
+      return [{ id, theme, before: was[lost]!, after: list.length === was.length ? list[lost] : undefined, within: true as const }];
+    });
+  });
+  return [...own, ...within];
+}
+
+/** Which of these colors is the first that the other list doesn't have, in the same order; -1 when it has them all. */
+function firstMissing(was: ColorInfo[], now: ColorInfo[]): number {
+  let at = 0;
+  return was.findIndex((x) => {
+    while (at < now.length && !sameColor(x, now[at])) at++;
+    return at++ >= now.length;
+  });
+}
+
+const COLOR_IN_TEXT = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?:[^()]|\([^()]*\))*\)|(?<![\w-])[a-z]{3,}(?![\w(-])/gi;
+const readTexts = new Map<string, ColorInfo[]>();
+/** Every color in a value that holds more than a color, in order: a shadow, a gradient or a border, as parts or as one text. */
+export function colorsWithin(v: unknown): ColorInfo[] {
+  if (typeof v === 'string') {
+    // A word is a color's name only in a value with a measure in it, or in a gradient: a font can be called Tan.
+    if (!/[#(]|\d/.test(v)) return [];
+    let found = readTexts.get(v);
+    if (!found) readTexts.set(v, (found = (v.match(COLOR_IN_TEXT) ?? []).flatMap((x) => colorInfo(x, true) ?? [])));
+    return found;
+  }
+  if (!v || typeof v !== 'object') return [];
+  if ('colorSpace' in v) return [colorInfo(v)].filter((x) => !!x);
+  return Object.values(v).flatMap(colorsWithin);
 }
 
 /** The colors that changed, per token and theme, for the list beside the preview: every color token, in the specimen or not. */
