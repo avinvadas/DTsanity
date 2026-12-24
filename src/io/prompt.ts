@@ -673,6 +673,9 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
   const text = [
     '# Findings in design token files',
     '',
+    // First for the person who opens it; an agent reads the same facts.
+    `**In short:** ${count || more ? `DTsanity found ${[count ? `${count.toLocaleString('en-US')} ${count === 1 ? 'finding' : 'findings'}` : '', more ? `${more.toLocaleString('en-US')} ${more === 1 ? 'note' : 'notes'}` : ''].filter(Boolean).join(' and ')} here. It changed nothing.` : 'DTsanity found nothing here.'} This is the full list, for whoever fixes the tokens. You don’t have to read it all: you can hand it to an AI agent as it is, and it’s told to ask you before any of your files change.`,
+    '',
     `DTsanity checked these design token files against the DTCG format (2025.10), ${apca ? 'APCA contrast (the method proposed for WCAG 3, not yet a standard)' : 'WCAG 2.2 contrast'} and common token conventions. This is a report, not a list of edits: each finding gives the problem, the evidence and what must be true when it is done. How to fix it is for your design system to decide.`,
     '',
     FLAGS,

@@ -21,6 +21,7 @@ src/io/        loading (file, drop, URL), export, the fixed-set zip with CHANGES
 src/cli/       the command line: summary, report, fix, undo, compare
 src/ui/        custom elements
 tests/         Vitest suites and fixture token files
+tests/loops/   Live tests of the agentic workflows, with a real agent and a person
 ```
 
 The diagrams in [agent-workflows.md](agent-workflows.md) are drawn by `node scripts/workflow-graphs.mjs`, into `docs/images/`. Each image's title and alt text on that page repeat the diagram's title and subtitle: change them together.

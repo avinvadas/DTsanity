@@ -45,6 +45,20 @@ describe('the documents', () => {
     expect(read('public/llms.txt')).toContain(guide);
   });
 
+  it('agents are told, wherever they read it, to say what each answer does when they wait for a person', () => {
+    const flat = (path: string) => read(path).replace(/\s+/g, ' ');
+    for (const path of ['src/cli/check.ts', 'src/policy/principles.ts', 'npm-package/README.md', 'public/llms.txt', 'docs/agent-workflows.md']) {
+      expect(flat(path), path).toMatch(/end with one question,? and say what each answer does/i);
+      expect(flat(path), path).toContain('Type yes to do it, or no to leave them as they are.');
+    }
+    // Each workflow says what the person will be asked, and its prompt asks the agent for plain words.
+    const flows = read('docs/agent-workflows.md');
+    const prompts = [...flows.matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1]!);
+    expect(prompts.length).toBe(5);
+    for (const p of prompts) expect(p).toMatch(/I may be a designer and not a developer\. Whenever you need something from me, end with one question and say what each answer does\.$/);
+    expect(flows.match(/^\*\*What you'll be asked:\*\* /gm)?.length).toBe(5);
+  });
+
   it('the example configuration uses checks and levels that exist', () => {
     const { policy } = JSON.parse(read('dtsanity.config.example.json')) as { policy: Record<string, string> };
     for (const [id, level] of Object.entries(policy)) {

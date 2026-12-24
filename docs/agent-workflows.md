@@ -2,7 +2,7 @@
 
 Five ways to use DTsanity where AI agents work on design tokens. Each is optional, and they can be combined. You, your agent or your CI runs it. It measures the token files; your design system's own rules come first, and a person makes the design decisions.
 
-A change to design tokens reaches every product that uses them, so the agent works in a copy and leaves your files as they are. When it's done, it tells you what was found, what it changed and what stays unfixed, and waits for your yes. It asks once, for the whole change, not for each token. If a color looks different, `dtsanity compare` also opens your browser on the tokens before and after. If you say no, there's nothing to undo.
+A change to design tokens reaches every product that uses them, so the agent works in a copy and leaves your files as they are. When it's done, it opens the before and after in your browser if a color looks different. Then it tells you, in a few plain lines, what got better, what got worse and what stays unfixed, and what to answer. It asks once, for the whole change, not for each token. If you say no, there's nothing to undo.
 
 The safe fixes DTsanity makes itself, with `dtsanity fix`, can also be undone after they're written: `dtsanity undo` puts your files back.
 
@@ -25,6 +25,8 @@ The number of findings alone can mislead. In one test, we pointed the text of a 
 
 Findings don't show how a change looks. Where a color changes, the agent also opens the before and after in your browser. Your files change only once you approve.
 
+**What you'll be asked:** Before it saves anything, the agent shows you the lines it wants to add to its instructions file. You answer yes, or say what to change. Your tokens aren't touched.
+
 <details>
 <summary>Prompt to set it up with your agent</summary>
 
@@ -40,8 +42,11 @@ Set up this project so you check design token files with DTsanity whenever you c
    `npx --no -- dtsanity report path/to/tokens --json`, once before the change and once after.
    Resolve or decline, with a reason, the findings your change caused.
    Don't edit the token files directly: other products use them. Work in a copy of the folder, outside it, and check that copy.
-   When all your edits are done, ask the person you work with once: say what was found, what you changed, what stays unfixed and why, and how to go back.
-   If a color looks different, also run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`: it opens the before and after in their browser.
+   When all your edits are done, ask the person you work with once.
+   If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`: it opens the before and after in their browser. path/to/copy is the copied tokens folder itself.
+   Then write a few short lines: what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
+   Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
+   Whenever you wait for the person, end with one question and say what each answer does, such as: "Put these changes in your files? Type yes to do it, or no to leave them as they are."
    Change the real files only after their yes, and only if they haven't changed since you copied them. If they say no, leave them as they are.
    Run `npx --no -- dtsanity --help` first: it has instructions for agents.
    Never install or download DTsanity yourself. If the command isn't found, stop and ask.
@@ -50,6 +55,8 @@ Set up this project so you check design token files with DTsanity whenever you c
 5. Run the check once and tell me how many findings the tokens have today, by part. Don't fix anything.
 
 Show me the change to the instructions file before you save it. Don't commit.
+
+Write to me in short, plain words: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does.
 ```
 
 </details>
@@ -71,6 +78,8 @@ If your system has no findings, the command's exit code is enough: 0 passes, 1 s
 
 A CI job can't open your browser. To see how the change looks before you approve it, check out the pull request's branch and run `npx --no -- dtsanity compare path/to/tokens --with main`, with your base branch in place of `main`.
 
+**What you'll be asked:** The agent shows you the new CI check before it adds it. You answer yes, or say what to change. Your tokens aren't touched.
+
 <details>
 <summary>Prompt to set it up with your agent</summary>
 
@@ -89,6 +98,8 @@ Add a check to this project's CI that runs DTsanity on every pull request that c
    Add the command that shows a person the change in their browser, to run on the pull request's branch: `npx --no -- dtsanity compare path/to/tokens --with <base branch>`.
 
 The job needs no secrets and no write access. Don't change the check's settings or any token file. Show me the job before you add it, and don't commit or push.
+
+Write to me in short, plain words: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does.
 ```
 
 </details>
@@ -105,6 +116,8 @@ Use it when one agent reviews another's work, so the review starts from measurem
   <source media="(prefers-color-scheme: dark)" srcset="images/agent-review-dark.png">
   <img src="images/agent-review-light.png" title="Give a reviewer evidence. A reviewer agent weighs DTsanity’s findings and the author agent’s explanation, round by round. The author agent then brings the reviewed change to a human, and takes back the response." alt="Give a reviewer evidence. A reviewer agent weighs DTsanity’s findings and the author agent’s explanation, round by round. The author agent then brings the reviewed change to a human, and takes back the response. Diagram: An author-reviewer agent system encloses an author agent, DTsanity and a reviewer agent. The author agent gives the design tokens set to DTsanity and its explanation to the reviewer agent, DTsanity gives the reviewer agent the findings, and the reviewer agent returns what needs fixing to the author agent. The author agent gives a human the reviewed change, and the human’s response goes back to the author agent.">
 </picture>
+
+**What you'll be asked:** The agent shows you the reviewer's instructions before it saves them. You answer yes, or say what to change. Your tokens aren't touched.
 
 <details>
 <summary>Prompt to set it up with your agent</summary>
@@ -124,13 +137,16 @@ Set up a reviewer agent that reviews changes to this project's design token file
    Read the author's explanation next to the findings the change caused. Our design system's rules come first:
    accept a declined finding when the author names the rule of the system that prevails, and ask for a fix when they don't.
    A finding that only got better needs no fix. Return what needs fixing to the author, finding by finding, until nothing is left.
-   Then tell the author the change is ready for a person to approve. The author works in a copy of the token folder, and says once what was found,
-   what changed, what stays unfixed and why. If any color looks different, the author opens the before and after for them
-   with `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`. The real files change only after their yes.
+   Then tell the author the change is ready for a person to approve. The author works in a copy of the token folder. If any color looks different,
+   the author first opens the before and after for them with `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`.
+   Then the author asks once, in a few short, plain lines: what got better, what got worse, what stays unfixed and why, and what each answer does.
+   The real files change only after their yes.
 
 5. Tell me how to ask for a review, and run one on the last change to the token files, if there is one.
 
 Show me the reviewer's setup before you save it. Don't commit.
+
+Write to me in short, plain words: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does.
 ```
 
 </details>
@@ -148,6 +164,8 @@ Use it when a system already has many findings. A part is one of those in DTsani
   <img src="images/agent-cleanup-light.png" title="Clean up an existing system. An agent refines one part in rounds, as a change can leave findings or cause new ones. Once a human approves the part, the agent goes on to the next." alt="Clean up an existing system. An agent refines one part in rounds, as a change can leave findings or cause new ones. Once a human approves the part, the agent goes on to the next. Diagram: Two loops that meet at the agent. The agent gives DTsanity the design tokens set and gets the findings, for as many rounds as the part needs. It then gives a human the refined part, and gets approval, or what to refine. Once approved, it goes on to the next part.">
 </picture>
 
+**What you'll be asked:** The agent asks which part to start with, such as contrast. It works in a copy, shows you the before and after, and asks for a yes or a no before each part goes into your files.
+
 <details>
 <summary>Prompt to set it up with your agent</summary>
 
@@ -162,10 +180,12 @@ Help me clean up the findings DTsanity reports on this project's design token fi
    For that part, work in rounds. Read `npx --no -- dtsanity report <part> path/to/copy`, change the copy by our design system's own rules,
    then run the check again on the whole system: a change in one part can cause findings in another. Compare each round with the one before.
 6. When a round brings no improvement, stop. If any color looks different, open the before and after in my browser with `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`.
-   Tell me what was found, what changed, what remains and why, and anything that needs a design decision.
+   Then tell me in a few short lines what got better, what got worse, what remains and why, and anything that needs a design decision.
 7. Once I approve the part, write it to the real files, if they haven't changed since you copied them, and go on to the next part. A part doesn't have to reach zero findings.
 
 Ask before running `fix`, changing the check's settings or making a design decision. Don't rename or delete tokens to make a finding go away. Don't commit.
+
+Write to me in short, plain words: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does.
 ```
 
 </details>
@@ -185,6 +205,8 @@ Use it when your tokens are built into code with Style Dictionary or a similar t
 
 Style Dictionary turns the tokens into code for each platform. DTsanity checks them first, from their format and values to contrast and tiers, so the agent fixes what it finds before the build.
 
+**What you'll be asked:** The agent shows you the change to the build before it saves it. You answer yes, or say what to change. Your tokens aren't touched.
+
 <details>
 <summary>Prompt to set it up with your agent</summary>
 
@@ -202,6 +224,8 @@ Add a DTsanity check to this project's design token build, so the build runs onl
 7. Tell me how to update the saved findings when we accept new ones, and that a person should decide when to do it.
 
 Don't change the check's settings or any token file. Show me the changes before you save them, and don't commit.
+
+Write to me in short, plain words: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does.
 ```
 
 </details>
@@ -229,8 +253,11 @@ When you change design token files, check them with DTsanity, installed in this 
 `npx --no -- dtsanity report path/to/tokens --json`, once before the change and once after.
 Resolve or decline, with a reason, the findings your change caused.
 Don't edit the token files directly: other products use them. Work in a copy of the folder, outside it, and check that copy.
-When all your edits are done, ask the person you work with once: say what was found, what you changed, what stays unfixed and why, and how to go back.
-If a color looks different, also run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`: it opens the before and after in their browser.
+When all your edits are done, ask the person you work with once.
+If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`: it opens the before and after in their browser. path/to/copy is the copied tokens folder itself.
+Then write a few short lines: what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
+Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
+Whenever you wait for the person, end with one question and say what each answer does, such as: "Put these changes in your files? Type yes to do it, or no to leave them as they are."
 Change the real files only after their yes, and only if they haven't changed since you copied them. If they say no, leave them as they are.
 Run `npx --no -- dtsanity --help` first: it has instructions for agents.
 Never install or download DTsanity yourself. If the command isn't found, stop and ask.

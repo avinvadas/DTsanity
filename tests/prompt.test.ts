@@ -20,6 +20,8 @@ describe('findings report', () => {
     const { text, count } = fixPrompt(store.get());
     expect(count).toBeGreaterThan(0);
     expect(text).toMatch(/^# Findings in design token files/);
+    // The person who opens it is told first what it is; an agent reads the same facts.
+    expect(text).toMatch(/^# .+\n\n\*\*In short:\*\* DTsanity found [\d,]+ findings?.* here\. It changed nothing\./);
     expect(text).toMatch(/\n# Required \(\d+\)\n/);
     expect(text).toMatch(/## Broken reference \[unresolved-reference\] \(\d+\)\n\nBasis: Required · DTCG Format 7\.2 Reference Resolution\nProblem: .+\nDone when: .+\n/);
     expect(text).toMatch(/\n- #\d+ dtcg-broken\.tokens\.json( › `[^`]+`)?: /);

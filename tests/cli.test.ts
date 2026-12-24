@@ -65,13 +65,13 @@ describe('offline check', () => {
     }
     const suggested = (file: string, command: string) => {
       const r = spawnSync('node', [file, join(SAMPLES, 'backpack')], { encoding: 'utf8', env: { ...process.env, npm_command: command } });
-      return r.stdout.split('What next')[1]!.split('\n').filter((l) => /^ {2}\S/.test(l));
+      return r.stdout.split('What next')[1]!.split('\n').filter((l) => /^ {4}\S/.test(l));
     };
     const byNpx = suggested(fetched, 'exec');
     expect(byNpx.length).toBeGreaterThan(1);
-    for (const line of byNpx) expect(line).toMatch(/^ {2}npx @avinvadas\/dtsanity@latest /);
-    for (const line of suggested(installed, 'exec')) expect(line).toMatch(/^ {2}npx --no -- dtsanity /);
-    for (const line of suggested(installed, '')) expect(line).toMatch(/^ {2}dtsanity /);
+    for (const line of byNpx) expect(line).toMatch(/^ {4}npx @avinvadas\/dtsanity@latest /);
+    for (const line of suggested(installed, 'exec')) expect(line).toMatch(/^ {4}npx --no -- dtsanity /);
+    for (const line of suggested(installed, '')) expect(line).toMatch(/^ {4}dtsanity /);
     expect(spawnSync('node', [installed, '--help'], { encoding: 'utf8' }).stdout).toContain('Install it first: "npm install --save-dev @avinvadas/dtsanity"');
   });
 
@@ -159,7 +159,7 @@ describe('offline check', () => {
     const tty = spawnSync('node', [cli, join(SAMPLES, 'backpack')], { encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '1' } }).stdout;
     expect(tty).toContain('\x1b[31m✖ alert');
     expect(tty.replace(/\x1b\[\d+m/g, '')).toBe(r.stdout);
-    expect(r.stdout).toContain(`dtsanity fix ${join(SAMPLES, 'backpack')} `);
+    expect(r.stdout).toContain(`writes only after your yes:\n    dtsanity fix ${join(SAMPLES, 'backpack')}\n`);
     // A legacy file the fixes touch is rewritten whole: said before anything is run.
     expect(r.stdout).toMatch(/^▲ fix rewrites base\.raw\.json in the DTCG format, whole\./m);
     expect(run(join(SAMPLES, 'primer')).stdout).not.toContain('fix rewrites');

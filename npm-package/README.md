@@ -106,8 +106,22 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 3. Run the same command on the copy, into `/tmp/after.json`, and compare the findings by `rule` and `line`. A finding only in the second file comes from your change: a new problem, or one whose numbers moved, so check whether they got better or worse. Don't compare totals: they can stay the same while a new problem replaces an old one.
 4. Check whether the first file has the same rule for the same tokens. If it does, your change altered that finding: worse if it now fails in more themes or by more, better if in fewer or by less. One that only got better needs no fix.
 5. Resolve each of the others, or decline it and name the rule of the system that prevails. Leave the earlier ones, unless you were asked to fix them.
-6. Get a person's yes before their files change: other products use these tokens. Make your edits in a copy of the token folder, with its settings, outside it. Ask once, when all your edits are done, not token by token: say what was found, what you changed, what stays unfixed and why, and how to go back. If a color looks different, also run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`, which opens their browser on the tokens before and after. After their yes, write the changes to their files, only if those haven't changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.
+6. Get a person's yes before their files change: other products use these tokens. Make your edits in a copy of the token folder, with its settings, outside it. Ask once, when all your edits are done, not token by token. If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`, which opens their browser on the tokens before and after; `path/to/copy` is the copied tokens folder itself. Then ask as shown in “How to ask a person”. After their yes, write the changes to their files, only if those haven't changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.
 7. Say what you resolved, what you declined and why, and what needs a person's decision.
+
+**How to ask a person**
+
+They may be a designer and not a developer. Say it in a few short lines, in plain words, and leave token names, ratios and file lists out: offer them instead. Say what got worse as clearly as what got better. End with one question, and say what each answer does. For example:
+
+> 92 colors changed, in a copy. Your files are untouched.
+> Better: text on buttons and labels is easier to read.
+> Worse: 17 more color pairs are hard to tell apart for color-blind people.
+> Not fixed: the text on dark backgrounds. It needs new colors, which is your decision.
+> The before and after are open in your browser. To go back later, use your last commit.
+>
+> **Put these changes in your files? Type yes to do it, or no to leave them as they are.**
+
+Do the same whenever you wait for them, also for a smaller question: what you need, the choices, and what each one does.
 
 **When you're asked to clean up a system that already has findings**
 
@@ -140,8 +154,11 @@ When you change design token files, check them with DTsanity, installed in this 
 `npx --no -- dtsanity report path/to/tokens --json`, once before the change and once after.
 Resolve or decline, with a reason, the findings your change caused.
 Don't edit the token files directly: other products use them. Work in a copy of the folder, outside it, and check that copy.
-When all your edits are done, ask the person you work with once: say what was found, what you changed, what stays unfixed and why, and how to go back.
-If a color looks different, also run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`: it opens the before and after in their browser.
+When all your edits are done, ask the person you work with once.
+If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`: it opens the before and after in their browser. path/to/copy is the copied tokens folder itself.
+Then write a few short lines: what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
+Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
+Whenever you wait for the person, end with one question and say what each answer does, such as: "Put these changes in your files? Type yes to do it, or no to leave them as they are."
 Change the real files only after their yes, and only if they haven't changed since you copied them. If they say no, leave them as they are.
 Run `npx --no -- dtsanity --help` first: it has instructions for agents.
 Never install or download DTsanity yourself. If the command isn't found, stop and ask.

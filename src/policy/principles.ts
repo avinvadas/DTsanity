@@ -158,7 +158,11 @@ export const PROMPT_RULES: readonly PromptRule[] = [
   },
   {
     when: 'always',
-    text: 'A person approves every change before their files change: other products use these tokens. Edit a copy of the tokens folder, with its settings, kept outside it, never their files. When all your edits are done, ask once, not token by token: say what was found, what you changed, what stays unfixed and why, and how to go back. Where a color looks different, show it too, before and after: with “dtsanity compare path/to/copy --with path/to/tokens” where DTsanity is installed. Then wait for their yes. Only then write the changes to their files, if those haven’t changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.',
+    text: 'A person approves every change before their files change: other products use these tokens. Edit a copy of the tokens folder, with its settings, kept outside it, never their files. When all your edits are done, ask once, not token by token. Where a color looks different, first show it before and after: with “dtsanity compare path/to/copy --with path/to/tokens” where DTsanity is installed. Then say in a few short lines what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back. Wait for their yes. Only then write the changes to their files, if those haven’t changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.',
+  },
+  {
+    when: 'always',
+    text: 'Write to that person in short, plain words, for a designer as much as a developer: leave token names, ratios and file lists out, and offer them. Whenever you wait for them, end with one question and say what each answer does, such as: “Put these changes in your files? Type yes to do it, or no to leave them as they are.”',
   },
   {
     when: 'always',
@@ -178,7 +182,7 @@ export const COMMAND_LINE = {
     ['compare', 'opens your browser on the tokens before and after: as they were in the last git commit, or in another version you name, beside how they are now'],
   ] as const,
   agents:
-    'An AI agent, such as Claude Code, can run it on your files, before and after it changes them, to see what its change caused, and ask you about the design decisions. Its instructions are to work in a copy, show you the whole change once, and change your files only after your yes. It exits with 0 when nothing counted is found, 1 while findings remain and 2 when it can’t run or finds no token files, so it suits a script or CI too. Installed, the command is just dtsanity. It needs Node.js 18 or later.',
+    'An AI agent, such as Claude Code, can run it on your files, before and after it changes them, to see what its change caused, and ask you about the design decisions. Its instructions are to work in a copy, show you the whole change once, in plain words, say what each answer does, and change your files only after your yes. It exits with 0 when nothing counted is found, 1 while findings remain and 2 when it can’t run or finds no token files, so it suits a script or CI too. Installed, the command is just dtsanity. It needs Node.js 18 or later.',
 };
 
 /** Why the findings report describes findings instead of prescribing fixes, for the page. */
