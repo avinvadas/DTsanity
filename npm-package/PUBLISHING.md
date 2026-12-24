@@ -17,11 +17,11 @@ Releases are published by GitHub, from the workflow `.github/workflows/release.y
 4. Tag that commit with the version, `v` first, and push the tag:
 
    ```bash
-   git tag v0.3.0
-   git push origin v0.3.0
+   git tag v0.4.0
+   git push origin v0.4.0
    ```
 
-The workflow then checks that the tag matches the version in `package.json`, runs the tests, builds the package, lists what it will publish and publishes it. Follow it on the repository's **Actions** tab. If a step fails, nothing is published; fix it, then delete the tag (`git push origin :refs/tags/v0.3.0` and `git tag -d v0.3.0`) and tag again.
+The workflow then checks that the tag matches the version in `package.json`, runs the tests, builds the package, lists what it will publish and publishes it. Follow it on the repository's **Actions** tab. If a step fails, nothing is published; fix it, then delete the tag (`git push origin :refs/tags/v0.4.0` and `git tag -d v0.4.0`) and tag again.
 
 ### Publishing from this computer instead
 

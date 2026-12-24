@@ -97,7 +97,7 @@ export function installCompare() {
     none.replaceChildren(
       ...(!all.tokens.size
         ? ['Nothing looks different, only written differently']
-        : [total ? `${count} changed${where}` : `No ${what}s here`, ...(elsewhere && !(view!.dataset.view === 'tokens' && !theme) ? [h('a', { href: '#tokens' }, `See the ${plural(elsewhere, 'changed token')}`)] : [])]),
+        : [total ? `${count} changed${where}` : `No ${what}s here`, ...(elsewhere && !(view!.dataset.view === 'tokens' && !theme) ? [h('a', { href: '#tokens' }, elsewhere === 1 ? 'See the changed token' : `See the ${elsewhere} changed tokens`)] : [])]),
     );
   };
 
