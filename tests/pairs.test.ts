@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { colorInfo } from '../src/color/format';
 import { DEFAULT_SETTINGS } from '../src/model/defaults';
-import { aliasCandidates, applyPairEdits, checkPair, colorTokenIds, describedSurface, detectPairs, glyphOf, isInactive, NO_PAIR_EDITS, over, pageBackground, pairId, parentBackgrounds, pointColor, realias } from '../src/semantic/pairs';
+import { aliasCandidates, applyPairEdits, checkPair, colorTokenIds, describedSurface, detectPairs, glyphOf, isInactive, NO_PAIR_EDITS, over, pageBackground, pairId, parentBackgrounds, parse, pointColor, realias } from '../src/semantic/pairs';
 import { analyze } from '../src/validate';
 import { loadText } from './helpers';
 
@@ -47,6 +47,14 @@ describe('pair detection', () => {
     expect(isInactive({ fg: 'button.fgColor.rest', bg: 'button.bgColor.rest' })).toBe(false);
   });
 
+  it('reads "on" at the end of a control\'s background as its state, not as text on it', () => {
+    expect(parse('segmented.control.surface.contrast.on.night')).toMatchObject({ role: 'bg', on: false });
+    expect(parse('switch.background.on')).toMatchObject({ role: 'bg', on: false });
+    // Elsewhere, "on" still says what a foreground sits on.
+    expect(parse('surface.brand.on')).toMatchObject({ role: 'fg', on: true });
+    expect(parse('tab.on.surface')).toMatchObject({ role: 'fg', on: true });
+    expect(parse('text.on.dark')).toMatchObject({ role: 'fg', on: true });
+  });
   it('reads hyphenated and camelCase names', () => {
     expect(ids(detectPairs(['color.bg-warning', 'color.textWarning']))).toEqual(['color.textWarning on color.bg-warning']);
   });

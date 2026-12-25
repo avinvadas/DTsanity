@@ -1,5 +1,5 @@
-import { serialize } from '../json/cst';
-import { dtcgToLegacy } from '../legacy/convert';
+import { deleteIn, entry, getIn, parseJson, renameIn, serialize, setIn, toJS, type JDoc, type JNode, type JPath } from '../json/cst';
+import { dtcgToLegacy, legacyToDtcg } from '../legacy/convert';
 import type { SourceFile } from '../model/types';
 import type { AppState } from '../state/app';
 import { changesMarkdown } from './changes';
@@ -11,7 +11,7 @@ export const exportText = (f: SourceFile): string => serialize(f.doc);
 
 /**
  * Text to download. Converted legacy files export as DTCG by default, or back
- * in their original format; `notes` lists what couldn't be converted back.
+ * in their original format, where only what was edited is written anew; `notes` lists what couldn't be converted back.
  */
 /** The name a source downloads under: its own, or for pasted code a file name made from it (“Pasted code 2” → pasted-code-2.json). */
 export function fileNameOf(f: Pick<SourceFile, 'name' | 'origin'>): string {
@@ -20,12 +20,62 @@ export function fileNameOf(f: Pick<SourceFile, 'name' | 'origin'>): string {
 
 export function exportAs(f: SourceFile, format: ExportFormat = 'dtcg'): { text: string; notes: string[] } {
   if (format === 'original' && f.converted && f.legacyKind) {
-    // A Style Dictionary file writes references as "{a.b.value}" only if it did so when loaded (Spectrum writes "{a.b}").
-    const suffix = f.legacyKind === 'style-dictionary' && (/\{[^{}]+\.value\}/.test(f.text) || !/\{[^{}]+\}/.test(f.text));
-    const { doc, notes } = dtcgToLegacy(f.doc, f.legacyKind, suffix);
-    return { text: serialize(doc), notes };
+    if (isUnchanged(f)) return { text: f.text, notes: [] };
+    const { doc, notes } = inOriginalFormat(f);
+    return { text: serialize(onlyEdits(f, doc) ?? doc), notes };
   }
   return { text: exportText(f), notes: [] };
+}
+
+/** A converted file written back whole in its original format, in one style: every value is written anew. */
+export function inOriginalFormat(f: SourceFile, from: JDoc = f.doc): { doc: JDoc; notes: string[] } {
+  // A Style Dictionary file writes references as "{a.b.value}" only if it did so when loaded (Spectrum writes "{a.b}").
+  const suffix = f.legacyKind === 'style-dictionary' && (/\{[^{}]+\.value\}/.test(f.text) || !/\{[^{}]+\}/.test(f.text));
+  return dtcgToLegacy(from, f.legacyKind!, suffix);
+}
+
+const read = (f: SourceFile, text: string): JDoc => parseJson(text, { json5: f.syntax === 'json5' }).doc;
+
+/** The same JSON, whatever the order of its keys. */
+const canonical = (v: unknown): unknown =>
+  Array.isArray(v) ? v.map(canonical) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, canonical(x)])) : v;
+const same = (a: unknown, b: unknown) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+
+/**
+ * The loaded file with only the edits made to it: every line nobody touched stays as it was written, down to how
+ * a color is spelled. The edits are what sets the file as converted when loaded apart from how it is now, both
+ * written back the same way. Undefined where the result would not read as the edited file does.
+ */
+function onlyEdits(f: SourceFile, edited: JDoc): JDoc | undefined {
+  try {
+    const loaded = inOriginalFormat(f, read(f, f.baseText)).doc;
+    let out = read(f, f.text);
+    const walk = (was: JNode, now: JNode, path: JPath) => {
+      if (was.kind !== 'object' || now.kind !== 'object') {
+        if (!same(toJS(was), toJS(now))) out = setIn(out, path, toJS(now));
+        return;
+      }
+      const gone = was.entries.filter((e) => !entry(now, e.key));
+      const added = now.entries.filter((e) => !entry(was, e.key));
+      for (const e of gone) {
+        // A key in the same place with the same content was renamed.
+        const i = was.entries.indexOf(e);
+        const to = added.find((x) => now.entries.indexOf(x) === i && same(toJS(x.value), toJS(e.value)));
+        if (to) added.splice(added.indexOf(to), 1);
+        if (getIn(out.root, [...path, e.key])) out = to ? renameIn(out, [...path, e.key], to.key) : deleteIn(out, [...path, e.key]);
+      }
+      for (const e of added) out = setIn(out, [...path, e.key], toJS(e.value));
+      for (const e of now.entries) {
+        const before = entry(was, e.key);
+        if (before) walk(before.value, e.value, [...path, e.key]);
+      }
+    };
+    walk(loaded.root, edited.root, []);
+    const reads = (doc: JDoc) => toJS(inOriginalFormat(f, legacyToDtcg(doc).doc).doc.root);
+    return same(reads(out), reads(edited)) ? out : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** True when the file has no edits: exporting gives back what was loaded (or its DTCG conversion). */

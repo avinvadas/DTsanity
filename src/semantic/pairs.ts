@@ -131,6 +131,22 @@ export const hasRole = (ws: readonly string[]) => ws.some((w) => BG.has(w) || TE
 
 const isRole = (w: string) => BG.has(w) || TEXT.has(w) || UI.has(w);
 
+/** Controls that are on or off, and words for the theme a name ends with. */
+const SWITCHED = new Set(['toggle', 'switch', 'segmented', 'checkbox', 'radio', 'tab', 'tabs']);
+const THEMES = new Set(['day', 'night', 'light', 'dark']);
+
+/**
+ * Whether "on" says what a foreground sits on ("on-primary"). At the end of a name that has a background word and
+ * names a control that is on or off, it is that control's state: `segmented-control-surface-contrast-on` is the
+ * background of the selected segment, not text on it. (Backpack.)
+ */
+function sitsOn(ws: readonly string[]): boolean {
+  const at = ws.lastIndexOf('on');
+  if (at < 0) return false;
+  const state = ws.slice(at + 1).every((w) => THEMES.has(w)) && ws.indexOf('on') === at && ws.slice(0, at).some((w) => BG.has(w)) && ws.some((w) => SWITCHED.has(w));
+  return !state;
+}
+
 /**
  * Where a name's role word is: the last one, nearest the token, since the
  * words before it name what it belongs to (`button.outline.bgColor` is a
@@ -138,14 +154,14 @@ const isRole = (w: string) => BG.has(w) || TEXT.has(w) || UI.has(w);
  * exception: "on" makes it a foreground of what follows.
  */
 function roleAt(ws: readonly string[]): number {
-  if (ws.includes('on')) return ws.findIndex(isRole);
-  for (let i = ws.length - 1; i >= 0; i--) if (isRole(ws[i]!)) return i;
+  if (sitsOn(ws)) return ws.findIndex(isRole);
+  for (let i = ws.length - 1; i >= 0; i--) if (isRole(ws[i]!) && ws[i] !== 'on') return i;
   return -1;
 }
 
 export function parse(id: string): Parsed {
   const ws = words(id);
-  const on = ws.includes('on');
+  const on = sitsOn(ws);
   const at = roleAt(ws);
   const w = ws[at];
   let role: Parsed['role'] = w === undefined ? 'none' : TEXT.has(w) ? 'fg' : UI.has(w) ? 'fg' : 'bg';

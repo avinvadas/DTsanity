@@ -76,7 +76,7 @@ describe('offline check', () => {
   });
 
   it('counts by rule with --summary', () => {
-    expect(run(join(SAMPLES, 'backpack'), '--summary').stdout).toMatch(/^143 counted \+ \d+ others\nlegacy-conversion \d+/);
+    expect(run(join(SAMPLES, 'backpack'), '--summary').stdout).toMatch(/^142 counted \+ \d+ others\nlegacy-conversion \d+/);
   });
 
   it('reports a file that is not JSON as a finding, and passes a clean folder', () => {
@@ -149,10 +149,10 @@ describe('offline check', () => {
 
   it('sums up by part, with what can be done next, by default', () => {
     const r = run(join(SAMPLES, 'backpack'));
-    expect(r.stdout).toMatch(/^143 findings · 26 notes · 60 safe fixes$/m);
+    expect(r.stdout).toMatch(/^142 findings · 26 notes · 60 safe fixes$/m);
     // Each part, then its rules: severity first, then the most places.
     expect(r.stdout).toMatch(/^DTCG format — 136 findings · 60 safe fixes\n  ✖ alert {4}75  Missing type\n  ✖ alert {4}48  Unknown type/m);
-    expect(r.stdout).toMatch(/^Color contrast — 4 findings\n  ✖ alert {5}4  Low text contrast$/m);
+    expect(r.stdout).toMatch(/^Color contrast — 3 findings\n  ✖ alert {5}3  Low text contrast$/m);
     expect(r.stdout).toMatch(/^Tier references — 26 notes\n  ● note {5}26  Hard-coded value$/m);
     // Color helps a person at a terminal; piped (an agent, a file, CI), the words are the same and plain.
     expect(r.stdout).not.toContain('\x1b[');
@@ -168,7 +168,7 @@ describe('offline check', () => {
 
   it('reports one part, as its section of the page holds it', () => {
     const out = run('report', 'contrast', join(SAMPLES, 'backpack')).stdout;
-    expect(out).toContain('[contrast-text] (4)');
+    expect(out).toContain('[contrast-text] (3)');
     expect(out).not.toContain('[cvd-pair]');
     expect(out).not.toContain('[missing-type]');
     expect(run('report', 'vision', join(SAMPLES, 'backpack')).stdout).toMatch(/\[cvd-pair\] \(1\)[\s\S]*\[cvd-siblings\] \(2\)/);
@@ -181,7 +181,7 @@ describe('offline check', () => {
     const before = readFileSync(file, 'utf8');
     const dry = run('fix', '--dry-run', copy);
     // In this order: what was found, what stays, what would be fixed, and how to go back.
-    expect(dry.stdout).toMatch(/^DTsanity checked .*Nothing has been changed\.\n\nWhat DTsanity found: 143 findings\n[\s\S]*\nWhat stays unfixed: \d+ findings\n[\s\S]*Low text contrast\n[\s\S]*\nWhat would be fixed: 60 safe fixes, in 1 file\n[\s\S]*\n {4}base\.raw\.json \(rewritten whole, in the DTCG format\)\n[\s\S]*\nTo go back: .*dtsanity undo /);
+    expect(dry.stdout).toMatch(/^DTsanity checked .*Nothing has been changed\.\n\nWhat DTsanity found: 142 findings\n[\s\S]*\nWhat stays unfixed: \d+ findings\n[\s\S]*Low text contrast\n[\s\S]*\nWhat would be fixed: 60 safe fixes, in 1 file\n[\s\S]*\n {4}base\.raw\.json \(rewritten whole, in the DTCG format\)\n[\s\S]*\nTo go back: .*dtsanity undo /);
     expect(readFileSync(file, 'utf8')).toBe(before);
     // A part without safe fixes says so, and writes nothing.
     expect(run('fix', 'contrast', copy).stdout).toMatch(/^Color contrast has no safe fixes/);
@@ -271,7 +271,7 @@ describe('offline check', () => {
   it('keeps only the named rules with --rules, as a group prompt does', () => {
     const out = run(join(SAMPLES, 'backpack'), '--summary', '--rules', 'contrast-text').stdout;
     // A pair comes with its color-vision finding, as in the round builder.
-    expect(out).toMatch(/^5 counted \+ 0 others\ncontrast-text 4\ncvd-pair 1$/m);
+    expect(out).toMatch(/^4 counted \+ 0 others\ncontrast-text 3\ncvd-pair 1$/m);
     expect(out).not.toContain('missing-type');
   });
 });

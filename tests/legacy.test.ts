@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { exportAs, exportText, isUnchanged } from '../src/io/export';
+import { exportAs, exportText, inOriginalFormat, isUnchanged } from '../src/io/export';
 import { isLoadError, parseSource } from '../src/io/load';
 import { parseJson, serialize, toJS } from '../src/json/cst';
 import { detectLegacyKind, dtcgToLegacy, legacyToDtcg } from '../src/legacy/convert';
@@ -84,9 +84,11 @@ describe('Style Dictionary v3 → DTCG', () => {
   });
 
   it('exports back to Style Dictionary with the .value suffix restored', () => {
-    const { text, notes } = exportAs(f, 'original');
+    // With no edits, it is the file as it was loaded.
+    expect(exportAs(f, 'original')).toEqual({ text: f.text, notes: [] });
+    const { doc, notes } = inOriginalFormat(f);
     expect(notes).toEqual([]);
-    const back = JSON.parse(text);
+    const back = JSON.parse(serialize(doc));
     expect(back.color.font).toEqual({ value: '{color.base.red.value}' });
     expect(back.color.base.red).toEqual({ value: '#ff0000', comment: 'Pure red', type: 'color' });
     expect(back.color.base.gray).toEqual({ value: '#777777', type: 'color', attributes: { category: 'color' } });

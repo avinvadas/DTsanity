@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { exportAs, exportText, isUnchanged } from '../src/io/export';
+import { exportAs, exportText, inOriginalFormat, isUnchanged } from '../src/io/export';
+import { serialize } from '../src/json/cst';
 import type { Fix, Issue } from '../src/model/types';
-import { addFiles, applyFixes, clearAll, redo, store, undo, updateSettings } from '../src/state/app';
+import { addFiles, allModels, applyEdits, applyFixes, clearAll, redo, store, undo, updateSettings } from '../src/state/app';
 import { same, show } from './oracle/meaning';
 import { issueKey, issuesOf, meaningOf, parse, SETS, SETTINGS, setTexts, tokensOf, type TokenView } from './oracle/samples';
 
@@ -136,14 +137,42 @@ describe.each(SETS)('fix safety: %s', (set) => {
       const legacy = s.files.filter((f) => f.converted && f.legacyKind);
       if (!legacy.length) return;
       const before = tokensOf(s);
-      const texts = s.files.map((f) => ({ name: f.name, text: f.converted ? exportAs(f, 'original').text : f.text }));
-      const notes = s.files.flatMap((f) => (f.converted ? exportAs(f, 'original').notes : []));
+      // Written back whole: what an edited file falls back to, and what its edits are found with.
+      const texts = s.files.map((f) => ({ name: f.name, text: f.converted ? serialize(inOriginalFormat(f).doc) : f.text }));
+      const notes = s.files.flatMap((f) => (f.converted ? inOriginalFormat(f).notes : []));
       clearAll();
       addFiles(parse(texts));
       const { lost, broke, changed } = compare(before, tokensOf(store.get()), []);
       // Notes name what the original format can't hold; those may differ, nothing else.
       const unexplained = (xs: string[]) => xs.filter((x) => !notes.some((n) => n.includes(x.split(' ')[0]!)));
       expect([unexplained(lost), unexplained(broke), unexplained(changed).slice(0, 20)]).toEqual([[], [], []]);
+    },
+    T,
+  );
+});
+
+describe('a file in another format, edited', () => {
+  it.each(SETS)(
+    '%s: gets back only the lines the edit is about, and reads as edited',
+    (set) => {
+      clearAll();
+      updateSettings(SETTINGS);
+      addFiles(parse(setTexts(set)));
+      const loaded = store.get().files.filter((f) => f.converted && f.legacyKind);
+      for (const f of loaded) expect(exportAs(f, 'original').text).toBe(f.text);
+      const token = [...allModels(store.get())[0]!.tokens.values()].find((t) => t.type === 'color' && !t.aliasOf && t.valuePath.length === 1 && loaded.some((f) => f.id === t.fileId));
+      if (!token) return;
+      const next = { colorSpace: 'srgb', components: [0.2, 0.4, 0.6], hex: '#336699' };
+      applyEdits('edit', [{ fileId: token.fileId, path: [...token.keyPath, ...token.valuePath], value: next }]);
+      const f = store.get().files.find((x) => x.id === token.fileId)!;
+      const { text } = exportAs(f, 'original');
+      const [was, now] = [f.text.split('\n'), text.split('\n')];
+      expect(now.length).toBe(was.length);
+      expect(now.filter((l, i) => l !== was[i]).length).toBe(1);
+      const again = parse([{ name: f.name, text }]);
+      clearAll();
+      addFiles(again);
+      expect(JSON.stringify(allModels(store.get())[0]!.tokens.get(token.id)?.rawValue).toLowerCase()).toContain('336699');
     },
     T,
   );

@@ -302,14 +302,14 @@ describe('clean up an existing system (Backpack: contrast, then the format)', ()
       return r;
     };
     const start = round();
-    expect(start.part.count).toBe(4);
+    expect(start.part.count).toBe(3);
 
-    // Round 1, with the palette's own colors. The fourth is a fill, not text: declined, and brought up.
+    // Round 1, with the palette's own colors.
     paint(dir, FOREGROUND, 'rgb(200, 4, 86)'); // BERRY_75
     paint(dir, 'TEXT_TERTIARY_LIGHT_COLOR', 'rgb(104, 105, 127)'); // SKY_GRAY_TINT_02
     paint(dir, 'TEXT_TERTIARY_DARK_COLOR', 'rgb(178, 178, 191)'); // SKY_GRAY_TINT_04
     const one = round();
-    expect(one.part.findings.map((f) => f.line.split(' on ')[0])).toEqual(['`props.PRIVATE_SEGMENTED_CONTROL_SURFACE_CONTRAST_ON_NIGHT`']);
+    expect(one.part.findings).toEqual([]);
     // The contrast report alone looks done. The whole system shows the button now fails with color blindness.
     const side = caused(start.all, one.all);
     expect(side.map((f) => f.rule)).toEqual(['cvd-pair']);
@@ -329,7 +329,7 @@ describe('clean up an existing system (Backpack: contrast, then the format)', ()
     expect(left.map((f) => f.rule)).toEqual(['cvd-pair']);
     expect(left[0]!.line).toContain('Deuteranopia');
     expect(left[0]!.line).not.toContain('Tritanopia');
-    expect(three.part.count).toBe(1);
+    expect(three.part.count).toBe(0);
     log.push(['agent', 'human', 'Refined part'], ['human', 'agent', 'Approval']);
 
     // The next part. The safe fixes write files, so they are shown first and run once approved.

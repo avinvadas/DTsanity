@@ -1,5 +1,5 @@
 {
-  "build": "ba2e5de+changes (offline check)",
+  "build": "17f4e3f+changes (offline check)",
   "systems": 15,
   "checks": 66,
   "grades": [
@@ -52,16 +52,16 @@
       "rule": "contrast-text",
       "systems": 5,
       "foundIn": 10,
-      "found": 301,
-      "reviewed": 45,
+      "found": 300,
+      "reviewed": 44,
       "right": 37,
-      "misreading": 7,
+      "misreading": 6,
       "depends": 1,
-      "contested": 0.022222222222222223,
+      "contested": 0.022727272727272728,
       "human": 0,
       "misses": 1,
-      "precision": 0.7933333333333333,
-      "grade": "Experimental"
+      "precision": 0.86,
+      "grade": "Beta"
     },
     {
       "rule": "tier-hardcoded",
@@ -585,8 +585,8 @@
     },
     {
       "set": "backpack",
-      "findings": 17,
-      "reviewed": 18,
+      "findings": 16,
+      "reviewed": 17,
       "waiting": 3
     },
     {
@@ -763,6 +763,11 @@
     {
       "set": "atlassian",
       "key": "contrast-text · `tokens.Dark/color.text.accent.teal.bolder` on `tokens.Dark/color.background.accent.teal.bolder` (text)",
+      "verdict": "misreading"
+    },
+    {
+      "set": "backpack",
+      "key": "contrast-text · `props.PRIVATE_SEGMENTED_CONTROL_SURFACE_CONTRAST_ON_NIGHT` on `props.PRIVATE_SEGMENTED_CONTROL_SURFACE_CONTRAST_NIGHT` (text)",
       "verdict": "misreading"
     },
     {
