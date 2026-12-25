@@ -52,6 +52,11 @@ describe('the documents', () => {
       expect(flat(path), path).toContain('Type yes to do it, or no to leave them as they are.');
       expect(flat(path), path).toMatch(/need nothing from them, end by saying that, and what they can do next/);
     }
+    // Short enough to read at a glance, and no question while the person is meant to be on the page.
+    for (const path of ['src/cli/check.ts', 'src/policy/principles.ts', 'npm-package/README.md', 'public/llms.txt', 'docs/agent-workflows.md']) {
+      expect(flat(path), path).toMatch(/five short lines at most, plus the question/);
+      expect(flat(path), path).toMatch(/ask nothing yet/i);
+    }
     // Each workflow says what the person will be asked, and its prompt asks the agent for plain words.
     const flows = read('docs/agent-workflows.md');
     const prompts = [...flows.matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1]!);

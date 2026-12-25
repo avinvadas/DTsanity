@@ -145,13 +145,16 @@ For AI agents:
   That can take long: run it in the background or with your longest time limit, and leave the
   copy alone until it ends. Keeping it running is up to you, not them: if it stops before they
   hand back, run the same command again, and their page picks it up with nothing lost.
+  While it waits, send them one line on what you changed, then: "Your turn, in the browser.
+  Click 'Hand back to agent' when you're done." Ask nothing yet, and save the rest for after.
   If it lists themes the page can't show, tell them which, and what changes there.
-  If they changed anything, check the copy again, read their changes back in a few plain lines, with any new
+  If they changed anything, check the copy again, read their changes back, with any new
   problem one causes, and ask: "Did I get this right?" Never change a choice of theirs
-  yourself. Then write a few short lines in plain
-  words, for a designer as much as a developer: what you changed and that their files are
-  untouched, what got better, what got worse, what stays unfixed and why, and how to go
-  back. Leave token names, ratios and file lists out, and offer them.
+  yourself. Then say what you changed and that their files are untouched, what got better,
+  what got worse, what stays unfixed and why, and how to go back.
+  Keep every message to five short lines at most, plus the question, in plain words, for a
+  designer as much as a developer. Leave token names, ratios and file lists out, and offer
+  them. If it doesn't fit, keep what got worse and what they have to decide.
   Whenever you wait for a person, end with one question, and say what each answer does:
   "Put these changes in your files? Type yes to do it, or no to leave them as they are."
   When you've finished and need nothing from them, end by saying that, and what they can
@@ -701,7 +704,10 @@ ${bold('For the agent, next:')}
 
 ${bold('Your turn, in the browser:')} for each change, keep it, put the original back, or adjust it. Then click “Hand back to agent”.
 DTsanity is waiting. Closed the page? Open that address again: what you did is kept.
-${dim('The page works on this computer only, and sends nothing anywhere else. Your own files stay as they are.')}`);
+${dim('The page works on this computer only, and sends nothing anywhere else. Your own files stay as they are.')}
+
+${bold('For the agent, while this waits:')} tell them in one line what you changed, and that it's their turn in the browser.
+Ask nothing yet: their answer comes from the page. Leave the copy alone until this ends.`);
       if (!resumed) openPage(address);
     },
   });
@@ -747,7 +753,7 @@ ${dim('The page works on this computer only, and sends nothing anywhere else. Yo
       ? [
           "  Work from the copy as it is now. These choices are the person's: never change one yourself.",
           '  Check it: "report --json", beside the report from before their changes.',
-          '  Then read this list back to them in a few plain lines (group it when it is long), with any new problem a',
+          '  Then read this list back to them in five short lines at most (group it), with any new problem a',
           '  choice of theirs causes. Don\'t guess their reasons. End with one question: "Did I get this right?"',
         ]
       : ['  Tell them you saw that they kept everything, and ask whether to put it in their files.']),

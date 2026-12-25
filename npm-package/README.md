@@ -118,14 +118,15 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 
 1. It can take them a while. Run it in the background, or with the longest time limit your tools allow. Leave the copy alone until it ends.
 2. Keeping it running is up to you, not them. If it stops before they hand back, run the same command again: their page picks it up by itself, with what they had done. A stopped review is not their answer. If you can't keep it running, tell them, and offer to go through the changes in the conversation instead. Another agent can take the review up too, with the same command.
-3. If it lists themes the page can't show, tell them which, and what changes there. If they changed anything, carry on from the copy as it is now: run the report on it again.
-4. Read their changes back to them in a few plain lines, grouped if there are many, and say if one causes a new problem. Don't guess their reasons. End with one question: "Did I get this right? Type yes and I'll go on from your version, or tell me what to correct."
-5. Never change a choice of theirs yourself. If one causes a problem, say so and ask.
-6. Their yes there means you understood them. Their files still change only after they approve the result. If nothing is left to change, ask for both in one question.
+3. While it waits, send them one line on what you changed, then: "Your turn, in the browser. Click 'Hand back to agent' when you're done." Ask nothing yet: a question here pulls them away from the page. Save the rest for after.
+4. If it lists themes the page can't show, tell them which, and what changes there. If they changed anything, carry on from the copy as it is now: run the report on it again.
+5. Read their changes back to them in five short lines at most, grouped if there are many, and say if one causes a new problem. Don't guess their reasons. End with one question: "Did I get this right? Type yes and I'll go on from your version, or tell me what to correct."
+6. Never change a choice of theirs yourself. If one causes a problem, say so and ask.
+7. Their yes there means you understood them. Their files still change only after they approve the result. If nothing is left to change, ask for both in one question.
 
 **How to ask a person**
 
-They may be a designer and not a developer. Say it in a few short lines, in plain words, and leave token names, ratios and file lists out: offer them instead. Say what got worse as clearly as what got better. End with one question, and say what each answer does. For example:
+They may be a designer and not a developer. Say it in five short lines at most, plus the question, in plain words. Leave token names, ratios and file lists out, and offer them instead. If it doesn't fit, keep what got worse and what they have to decide, and offer the rest as details. End with one question, and say what each answer does. For example:
 
 > 92 colors changed, in a copy. Your files are untouched.
 > Better: text on buttons and labels is easier to read.
@@ -171,9 +172,11 @@ Don't edit the token files directly: other products use them. Work in a copy of 
 When all your edits are done, ask the person you work with once.
 If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`: it opens the before and after in their browser, and waits. path/to/copy is the copied tokens folder itself.
 There they keep, put back or adjust each change, and hand their version back into the copy. This can take a while: run it in the background or with your longest time limit, and leave the copy alone until it ends. Keeping it running is up to you: if it stops before they hand back, run the same command again, and their page picks it up with nothing lost.
+While it waits, send one line on what you changed, then: "Your turn, in the browser. Click 'Hand back to agent' when you're done." Ask nothing yet, and save the rest for after.
 If it lists themes the page can't show, tell them which, and what changes there.
-If they changed anything, check the copy again. Then read their changes back in a few plain lines, with any new problem one causes, and ask: "Did I get this right?" Never change a choice of theirs yourself.
-Then write a few short lines: what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
+If they changed anything, check the copy again. Then read their changes back, with any new problem one causes, and ask: "Did I get this right?" Never change a choice of theirs yourself.
+Then say what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
+Keep every message to five short lines at most, plus the question. If it doesn't fit, keep what got worse and what they have to decide, and offer the rest as details.
 Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
 Whenever you wait for the person, end with one question and say what each answer does, such as: "Put these changes in your files? Type yes to do it, or no to leave them as they are."
 When you've finished and need nothing from them, end by saying that, and what they can do next.

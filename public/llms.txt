@@ -35,14 +35,15 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 
 1. It can take them a while. Run it in the background, or with the longest time limit your tools allow. Leave the copy alone until it ends.
 2. Keeping it running is up to you, not them. If it stops before they hand back, run the same command again: their page picks it up by itself, with what they had done. A stopped review is not their answer. If you can't keep it running, tell them, and offer to go through the changes in the conversation instead. Another agent can take the review up too, with the same command.
-3. If it lists themes the page can't show, tell them which, and what changes there. If they changed anything, carry on from the copy as it is now: run the report on it again.
-4. Read their changes back to them in a few plain lines, grouped if there are many, and say if one causes a new problem. Don't guess their reasons. End with one question: "Did I get this right? Type yes and I'll go on from your version, or tell me what to correct."
-5. Never change a choice of theirs yourself. If one causes a problem, say so and ask.
-6. Their yes there means you understood them. Their files still change only after they approve the result. If nothing is left to change, ask for both in one question.
+3. While it waits, send them one line on what you changed, then: "Your turn, in the browser. Click 'Hand back to agent' when you're done." Ask nothing yet: a question here pulls them away from the page. Save the rest for after.
+4. If it lists themes the page can't show, tell them which, and what changes there. If they changed anything, carry on from the copy as it is now: run the report on it again.
+5. Read their changes back to them in five short lines at most, grouped if there are many, and say if one causes a new problem. Don't guess their reasons. End with one question: "Did I get this right? Type yes and I'll go on from your version, or tell me what to correct."
+6. Never change a choice of theirs yourself. If one causes a problem, say so and ask.
+7. Their yes there means you understood them. Their files still change only after they approve the result. If nothing is left to change, ask for both in one question.
 
 **How to ask a person**
 
-They may be a designer and not a developer. Say it in a few short lines, in plain words, and leave token names, ratios and file lists out: offer them instead. Say what got worse as clearly as what got better. End with one question, and say what each answer does. For example:
+They may be a designer and not a developer. Say it in five short lines at most, plus the question, in plain words. Leave token names, ratios and file lists out, and offer them instead. If it doesn't fit, keep what got worse and what they have to decide, and offer the rest as details. End with one question, and say what each answer does. For example:
 
 > 92 colors changed, in a copy. Your files are untouched.
 > Better: text on buttons and labels is easier to read.

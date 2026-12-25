@@ -2,7 +2,7 @@
 
 Five ways to use DTsanity where AI agents work on design tokens. Each is optional, and they can be combined. You, your agent or your CI runs it. It measures the token files; your design system's own rules come first, and a person makes the design decisions.
 
-A change to design tokens reaches every product that uses them, so the agent works in a copy and leaves your files as they are. When it's done, it opens the before and after in your browser if a color looks different. There you can keep each change, put the original back or adjust it yourself, and hand the result back. The agent reads your changes back to you, so you can correct it or explain, and carries on from your version. Then it tells you, in a few plain lines, what got better, what got worse and what stays unfixed, and what to answer. It asks once, for the whole change, not for each token. If you say no, there's nothing to undo.
+A change to design tokens reaches every product that uses them, so the agent works in a copy and leaves your files as they are. When it's done, it opens the before and after in your browser if a color looks different. There you can keep each change, put the original back or adjust it yourself, and hand the result back. The agent reads your changes back to you, so you can correct it or explain, and carries on from your version. Then it tells you, in five short lines at most, what got better, what got worse and what stays unfixed, and what to answer. It asks once, for the whole change, not for each token. If you say no, there's nothing to undo.
 
 The safe fixes DTsanity makes itself, with `dtsanity fix`, can also be undone after they're written: `dtsanity undo` puts your files back.
 
@@ -45,9 +45,11 @@ Set up this project so you check design token files with DTsanity whenever you c
    When all your edits are done, ask the person you work with once.
    If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`: it opens the before and after in their browser, and waits. path/to/copy is the copied tokens folder itself.
    There they keep, put back or adjust each change, and hand their version back into the copy. This can take a while: run it in the background or with your longest time limit, and leave the copy alone until it ends. Keeping it running is up to you: if it stops before they hand back, run the same command again, and their page picks it up with nothing lost.
+   While it waits, send one line on what you changed, then: "Your turn, in the browser. Click 'Hand back to agent' when you're done." Ask nothing yet, and save the rest for after.
    If it lists themes the page can't show, tell them which, and what changes there.
-   If they changed anything, check the copy again. Then read their changes back in a few plain lines, with any new problem one causes, and ask: "Did I get this right?" Never change a choice of theirs yourself.
-   Then write a few short lines: what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
+   If they changed anything, check the copy again. Then read their changes back, with any new problem one causes, and ask: "Did I get this right?" Never change a choice of theirs yourself.
+   Then say what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
+   Keep every message to five short lines at most, plus the question. If it doesn't fit, keep what got worse and what they have to decide, and offer the rest as details.
    Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
    Whenever you wait for the person, end with one question and say what each answer does, such as: "Put these changes in your files? Type yes to do it, or no to leave them as they are."
    When you've finished and need nothing from them, end by saying that, and what they can do next.
@@ -60,7 +62,7 @@ Set up this project so you check design token files with DTsanity whenever you c
 
 Show me the change to the instructions file before you save it. Don't commit.
 
-Write to me in short, plain words: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does. When you've finished and need nothing from me, end by saying that, and what I can do next.
+Write to me in plain words, in five short lines at most, plus the question: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does. When you've finished and need nothing from me, end by saying that, and what I can do next.
 ```
 
 </details>
@@ -103,7 +105,7 @@ Add a check to this project's CI that runs DTsanity on every pull request that c
 
 The job needs no secrets and no write access. Don't change the check's settings or any token file. Show me the job before you add it, and don't commit or push.
 
-Write to me in short, plain words: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does. When you've finished and need nothing from me, end by saying that, and what I can do next.
+Write to me in plain words, in five short lines at most, plus the question: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does. When you've finished and need nothing from me, end by saying that, and what I can do next.
 ```
 
 </details>
@@ -143,15 +145,15 @@ Set up a reviewer agent that reviews changes to this project's design token file
    A finding that only got better needs no fix. Return what needs fixing to the author, finding by finding, until nothing is left.
    Then tell the author the change is ready for a person to approve. The author works in a copy of the token folder. If any color looks different,
    the author first runs `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`: the person sees the before and after in their browser,
-   keeps, puts back or adjusts each change, and hands it back. If the command lists themes the page can't show, the author tells them which, and what changes there. If they changed anything, the author reads that back to them and asks if it's right.
-   Then the author asks once, in a few short, plain lines: what got better, what got worse, what stays unfixed and why, and what each answer does.
+   keeps, puts back or adjusts each change, and hands it back. While they're on the page, the author only tells them it's their turn there, and asks nothing yet. If the command lists themes the page can't show, the author tells them which, and what changes there. If they changed anything, the author reads that back to them and asks if it's right.
+   Then the author asks once, in five short, plain lines at most: what got better, what got worse, what stays unfixed and why, and what each answer does.
    The real files change only after their yes.
 
 5. Tell me how to ask for a review, and run one on the last change to the token files, if there is one.
 
 Show me the reviewer's setup before you save it. Don't commit.
 
-Write to me in short, plain words: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does. When you've finished and need nothing from me, end by saying that, and what I can do next.
+Write to me in plain words, in five short lines at most, plus the question: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does. When you've finished and need nothing from me, end by saying that, and what I can do next.
 ```
 
 </details>
@@ -184,14 +186,14 @@ Help me clean up the findings DTsanity reports on this project's design token fi
 5. Work in a copy of the token folder, outside it, and leave the real files as they are.
    For that part, work in rounds. Read `npx --no -- dtsanity report <part> path/to/copy`, change the copy by our design system's own rules,
    then run the check again on the whole system: a change in one part can cause findings in another. Compare each round with the one before.
-6. When a round brings no improvement, stop. If any color looks different, open the before and after in my browser with `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`, and wait: I may put changes back or adjust them there. If it lists themes the page can't show, tell me which, and what changes there.
+6. When a round brings no improvement, stop. If any color looks different, open the before and after in my browser with `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`, and wait: I may put changes back or adjust them there. While I'm on the page, only tell me it's my turn there, and ask nothing yet. If it lists themes the page can't show, tell me which, and what changes there.
    Leave the copy alone until I hand it back. If I changed anything, read my changes back to me and ask if you got them right. Never change a choice of mine yourself.
-   Then tell me in a few short lines what got better, what got worse, what remains and why, and anything that needs a design decision.
+   Then tell me what got better, what got worse, what remains and why, and anything that needs a design decision.
 7. Once I approve the part, write it to the real files, if they haven't changed since you copied them, and go on to the next part. A part doesn't have to reach zero findings.
 
 Ask before running `fix`, changing the check's settings or making a design decision. Don't rename or delete tokens to make a finding go away. Don't commit.
 
-Write to me in short, plain words: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does. When you've finished and need nothing from me, end by saying that, and what I can do next.
+Write to me in plain words, in five short lines at most, plus the question: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does. When you've finished and need nothing from me, end by saying that, and what I can do next.
 ```
 
 </details>
@@ -231,7 +233,7 @@ Add a DTsanity check to this project's design token build, so the build runs onl
 
 Don't change the check's settings or any token file. Show me the changes before you save them, and don't commit.
 
-Write to me in short, plain words: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does. When you've finished and need nothing from me, end by saying that, and what I can do next.
+Write to me in plain words, in five short lines at most, plus the question: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does. When you've finished and need nothing from me, end by saying that, and what I can do next.
 ```
 
 </details>
@@ -262,9 +264,11 @@ Don't edit the token files directly: other products use them. Work in a copy of 
 When all your edits are done, ask the person you work with once.
 If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`: it opens the before and after in their browser, and waits. path/to/copy is the copied tokens folder itself.
 There they keep, put back or adjust each change, and hand their version back into the copy. This can take a while: run it in the background or with your longest time limit, and leave the copy alone until it ends. Keeping it running is up to you: if it stops before they hand back, run the same command again, and their page picks it up with nothing lost.
+While it waits, send one line on what you changed, then: "Your turn, in the browser. Click 'Hand back to agent' when you're done." Ask nothing yet, and save the rest for after.
 If it lists themes the page can't show, tell them which, and what changes there.
-If they changed anything, check the copy again. Then read their changes back in a few plain lines, with any new problem one causes, and ask: "Did I get this right?" Never change a choice of theirs yourself.
-Then write a few short lines: what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
+If they changed anything, check the copy again. Then read their changes back, with any new problem one causes, and ask: "Did I get this right?" Never change a choice of theirs yourself.
+Then say what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
+Keep every message to five short lines at most, plus the question. If it doesn't fit, keep what got worse and what they have to decide, and offer the rest as details.
 Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
 Whenever you wait for the person, end with one question and say what each answer does, such as: "Put these changes in your files? Type yes to do it, or no to leave them as they are."
 When you've finished and need nothing from them, end by saying that, and what they can do next.
