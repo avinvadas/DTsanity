@@ -81,7 +81,7 @@ It shows every change since the last commit, whoever made it: `fix`, an agent, o
 
 Colors the original wrote as a formula over other tokens, such as `hsla({brand.h}, {brand.s}, {brand.l} - 5%, 1)`, are calculated for this view, so both sides show them.
 
-The page is a file on your computer, with both versions of your tokens in it. It sends nothing. If you save it with `--out` and give it to someone, they have your tokens too. What you change on the page stays there until you download the fixed files.
+The page stays on your computer, with both versions of your tokens in it. It sends nothing anywhere else. Leave its tab open, and the next comparison is shown there instead of in a new tab, unless you changed something on the page. The page is also kept as a file, for when you reload or close the tab. If you save it with `--out` and give it to someone, they have your tokens too. What you change on the page stays there until you download the fixed files.
 
 **Reviewing an agent's changes.** `dtsanity compare path/to/copy --with path/to/tokens --review` opens the same page and waits for you. Beside each change you can keep it, put the original back or adjust it. “Hand back to agent” writes your version to the copy, never to your own files, and lists what you changed, so the agent can read it back to you and carry on. For this, the page and the command talk to each other on your computer only, at a private address that ends with the review. Until then, what you've done is kept in `.dtsanity/review` in your user folder, so closing the page loses nothing.
 

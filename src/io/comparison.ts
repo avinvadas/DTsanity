@@ -3,9 +3,10 @@ import type { Settings } from '../model/types';
 /**
  * Two versions of a token set, written into a copy of the page by
  * `dtsanity compare`: the page then starts on their comparison. The data sits
- * in the page itself, so opening it reads and sends nothing. With `--review`,
- * the page is served by the command itself, on this computer, and hands the
- * person's version back to it: see src/cli/review.ts.
+ * in the page itself, so opening it reads and sends nothing. The command serves
+ * it on this computer, so that one tab can show one comparison after the other
+ * (src/cli/line.ts); with `--review`, the page also hands the person's version
+ * back to it (src/cli/review.ts).
  */
 export interface ComparisonData {
   /** What the original is, in words: "commit a93db1d". */
@@ -15,6 +16,14 @@ export interface ComparisonData {
   settings: Settings;
   /** Set when the command waits for the person's version (`--review`): what they had done so far, if it was cut off. */
   review?: { draft: Draft };
+  /** Set when the command serves the page, not in a page saved as a file. */
+  line?: PageLine;
+}
+
+/** What the page needs to stay in touch with the command: which comparison it shows, and what tells DTsanity from anything else that answers. */
+export interface PageLine {
+  run: string;
+  secret: string;
 }
 
 /** The files the person has edited so far, as `exportText` gives them. */

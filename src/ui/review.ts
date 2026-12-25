@@ -6,6 +6,7 @@ import { exportAs, exportText, isUnchanged } from '../io/export';
 import { store } from '../state/app';
 import { agentLink, choose, decisionOn, reviewCounts, sourceOf } from '../state/review';
 import { h, icon, masked, plural, soft } from './dom';
+import type { Ends } from './line';
 import { TIP } from './tips';
 
 /**
@@ -100,6 +101,8 @@ async function handBack() {
     return agentLink.set({ at: 'gone' });
   }
   agentLink.set({ at: 'done' });
+  sent = drafted();
+  document.title = 'Handed back · DTsanity';
   // Nothing done here goes anywhere anymore.
   for (const view of document.querySelectorAll<HTMLElement>('main.workspace > .view, .files-bar')) view.inert = true;
   const close = h('button', { type: 'button', class: 'primary-neutral', onclick: () => dialog.close() }, 'OK');
@@ -107,7 +110,7 @@ async function handBack() {
     'dialog',
     { class: 'choice-dialog', 'aria-labelledby': 'tt-handed-back' },
     h('header', { class: 'choice-head' }, h('h2', { class: 'choice-title', id: 'tt-handed-back' }, 'Handed back to agent')),
-    h('div', { class: 'choice-body' }, h('p', null, 'Go back to your conversation with it. It reads your choices back to you there, and your files change only after your yes.'), h('p', null, 'You can close this page.')),
+    h('div', { class: 'choice-body' }, h('p', null, 'Go back to your conversation with it. It reads your choices back to you there, and your files change only after your yes.'), h('p', null, 'You can leave this tab open: what comes next opens here too.')),
     h('footer', { class: 'dialog-foot' }, close),
   ) as HTMLDialogElement;
   dialog.addEventListener('close', () => dialog.remove());
@@ -120,17 +123,9 @@ export function startReview(): void {
   document.body.classList.add('reviewing');
   agentLink.subscribe(({ at }) => document.body.classList.toggle('agent-waiting', at === 'waiting'));
   agentLink.set({ at: 'waiting' });
-  const over = () => agentLink.get().at === 'done';
-
-  // Kept with the command as one goes, so nothing is lost when either side is cut off.
-  let sent = '';
-  const keepDraft = async () => {
-    if (over() || !store.get().baseline?.review) return;
-    const files: Draft = edited().map((f) => ({ name: f.name, text: exportText(f) }));
-    const now = JSON.stringify(files);
-    if (now === sent) return;
-    await post('draft', { files }).then(() => (sent = now), () => {});
-  };
+  // What was done before it was cut off is with the command already.
+  sent = drafted();
+  document.title = 'Your turn · DTsanity';
   store.subscribe((s, prev) => {
     if (s.files === prev.files && s.baseline === prev.baseline) return;
     clearTimeout(drafting);
@@ -138,23 +133,32 @@ export function startReview(): void {
     if (!s.baseline?.review && agentLink.get().at === 'waiting') return location.reload();
     drafting = window.setTimeout(() => void keepDraft(), 400);
   });
-
-  const watch = async () => {
-    if (over()) return;
-    const there = await fetch(new URL('waiting', location.href)).then((r) => r.ok, () => false);
-    if (over()) return;
-    if (there !== (agentLink.get().at === 'waiting')) {
-      agentLink.set({ at: there ? 'waiting' : 'gone' });
-      if (there) {
-        // Another run of the command, which may not have the latest.
-        sent = '';
-        void keepDraft();
-      }
-    }
-    window.setTimeout(() => void watch(), 1500);
-  };
-  void watch();
 }
+
+const over = () => agentLink.get().at === 'done';
+
+// Kept with the command as one goes, so nothing is lost when either side is cut off.
+let sent = '';
+const drafted = () => JSON.stringify(edited().map((f) => ({ name: f.name, text: exportText(f) })) satisfies Draft);
+async function keepDraft() {
+  if (over() || !store.get().baseline?.review) return;
+  const now = drafted();
+  if (now === sent) return;
+  await post('draft', { files: JSON.parse(now) as Draft }).then(() => (sent = now), () => {});
+}
+
+/** How the review follows the line to the command. Its tab goes to another comparison only once nothing on it would be lost. */
+export const reviewEnds: Ends = {
+  free: () => drafted() === sent,
+  here: (there) => {
+    if (over() || there === (agentLink.get().at === 'waiting')) return;
+    agentLink.set({ at: there ? 'waiting' : 'gone' });
+    if (!there) return;
+    // Another run of the command, which may not have the latest.
+    sent = '';
+    void keepDraft();
+  },
+};
 
 /** After a choice redraws the view, focus goes back to the button that was pressed. */
 export function keepChoiceFocus(root: HTMLElement, draw: () => void) {

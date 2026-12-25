@@ -7,7 +7,9 @@ import { palettesOf } from '../state/palettes';
 import { pairsOf } from '../state/pairs';
 import { keepSettingsHere } from '../state/settings';
 import type { SourceFile } from '../model/types';
-import { startReview } from './review';
+import { startLine } from './line';
+import { reviewEnds, startReview } from './review';
+import { isUnchanged } from '../io/export';
 import { goTo, type ViewId } from './nav';
 
 /** The view where the change shows: pairs first, then the scales, else the tokens themselves. */
@@ -47,7 +49,12 @@ export function startComparison(open: () => void) {
     // What there is to decide on, and nothing under the line: each choice shows its two colors.
     if (data.review.draft.length) restoreTexts('Your choices so far', new Map(data.review.draft.map((f) => [f.name, f.text])));
     onlyChanges.set({ on: true });
-    return startReview();
+    startReview();
+    if (data.line) startLine(data.line, reviewEnds);
+    return;
   }
+  document.title = 'Before and after · DTsanity';
+  // A page one has edited keeps its tab: the edits are nowhere else.
+  if (data.line) startLine(data.line, { free: () => store.get().files.every(isUnchanged) });
   open();
 }

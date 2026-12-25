@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
 import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -138,7 +139,7 @@ describe.skipIf(process.platform === 'win32')('compare --review', () => {
     writeFileSync(join(dir, 'compare.html'), '<head><!-- tt:comparison --></head>');
     // Stands in for the browser: nothing is opened.
     mkdirSync(join(dir, 'bin'));
-    for (const name of ['open', 'xdg-open']) writeFileSync(join(dir, 'bin', name), '#!/bin/sh\n', { mode: 0o755 });
+    for (const name of ['open', 'xdg-open', 'osascript']) writeFileSync(join(dir, 'bin', name), `#!/bin/sh\necho ${name} >> "$DTSANITY_HOME/opened"\n`, { mode: 0o755 });
   });
   afterEach(() => running.splice(0).forEach((p) => p.kill()));
 
@@ -213,5 +214,50 @@ describe.skipIf(process.platform === 'win32')('compare --review', () => {
     expect(readFileSync(join(at, 'copy/tokens.json'), 'utf8')).toBe(set({ red: '#00ff00' }));
     const saved = /version is saved in (\S+)/.exec(again.out())![1]!;
     expect(readFileSync(join(saved, 'tokens.json'), 'utf8')).toBe(set({ red: '#990000' }));
+  }, 30_000);
+
+  /** A page left open: it asks for as long as it takes, and is told what to do. */
+  async function openTab(address: string, query: string) {
+    for (let i = 0; i < 60; i++) {
+      const x = await fetch(`${address}waiting?${query}`).then((r) => r.json() as Promise<{ here?: true; next?: true }>, () => undefined);
+      if (x) return x;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    return undefined;
+  }
+  const lineOf = (html: string) => JSON.parse(/"line":(\{[^}]*\})/.exec(html)![1]!) as { run: string; secret: string };
+  const opened = (at: string) => readFileSync(join(at, 'home/opened'), 'utf8').trim().split('\n');
+
+  it('shows the next comparison in the tab that is open, and only in one', async () => {
+    const at = folders(set({ red: '#ff6666' }));
+    const first = await begin(at);
+    const was = lineOf(await (await fetch(first.address)).text());
+    const nonce = 'ab'.repeat(16);
+    const { proof } = (await (await fetch(new URL(`/hello?n=${nonce}`, first.address))).json()) as { proof: string };
+    expect(proof).toBe(createHmac('sha256', Buffer.from(was.secret, 'hex')).update(nonce).digest('hex'));
+    await first.send('done', { files: [], notes: [] });
+    expect(await first.ended).toBe(0);
+
+    const second = begin(at);
+    expect(await openTab(first.address, `run=${was.run}&tab=one&free=1`)).toEqual({ next: true });
+    expect(await openTab(first.address, `run=${was.run}&tab=two&free=1`)).toEqual({});
+    expect(lineOf(await (await fetch(first.address)).text()).run).not.toBe(was.run);
+    const r = await second;
+    expect(r.address).toBe(first.address);
+    expect(r.out()).toContain('Shown in the DTsanity tab that is already open');
+    expect(opened(at).filter((x) => x !== 'osascript')).toHaveLength(1);
+  }, 30_000);
+
+  it('leaves a tab alone that holds choices not handed back, and opens another', async () => {
+    const at = folders(set({ red: '#ff6666' }));
+    const first = await begin(at);
+    const was = lineOf(await (await fetch(first.address)).text());
+    await first.send('done', { files: [], notes: [] });
+    await first.ended;
+    const second = begin(at);
+    expect(await openTab(first.address, `run=${was.run}&tab=one&free=0`)).toEqual({});
+    expect((await second).out()).toContain('Opening in your browser');
+    // Too late now: the new tab has it.
+    expect(await openTab(first.address, `run=${was.run}&tab=one&free=1`)).toEqual({});
   }, 30_000);
 });

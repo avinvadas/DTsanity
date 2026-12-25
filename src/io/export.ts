@@ -41,6 +41,14 @@ const canonical = (v: unknown): unknown =>
   Array.isArray(v) ? v.map(canonical) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, canonical(x)])) : v;
 const same = (a: unknown, b: unknown) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 
+/** A color given as a hex, spelled the way the value it takes the place of was: in capitals, or as `rgb(…)`. */
+function spelledLike(was: JNode | undefined, value: unknown): unknown {
+  if (was?.kind !== 'string' || typeof value !== 'string' || !/^#[0-9a-f]{6}$/i.test(value)) return value;
+  if (/^#[0-9A-F]+$/.test(was.value) && /[A-F]/.test(was.value)) return value.toUpperCase();
+  if (!/^rgba?\(\s*\d+\s*,/i.test(was.value)) return value;
+  return `rgb(${[1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16)).join(/,\s/.test(was.value) ? ', ' : ',')})`;
+}
+
 /**
  * The loaded file with only the edits made to it: every line nobody touched stays as it was written, down to how
  * a color is spelled. The edits are what sets the file as converted when loaded apart from how it is now, both
@@ -52,7 +60,7 @@ function onlyEdits(f: SourceFile, edited: JDoc): JDoc | undefined {
     let out = read(f, f.text);
     const walk = (was: JNode, now: JNode, path: JPath) => {
       if (was.kind !== 'object' || now.kind !== 'object') {
-        if (!same(toJS(was), toJS(now))) out = setIn(out, path, toJS(now));
+        if (!same(toJS(was), toJS(now))) out = setIn(out, path, spelledLike(getIn(out.root, path), toJS(now)));
         return;
       }
       const gone = was.entries.filter((e) => !entry(now, e.key));

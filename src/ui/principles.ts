@@ -60,7 +60,7 @@ export class TTPrinciples extends HTMLElement {
 
         h('h2', { id: 'principles-command-line' }, 'On the command line'),
         h('p', null, COMMAND_LINE.about),
-        h('pre', { class: 'principles-cmd' }, h('code', null, `npx ${COMMAND_LINE.package} path/to/tokens`)),
+        h('pre', { class: 'principles-cmd' }, h('code', null, `npm install --save-dev ${COMMAND_LINE.package}\nnpx --no -- dtsanity path/to/tokens`)),
         h('ul', { class: 'principles' }, COMMAND_LINE.commands.map(([c, what]) => h('li', null, h('strong', null, h('code', null, c)), h('span', null, what)))),
         h('p', null, COMMAND_LINE.agents, ' ', h('a', { href: `https://www.npmjs.com/package/${COMMAND_LINE.package}`, target: '_blank', rel: 'noopener' }, 'The package on npm'), ' lists every option.'),
 

@@ -3,8 +3,9 @@ import { exportAs, exportText, inOriginalFormat, isUnchanged } from '../src/io/e
 import { isLoadError, parseSource } from '../src/io/load';
 import { parseJson, serialize, toJS } from '../src/json/cst';
 import { detectLegacyKind, dtcgToLegacy, legacyToDtcg } from '../src/legacy/convert';
-import { addFiles, applyFixes, clearAll, store, updateSettings } from '../src/state/app';
+import { addFiles, applyEdits, applyFixes, clearAll, store, updateSettings } from '../src/state/app';
 import { DEFAULT_SETTINGS } from '../src/model/defaults';
+import type { SourceFile } from '../src/model/types';
 import { analyze } from '../src/validate';
 import { readFixture } from './helpers';
 
@@ -93,6 +94,21 @@ describe('Style Dictionary v3 → DTCG', () => {
     expect(back.color.base.red).toEqual({ value: '#ff0000', comment: 'Pure red', type: 'color' });
     expect(back.color.base.gray).toEqual({ value: '#777777', type: 'color', attributes: { category: 'color' } });
     expect(back.size.padding).toEqual({ value: '16px', type: 'size' });
+  });
+});
+
+describe('an edited color in a file in another format', () => {
+  it('is spelled the way the value it replaces was', () => {
+    const colors = { a: 'rgb(5, 65, 132)', b: 'rgb(5,65,132)', c: '#0A4184', d: '#0a4184' };
+    const text = JSON.stringify(Object.fromEntries(Object.entries(colors).map(([k, value]) => [k, { value, type: 'color' }])), null, 2);
+    clearAll();
+    updateSettings({ acceptLegacy: true });
+    addFiles([parseSource({ name: 'colors.json', text, origin: 'file' }, ON) as SourceFile]);
+    const id = store.get().files[0]!.id;
+    const to = { colorSpace: 'srgb', components: [1, 100 / 255, 156 / 255], hex: '#ff649c' };
+    applyEdits('edit', Object.keys(colors).map((k) => ({ fileId: id, path: [k, '$value'], value: to })));
+    const out = JSON.parse(exportAs(store.get().files[0]!, 'original').text);
+    expect(Object.keys(colors).map((k) => out[k].value)).toEqual(['rgb(255, 100, 156)', 'rgb(255,100,156)', '#FF649C', '#ff649c']);
   });
 });
 

@@ -50,6 +50,8 @@ function csp(strict: boolean, stamp: string): Plugin {
     'font-src data:',
     'img-src data: blob:',
     'connect-src https: http://localhost:* http://127.0.0.1:*',
+    // The page `dtsanity compare` opens keeps time in a worker made from its own text (src/ui/line.ts).
+    ...(strict ? ['worker-src blob:'] : []),
     "base-uri 'none'",
     "form-action 'none'",
   ].join('; ');

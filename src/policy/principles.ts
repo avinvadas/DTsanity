@@ -174,12 +174,12 @@ export const PROMPT_RULES: readonly PromptRule[] = [
 export const COMMAND_LINE = {
   package: '@avinvadas/dtsanity',
   about:
-    'The same checks run on your own machine, with nothing sent anywhere. It starts with a summary of the findings by part and the commands for what’s next. Nothing more happens unless you ask:',
+    'The same checks run on your own machine, with nothing sent anywhere. Install DTsanity in your project once, then run that copy: it stays at the version you installed until you update it, and --no keeps npx from downloading anything. It starts with a summary of the findings by part and the commands for what’s next. Nothing more happens unless you ask:',
   commands: [
     ['report [part]', 'the findings report, as above: every part, or one of format, tiers, contrast, vision, scales, typography'],
     ['fix [part]', 'the safe fixes, those that never change what a token means: it says what it found, what stays unfixed and what it would fix, and asks before it writes. If any color would come out different, it writes nothing. With --dry-run, it only says what would change'],
     ['undo', 'puts the files back as they were before the last fix; a file edited since is never overwritten'],
-    ['compare', 'opens your browser on the tokens before and after: as they were in the last git commit, or in another version you name, beside how they are now. With --review, you go through an agent’s changes there: keep each one, put the original back or adjust it, and hand the result back to the agent'],
+    ['compare', 'opens your browser on the tokens before and after: as they were in the last git commit, or in another version you name, beside how they are now. With --review, you go through an agent’s changes there: keep each one, put the original back or adjust it, and hand the result back to the agent. While its tab stays open, the next comparison is shown there too'],
   ] as const,
   agents:
     'An AI agent, such as Claude Code, can run it on your files, before and after it changes them, to see what its change caused, and ask you about the design decisions. Its instructions are to work in a copy, show you the whole change once, in plain words, read back to you what you changed in it, say what each answer does, and change your files only after your yes. It exits with 0 when nothing counted is found, 1 while findings remain and 2 when it can’t run or finds no token files, so it suits a script or CI too. Installed, the command is just dtsanity. It needs Node.js 18 or later.',

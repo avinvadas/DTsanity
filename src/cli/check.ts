@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
@@ -22,6 +23,7 @@ import { baselineOf, changeCounts, changes, colorsBroken, compare, unreadBefore 
 import { mergeModels } from '../themes/merge';
 import { commitOf, filesAt, inRepository, type RawFile } from './baseline';
 import { endReview, review } from './review';
+import { openLine, showBrowser } from './line';
 import { forget, hashOf, keepOriginals, keptIn, lastOriginals } from './originals';
 
 /**
@@ -483,16 +485,30 @@ function writePage(page: string, data: Parameters<typeof pageWith>[1], out?: str
   const file = out ?? join(mkdtempSync(join(tmpdir(), 'dtsanity-')), 'compare.html');
   // Readable by this user only: it holds the tokens.
   writeFileSync(file, pageWith(page, data), { mode: 0o600 });
-  console.log(`\n${out ? 'Saved' : 'Opening in your browser'}: ${cyan(pathToFileURL(file).href)}\n\nLeft of the line: before. Right of it: after. Drag the line to compare. Looking changes nothing.\n${dim('The page is a file on this computer. It holds your tokens and sends nothing.')}`);
-  return file;
+  return pathToFileURL(file).href;
+}
+const HOW_TO_LOOK = 'Left of the line: before. Right of it: after. Drag the line to compare. Looking changes nothing.';
+
+/** Show a comparison in the browser, in the tab of an earlier one where that is still open, and keep it as a file too. */
+async function showPage(page: string, data: Parameters<typeof pageWith>[1]) {
+  const file = writePage(page, data);
+  const line = await openLine({ page: (x) => pageWith(page, { ...data, line: x }), run: randomBytes(16).toString('hex') }).catch(() => undefined);
+  const again = `The page is also kept as a file, for when you reload or close the tab: ${file}\nIt holds your tokens, stays on this computer and sends nothing.`;
+  if (!line) {
+    // Where nothing may listen, the file itself is opened.
+    console.log(`\nOpening in your browser: ${cyan(file)}\n\n${HOW_TO_LOOK}\n${dim('The page is a file on this computer. It holds your tokens and sends nothing.')}`);
+    return openPage(file);
+  }
+  console.log(`\n${line.found === 'none' ? 'Opening in your browser.' : 'Shown in the DTsanity tab that is already open in your browser.'}\n\n${HOW_TO_LOOK}\n${dim(again)}`);
+  if (line.found === 'none') openPage(line.address);
+  else showBrowser();
+  if (!(await line.loaded())) console.log(`\nThe browser didn't open the page. Open this address yourself: ${cyan(file)}`);
+  await line.close();
 }
 
 /** The files as they are on disk, beside the same files with the safe fixes: what `fix` asks about. */
-function showFixes(fixed: ReadonlyMap<string, string>) {
-  if (PAGE) writePageAndOpen({ label: 'your files now', before: texts, after: texts.map((f) => ({ name: f.name, text: fixed.get(f.name) ?? f.text })), settings });
-}
-function writePageAndOpen(data: Parameters<typeof pageWith>[1]) {
-  openPage(writePage(readFileSync(PAGE!, 'utf8'), data));
+async function showFixes(fixed: ReadonlyMap<string, string>) {
+  if (PAGE) await showPage(readFileSync(PAGE, 'utf8'), { label: 'your files now', before: texts, after: texts.map((f) => ({ name: f.name, text: fixed.get(f.name) ?? f.text })), settings });
 }
 
 /** Ask at the terminal before the fixes are written; only a plain yes counts. "c" shows the comparison and asks again; so does an answer it can't read. */
@@ -505,7 +521,7 @@ async function approved(fixed: ReadonlyMap<string, string>): Promise<boolean> {
       const answer = (await Promise.race([terminal.question(`\n${bold('Your answer:')} `), closed])).trim().toLowerCase();
       if (answer === 'y' || answer === 'yes') return true;
       if (!answer || answer === 'n' || answer === 'no') return false;
-      if (PAGE && (answer === 'c' || answer === 'compare')) showFixes(fixed);
+      if (PAGE && (answer === 'c' || answer === 'compare')) await showFixes(fixed);
       else console.log(`“${clean(answer)}” isn't one of the answers, so nothing has been written.`);
       console.log(`Type y to write the fixes${PAGE ? ', c to see them in your browser' : ''}, or only press Enter to leave your files as they are.`);
     }
@@ -659,8 +675,9 @@ async function comparison(): Promise<number> {
   console.log([bold(`${shown === 'this folder' ? 'This folder' : clean(shown)}, compared with ${clean(label)}`), facts.join(' · '), ...changed.slice(0, 10).map((f) => `  ${clean(f)}`), ...more].join('\n'));
   if (unseen.themes.length) console.log(unseenLines(unseen).join('\n'));
   if (reviewing) return handBack(page, label, [...was].map(([name, text]) => ({ name, text })));
-  const file = writePage(page, { label, before: [...was].map(([name, text]) => ({ name, text })), after: texts, settings }, out);
-  if (!out) openPage(file);
+  const data = { label, before: [...was].map(([name, text]) => ({ name, text })), after: texts, settings };
+  if (out) console.log(`\nSaved: ${cyan(writePage(page, data, out))}\n\n${HOW_TO_LOOK}\n${dim('The page is a file on this computer. It holds your tokens and sends nothing.')}`);
+  else await showPage(page, data);
   return 0;
 }
 
@@ -696,11 +713,11 @@ ${bold('For the agent, next:')}
   const signals: NodeJS.Signals[] = ['SIGINT', 'SIGTERM', 'SIGHUP'];
   for (const x of signals) process.once(x, cutOff);
   const result = await review(dir, {
-    page: (draft) => pageWith(page, { label, before: original, after: agents, settings, review: { draft } }),
+    page: (draft, line) => pageWith(page, { label, before: original, after: agents, settings, review: { draft }, line }),
     names: new Set(agents.map((f) => f.name)),
     about: hashOf(JSON.stringify([original, agents, settings])),
-    ready: (address, resumed) => {
-      console.log(`\n${resumed ? 'The review page is still open in your browser, with what you did so far' : 'Opening in your browser'}: ${cyan(address)}
+    ready: (address, found) => {
+      console.log(`\n${{ same: 'The review page is still open in your browser, with what you did so far', tab: 'Shown in the DTsanity tab that is already open in your browser', none: 'Opening in your browser' }[found]}: ${cyan(address)}
 
 ${bold('Your turn, in the browser:')} for each change, keep it, put the original back, or adjust it. Then click “Hand back to agent”.
 DTsanity is waiting. Closed the page? Open that address again: what you did is kept.
@@ -708,7 +725,8 @@ ${dim('The page works on this computer only, and sends nothing anywhere else. Yo
 
 ${bold('For the agent, while this waits:')} tell them in one line what you changed, and that it's their turn in the browser.
 Ask nothing yet: their answer comes from the page. Leave the copy alone until this ends.`);
-      if (!resumed) openPage(address);
+      if (found === 'none') openPage(address);
+      else showBrowser();
     },
   });
   for (const x of signals) process.off(x, cutOff);
@@ -829,7 +847,7 @@ if (command === 'undo') {
         console.log(`  Every color was compared before and after, those in shadows, gradients and borders too: none looks different.${readable ? ` ${plural(readable, 'color')} that can't be read now can be after the fixes.` : ''}`);
         const canAsk = !dryRun && !!process.stdin.isTTY && !!process.stdout.isTTY;
         // On a build server there is no one to look.
-        if (!dryRun && readable > 0 && !process.env.CI) showFixes(fixed);
+        if (!dryRun && readable > 0 && !process.env.CI) await showFixes(fixed);
         if (canAsk) {
 const choices: [string, string][] = [
             ['Type y, press Enter', `Yes. Write the ${plural(applied, 'safe fix', 'safe fixes')} to ${plural(files.length, 'file')}, and touch nothing else.`],
