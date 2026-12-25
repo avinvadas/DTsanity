@@ -708,6 +708,7 @@ body.dragging .m-load .dropzone, .m-load .dropzone.loading { background: linear-
 .chip.alert, .load-error { box-shadow: inset 0 0 0 1px var(--error-edge); }
 /* What findings keep out of a view, said in that view, each line linking to where it is fixed. */
 .blocked-note { font-size: var(--font-sm); border-block: 1px solid var(--border); padding: var(--space-2) max(0px, 100% - 56rem) var(--space-2) 0; margin: 0 0 var(--space-4); }
+.blocked-notes .blocked-note:not(:last-child) { margin-bottom: 0; border-bottom: 0; }
 .blocked-note a, .view-error a { color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 /* In place of an empty view's content: what is missing, why, and where it is handled. A problem carries the error tone. */
 /* In place of a view's content: no box, a rule above and below. */

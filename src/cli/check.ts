@@ -17,6 +17,7 @@ import { severest } from '../policy/rules';
 import { isPairList, settingsFrom, withPairLists } from '../state/settings';
 import { otherChanges } from '../state/changed';
 import { humanChanges, type HumanChange } from '../state/decisions';
+import { unseenChanges, type Unseen } from '../state/unseen';
 import { baselineOf, changeCounts, changes, colorsBroken, compare, unreadBefore } from '../state/compare';
 import { mergeModels } from '../themes/merge';
 import { commitOf, filesAt, inRepository, type RawFile } from './baseline';
@@ -143,8 +144,9 @@ For AI agents:
   or adjust each change, writes their version to the copy, and prints what they changed.
   That can take long: run it in the background or with your longest time limit, and leave the
   copy alone until it ends. Keeping it running is up to you, not them: if it stops before they
-  hand back, run the same command again, and their page picks it up with nothing lost. If they changed
-  anything, check the copy again, read their changes back in a few plain lines, with any new
+  hand back, run the same command again, and their page picks it up with nothing lost.
+  If it lists themes the page can't show, tell them which, and what changes there.
+  If they changed anything, check the copy again, read their changes back in a few plain lines, with any new
   problem one causes, and ask: "Did I get this right?" Never change a choice of theirs
   yourself. Then write a few short lines in plain
   words, for a designer as much as a developer: what you changed and that their files are
@@ -642,19 +644,33 @@ async function comparison(): Promise<number> {
     return 0;
   }
   const { colors, others } = whatChanged(label, files);
+  const unseen = unseenChanges(store.get());
   const differ = [colors.different ? plural(colors.different, 'color') : '', others.different ? plural(others.different, 'other value') : ''].filter(Boolean);
   const facts = [
     `${plural(changed.length, 'file')} changed`,
-    differ.length ? `${differ.join(' and ')} ${colors.different + others.different === 1 ? 'comes' : 'come'} out different` : 'nothing looks different',
+    differ.length ? `${differ.join(' and ')} ${colors.different + others.different === 1 ? 'comes' : 'come'} out different` : unseen.themes.length ? 'nothing looks different in the themes on the page' : 'nothing looks different',
     colors.oneSided ? `${plural(colors.oneSided, 'token')} ${colors.oneSided === 1 ? 'has' : 'have'} a color in one version only` : '',
     others.oneSided ? `${plural(others.oneSided, 'other token')} ${others.oneSided === 1 ? 'is' : 'are'} in one version only` : '',
   ].filter(Boolean);
   const more = changed.length > 10 ? [`  and ${changed.length - 10} more`] : [];
   console.log([bold(`${shown === 'this folder' ? 'This folder' : clean(shown)}, compared with ${clean(label)}`), facts.join(' · '), ...changed.slice(0, 10).map((f) => `  ${clean(f)}`), ...more].join('\n'));
+  if (unseen.themes.length) console.log(unseenLines(unseen).join('\n'));
   if (reviewing) return handBack(page, label, [...was].map(([name, text]) => ({ name, text })));
   const file = writePage(page, { label, before: [...was].map(([name, text]) => ({ name, text })), after: texts, settings }, out);
   if (!out) openPage(file);
   return 0;
+}
+
+/** The themes a change reaches that the page can't show: said to both, as the person's yes has to cover them. */
+function unseenLines({ themes, tokens }: Unseen): string[] {
+  const few = (of: string[], n: number) => `${of.slice(0, n).map(clean).join(', ')}${of.length > n ? ` and ${of.length - n} more` : ''}`;
+  return [
+    '',
+    `${bold('Not shown on the page:')} ${plural(tokens.length, 'token')} also ${tokens.length === 1 ? 'changes' : 'change'} in ${plural(themes.length, 'theme')} that DTsanity can't show or check.`,
+    `  Themes: ${few(themes, 20)}`,
+    `  Tokens: ${few(tokens, 10)}`,
+    '  For the agent: tell the person which themes these are and what changes there, before you ask for their yes.',
+  ];
 }
 
 /** One change of the person's, as a line the agent can read back. */
@@ -720,6 +736,9 @@ ${dim('The page works on this computer only, and sends nothing anywhere else. Yo
   part("Changed by the person, where the agent hadn't", 'own');
   if (mine.followers) lines.push('', `${plural(mine.followers, 'other token')} ${mine.followers === 1 ? 'follows' : 'follow'} these.`);
   if (mine.rewritten.length) lines.push('', 'Edited, with no token coming out different:', ...mine.rewritten.map((f) => `  ${clean(f)}`));
+  store.set({ files: store.get().files.map((f) => (fixed.has(f.name) ? { ...(parseSource({ name: f.name, text: fixed.get(f.name)!, origin: 'file' }, settings) as SourceFile), id: f.id } : f)) });
+  const unseen = unseenChanges(store.get());
+  if (unseen.themes.length) lines.push(...unseenLines(unseen));
   if (result.notes.length) lines.push('', "Not written, because the files' format has no place for it:", ...result.notes.map((n) => `  ${clean(n)}`));
   lines.push(
     '',

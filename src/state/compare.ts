@@ -57,6 +57,9 @@ function original(f: SourceFile): SourceFile {
   }
 }
 
+/** The files a change started from: the baseline's, or these as they were loaded. */
+export const filesBefore = (s: AppState): SourceFile[] => s.baseline?.files ?? s.files.map(original);
+
 const kept = keep<ReturnType<typeof checked>>(1);
 const keptModel = keep<Model>(1);
 const keptSettings = keep<AppState['settings']>(1);

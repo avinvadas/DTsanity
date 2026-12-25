@@ -45,6 +45,7 @@ Set up this project so you check design token files with DTsanity whenever you c
    When all your edits are done, ask the person you work with once.
    If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`: it opens the before and after in their browser, and waits. path/to/copy is the copied tokens folder itself.
    There they keep, put back or adjust each change, and hand their version back into the copy. This can take a while: run it in the background or with your longest time limit, and leave the copy alone until it ends. Keeping it running is up to you: if it stops before they hand back, run the same command again, and their page picks it up with nothing lost.
+   If it lists themes the page can't show, tell them which, and what changes there.
    If they changed anything, check the copy again. Then read their changes back in a few plain lines, with any new problem one causes, and ask: "Did I get this right?" Never change a choice of theirs yourself.
    Then write a few short lines: what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
    Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
@@ -142,7 +143,7 @@ Set up a reviewer agent that reviews changes to this project's design token file
    A finding that only got better needs no fix. Return what needs fixing to the author, finding by finding, until nothing is left.
    Then tell the author the change is ready for a person to approve. The author works in a copy of the token folder. If any color looks different,
    the author first runs `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`: the person sees the before and after in their browser,
-   keeps, puts back or adjusts each change, and hands it back. If they changed anything, the author reads that back to them and asks if it's right.
+   keeps, puts back or adjusts each change, and hands it back. If the command lists themes the page can't show, the author tells them which, and what changes there. If they changed anything, the author reads that back to them and asks if it's right.
    Then the author asks once, in a few short, plain lines: what got better, what got worse, what stays unfixed and why, and what each answer does.
    The real files change only after their yes.
 
@@ -183,7 +184,7 @@ Help me clean up the findings DTsanity reports on this project's design token fi
 5. Work in a copy of the token folder, outside it, and leave the real files as they are.
    For that part, work in rounds. Read `npx --no -- dtsanity report <part> path/to/copy`, change the copy by our design system's own rules,
    then run the check again on the whole system: a change in one part can cause findings in another. Compare each round with the one before.
-6. When a round brings no improvement, stop. If any color looks different, open the before and after in my browser with `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`, and wait: I may put changes back or adjust them there.
+6. When a round brings no improvement, stop. If any color looks different, open the before and after in my browser with `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`, and wait: I may put changes back or adjust them there. If it lists themes the page can't show, tell me which, and what changes there.
    Leave the copy alone until I hand it back. If I changed anything, read my changes back to me and ask if you got them right. Never change a choice of mine yourself.
    Then tell me in a few short lines what got better, what got worse, what remains and why, and anything that needs a design decision.
 7. Once I approve the part, write it to the real files, if they haven't changed since you copied them, and go on to the next part. A part doesn't have to reach zero findings.
@@ -261,6 +262,7 @@ Don't edit the token files directly: other products use them. Work in a copy of 
 When all your edits are done, ask the person you work with once.
 If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`: it opens the before and after in their browser, and waits. path/to/copy is the copied tokens folder itself.
 There they keep, put back or adjust each change, and hand their version back into the copy. This can take a while: run it in the background or with your longest time limit, and leave the copy alone until it ends. Keeping it running is up to you: if it stops before they hand back, run the same command again, and their page picks it up with nothing lost.
+If it lists themes the page can't show, tell them which, and what changes there.
 If they changed anything, check the copy again. Then read their changes back in a few plain lines, with any new problem one causes, and ask: "Did I get this right?" Never change a choice of theirs yourself.
 Then write a few short lines: what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
 Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.

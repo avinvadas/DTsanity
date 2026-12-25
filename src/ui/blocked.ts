@@ -1,7 +1,9 @@
 import type { Category } from '../model/types';
+import { store } from '../state/app';
+import { unseenChanges } from '../state/unseen';
 import { diagnose, type Cause, type DiagnosedView, type Place } from '../state/diagnose';
 import { expand, setOpen } from './collapsible';
-import { h, icon } from './dom';
+import { h, icon, masked, plural } from './dom';
 import { goTo } from './nav';
 
 /** The view's side of state/diagnose.ts: the empty view in place of the content, or one line above it, each linking to where the case is handled. */
@@ -65,5 +67,25 @@ export function partialLine(c: Cause): HTMLElement {
 /** The diagnosis as the view shows it: the empty view, the one line, or neither. */
 export function diagnosisFor(view: DiagnosedView, shown: number, title: string): { empty: HTMLElement | null; line: HTMLElement | null } {
   const d = diagnose(view, shown);
-  return { empty: d.empty ? emptyView(title, d.empty) : null, line: d.partial ? partialLine(d.partial) : null };
+  const lines = [d.partial ? partialLine(d.partial) : null, view === 'themes' ? null : unseenLine()].filter((x) => x !== null);
+  return { empty: d.empty ? emptyView(title, d.empty) : null, line: lines.length > 1 ? h('div', { class: 'blocked-notes' }, lines) : (lines[0] ?? null) };
+}
+
+/** Where a change is looked at: the themes it also reaches that no view shows, so nobody takes what they see for all of it. */
+function unseenLine(): HTMLElement | null {
+  const s = store.get();
+  const { themes, tokens } = unseenChanges(s);
+  if (!themes.length) return null;
+  const them = themes.length === 1 ? 'it' : 'them';
+  return masked(
+    h(
+      'p',
+      { class: 'blocked-note', role: 'note' },
+      h('strong', null, 'Not shown here: '),
+      `${plural(tokens.length, 'token')} also ${tokens.length === 1 ? 'changes' : 'change'} in ${plural(themes.length, 'theme')} that DTsanity can’t show or check: `,
+      themes.join(', '),
+      '.',
+      s.baseline?.review ? ` Your choices here don’t reach ${them}. Ask your agent what changes there.` : '',
+    ),
+  );
 }

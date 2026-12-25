@@ -13,6 +13,7 @@ import { addFiles, applyEdits, clearAll, restoreTexts, store } from '../src/stat
 import { changedOf } from '../src/state/changed';
 import { baselineOf } from '../src/state/compare';
 import { humanChanges } from '../src/state/decisions';
+import { unseenChanges } from '../src/state/unseen';
 import { choose, decisionOn, reviewCounts, sourceOf } from '../src/state/review';
 
 /** Going through an agent's changes: three versions of the files, and the hand-back between the page and the command. */
@@ -102,6 +103,29 @@ describe('the list the agent reads back', () => {
   it('is empty when everything was kept', () => {
     const agents = file(set({ red: '#ff6666' }));
     expect(humanChanges(file(set()), agents, agents, DEFAULT_SETTINGS)).toEqual({ proposed: 1, kept: 1, list: [], followers: 0, rewritten: [] });
+  });
+});
+
+describe('themes no view shows', () => {
+  /** Themes come from the files' names; the button also holds a value for one that has no file. */
+  const button = (o: { dark?: string; other?: unknown }) => JSON.stringify({ $type: 'color', button: { text: { $value: '{base.red}', $extensions: { 'x.overrides': { dark: o.dark ?? '{base.red}', 'dark-tritanopia': o.other ?? '{base.red}' } } } } });
+  const base = (name: string) => ({ name, text: JSON.stringify({ $type: 'color', base: { red: { $value: color('#cc0000') }, pink: { $value: color('#ff6666') } } }) });
+  const files = (text: string) => [base('light.json'), base('dark.json'), { name: 'button.json', text }];
+  const seen = (was: string, is: string) => {
+    clearAll();
+    store.set({ baseline: baselineOf('the original', files(was), DEFAULT_SETTINGS) });
+    addFiles(files(is).map((f) => parseSource({ ...f, origin: 'file' }, DEFAULT_SETTINGS) as SourceFile));
+    return unseenChanges(store.get());
+  };
+
+  it('are named when a change reaches them, with the tokens', () => {
+    expect(seen(button({}), button({ other: '{base.pink}' }))).toEqual({ themes: ['dark-tritanopia'], tokens: ['button.text'] });
+    expect(store.get().themes.map((t) => t.name).sort()).toEqual(['dark', 'light']);
+  });
+
+  it('are left out when the change is on screen, or only written another way', () => {
+    expect(seen(button({}), button({ dark: '{base.pink}' }))).toEqual({ themes: [], tokens: [] });
+    expect(seen(button({ other: color('#cc0000') }), button({ other: { ...color('#cc0000'), hex: '#CC0000' } }))).toEqual({ themes: [], tokens: [] });
   });
 });
 
