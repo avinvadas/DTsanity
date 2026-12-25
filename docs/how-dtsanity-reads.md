@@ -379,6 +379,11 @@ the problem, what must be true when it is done, and when it may be declined;
 each finding its place and evidence. It never says how to fix: your system
 decides that, and a fresh check confirms it.
 
+Copied from the page, the report also covers what an agent can't know: the link
+the files were read from, the ones changed on the page, and the settings the
+command wouldn't use by itself. It asks the agent to find the files first, and to
+check them before and after with DTsanity where it is installed.
+
 *Code: `src/io/prompt.ts`, `src/policy/principles.ts`.*
 
 ### 13. Fixes, and checking their outcome

@@ -16,7 +16,7 @@
 
 - **Compare with original**: drag a line across any view that shows colors or tokens to see them as you loaded them, beside how they are now.
 - **Get fixed files**: the whole token set as you loaded it, with your changes, in one zip with a `CHANGES.md`.
-- **Copy as prompt**: every remaining finding as one prompt to paste into your AI assistant, which can work through each one by your design system's rules. It also suits your own tooling or a ticket.
+- **Copy as prompt**: every remaining finding as one prompt to paste into your AI assistant, which can work through each one by your design system's rules. It also suits your own tooling or a ticket. With DTsanity installed in your project, it tells the assistant to check its own work with it.
 
 ## In your terminal, or with an AI agent
 

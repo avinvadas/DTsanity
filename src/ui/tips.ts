@@ -85,7 +85,7 @@ export const TIP = {
   downloadUpdated: 'Save an updated tokens set version',
   downloadUpdatedNone: 'Available after you change a token here',
   copyScopedPrompt: 'Copy these findings as a prompt',
-  copyFixPrompt: 'Copy all findings as a prompt for your agent',
+  copyFixPrompt: 'Copy all findings as a prompt for your agent. With DTsanity installed in your project, it can also check its own work',
   clearAll: 'Remove every loaded file and start over',
 
   // Issues

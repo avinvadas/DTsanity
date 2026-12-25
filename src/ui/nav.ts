@@ -12,6 +12,9 @@ import { contrastControl } from './loader';
 import { agentLink } from '../state/review';
 import { handBackButton, reviewStatus } from './review';
 
+/** Beside “Copy all as prompt”: what makes the copy go further. The page can't see whether DTsanity is installed, so it says so to everyone. */
+const installedNote = () => h('p', { class: 'review-status installed-note' }, h('a', { href: '#principles/command-line' }, 'Works best with DTsanity installed'));
+
 /**
  * Sidebar navigation and view switching. One view is shown at a time; the
  * current one is kept in the URL hash (view names only, never token data) so
@@ -363,7 +366,7 @@ export class TTNav extends HTMLElement {
     // Nothing left to fix: no prompt; what was fixed here is the one way out, made prominent.
     if (allClear(store.get())) return edited.length ? (save.classList.add('primary-neutral'), h('div', { class: 'nav-actions' }, save)) : '';
     // The prompt is the main way out: it works whether or not anything was fixed here.
-    return h('div', { class: 'nav-actions' }, at === 'gone' ? reviewStatus() : null, copy, save);
+    return h('div', { class: 'nav-actions' }, at === 'gone' ? reviewStatus() : installedNote(), copy, save);
   }
 
   /** Active theme, shown wherever results depend on it. Theme names come from the files, so the picker is masked. */

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fixPrompt } from '../src/io/prompt';
-import { addFiles, clearAll, setLoadErrors, store, updateSettings } from '../src/state/app';
+import { addFiles, applyEdits, clearAll, setLoadErrors, store, updateSettings } from '../src/state/app';
 import { DEFAULT_SETTINGS } from '../src/model/defaults';
+import { settingsFrom } from '../src/state/settings';
 import { loadFixture, loadText } from './helpers';
 import { findings, findingTotal } from '../src/ui/findings';
 import { copiedLabel } from '../src/ui/prompt-link';
@@ -13,6 +14,55 @@ beforeEach(() => {
 });
 
 const ok = (l: number, h = 250, c = 0.05) => ({ $value: { colorSpace: 'oklch', components: [l, c, h] } });
+
+describe('a report copied from the page', () => {
+  const low = () => [
+    loadText(JSON.stringify({ color: { $type: 'color', gray: { 100: ok(0.95), 300: ok(0.85) } } }), 'primitives.tokens.json'),
+    loadText(JSON.stringify({ color: { $type: 'color', bg: { default: { $value: '{color.gray.100}' } }, text: { default: { $value: '{color.gray.300}' } } } }), 'semantic.tokens.json'),
+  ];
+  const text = () => fixPrompt(store.get()).text;
+
+  it('sends the agent to the installed command, and never to install it; the command’s own report doesn’t', () => {
+    addFiles(low());
+    expect(text()).toContain('If DTsanity is installed, use it to check your work.');
+    expect(text()).toContain('npx --no -- dtsanity --help');
+    expect(text()).toContain('don’t install or download it yourself');
+    expect(text()).toContain('First find the files named above');
+    const own = fixPrompt(store.get(), undefined, { appendix: false }).text;
+    expect(own).not.toMatch(/If DTsanity is installed|copied from the DTsanity page/);
+  });
+
+  it('says nothing of links, edits or settings where there are none', () => {
+    updateSettings({ ...DEFAULT_SETTINGS, acceptLegacy: true, policy: {} });
+    addFiles(low());
+    expect(text()).not.toMatch(/Read online from|Changed on the page|^Settings:|--config/m);
+  });
+
+  it('names where files were read online, without what a query holds', () => {
+    const at = (n: string) => ({ origin: 'url' as const, url: `https://raw.example.com/acme/tokens/main/src/${n}?token=secret` });
+    const [a, b] = low();
+    addFiles([{ ...a!, ...at('primitives.tokens.json') }, { ...b!, ...at('semantic.tokens.json') }]);
+    expect(text()).toContain('\nRead online from: https://raw.example.com/acme/tokens/main/src/\n');
+    expect(text()).not.toContain('secret');
+  });
+
+  it('names the files changed on the page', () => {
+    addFiles(low());
+    const f = store.get().files[1]!;
+    applyEdits('Edit', [{ fileId: f.id, path: ['color', 'text', 'default', '$description'], value: 'Body text' }]);
+    expect(text()).toContain('\nChanged on the page since they were loaded: semantic.tokens.json\n');
+    expect(text()).toContain('Get fixed files');
+  });
+
+  it('gives the settings the command wouldn’t use by itself, in the form it reads', () => {
+    updateSettings({ ...DEFAULT_SETTINGS, contrastLevel: 'enhanced', colorFormat: 'hex' });
+    addFiles(low());
+    const line = /^Settings: `(.+)`$/m.exec(text())![1]!;
+    expect(JSON.parse(line)).toEqual({ contrastLevel: 'AAA', acceptLegacy: false });
+    expect(settingsFrom(JSON.parse(line)).contrastLevel).toBe('enhanced');
+    expect(text()).toContain('--config');
+  });
+});
 
 describe('findings report', () => {
   it('lists format issues by rule, with the rule’s basis, problem and check, and each place numbered', () => {

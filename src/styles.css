@@ -2734,6 +2734,9 @@ body.reviewing table.pairs.roles :is(.case-theme, .case-sample) { --case-w: max(
 .review-through { flex-basis: 100%; color: var(--text-soft); overflow-wrap: anywhere; }
 .review-row td { vertical-align: top; }
 .review-status { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: var(--font-sm); color: var(--text-soft); line-height: 1.25; }
+/* A hint, not an action: only where the header has room to spare. */
+.installed-note a { color: var(--muted); font-size: var(--font-xs); white-space: nowrap; }
+@media (max-width: 1279px) { .installed-note { display: none; } }
 .m-foot.review .review-status { grid-column: 1 / -1; justify-content: center; }
 /* An agent has this in hand: no second one is briefed from here, and the files under review stay the ones it waits for. */
 body.agent-waiting .prompt-btn, body.reviewing .sidebar .files-bar .more-menu, body.reviewing tt-files button.danger { display: none; }

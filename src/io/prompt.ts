@@ -17,6 +17,9 @@ import { modifierText } from '../color/modify';
 import type { Model } from '../model/types';
 import { rangeNotes, typeStyle, typographyIds } from '../semantic/typography';
 import { allModels } from '../state/app';
+import { DEFAULT_SETTINGS } from '../model/defaults';
+import { configText, settingsFrom } from '../state/settings';
+import { isUnchanged } from './export';
 
 /**
  * A prompt that lists every correction the checks found, for pasting into an
@@ -56,6 +59,39 @@ export interface PromptScope {
 }
 
 const code = (s: string) => `\`${s}\``;
+
+/**
+ * The settings the command wouldn't use by itself, as a configuration file writes them, on one line;
+ * '' when it would check by the same ones. The command accepts legacy formats unless told otherwise.
+ * The page doesn't, and that changes which colors are read in any file, so it is always said.
+ */
+export function settingsLine({ settings }: Pick<AppState, 'settings'>): string {
+  const own = JSON.parse(configText(settings)) as Record<string, unknown>;
+  const usual = JSON.parse(configText(settingsFrom({ ...DEFAULT_SETTINGS, acceptLegacy: true }))) as Record<string, unknown>;
+  // How colors are written on screen changes no finding.
+  delete own.colorFormat;
+  const kept = Object.entries(own).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(usual[k]) && JSON.stringify(v) !== '{}');
+  return kept.length ? JSON.stringify(Object.fromEntries(kept)) : '';
+}
+
+/** Where the files read from links came from: the address, or the folder they share, without what a query could hold (a key). */
+export function readFrom(files: AppState['files']): string {
+  const urls = files.flatMap((f) => {
+    try {
+      const u = f.origin === 'url' && f.url ? new URL(f.url) : undefined;
+      return u ? [`${u.origin}${u.pathname}`] : [];
+    } catch {
+      return [];
+    }
+  });
+  const [first, ...rest] = urls;
+  if (!first || !rest.length) return first ?? '';
+  let n = first.length;
+  for (const u of rest) while (!u.startsWith(first.slice(0, n))) n--;
+  const shared = first.slice(0, first.lastIndexOf('/', n - 1) + 1);
+  // Nothing in common but the start of the address: each on its own.
+  return /^https?:\/\/[^/]+\/./.test(shared) ? shared : [...new Set(urls)].join(', ');
+}
 const andList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 const list = (xs: string[]) => xs.map(code).join(', ');
 
@@ -666,6 +702,14 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
   if (unread.length) listed.add('files');
   if (advice.length) listed.add('advice');
   if (placeSections.length) listed.add('places');
+  // Copied from the page: the agent starts without the files, and without the page's settings.
+  const page = appendix;
+  const online = page ? readFrom(s.files) : '';
+  const changedHere = page ? s.files.filter((f) => !isUnchanged(f)).map((f) => f.name) : [];
+  const settings = page ? settingsLine(s) : '';
+  if (page) listed.add('page');
+  if (changedHere.length) listed.add('edited');
+  if (settings) listed.add('settings');
 
   const targets = TARGETS.filter((t) => s.settings.contrast.includes(t.id)).map((t) => targetLabel(t.id, s.settings.contrastLevel));
   // Themes raised above the project's level; with the project at enhanced, every theme already is.
@@ -683,10 +727,13 @@ export function fixPrompt(s: AppState, scope?: PromptScope, { appendix = true, c
     // What was checked, and how: only the lines that apply.
     ...[
       `Files: ${s.files.map((f) => f.name).join(', ')}`,
+      online ? `Read online from: ${online}` : '',
+      changedHere.length ? `Changed on the page since they were loaded: ${changedHere.join(', ')}` : '',
       `Checked with: DTsanity build ${__VERSION__}, ${s.settings.acceptLegacy ? 'legacy formats accepted' : 'DTCG 2025.10 only'}`,
       themeNames.length ? `Themes: ${themeNames.join(', ')}` : '',
       targets.length ? `Contrast target: ${targets.join(', ')}${s.settings.contrastLevel === 'enhanced' ? ' in every theme' : ''}` : '',
       enhanced.length ? `${TARGETS.filter((t) => s.settings.contrast.includes(t.id)).map((t) => targetLabel(t.id, 'enhanced')).join(', ')} in: ${enhanced.join(', ')}` : '',
+      settings ? `Settings: ${code(settings)}` : '',
       // Said before any change is made, not only once one is missing.
       Object.keys(s.settings.fixedColors).length
         ? `Fixed colors, by this system’s settings: ${Object.entries(s.settings.fixedColors).map(([name, color]) => `${name} (${color})`).join(', ')}. Each stays the value of a token that holds a value, at any step and under any name. The pairs and scales that use them are checked as any other.`

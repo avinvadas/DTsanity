@@ -111,8 +111,12 @@ export const FIX_EXCEPTIONS: readonly Principle[] = [
 
 export interface PromptRule {
   text: string;
-  /** When the rule applies: always, or only when the prompt lists findings of that kind. */
-  when: 'always' | 'files' | 'advice' | 'places';
+  /**
+   * When the rule applies: always; only when the prompt lists findings of that kind; or only in a
+   * prompt copied from the page ('page'), with files changed there ('edited') or with settings the
+   * command wouldn't use by itself ('settings'). The offline check's own report needs none of these.
+   */
+  when: 'always' | 'files' | 'advice' | 'places' | 'page' | 'edited' | 'settings';
 }
 
 /**
@@ -123,6 +127,22 @@ export interface PromptRule {
  * (src/policy/criteria.ts).
  */
 export const PROMPT_RULES: readonly PromptRule[] = [
+  {
+    when: 'page',
+    text: 'This report was copied from the DTsanity page, which doesn’t know where the files are on this computer. First find the files named above in the project. If you can’t find them, or they don’t match this report, ask the person where they are before you change anything.',
+  },
+  {
+    when: 'page',
+    text: 'If DTsanity is installed, use it to check your work. Try “npx --no -- dtsanity --help” in the project, then “dtsanity --help”: it has instructions for agents. With the one that answers, run “report path/to/tokens” before you change anything, and on your copy when your edits are done: what you worked on is gone, and nothing new came. Tell the person the result. If neither answers, don’t install or download it yourself: work from this report, and tell them the result wasn’t checked again.',
+  },
+  {
+    when: 'edited',
+    text: 'The person changed some of these files on the page, as named above, and this report describes them with those changes. The project may not have them yet: ask for the files they saved with “Get fixed files”, or whether to work without those changes.',
+  },
+  {
+    when: 'settings',
+    text: 'This report was made with the settings given above. For DTsanity to check by the same ones, save them as a JSON file outside the tokens folder, and add “--config path/to/that/file.json” to its report command.',
+  },
   {
     when: 'always',
     text: 'Each finding says what is wrong, the evidence, and what must be true when it is done. How to get there is yours to decide, by your design system’s own rules (its tiers, scales, naming, generators). If these files are generated, from design files or a script, make the change where they are produced.',
