@@ -15,6 +15,8 @@ import { fixButton } from './fix-button';
 import { h, icon, masked, plural, severityIcon, soft, xButton } from './dom';
 import { homeLink } from './logo';
 import { scrollToPlace } from './nav';
+import { agentLink } from '../state/review';
+import { handBackButton, reviewStatus } from './review';
 import { themeToggle } from './theme';
 
 /**
@@ -97,11 +99,13 @@ export class TTMobile extends HTMLElement {
     } else if (this.page === 'principles') this.setPage(null);
   };
   private unsub?: () => void;
+  private unlink?: () => void;
   private onMedia = () => this.render();
 
   connectedCallback() {
     this.media.addEventListener('change', this.onMedia);
     window.addEventListener('hashchange', this.onHash);
+    this.unlink = agentLink.subscribe(() => this.render());
     this.unsub = store.select(
       (s) => s,
       () => this.render(),
@@ -113,6 +117,7 @@ export class TTMobile extends HTMLElement {
     this.media.removeEventListener('change', this.onMedia);
     window.removeEventListener('hashchange', this.onHash);
     this.unsub?.();
+    this.unlink?.();
     this.status.unsub();
   }
 
@@ -324,6 +329,8 @@ export class TTMobile extends HTMLElement {
 
   /** The two ways out, always in reach: the prompt for what's left, and the fixed set once something changed. */
   private footer(s: AppState) {
+    const { at } = agentLink.get();
+    if (at === 'done') return h('footer', { class: 'm-foot review' }, reviewStatus());
     const changed = s.files.some((f) => !isUnchanged(f));
     const copy = async () => {
       const p = fixPrompt(store.get());
@@ -336,10 +343,11 @@ export class TTMobile extends HTMLElement {
     };
     const save = h(
       'button',
-      { type: 'button', class: 'm-secondary', disabled: !changed, onclick: () => download(`${FIXED_FOLDER}.zip`, fixedSet(store.get(), undefined, openLines(findings(store.get()))), 'application/zip') },
+      { type: 'button', class: 'm-secondary', disabled: !changed && at === 'none', onclick: () => download(`${FIXED_FOLDER}.zip`, fixedSet(store.get(), undefined, openLines(findings(store.get()))), 'application/zip') },
       icon('download'),
       s.files.length === 1 ? 'Get fixed file' : 'Get fixed files',
     );
+    if (at === 'waiting') return h('footer', { class: 'm-foot review' }, reviewStatus(), handBackButton('m-primary'), save);
     const copyButton = h('button', { type: 'button', class: 'm-primary', onclick: copy }, icon('copy'), 'Copy all as prompt');
     // Once anything changed: how it looks, original against fixed. A square button, beside the two ways out.
     const look = changed ? h('button', { type: 'button', class: 'm-secondary m-look', 'aria-label': 'Preview changes', onclick: () => openCompare() }, icon('eye')) : null;

@@ -47,6 +47,7 @@ The parts: `format` (DTCG format), `tiers` (tier references), `contrast` (color 
 | `--json` | With `report`: each finding as data (its rule, what it stands on, its line of the report, how many places, whether it counts). |
 | `--summary` | With `report`: only the counts, by rule. |
 | `--rules a,b` | With `report`: only these rules' findings. |
+| `--review` | With `compare`, on a copy and with `--with` the original folder: wait while a person keeps, puts back or adjusts each change on the page, then write their version to the copy and list what they changed. |
 | `--with version` | With `compare`: what to compare with, a git commit, branch or tag, or another folder. By default, the last commit. |
 | `--out file` | With `compare`: save the page to this `.html` file, and don't open it. |
 | `--out folder` | With `undo`: save the originals to this new folder, and leave your files alone. |
@@ -82,6 +83,8 @@ Colors the original wrote as a formula over other tokens, such as `hsla({brand.h
 
 The page is a file on your computer, with both versions of your tokens in it. It sends nothing. If you save it with `--out` and give it to someone, they have your tokens too. What you change on the page stays there until you download the fixed files.
 
+**Reviewing an agent's changes.** `dtsanity compare path/to/copy --with path/to/tokens --review` opens the same page and waits for you. Beside each change you can keep it, put the original back or adjust it. “Hand back to agent” writes your version to the copy, never to your own files, and lists what you changed, so the agent can read it back to you and carry on. For this, the page and the command talk to each other on your computer only, at a private address that ends with the review. Until then, what you've done is kept in `.dtsanity/review` in your user folder, so closing the page loses nothing.
+
 ## For AI agents
 
 DTsanity measures token files. It doesn't know what your design system intends: the system's own rules, docs and owners do, and they come first. Use it to check your work, not to decide it.
@@ -106,8 +109,19 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 3. Run the same command on the copy, into `/tmp/after.json`, and compare the findings by `rule` and `line`. A finding only in the second file comes from your change: a new problem, or one whose numbers moved, so check whether they got better or worse. Don't compare totals: they can stay the same while a new problem replaces an old one.
 4. Check whether the first file has the same rule for the same tokens. If it does, your change altered that finding: worse if it now fails in more themes or by more, better if in fewer or by less. One that only got better needs no fix.
 5. Resolve each of the others, or decline it and name the rule of the system that prevails. Leave the earlier ones, unless you were asked to fix them.
-6. Get a person's yes before their files change: other products use these tokens. Make your edits in a copy of the token folder, with its settings, outside it. Ask once, when all your edits are done, not token by token. If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`, which opens their browser on the tokens before and after; `path/to/copy` is the copied tokens folder itself. Then ask as shown in “How to ask a person”. After their yes, write the changes to their files, only if those haven't changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.
+6. Get a person's yes before their files change: other products use these tokens. Make your edits in a copy of the token folder, with its settings, outside it. Ask once, when all your edits are done, not token by token. If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`; `path/to/copy` is the copied tokens folder itself. See “When a person reviews your changes”. Then ask as shown in “How to ask a person”. After their yes, write the changes to their files, only if those haven't changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.
 7. Say what you resolved, what you declined and why, and what needs a person's decision.
+
+**When a person reviews your changes**
+
+`compare … --review` opens their browser on the tokens before and after, and waits. For each change they keep yours, put the original back or adjust it. When they hand it back, their version is written to the copy, and the command prints exactly what they kept, put back and changed.
+
+1. It can take them a while. Run it in the background, or with the longest time limit your tools allow. Leave the copy alone until it ends.
+2. Keeping it running is up to you, not them. If it stops before they hand back, run the same command again: their page picks it up by itself, with what they had done. A stopped review is not their answer. If you can't keep it running, tell them, and offer to go through the changes in the conversation instead. Another agent can take the review up too, with the same command.
+3. If they changed anything, carry on from the copy as it is now: run the report on it again.
+4. Read their changes back to them in a few plain lines, grouped if there are many, and say if one causes a new problem. Don't guess their reasons. End with one question: "Did I get this right? Type yes and I'll go on from your version, or tell me what to correct."
+5. Never change a choice of theirs yourself. If one causes a problem, say so and ask.
+6. Their yes there means you understood them. Their files still change only after they approve the result. If nothing is left to change, ask for both in one question.
 
 **How to ask a person**
 
@@ -121,7 +135,7 @@ They may be a designer and not a developer. Say it in a few short lines, in plai
 >
 > **Put these changes in your files? Type yes to do it, or no to leave them as they are.**
 
-Do the same whenever you wait for them, also for a smaller question: what you need, the choices, and what each one does.
+Do the same whenever you wait for them, also for a smaller question: what you need, the choices, and what each one does. When you've finished and need nothing from them, end by saying that, and what they can do next.
 
 **When you're asked to clean up a system that already has findings**
 
@@ -155,10 +169,13 @@ When you change design token files, check them with DTsanity, installed in this 
 Resolve or decline, with a reason, the findings your change caused.
 Don't edit the token files directly: other products use them. Work in a copy of the folder, outside it, and check that copy.
 When all your edits are done, ask the person you work with once.
-If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens`: it opens the before and after in their browser. path/to/copy is the copied tokens folder itself.
+If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`: it opens the before and after in their browser, and waits. path/to/copy is the copied tokens folder itself.
+There they keep, put back or adjust each change, and hand their version back into the copy. This can take a while: run it in the background or with your longest time limit, and leave the copy alone until it ends. Keeping it running is up to you: if it stops before they hand back, run the same command again, and their page picks it up with nothing lost.
+If they changed anything, check the copy again. Then read their changes back in a few plain lines, with any new problem one causes, and ask: "Did I get this right?" Never change a choice of theirs yourself.
 Then write a few short lines: what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
 Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
 Whenever you wait for the person, end with one question and say what each answer does, such as: "Put these changes in your files? Type yes to do it, or no to leave them as they are."
+When you've finished and need nothing from them, end by saying that, and what they can do next.
 Change the real files only after their yes, and only if they haven't changed since you copied them. If they say no, leave them as they are.
 Run `npx --no -- dtsanity --help` first: it has instructions for agents.
 Never install or download DTsanity yourself. If the command isn't found, stop and ask.

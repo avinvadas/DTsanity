@@ -1,11 +1,13 @@
 import { COMPARISON_ID, type ComparisonData } from '../io/comparison';
 import { isLoadError, parseSource } from '../io/load';
-import { store, addFiles, updateSettings, type LoadError } from '../state/app';
+import { store, addFiles, restoreTexts, updateSettings, type LoadError } from '../state/app';
+import { onlyChanges } from '../state/changed';
 import { baselineOf, changes, compare } from '../state/compare';
 import { palettesOf } from '../state/palettes';
 import { pairsOf } from '../state/pairs';
 import { keepSettingsHere } from '../state/settings';
 import type { SourceFile } from '../model/types';
+import { startReview } from './review';
 import { goTo, type ViewId } from './nav';
 
 /** The view where the change shows: pairs first, then the scales, else the tokens themselves. */
@@ -38,8 +40,14 @@ export function startComparison(open: () => void) {
     if (!isLoadError(r)) files.push(r);
     else if (!r.skipped) errors.push(r);
   }
-  store.set({ baseline: baselineOf(data.label, data.before, data.settings) });
+  store.set({ baseline: { ...baselineOf(data.label, data.before, data.settings), ...(data.review ? { review: true as const } : {}) } });
   addFiles(files, errors);
   goTo(viewOfChange());
+  if (data.review) {
+    // What there is to decide on, and nothing under the line: each choice shows its two colors.
+    if (data.review.draft.length) restoreTexts('Your choices so far', new Map(data.review.draft.map((f) => [f.name, f.text])));
+    onlyChanges.set({ on: true });
+    return startReview();
+  }
   open();
 }

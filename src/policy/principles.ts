@@ -158,11 +158,11 @@ export const PROMPT_RULES: readonly PromptRule[] = [
   },
   {
     when: 'always',
-    text: 'A person approves every change before their files change: other products use these tokens. Edit a copy of the tokens folder, with its settings, kept outside it, never their files. When all your edits are done, ask once, not token by token. Where a color looks different, first show it before and after: with “dtsanity compare path/to/copy --with path/to/tokens” where DTsanity is installed. Then say in a few short lines what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back. Wait for their yes. Only then write the changes to their files, if those haven’t changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.',
+    text: 'A person approves every change before their files change: other products use these tokens. Edit a copy of the tokens folder, with its settings, kept outside it, never their files. When all your edits are done, ask once, not token by token. Where a color looks different, first show it before and after: with “dtsanity compare path/to/copy --with path/to/tokens --review” where DTsanity is installed. It waits while they keep, put back or adjust each change, and writes their version to the copy. If they changed anything, read it back to them, ask whether you got it right, and never change a choice of theirs yourself. Then say in a few short lines what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back. Wait for their yes. Only then write the changes to their files, if those haven’t changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.',
   },
   {
     when: 'always',
-    text: 'Write to that person in short, plain words, for a designer as much as a developer: leave token names, ratios and file lists out, and offer them. Whenever you wait for them, end with one question and say what each answer does, such as: “Put these changes in your files? Type yes to do it, or no to leave them as they are.”',
+    text: 'Write to that person in short, plain words, for a designer as much as a developer: leave token names, ratios and file lists out, and offer them. Whenever you wait for them, end with one question and say what each answer does, such as: “Put these changes in your files? Type yes to do it, or no to leave them as they are.” When you’ve finished and need nothing from them, end by saying that, and what they can do next.',
   },
   {
     when: 'always',
@@ -179,10 +179,10 @@ export const COMMAND_LINE = {
     ['report [part]', 'the findings report, as above: every part, or one of format, tiers, contrast, vision, scales, typography'],
     ['fix [part]', 'the safe fixes, those that never change what a token means: it says what it found, what stays unfixed and what it would fix, and asks before it writes. If any color would come out different, it writes nothing. With --dry-run, it only says what would change'],
     ['undo', 'puts the files back as they were before the last fix; a file edited since is never overwritten'],
-    ['compare', 'opens your browser on the tokens before and after: as they were in the last git commit, or in another version you name, beside how they are now'],
+    ['compare', 'opens your browser on the tokens before and after: as they were in the last git commit, or in another version you name, beside how they are now. With --review, you go through an agent’s changes there: keep each one, put the original back or adjust it, and hand the result back to the agent'],
   ] as const,
   agents:
-    'An AI agent, such as Claude Code, can run it on your files, before and after it changes them, to see what its change caused, and ask you about the design decisions. Its instructions are to work in a copy, show you the whole change once, in plain words, say what each answer does, and change your files only after your yes. It exits with 0 when nothing counted is found, 1 while findings remain and 2 when it can’t run or finds no token files, so it suits a script or CI too. Installed, the command is just dtsanity. It needs Node.js 18 or later.',
+    'An AI agent, such as Claude Code, can run it on your files, before and after it changes them, to see what its change caused, and ask you about the design decisions. Its instructions are to work in a copy, show you the whole change once, in plain words, read back to you what you changed in it, say what each answer does, and change your files only after your yes. It exits with 0 when nothing counted is found, 1 while findings remain and 2 when it can’t run or finds no token files, so it suits a script or CI too. Installed, the command is just dtsanity. It needs Node.js 18 or later.',
 };
 
 /** Why the findings report describes findings instead of prescribing fixes, for the page. */

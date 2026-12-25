@@ -3,7 +3,7 @@ import { LEGACY_EXT, VALUE_EXTRAS } from '../legacy/types';
 import { convertLegacyValue } from '../legacy/values';
 import type { Token } from '../model/types';
 import { ALL_THEMES, type AppState } from './app';
-import { changedIn, changes, compare, hasChanges, originalState, sameColor, type Comparison } from './compare';
+import { agentState, changedIn, changes, compare, hasChanges, originalState, sameColor, type Comparison } from './compare';
 import { keep } from './keep';
 import { pairsOf } from './pairs';
 import { createStore } from './store';
@@ -43,7 +43,9 @@ export function sameValue(a: unknown, b: unknown): boolean {
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => sameValue(a[k], b[k]));
 }
 
-const shownValue = (t: Token) => (t.resolution === 'broken' ? t.rawValue : t.value);
+/** What a token says itself, apart from what it points at. */
+export const writtenAs = (t: Token | undefined) => (t ? JSON.stringify([t.rawValue, t.modeAlpha ?? null, t.modifier ?? null]) : undefined);
+export const shownValue = (t: Token) => (t.resolution === 'broken' ? t.rawValue : t.value);
 /** Parts of a text style DTCG has no place for (uppercase, paragraph spacing), where a fix has moved them: beside the value. */
 const movedParts = (t: Token): Record<string, unknown> => {
   const parts = (t.extensions?.[LEGACY_EXT] as Record<string, unknown> | undefined)?.[VALUE_EXTRAS];
@@ -59,7 +61,7 @@ function comparedValue(t: Token, other: Token): unknown {
 }
 
 /** Whether a token gives the same value on both sides. Where the texts differ, both are read as the format writes that type: 320 as 320px, a list of fonts, a shadow's older parts. */
-function sameToken(was: Token, now: Token): boolean {
+export function sameToken(was: Token, now: Token): boolean {
   const [a, b] = [comparedValue(was, now), comparedValue(now, was)];
   if (sameValue(a, b)) return true;
   const type = now.type ?? was.type;
@@ -99,28 +101,42 @@ export interface ViewChanges {
 }
 
 const kept = keep<Changed>(1);
+const keptAgents = keep<Changed>(1);
 
 export function changedOf(s: AppState): Changed {
   return kept([s.files, s.themes, s.themeModels, s.model, s.settings, s.baseline, s.pairEdits], () => {
-    const tokens = new Map<string, Set<number>>();
-    const pairs = new Set<string>();
-    if (!hasChanges(s)) return { tokens, pairs, gone: [] };
-    const c = compare(s);
-    c.themes.forEach((_, t) => {
-      const ids = new Set([c.after, c.before].flatMap((side) => [...(side.models[t]?.tokens.keys() ?? [])]));
-      for (const id of ids) if (tokenChanged(c, id, t)) tokens.set(id, (tokens.get(id) ?? new Set()).add(t));
-    });
-    const was = new Map(pairsOf(originalState(s)).rows.map((r) => [r.pair.id, r.seen.normal]));
-    for (const { pair, seen } of pairsOf(s).rows) {
-      const old = was.get(pair.id);
-      const differs = (i: number) => {
-        const [a, b] = [old?.[i], seen.normal[i]];
-        return !a || !b ? a !== b : !sameColor(a.bg, b.bg) || !sameColor(a.shown, b.shown);
-      };
-      if (!old || seen.normal.some((_, i) => differs(i))) pairs.add(pair.id);
-    }
-    return { tokens, pairs, gone: [...tokens.keys()].filter((id) => !c.after.models.some((m) => m.tokens.has(id))) };
+    if (!hasChanges(s)) return { tokens: new Map(), pairs: new Set(), gone: [] };
+    const now = findChanged(s);
+    if (!s.baseline?.review) return now;
+    // In a review, what the agent changed stays listed once it is put back: the choice can still be taken back.
+    const agents = agentChanges(s);
+    const tokens = new Map([...now.tokens].map(([id, at]) => [id, new Set(at)]));
+    for (const [id, at] of agents.tokens) tokens.set(id, new Set([...(tokens.get(id) ?? []), ...at]));
+    return { ...now, tokens, pairs: new Set([...now.pairs, ...agents.pairs]) };
   });
+}
+
+/** In a review: what the agent changed, whatever the person did with it since. */
+export const agentChanges = (s: AppState): Changed => keptAgents([s.baseline, s.themes, s.settings, s.pairEdits, s.files.length], () => findChanged(agentState(s)));
+
+function findChanged(s: AppState): Changed {
+  const tokens = new Map<string, Set<number>>();
+  const pairs = new Set<string>();
+  const c = compare(s);
+  c.themes.forEach((_, t) => {
+    const ids = new Set([c.after, c.before].flatMap((side) => [...(side.models[t]?.tokens.keys() ?? [])]));
+    for (const id of ids) if (tokenChanged(c, id, t)) tokens.set(id, (tokens.get(id) ?? new Set()).add(t));
+  });
+  const was = new Map(pairsOf(originalState(s)).rows.map((r) => [r.pair.id, r.seen.normal]));
+  for (const { pair, seen } of pairsOf(s).rows) {
+    const old = was.get(pair.id);
+    const differs = (i: number) => {
+      const [a, b] = [old?.[i], seen.normal[i]];
+      return !a || !b ? a !== b : !sameColor(a.bg, b.bg) || !sameColor(a.shown, b.shown);
+    };
+    if (!old || seen.normal.some((_, i) => differs(i))) pairs.add(pair.id);
+  }
+  return { tokens, pairs, gone: [...tokens.keys()].filter((id) => !c.after.models.some((m) => m.tokens.has(id))) };
 }
 
 /** The changed tokens that aren't colors, or hold one within them: how many come out different, and how many one version doesn't have. */

@@ -615,11 +615,16 @@ export function pointColor(model: Model, id: string, target: string, mode?: stri
   if (!slot) return undefined;
   const ref = `{${target}}`;
   if (mode === undefined || t.valuePath.length !== 1 || t.valuePath[0] !== '$value') return { fileId: t.fileId, path: slot.path, value: ref };
-  const modePath = modeValues(t.extensions)?.path ?? ['$extensions', 'mode'];
+  const modes = modeValues(t.extensions);
+  const modePath = modes?.path ?? ['$extensions', 'mode'];
   // A border's color part: this mode's entry is the whole border, with the color changed.
   const part = slot.path.slice(t.keyPath.length + 1);
   const value = part.length && t.rawValue && typeof t.rawValue === 'object' ? { ...(t.rawValue as Record<string, unknown>), [part[0]!]: ref } : ref;
-  return { fileId: t.fileId, path: [...t.keyPath, ...modePath, mode], value };
+  // Written as the token's other entries are: as a token of its own (`{ "$value": … }`) where they are, keeping what the entry already says.
+  const isEntry = (e: unknown): e is Record<string, unknown> => !!e && typeof e === 'object' && !Array.isArray(e) && ('$value' in e || Object.keys(e).every((k) => k === 'alpha' || k.startsWith('$')));
+  const mine = modes?.values[mode];
+  const asToken = isEntry(mine) || Object.values(modes?.values ?? {}).some(isEntry);
+  return { fileId: t.fileId, path: [...t.keyPath, ...modePath, mode], value: asToken ? { ...(isEntry(mine) ? mine : {}), $value: value } : value };
 }
 
 const colorOf = (model: Model, id: string) => tokenColor(model.tokens.get(id), model.settings.acceptLegacy);

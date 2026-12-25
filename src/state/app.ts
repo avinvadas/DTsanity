@@ -2,7 +2,7 @@ import type { EndId } from '../contrast/analyze';
 import type { EndChoice } from '../contrast/ends';
 import { isUnchanged } from '../io/export';
 import { isLoadError, parseSource } from '../io/load';
-import { deleteIn, renameIn, setIn, type JDoc } from '../json/cst';
+import { deleteIn, parseJson, renameIn, setIn, type JDoc } from '../json/cst';
 import { makeIssue } from '../model/build';
 import { isMetaFile, isResolverFile } from '../model/format';
 import type { Edit, Fix, Issue, Model, Settings, SourceFile } from '../model/types';
@@ -95,6 +95,8 @@ export interface AppState {
 export interface Baseline {
   label: string;
   files: SourceFile[];
+  /** The files as loaded are an agent's proposal, and a person is going through it: see review.ts. */
+  review?: true;
 }
 
 /** Prepare a file again from its original text under new settings (legacy conversion on or off). */
@@ -431,6 +433,17 @@ export function setRuleLevels(levels: Readonly<Record<string, Level>>) {
 /** Back to the built-in severity policy. */
 export function resetPolicy() {
   updateSettings({ policy: {} });
+}
+
+/** Put earlier work back on the files as loaded, as one undoable step: `texts` are files as `exportText` gave them. */
+export function restoreTexts(label: string, texts: ReadonlyMap<string, string>) {
+  store.set((s) => {
+    const changes = s.files.flatMap((f) => {
+      const text = texts.get(f.name);
+      return text === undefined ? [] : [{ fileId: f.id, before: f.doc, after: parseJson(text, { json5: f.syntax === 'json5' }).doc }];
+    });
+    return changes.length ? { ...derive(s, swapDocs(s.files, changes, 'after'), s.settings), past: [...s.past, { label, changes, edits: [] }], future: [] } : {};
+  });
 }
 
 /** Apply edits as one undoable command. */

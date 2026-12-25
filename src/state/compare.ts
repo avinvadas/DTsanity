@@ -29,6 +29,8 @@ const keptDiffers = keep<boolean>(1);
 /** Whether the files differ from what they are compared with: as they were loaded, or the baseline. */
 export function hasChanges(s: AppState): boolean {
   const { baseline, files } = s;
+  // Everything put back is still a review: what the agent changed stays on screen, to change one's mind about.
+  if (baseline?.review) return true;
   if (!baseline) return files.some((f) => !isUnchanged(f));
   return keptDiffers([files, baseline], () => {
     const was = new Map(baseline.files.map((f) => [f.name, f]));
@@ -73,6 +75,12 @@ export function originalState(now: AppState): AppState {
   });
   const model = was.themeModels.length ? keptModel([was, s.activeTheme], () => modelFor(was.themeModels, s.activeTheme)) : was.model;
   return { ...s, ...was, model };
+}
+
+const keptAgent = keep<ReturnType<typeof checked>>(1);
+/** In a review, the state as the agent left it: the files as loaded, with nothing the person did since. */
+export function agentState(s: AppState): AppState {
+  return { ...s, ...keptAgent([s.baseline, s.themes, s.settings, s.files.length], () => checked(s, s.files.map(original))) };
 }
 
 const keptNow = keep<ReturnType<typeof checked>>(1);

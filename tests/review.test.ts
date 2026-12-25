@@ -1,0 +1,193 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { get } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { build } from 'esbuild';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { exportText } from '../src/io/export';
+import { parseSource } from '../src/io/load';
+import { DEFAULT_SETTINGS } from '../src/model/defaults';
+import type { SourceFile } from '../src/model/types';
+import { addFiles, applyEdits, clearAll, restoreTexts, store } from '../src/state/app';
+import { changedOf } from '../src/state/changed';
+import { baselineOf } from '../src/state/compare';
+import { humanChanges } from '../src/state/decisions';
+import { choose, decisionOn, reviewCounts, sourceOf } from '../src/state/review';
+
+/** Going through an agent's changes: three versions of the files, and the hand-back between the page and the command. */
+
+const color = (hex: string) => ({ colorSpace: 'srgb', components: [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), hex });
+const set = (o: { red?: string; dark?: string; text?: string; line?: string } = {}) =>
+  JSON.stringify(
+    {
+      $type: 'color',
+      base: { red: { $value: color(o.red ?? '#cc0000') }, white: { $value: color('#ffffff') }, blue: { $value: color('#0044cc') } },
+      text: {
+        danger: { $value: o.text ?? '{base.red}', ...(o.dark ? { $extensions: { mode: { light: o.text ?? '{base.red}', dark: o.dark } } } : { $extensions: { mode: { light: o.text ?? '{base.red}' } } }) },
+        note: { $value: '{text.danger}' },
+        link: { $value: o.line ?? '{base.blue}' },
+      },
+      bg: { page: { $value: '{base.white}', $extensions: { mode: { light: '{base.white}', dark: '{base.white}' } } } },
+    },
+    null,
+    2,
+  );
+const file = (text: string) => [{ name: 'tokens.json', text }];
+function start(original: string, agents: string) {
+  clearAll();
+  store.set({ baseline: { ...baselineOf('the original', file(original), DEFAULT_SETTINGS), review: true } });
+  addFiles([parseSource({ name: 'tokens.json', text: agents, origin: 'file' }, DEFAULT_SETTINGS) as SourceFile]);
+}
+const now = () => exportText(store.get().files[0]!);
+const theme = (name: string) => store.get().themeModels.findIndex((m) => m.theme.name === name);
+
+describe('a choice', () => {
+  it('puts the original back exactly, and the agent’s again', () => {
+    start(set(), set({ red: '#ff6666' }));
+    expect(sourceOf(store.get(), 'text.note', 0)).toBe('base.red');
+    expect(decisionOn(store.get(), 'base.red', 0)).toMatchObject({ choice: 'agent', agents: true, added: false });
+    choose(store.get(), 'base.red', 0, 'original');
+    expect(JSON.parse(now())).toEqual(JSON.parse(set()));
+    expect(decisionOn(store.get(), 'base.red', 0).choice).toBe('original');
+    // Still listed, so the choice can be taken back.
+    expect(changedOf(store.get()).tokens.has('text.note')).toBe(true);
+    choose(store.get(), 'base.red', 0, 'agent');
+    expect(JSON.parse(now())).toEqual(JSON.parse(set({ red: '#ff6666' })));
+  });
+
+  it('is made for one theme where that theme has its own value, and takes away what the agent added', () => {
+    start(set(), set({ dark: '{base.blue}' }));
+    const dark = theme('dark');
+    expect(dark).toBeGreaterThanOrEqual(0);
+    expect(sourceOf(store.get(), 'text.danger', theme('light'))).toBeUndefined();
+    choose(store.get(), 'text.danger', dark, 'original');
+    expect(JSON.parse(now())).toEqual(JSON.parse(set()));
+  });
+
+  it('counts what was kept, put back and changed besides, and survives being cut off', () => {
+    start(set(), set({ red: '#ff6666', dark: '{base.blue}' }));
+    expect(reviewCounts(store.get())).toMatchObject({ changed: 2, kept: 2, back: 0, adjusted: 0, own: 0 });
+    choose(store.get(), 'base.red', 0, 'original');
+    applyEdits('mine', [{ fileId: store.get().files[0]!.id, path: ['text', 'link', '$value'], value: '{base.red}' }]);
+    expect(reviewCounts(store.get())).toMatchObject({ changed: 2, kept: 1, back: 1, own: 1 });
+    const draft = now();
+    start(set(), set({ red: '#ff6666', dark: '{base.blue}' }));
+    restoreTexts('so far', new Map([['tokens.json', draft]]));
+    expect(now()).toBe(draft);
+    expect(reviewCounts(store.get())).toMatchObject({ changed: 2, kept: 1, back: 1, own: 1 });
+  });
+});
+
+describe('the list the agent reads back', () => {
+  it('says what was put back, adjusted and changed besides, by the files and not the clicks', () => {
+    clearAll();
+    const x = humanChanges(file(set()), file(set({ red: '#ff6666', dark: '{base.blue}' })), file(set({ red: '#cc0000', dark: '{base.white}', line: '{base.red}' })), DEFAULT_SETTINGS);
+    const of = (id: string) => x.list.filter((c) => c.id === id);
+    expect(of('base.red')).toEqual([{ id: 'base.red', kind: 'back', was: '#ff6666', now: '#cc0000', themes: [] }]);
+    expect(of('text.danger')).toEqual([{ id: 'text.danger', kind: 'adjusted', was: '#0044cc (base.blue)', now: '#ffffff (base.white)', themes: ['dark'] }]);
+    expect(of('text.link')).toMatchObject([{ kind: 'own' }]);
+    expect(x).toMatchObject({ proposed: 2, kept: 0, followers: 1, rewritten: [] });
+  });
+
+  it('counts a token as kept where the agent changed it, though the person changed it in another theme', () => {
+    const x = humanChanges(file(set()), file(set({ dark: '{base.blue}' })), file(set({ dark: '{base.blue}', text: '{base.white}' })), DEFAULT_SETTINGS);
+    expect(x).toMatchObject({ proposed: 1, kept: 1 });
+    expect(x.list).toMatchObject([{ id: 'text.danger', kind: 'own', themes: ['light'] }]);
+    start(set(), set({ dark: '{base.blue}' }));
+    applyEdits('mine', [{ fileId: store.get().files[0]!.id, path: ['text', 'danger', '$extensions', 'mode', 'light'], value: '{base.white}' }]);
+    expect(reviewCounts(store.get())).toMatchObject({ changed: 1, kept: 1, adjusted: 0, own: 1 });
+  });
+
+  it('is empty when everything was kept', () => {
+    const agents = file(set({ red: '#ff6666' }));
+    expect(humanChanges(file(set()), agents, agents, DEFAULT_SETTINGS)).toEqual({ proposed: 1, kept: 1, list: [], followers: 0, rewritten: [] });
+  });
+});
+
+describe.skipIf(process.platform === 'win32')('compare --review', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dtsanity-review-'));
+  const cli = join(dir, 'dtsanity.mjs');
+  const running: ChildProcess[] = [];
+  beforeAll(async () => {
+    await build({ entryPoints: ['src/cli/check.ts'], bundle: true, platform: 'node', format: 'esm', target: 'node18', outfile: cli, define: { __VERSION__: '"t"', __PACKAGE__: '""' }, logLevel: 'error' });
+    writeFileSync(join(dir, 'compare.html'), '<head><!-- tt:comparison --></head>');
+    // Stands in for the browser: nothing is opened.
+    mkdirSync(join(dir, 'bin'));
+    for (const name of ['open', 'xdg-open']) writeFileSync(join(dir, 'bin', name), '#!/bin/sh\n', { mode: 0o755 });
+  });
+  afterEach(() => running.splice(0).forEach((p) => p.kill()));
+
+  function folders(agents: string) {
+    const at = mkdtempSync(join(dir, 'case-'));
+    for (const [name, text] of [['tokens', set()], ['copy', agents]] as const) {
+      mkdirSync(join(at, name));
+      writeFileSync(join(at, name, 'tokens.json'), text);
+    }
+    return at;
+  }
+  async function begin(at: string) {
+    const p = spawn(process.execPath, [cli, 'compare', 'copy', '--with', 'tokens', '--review'], { cwd: at, env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, DTSANITY_HOME: join(at, 'home') } });
+    running.push(p);
+    let out = '';
+    const ended = new Promise<number | null>((r) => p.on('close', r));
+    const address = await new Promise<string>((r) => {
+      const read = (x: Buffer) => {
+        out += String(x);
+        const m = /http:\/\/127\.0\.0\.1:\d+\/[0-9a-f]{32}\//.exec(out);
+        if (m) r(m[0]);
+      };
+      p.stdout.on('data', read);
+      p.stderr.on('data', read);
+    });
+    const send = (what: string, body: unknown, headers: Record<string, string> = {}) =>
+      fetch(address + what, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', origin: new URL(address).origin, ...headers } }).then((r) => r.status);
+    return { p, address, ended, send, out: () => out };
+  }
+
+  it('waits, writes the person’s version to the copy only, and lists what they changed', async () => {
+    const at = folders(set({ red: '#ff6666' }));
+    const r = await begin(at);
+    expect(await (await fetch(r.address)).text()).toContain('"review":{"draft":[]}');
+    expect(await r.send('done', { files: [{ name: 'tokens.json', text: set() }], notes: [] })).toBe(200);
+    expect(await r.ended).toBe(0);
+    expect(readFileSync(join(at, 'copy/tokens.json'), 'utf8')).toBe(set());
+    expect(readFileSync(join(at, 'tokens/tokens.json'), 'utf8')).toBe(set());
+    expect(r.out()).toContain('Put back to the original: 1 token');
+    expect(r.out()).toContain('base.red: #ff6666 → #cc0000');
+    expect(readdirSync(join(at, 'home/review'))).toEqual([]);
+  }, 30_000);
+
+  it('refuses other sites, other addresses and other files', async () => {
+    const at = folders(set({ red: '#ff6666' }));
+    const r = await begin(at);
+    const origin = new URL(r.address).origin;
+    expect((await fetch(`${origin}/${'0'.repeat(32)}/`)).status).toBe(404);
+    const byName = await new Promise<number>((done) => get(r.address, { headers: { host: 'evil.test' } }, (x) => (x.resume(), done(x.statusCode!))));
+    expect(byName).toBe(403);
+    const files = [{ name: 'tokens.json', text: '{}' }];
+    expect(await r.send('done', { files }, { origin: 'https://evil.test' })).toBe(403);
+    expect(await r.send('done', { files }, { 'content-type': 'text/plain' })).toBe(403);
+    expect(await r.send('done', { files: [{ name: '../tokens/tokens.json', text: '{}' }] })).toBe(400);
+    expect(readFileSync(join(at, 'copy/tokens.json'), 'utf8')).toBe(set({ red: '#ff6666' }));
+  }, 30_000);
+
+  it('carries on after being cut off, and loses nothing when the copy changed meanwhile', async () => {
+    const at = folders(set({ red: '#ff6666' }));
+    const first = await begin(at);
+    expect(await first.send('draft', { files: [{ name: 'tokens.json', text: set({ red: '#990000' }) }] })).toBe(200);
+    first.p.kill();
+    expect(await first.ended).toBe(143);
+    // Taking it up again is the agent's to do, and it is told so.
+    expect(first.out()).toMatch(/stopped before the person handed back[\s\S]*For the agent, next:\s+Run the same command again/);
+    const again = await begin(at);
+    expect(again.address).toBe(first.address);
+    expect(await (await fetch(again.address)).text()).toContain('#990000');
+    writeFileSync(join(at, 'copy/tokens.json'), set({ red: '#00ff00' }));
+    await again.send('done', { files: [{ name: 'tokens.json', text: set({ red: '#990000' }) }], notes: [] });
+    expect(await again.ended).toBe(2);
+    expect(readFileSync(join(at, 'copy/tokens.json'), 'utf8')).toBe(set({ red: '#00ff00' }));
+    const saved = /version is saved in (\S+)/.exec(again.out())![1]!;
+    expect(readFileSync(join(saved, 'tokens.json'), 'utf8')).toBe(set({ red: '#990000' }));
+  }, 30_000);
+});

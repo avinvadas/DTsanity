@@ -50,13 +50,23 @@ describe('the documents', () => {
     for (const path of ['src/cli/check.ts', 'src/policy/principles.ts', 'npm-package/README.md', 'public/llms.txt', 'docs/agent-workflows.md']) {
       expect(flat(path), path).toMatch(/end with one question,? and say what each answer does/i);
       expect(flat(path), path).toContain('Type yes to do it, or no to leave them as they are.');
+      expect(flat(path), path).toMatch(/need nothing from them, end by saying that, and what they can do next/);
     }
     // Each workflow says what the person will be asked, and its prompt asks the agent for plain words.
     const flows = read('docs/agent-workflows.md');
     const prompts = [...flows.matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1]!);
     expect(prompts.length).toBe(5);
-    for (const p of prompts) expect(p).toMatch(/I may be a designer and not a developer\. Whenever you need something from me, end with one question and say what each answer does\.$/);
+    for (const p of prompts) expect(p).toMatch(/I may be a designer and not a developer\. Whenever you need something from me, end with one question and say what each answer does\. When you've finished and need nothing from me, end by saying that, and what I can do next\.$/);
     expect(flows.match(/^\*\*What you'll be asked:\*\* /gm)?.length).toBe(5);
+  });
+
+  it('agents are told, wherever they read it, to let the person review the copy and to read the changes back', () => {
+    for (const path of ['src/cli/check.ts', 'src/policy/principles.ts', 'npm-package/README.md', 'public/llms.txt', 'docs/agent-workflows.md']) {
+      const text = read(path).replace(/\s+/g, ' ');
+      expect(text, path).toContain('compare path/to/copy --with path/to/tokens --review');
+      expect(text, path).toMatch(/never change a choice of (theirs|mine)( yourself)?/i);
+      expect(text, path).toMatch(/Did I get this right\?|whether you got it right/);
+    }
   });
 
   it('the example configuration uses checks and levels that exist', () => {

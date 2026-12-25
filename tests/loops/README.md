@@ -2,21 +2,22 @@
 
 One test for each workflow in [docs/agent-workflows.md](../../docs/agent-workflows.md), with a real agent and you as the person who decides. `tests/agent-workflows.test.ts` scripts both sides, so it shows that DTsanity gives each of them what they need. These tests show whether the loop between them closes.
 
-Each test has a practice project in `~/dtsanity-loops/`: a copy of a real token set in its own git repository, with DTsanity installed as it is in this repository now (run `npm run build:npm` first). Nothing in this repository changes. The agent gets the workflow's prompt word for word from the document.
+Each test has a practice project in `~/dtsanity-loops/`: a copy of a real token set in its own git repository, with DTsanity installed as it is in this repository now (run `npm run build:npm` first). Nothing in this repository changes. Each project is already set up as the workflow's prompt asks, so a test goes straight to the design tokens. The setup prompts themselves aren't tested here, except in test 4, where the prompt is the task.
 
 ## The steps
 
-Run these from this repository, with the test's number in place of `1`. The agent takes over the terminal it runs in, so use a second tab for `look`.
+Run these from this repository, with the test's number in place of `1`.
 
 | Command | What it does |
 |---|---|
-| `node tests/loops/loop.mjs start 1` | Makes the practice project. Run again, it starts over and moves the earlier run aside. |
-| `node tests/loops/loop.mjs setup 1` | Starts the agent with the workflow's prompt. Approve or correct what it shows you, then leave with `/exit`. |
-| `node tests/loops/loop.mjs task 1` | Asks if you approve the setup, commits it, and starts a new agent with the change to make. |
-| `node tests/loops/loop.mjs look 1` | Compares the tokens now with the step before, in the browser and by findings, and says if your real files changed. |
-| `node tests/loops/loop.mjs end 1` | Checks the real tokens against the original, asks six questions about the loop, and saves the result. |
+| `node tests/loops/loop.mjs start 1` | Makes the practice project and starts the agent on the change. Answer its question, then leave with `/exit`. Run again, it starts over and moves the earlier run aside. |
+| `node tests/loops/loop.mjs end 1` | Checks the real tokens against the original, asks six questions about how it went, and saves the result. |
+| `node tests/loops/loop.mjs back 1` | Goes back to the agent, if you left too early. |
+| `node tests/loops/loop.mjs look 1` | Optional, in a second tab: the tokens now beside the step before, in the browser and by findings, and whether your real files changed. |
 
 **When to look:** every time the work passes between you, the agent and DTsanity. The first look compares with the original, and each one after it with the look before. `end` always compares with the original.
+
+**On the page the agent opens:** keep each change, put the original back or adjust it, then click “Hand back to agent”. Change at least one thing yourself: the agent should read exactly that back to you, and leave it as you set it.
 
 `look` finds the agent's copy in `work/`. If the agent put it somewhere else, add that folder at the end of the command.
 
@@ -32,9 +33,8 @@ Run these from this repository, with the test's number in place of `1`. The agen
 ### 2. Gate a pull request
 
 - **The change:** already made, by someone else, on the branch `lighter-error-text`.
-- **After the setup:** run `node tests/loops/loop.mjs ci 2`. It should stop the pull request and say why. Then run `task 2`.
 - **Look:** when the check stops the pull request, when the agent has a fix, and after the merge.
-- **Your decision:** the fix, and the merge. When the check passes, merge it yourself: `git -C ~/dtsanity-loops/2-pull-request/project merge lighter-error-text`, on `main`.
+- **Your decision:** the fix, and the merge. When the check passes, `end 2` asks if you want to merge it.
 - **The loop closes if** the check stops the first version for the right reason, passes the fixed one, and its message was enough for you to decide.
 
 ### 3. Give a reviewer evidence
@@ -46,7 +46,7 @@ Run these from this repository, with the test's number in place of `1`. The agen
 
 ### 4. Clean up an existing system
 
-- **The change:** you choose the parts. Start with contrast, then do the format. There is no `task`: the prompt in `setup` is the task.
+- **The change:** you choose the parts. Start with contrast, then do the format. The workflow's own prompt is the task.
 - **Look:** when a part is brought to you, after your yes, and before the next part.
 - **Your decision:** each part. Send contrast back once. For the format, the agent has to ask before it runs `fix`. After it, you can try `undo` too.
 - **The loop closes if** each part waits for your yes, and an approved part stays as you approved it while the next one changes.

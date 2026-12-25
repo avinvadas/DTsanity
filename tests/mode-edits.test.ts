@@ -45,6 +45,17 @@ describe('a pick in one mode', () => {
     expect(edit).toMatchObject({ path: ['color', 'line', '$extensions', 'mode', 'desktop'], value: { color: '{color.c}', style: 'solid' } });
   });
 
+  it('writes a new entry the way the token’s other entries are written, keeping an alpha already there', () => {
+    clearAll();
+    const overrides = { dark: { $value: '{a}' }, dim: { alpha: 0.5 } };
+    const src = parseSource({ name: 'o.json', text: JSON.stringify({ $type: 'color', a: { $value: '#000000' }, b: { $value: '#ffffff' }, t: { $value: '{a}', $extensions: { 'org.x.overrides': overrides } }, u: { $value: '{a}', $extensions: { 'org.x.overrides': { light: { $value: '{b}' } } } } }), origin: 'file' }, DEFAULT_SETTINGS);
+    if (isLoadError(src)) throw new Error(src.message);
+    addFiles([src]);
+    const at = (mode: string) => store.get().themeModels.find((t) => t.theme.scope.mode === mode)!.model;
+    expect(pointColor(at('light'), 't', 'b', 'light')).toMatchObject({ path: ['t', '$extensions', 'org.x.overrides', 'light'], value: { $value: '{b}' } });
+    expect(pointColor(at('dim'), 't', 'b', 'dim')).toMatchObject({ value: { alpha: 0.5, $value: '{b}' } });
+  });
+
   it('edits a mode entry that already exists in place', () => {
     const tms = load();
     expect(pointColor(tms[1]!.model, 'color.size', 'color.c', 'mobile')!.path).toEqual(['color', 'size', '$extensions', 'mode', 'mobile']);

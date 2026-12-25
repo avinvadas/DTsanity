@@ -89,15 +89,17 @@ export function installCompare() {
     const count = `${n} of ${what === 'pair and style' ? `${total} pairs and styles` : plural(total, what)}`;
     const where = theme ? ` in ${theme}` : '';
     onlyLabel.hidden = !n;
+    only.checked = onlyChanges.get().on;
     none.hidden = !!n;
-    onlyText.textContent = `Show changes only (${count}${where})`;
+    onlyText.replaceChildren('Show changes only', h('span', { class: 'cmp-count' }, ` (${count}${where})`));
     const elsewhere = all.tokens.size - all.gone.length;
     if (all.tokens.size) none.removeAttribute('data-tip');
     else none.dataset.tip = TIP.nothingDifferent;
+    const link = elsewhere && !(view!.dataset.view === 'tokens' && !theme) ? h('a', { href: '#tokens' }, elsewhere === 1 ? 'See the changed token' : `See the ${elsewhere} changed tokens`) : undefined;
     none.replaceChildren(
       ...(!all.tokens.size
         ? ['Nothing looks different, only written differently']
-        : [total ? `${count} changed${where}` : `No ${what}s here`, ...(elsewhere && !(view!.dataset.view === 'tokens' && !theme) ? [h('a', { href: '#tokens' }, elsewhere === 1 ? 'See the changed token' : `See the ${elsewhere} changed tokens`)] : [])]),
+        : [h('span', { class: link ? 'cmp-count' : undefined }, total ? `${count} changed${where}` : `No ${what}s here`), ...(link ? [link] : [])]),
     );
   };
 
@@ -146,8 +148,10 @@ export function installCompare() {
     line.style.left = `${w.left + x}px`;
     const row = view.querySelector<HTMLElement>('.vh-summary')?.getBoundingClientRect();
     if (row) {
-      bar.style.top = `${row.top - w.top + (row.height - bar.offsetHeight) / 2}px`;
-      bar.style.right = `${w.right - row.right}px`;
+      // Beside the sidebar the header it is in stays at the window's top, and so does this.
+      const from = wide.matches ? { top: 0, right: document.documentElement.clientWidth } : w;
+      bar.style.top = `${row.top - from.top + (row.height - bar.offsetHeight) / 2}px`;
+      bar.style.right = `${from.right - row.right}px`;
       workspace.style.setProperty('--cmp-w', `${bar.offsetWidth + 8}px`);
     }
   };

@@ -16,6 +16,7 @@ import { collapsible, expand, setAll } from './collapsible';
 import { viewControls } from './loader';
 import { h, icon, masked, plural, severityIcon, viewHead, type Child } from './dom';
 import { TIP } from './tips';
+import { choiceControl, keepChoiceFocus } from './review';
 import { fitRoles, resizeRoles, rolesEdge } from './roles-column';
 import { swatchSelect } from './swatch-select';
 import { tokenField, type FieldStatus, type TokenOption } from './token-field';
@@ -131,7 +132,7 @@ export class TTSemantic extends HTMLElement {
     this.resizable = true;
     this.unsub = store.select(
       (s): View => s,
-      () => this.render(store.get()),
+      () => keepChoiceFocus(this, () => this.render(store.get())),
       (a, b) => a.model === b.model && a.themeModels === b.themeModels && a.pairEdits === b.pairEdits && a.settings === b.settings,
     );
     this.unsubOnly = onlyChanges.subscribe(({ on }) => {
@@ -487,6 +488,7 @@ export class TTSemantic extends HTMLElement {
             return h('span', { class: `case-result ${cls}${fixed ? ' resolved' : ''}`, 'data-line': part, 'data-tip': first ? `${LABEL[part]}: ${first.level.label}, passes${first.level.metric === 'wcag' && r.pair.kind === 'text' && first.value >= 7 && first.level.id !== 'aaa' ? '; reaches AAA' : ''}${fixed ? '; resolved since it failed' : ''}` : undefined }, face, fixed ? h('small', { class: 'resolved-note' }, 'Resolved') : null);
           }),
         ),
+        this.copied || !this.changed ? null : this.choices(c.bg, present, i, v),
       );
     };
     return masked(
@@ -501,6 +503,23 @@ export class TTSemantic extends HTMLElement {
         ),
       ),
     );
+  }
+
+  /** In a review: whose value each changed token of a case has in this theme, with the ways to change that. */
+  private choices(bg: string, present: { part: 'text' | 'icon' | 'border'; r: PairRow }[], theme: number, v: View) {
+    const NAME = { text: 'Content', icon: 'Foreground', border: 'Border' };
+    const under = present.find(({ r }) => r.pair.bg === bg);
+    const parts = [...present.map(({ part, r }) => ({ id: r.pair.fg, label: NAME[part], r, role: 'fg' as const })), ...(under ? [{ id: bg, label: 'Background', r: under.r, role: 'bg' as const }] : [])];
+    const lines = parts.flatMap(({ id, label, r, role }) => {
+      const adjust = (own: boolean) => {
+        const made = this.realiasButton(r, role, v, { face: ['Adjust'], cls: own ? 'on' : '', theme }) as HTMLElement[];
+        made[0]!.dataset.tip = TIP.reviewAdjust;
+        made[0]!.setAttribute('aria-label', `Adjust ${id}`);
+        return made;
+      };
+      return choiceControl(id, theme, label, adjust) ?? [];
+    });
+    return lines.length ? h('div', { class: 'review-choices' }, lines) : null;
   }
 
   /**

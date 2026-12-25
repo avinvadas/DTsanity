@@ -9,6 +9,8 @@ import { allClear, findings, findingTones, findingTotal, openLines } from './fin
 import { copiedLabel } from './prompt-link';
 import { TIP } from './tips';
 import { contrastControl } from './loader';
+import { agentLink } from '../state/review';
+import { handBackButton, reviewStatus } from './review';
 
 /**
  * Sidebar navigation and view switching. One view is shown at a time; the
@@ -154,14 +156,17 @@ const severest = (tones: Iterable<string>): Tone | undefined => {
 
 export class TTNav extends HTMLElement {
   private unsub?: () => void;
+  private unlink?: () => void;
   /** The contrast target, made once: it keeps itself in step with the setting. */
   private contrast = contrastControl('theme-pick');
   /**
    * On wide screens the closing actions sit at the top right, left of the corner
    * controls; view headers keep clear of them by their width (--loop-w).
    */
-  /** Where they are drawn: in the workspace, so they scroll with the page, not with the sticky sidebar. */
+  /** Where they are drawn: in the workspace, beside the view's title. */
   private loopHost = h('div', { class: 'loop-host' });
+  /** The page's width without its scrollbar, for lines drawn from one edge of the data area to the other. */
+  private pageSize = new ResizeObserver(() => document.documentElement.style.setProperty('--page-w', `${document.documentElement.clientWidth}px`));
   private loopSize = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--loop-w', `${Math.ceil(e?.borderBoxSize[0]?.inlineSize ?? 0)}px`));
   private onHash = () => {
     show(resolve(requested(), store.get().files.length > 0));
@@ -170,7 +175,9 @@ export class TTNav extends HTMLElement {
 
   connectedCallback() {
     document.querySelector('main.workspace')?.prepend(this.loopHost);
+    this.pageSize.observe(document.body);
     window.addEventListener('hashchange', this.onHash);
+    this.unlink = agentLink.subscribe(() => this.render(store.get()));
     let hadFiles = false;
     this.unsub = store.select(
       (s): View => s,
@@ -201,8 +208,10 @@ export class TTNav extends HTMLElement {
 
   disconnectedCallback() {
     this.unsub?.();
+    this.unlink?.();
     this.contrast.unsub();
     this.loopSize.disconnect();
+    this.pageSize.disconnect();
     this.loopHost.remove();
     window.removeEventListener('hashchange', this.onHash);
   }
@@ -312,19 +321,24 @@ export class TTNav extends HTMLElement {
    * wide screens, in a footer on narrow ones.
    */
   private loopActions(v: View) {
+    // With an agent waiting, the main way out is back to it. When it isn't there, the prompt is.
+    const { at } = agentLink.get();
+    if (at === 'done') return h('div', { class: 'nav-actions' }, reviewStatus());
     const edited = v.files.filter((f) => !isUnchanged(f));
     const save = h(
       'button',
       {
         type: 'button',
-        disabled: !edited.length,
-        'data-tip': edited.length ? TIP.downloadUpdated : TIP.downloadUpdatedNone,
+        // In a review the files hold the agent's changes, whether or not one changed any: there is always something to take.
+        disabled: !edited.length && at === 'none',
+        'data-tip': edited.length || at !== 'none' ? TIP.downloadUpdated : TIP.downloadUpdatedNone,
         // The whole set as received, edited or not, with CHANGES.md: one zip, so the browser doesn't block extra downloads.
         onclick: () => download(`${FIXED_FOLDER}.zip`, fixedSet(store.get(), undefined, openLines(findings(store.get()))), 'application/zip'),
       },
       icon('download'),
       h('span', null, v.files.length === 1 ? 'Get fixed file' : 'Get fixed files'),
     );
+    if (at === 'waiting') return h('div', { class: 'nav-actions' }, reviewStatus(), save, handBackButton('primary-neutral'));
     const copy = h(
       'button',
       {
@@ -349,7 +363,7 @@ export class TTNav extends HTMLElement {
     // Nothing left to fix: no prompt; what was fixed here is the one way out, made prominent.
     if (allClear(store.get())) return edited.length ? (save.classList.add('primary-neutral'), h('div', { class: 'nav-actions' }, save)) : '';
     // The prompt is the main way out: it works whether or not anything was fixed here.
-    return h('div', { class: 'nav-actions' }, copy, save);
+    return h('div', { class: 'nav-actions' }, at === 'gone' ? reviewStatus() : null, copy, save);
   }
 
   /** Active theme, shown wherever results depend on it. Theme names come from the files, so the picker is masked. */

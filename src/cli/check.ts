@@ -16,9 +16,11 @@ import { contrastRule, pairsOf } from '../state/pairs';
 import { severest } from '../policy/rules';
 import { isPairList, settingsFrom, withPairLists } from '../state/settings';
 import { otherChanges } from '../state/changed';
+import { humanChanges, type HumanChange } from '../state/decisions';
 import { baselineOf, changeCounts, changes, colorsBroken, compare, unreadBefore } from '../state/compare';
 import { mergeModels } from '../themes/merge';
 import { commitOf, filesAt, inRepository, type RawFile } from './baseline';
+import { endReview, review } from './review';
 import { forget, hashOf, keepOriginals, keptIn, lastOriginals } from './originals';
 
 /**
@@ -29,6 +31,7 @@ import { forget, hashOf, keepOriginals, keptIn, lastOriginals } from './original
  *   dtsanity fix [part] [folder]         show what the safe fixes change (all parts, or one), ask, then write them
  *   dtsanity undo [folder]               put the files back as they were before the last fix
  *   dtsanity compare [folder]            open the page in the browser, on the files before and after
+ *   dtsanity compare <copy> --with <folder> --review   the same, then wait for the person's own version of the copy
  *
  * The parts are the page's: the DTCG format, tier references, color contrast, color-blind
  * accessibility, color scales and typography. The report says what is wrong, where, and when
@@ -38,7 +41,8 @@ import { forget, hashOf, keepOriginals, keptIn, lastOriginals } from './original
  * Settings come from a configuration file: --config, or dtsanity.config.json in the folder (the
  * same settings the page keeps: contrast target and level, the color-vision distance, legacy formats, and
  * each check's level). See docs/how-dtsanity-reads.md. Nothing is sent anywhere; only `fix`
- * and `undo` write to the folder, and only the files the fixes change. Legacy formats are accepted, as in the round tests.
+ * and `undo` write to the folder, and only the files the fixes change; `compare --review` writes
+ * to the copy it is given, and only what the person changed on the page. Legacy formats are accepted, as in the round tests.
  */
 
 const PARTS = {
@@ -95,6 +99,7 @@ Usage:
                                       Files edited since then are never overwritten.
   dtsanity compare [folder]           See the tokens before and after, in your browser: as they
                                       were in the last git commit, beside how they are now.
+                                      With --review, go through an agent's changes there.
 
 ${__PACKAGE__ ? `  Install it first: "npm install --save-dev ${__PACKAGE__}" in a project, then run it there
   as "npx --no -- dtsanity"; or "npm install -g ${__PACKAGE__}" for the whole computer.\n\n` : ''}  part      ${Object.keys(PARTS).join(', ')}. Without one, every part.
@@ -110,6 +115,9 @@ Options:
                    Where nobody can be asked (no terminal), fix writes only with it.
   --with version   compare: the "before": a git commit, branch or tag, or another folder.
                    Default: the last commit (HEAD).
+  --review         compare: wait while a person keeps, puts back or adjusts each change on
+                   the page, then write their version to the folder compared, which has to
+                   be a copy: --with names the original folder.
   --out file       compare: save the page to this .html file, and don't open it. The page
                    holds your tokens: whoever you give it to has them.
   --out folder     undo: save the originals to this new folder, and leave your files alone.
@@ -130,13 +138,22 @@ For AI agents:
   away. Other products use these tokens, so a person approves every change first. Work in
   a copy: copy the tokens folder, with its settings, outside it, and edit only the copy.
   When all your edits are done, ask once, not color by color. If a color looks different,
-  first open their browser on it: "compare path/to/copy --with path/to/tokens", where
-  path/to/copy is the copied tokens folder itself. Then write a few short lines in plain
+  first open their browser on it: "compare path/to/copy --with path/to/tokens --review",
+  where path/to/copy is the copied tokens folder itself. It waits while they keep, put back
+  or adjust each change, writes their version to the copy, and prints what they changed.
+  That can take long: run it in the background or with your longest time limit, and leave the
+  copy alone until it ends. Keeping it running is up to you, not them: if it stops before they
+  hand back, run the same command again, and their page picks it up with nothing lost. If they changed
+  anything, check the copy again, read their changes back in a few plain lines, with any new
+  problem one causes, and ask: "Did I get this right?" Never change a choice of theirs
+  yourself. Then write a few short lines in plain
   words, for a designer as much as a developer: what you changed and that their files are
   untouched, what got better, what got worse, what stays unfixed and why, and how to go
   back. Leave token names, ratios and file lists out, and offer them.
   Whenever you wait for a person, end with one question, and say what each answer does:
   "Put these changes in your files? Type yes to do it, or no to leave them as they are."
+  When you've finished and need nothing from them, end by saying that, and what they can
+  do next.
   Write to their files only after their yes, and only if those haven't changed since you
   copied them. If they say no, or nobody can answer, leave their files as they are and say
   where the copy is.
@@ -166,13 +183,14 @@ const summaryOnly = args.includes('--summary');
 const json = args.includes('--json');
 const dryRun = args.includes('--dry-run');
 const yes = args.includes('--yes');
+const reviewing = args.includes('--review');
 const rulesAt = args.indexOf('--rules');
 const configAt = args.indexOf('--config');
 const rules = rulesAt >= 0 ? (args[rulesAt + 1] ?? '').split(',').filter(Boolean) : [];
 const withAt = args.indexOf('--with');
 const outAt = args.indexOf('--out');
 const valueAt = new Set([rulesAt + 1, configAt + 1, withAt + 1, outAt + 1].filter((i) => i > 0));
-const unknown = args.filter((a, i) => a.startsWith('-') && !valueAt.has(i) && !['--summary', '--json', '--rules', '--config', '--dry-run', '--yes', '--with', '--out'].includes(a));
+const unknown = args.filter((a, i) => a.startsWith('-') && !valueAt.has(i) && !['--summary', '--json', '--rules', '--config', '--dry-run', '--yes', '--with', '--out', '--review'].includes(a));
 if (unknown.length) fail(`unknown option ${unknown.join(', ')}`);
 
 // Words, then the folder: [report | fix | undo | compare] [part] [folder]. The report's options alone mean the report.
@@ -189,6 +207,9 @@ if (!existsSync(dir) || !statSync(dir).isDirectory()) fail(`no folder at ${dir}$
 if (withAt >= 0 && command !== 'compare') fail('--with goes with compare');
 if (outAt >= 0 && command !== 'compare' && command !== 'undo') fail('--out goes with compare or undo');
 for (const [at, what] of [[withAt, 'a commit or a folder'], [outAt, command === 'undo' ? 'a new folder' : 'a file name']] as const) if (at >= 0 && (!args[at + 1] || args[at + 1]!.startsWith('-'))) fail(`${args[at]} needs ${what}`);
+if (reviewing && command !== 'compare') fail('--review goes with compare');
+if (reviewing && outAt >= 0) fail('--review or --out, not both: a saved page has nobody to hand back to');
+if (reviewing && (withAt < 0 || !existsSync(resolve(args[withAt + 1]!)) || !statSync(resolve(args[withAt + 1]!)).isDirectory())) fail('--review works on a copy, and writes the person\'s choices into it: "dtsanity compare path/to/copy --with path/to/tokens --review"');
 if ((dryRun || yes) && command !== 'fix') fail('--dry-run and --yes go with fix');
 if (dryRun && yes) fail('--dry-run or --yes, not both');
 if ((json || summaryOnly || rules.length) && command !== 'report') fail('--json, --summary and --rules go with report');
@@ -596,7 +617,7 @@ function undo(): number {
 }
 
 /** The page, on the files before and after, opened in the browser (or saved with --out). */
-function comparison(): number {
+async function comparison(): Promise<number> {
   const page = PAGE ? readFileSync(PAGE, 'utf8') : fail("this copy has no comparison page; in DTsanity's repository, run npm run build:strict first");
   const out = outAt >= 0 ? resolve(args[outAt + 1]!) : undefined;
   if (out) {
@@ -630,8 +651,90 @@ function comparison(): number {
   ].filter(Boolean);
   const more = changed.length > 10 ? [`  and ${changed.length - 10} more`] : [];
   console.log([bold(`${shown === 'this folder' ? 'This folder' : clean(shown)}, compared with ${clean(label)}`), facts.join(' · '), ...changed.slice(0, 10).map((f) => `  ${clean(f)}`), ...more].join('\n'));
+  if (reviewing) return handBack(page, label, [...was].map(([name, text]) => ({ name, text })));
   const file = writePage(page, { label, before: [...was].map(([name, text]) => ({ name, text })), after: texts, settings }, out);
   if (!out) openPage(file);
+  return 0;
+}
+
+/** One change of the person's, as a line the agent can read back. */
+const humanLine = (x: HumanChange) => `  ${clean(x.id)}${x.themes.length ? ` (${x.themes.map(clean).join(', ')})` : ''}: ${clean(x.was)} → ${clean(x.now)}`;
+
+/** Open the page on the agent's copy, wait for the person to go through it, and write their version into the copy. */
+async function handBack(page: string, label: string, original: RawFile[]): Promise<number> {
+  const agents = texts;
+  const from = args[withAt + 1]!;
+  // Cut off, by an agent's time limit for one: said to the agent, which is the one to take the review up again.
+  const cutOff = (signal: NodeJS.Signals) => {
+    console.log(`\nThe review stopped before the person handed back. Nothing is lost: what they did so far is kept, and no file was changed.
+
+${bold('For the agent, next:')}
+  Run the same command again, in the background if you can. The page they have open picks it up by itself.
+  Don't start over, don't change the copy, and don't take this as their answer.
+  If you can't keep it running, tell them, and offer to go through the changes in the conversation instead.`);
+    process.exit(signal === 'SIGINT' ? 130 : 143);
+  };
+  const signals: NodeJS.Signals[] = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+  for (const x of signals) process.once(x, cutOff);
+  const result = await review(dir, {
+    page: (draft) => pageWith(page, { label, before: original, after: agents, settings, review: { draft } }),
+    names: new Set(agents.map((f) => f.name)),
+    about: hashOf(JSON.stringify([original, agents, settings])),
+    ready: (address, resumed) => {
+      console.log(`\n${resumed ? 'The review page is still open in your browser, with what you did so far' : 'Opening in your browser'}: ${cyan(address)}
+
+${bold('Your turn, in the browser:')} for each change, keep it, put the original back, or adjust it. Then click “Hand back to agent”.
+DTsanity is waiting. Closed the page? Open that address again: what you did is kept.
+${dim('The page works on this computer only, and sends nothing anywhere else. Your own files stay as they are.')}`);
+      if (!resumed) openPage(address);
+    },
+  });
+  for (const x of signals) process.off(x, cutOff);
+  // Its own reading of what came back: a file that can't be read is never written.
+  const unread = result.files.filter((f) => isLoadError(parseSource({ ...f, origin: 'file' }, settings)));
+  const asRead = new Map(agents.map((f) => [f.name, f.text]));
+  const fixed = new Map(result.files.filter((f) => f.text !== asRead.get(f.name)).map((f) => [f.name, f.text]));
+  const moved = [...fixed.keys()].filter((name) => !existsSync(join(dir, name)) || readFileSync(join(dir, name), 'utf8') !== asRead.get(name));
+  if (unread.length || moved.length) {
+    // Nothing the person did is lost: their version goes beside the copy instead of into it.
+    const to = mkdtempSync(join(tmpdir(), 'dtsanity-review-'));
+    for (const f of agents) {
+      mkdirSync(dirname(join(to, f.name)), { recursive: true });
+      writeFileSync(join(to, f.name), fixed.get(f.name) ?? f.text, { mode: 0o600 });
+    }
+    endReview(dir);
+    return fail(`${[...unread.map((f) => f.name), ...moved].map(clean).join(', ')} ${unread.length ? "came back in a form that can't be read" : 'changed during the review'}, so the copy was left as it is. The person's version is saved in ${to}`);
+  }
+  if (fixed.size) writeFixes(fixed);
+  endReview(dir);
+
+  const mine = humanChanges(original, agents, agents.map((f) => ({ name: f.name, text: fixed.get(f.name) ?? f.text })), settings);
+  const lines = ['', bold(fixed.size ? `✔ Handed back. The person's version is now in ${clean(given!)}.` : '✔ Handed back. The person changed nothing.'), `The files in ${clean(from)} are untouched.`, ''];
+  lines.push(`Kept: ${mine.kept} of the ${plural(mine.proposed, 'token')} the agent changed.`);
+  const part = (title: string, kind: HumanChange['kind']) => {
+    const of = mine.list.filter((x) => x.kind === kind);
+    if (of.length) lines.push('', `${title}: ${plural(new Set(of.map((x) => x.id)).size, 'token')} (what the agent had → what it is now)`, ...of.map(humanLine));
+  };
+  part('Put back to the original', 'back');
+  part('Adjusted by the person', 'adjusted');
+  part("Changed by the person, where the agent hadn't", 'own');
+  if (mine.followers) lines.push('', `${plural(mine.followers, 'other token')} ${mine.followers === 1 ? 'follows' : 'follow'} these.`);
+  if (mine.rewritten.length) lines.push('', 'Edited, with no token coming out different:', ...mine.rewritten.map((f) => `  ${clean(f)}`));
+  if (result.notes.length) lines.push('', "Not written, because the files' format has no place for it:", ...result.notes.map((n) => `  ${clean(n)}`));
+  lines.push(
+    '',
+    bold('For the agent, next:'),
+    ...(fixed.size
+      ? [
+          "  Work from the copy as it is now. These choices are the person's: never change one yourself.",
+          '  Check it: "report --json", beside the report from before their changes.',
+          '  Then read this list back to them in a few plain lines (group it when it is long), with any new problem a',
+          '  choice of theirs causes. Don\'t guess their reasons. End with one question: "Did I get this right?"',
+        ]
+      : ['  Tell them you saw that they kept everything, and ask whether to put it in their files.']),
+    '  Their own files change only after they say yes to that.',
+  );
+  console.log(lines.join('\n'));
   return 0;
 }
 
@@ -640,7 +743,7 @@ if (command === 'undo') {
 } else if (command === 'summary') {
   process.exitCode = summary(`DTsanity checked ${shown}.`);
 } else if (command === 'compare') {
-  process.exitCode = comparison();
+  process.exitCode = await comparison();
 } else if (command === 'report') {
   const only = new Set(rules);
   const scope: PromptScope | undefined = part

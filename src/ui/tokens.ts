@@ -7,6 +7,7 @@ import { displayGamut, paintAll, swatchCanvas } from './canvas';
 import { h, icon, masked, plural, soft, viewHead } from './dom';
 import { changedLines, colorValues, prettyJson } from './json-view';
 import { viewControls } from './loader';
+import { choiceControl, keepChoiceFocus } from './review';
 import { TIP } from './tips';
 import { diagnosisFor } from './blocked';
 
@@ -74,7 +75,7 @@ export class TTTokens extends HTMLElement {
     this.build();
     this.unsub = store.select(
       (s) => s,
-      (s) => this.update(s),
+      (s) => keepChoiceFocus(this, () => this.update(s)),
       (a, b) => a.model === b.model && a.settings.colorFormat === b.settings.colorFormat && a.settings.gamut === b.settings.gamut && a.themeModels === b.themeModels && a.activeTheme === b.activeTheme,
     );
     this.unsubOnly = onlyChanges.subscribe(() => ((this.limit = PAGE), this.renderRows()));
@@ -162,6 +163,18 @@ export class TTTokens extends HTMLElement {
     return { n: all.filter((t) => themes.some((i) => tokens.get(t.id)?.has(i))).length, total: all.length, what: 'token', theme: themeOnScreen(s) };
   }
 
+  /** In a review: under each token, whose value it has in each theme, and the ways to change that. */
+  private withChoices(rows: HTMLElement, id: string, themes: number[], changed: boolean): HTMLElement {
+    if (!changed || this.copied) return rows;
+    const across = !this.themes.length || !!rows.querySelector('.boxes > td[colspan]');
+    const controls = themes.map((i) => choiceControl(id, i, across && themes.length > 1 ? (this.themes[i]?.theme.name ?? null) : null));
+    if (!controls.some(Boolean)) return rows;
+    rows.append(
+      h('tr', { class: 'review-row' }, across ? h('td', { colspan: this.themes.length || 2, 'data-slot': `choice:${id}` }, controls) : controls.map((c, i) => h('td', { 'data-slot': `choice:${id}:${i}` }, c))),
+    );
+    return rows;
+  }
+
   private renderRows() {
     const all = this.tokens();
     const q = this.query;
@@ -181,7 +194,7 @@ export class TTTokens extends HTMLElement {
     if (rows.length > shown.length) {
       this.summary.append(' · ', h('button', { class: 'link', onclick: () => ((this.limit = Infinity), this.renderRows()) }, `Show all ${rows.length}`));
     }
-    this.table.replaceChildren(this.head, ...shown.map((t) => (this.themes.length ? themedRow(t, this.themes, this.format) : row(t, this.format))));
+    this.table.replaceChildren(this.head, ...shown.map((t) => this.withChoices(this.themes.length ? themedRow(t, this.themes, this.format) : row(t, this.format), t.id, themes, !!changed)));
     requestAnimationFrame(() => paintAll(this));
     // Column headings only over columns: not when every token listed shows as code.
     this.head.hidden = shown.length > 0 && !this.table.querySelector('.boxes > td:not([colspan])');
