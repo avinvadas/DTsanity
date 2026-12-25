@@ -228,6 +228,15 @@ describe('writing back', () => {
     expect(srgb.colorSpace).toBe('srgb');
     expect(srgb.hex).toMatch(/^#[0-9a-f]{6}$/);
   });
+  it('keeps the opacity a color was written with, also where it is 1, and adds none', async () => {
+    const { fromColorJs } = await import('../src/color/dtcg');
+    const c = colorInfo({ colorSpace: 'srgb', components: [0.2, 0.4, 0.6] })!.source;
+    const like = { colorSpace: 'srgb', components: [0, 0, 0] as [number, number, number], hex: '#000000' };
+    const kept = fromColorJs(c, { ...like, alpha: 1 });
+    expect(kept.alpha).toBe(1);
+    expect(Object.keys(kept)).toEqual(['colorSpace', 'components', 'alpha', 'hex']);
+    expect(fromColorJs(c, like)).not.toHaveProperty('alpha');
+  });
   it('never writes a derived row end, only the steps', () => {
     const end = { ...blue.swatches[0]!, step: '◻ end', derived: 'light' as const, token: undefined as never };
     const row = { ...blue, swatches: [end, ...blue.swatches] };

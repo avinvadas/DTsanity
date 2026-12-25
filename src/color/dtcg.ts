@@ -144,7 +144,8 @@ const SRGB_BOUND = new Set(['srgb', 'srgb-linear', 'hsl', 'hwb']);
 /**
  * Write a color back as a DTCG value in the space the token already used.
  * A color outside sRGB in an sRGB-bound space moves to display-p3. `hex` is
- * included (recomputed) when the original value had one.
+ * included (recomputed) when the original value had one, and so is `alpha`,
+ * also where it is 1.
  */
 export function fromColorJs(c: PlainColorObject, like: Partial<DtcgColor> | undefined, digits = 4): DtcgColor {
   let space = typeof like?.colorSpace === 'string' && DTCG_SPACES[like.colorSpace] ? like.colorSpace : 'oklch';
@@ -162,7 +163,7 @@ export function fromColorJs(c: PlainColorObject, like: Partial<DtcgColor> | unde
     }),
   };
   const alpha = Number(c.alpha ?? 1);
-  if (alpha < 1) out.alpha = round(alpha, digits);
+  if (alpha < 1 || like?.alpha !== undefined) out.alpha = round(alpha, digits);
   if (like?.hex !== undefined) {
     const hex = toHex(out);
     if (hex) out.hex = hex;
