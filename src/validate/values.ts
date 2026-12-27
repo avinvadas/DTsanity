@@ -1,6 +1,6 @@
 import { DTCG_SPACES, cssToDtcg, round, toHex } from '../color/dtcg';
 import { DTCG_TYPES, FONT_WEIGHT_NAMES, LEGACY_EXT, LEGACY_TO_DTCG, VALUE_EXTRAS } from '../legacy/types';
-import { convertLegacyValue, isAlias, parseCubicBezier, parseDimension, parseDuration, parseFontFamily, parseFontWeight, parseNumber, type Dimension } from '../legacy/values';
+import { convertLegacyValue, isAlias, parseCubicBezier, parseDimension, parseDuration, parseFontFamily, parseFontWeight, parseNumber, withUnit, type Dimension } from '../legacy/values';
 import { makeIssue, parseAlias } from '../model/build';
 import { closest } from '../model/suggest';
 import { tokenModes } from '../model/modes';
@@ -96,6 +96,8 @@ class Checker {
     private sizeVaries = false,
     /** The token's value with its references resolved, for judging parts given by reference. */
     private resolved?: unknown,
+    /** The unit the token gives beside its value (`$unit`), for a size or time written without one. */
+    private unit?: string | null,
   ) {}
 
   /** Why a relative value can't be converted here. */
@@ -313,6 +315,17 @@ class Checker {
       if (!okUnit) this.add(`${at}.unit must be ${units.map((u) => `"${u}"`).join(' or ')}${typeof v.unit === 'string' ? `, not "${v.unit}"` : ''}.`, false);
       return v;
     }
+    // The unit beside the value belongs to the whole of it, not to a part of a shadow or a text style.
+    const beside = at === '$value' ? this.unit : undefined;
+    const read = withUnit(v, beside);
+    if (read !== v) {
+      const written = `${at} is written as ${show(v)}, with the unit ${show(beside)} beside it`;
+      const parsed = read === undefined ? undefined : parse(read);
+      if (parsed) this.add(`${written}; DTCG ${what}s are objects like {"value": ${parsed.value}, "unit": "${parsed.unit}"}.`, true, true);
+      else if (read === undefined) this.add(`${written}, so its size isn't clear; DTCG ${what}s are objects with a unit of ${units.join(' or ')}.`, false, true);
+      else this.add(`${written}; a DTCG ${what} has a unit of ${units.join(' or ')}.`, false);
+      return parsed ?? v;
+    }
     const parsed = parse(v);
     this.add(
       parsed
@@ -479,7 +492,7 @@ export function typeAndValueRules(model: Model): Issue[] {
     // Embedded references are reported by the reference rules; the value can't be judged until they're resolved.
     if (!TYPES.has(t.type) || parseAlias(t.rawValue) !== undefined || findEmbedded(t.rawValue)) continue;
     const size = referencedFontSize(model, t);
-    const checker = new Checker(size === 'varies' ? undefined : size, size === 'varies', t.value);
+    const checker = new Checker(size === 'varies' ? undefined : size, size === 'varies', t.value, t.unit);
     // Parts given by "$ref" pointers (Carbon writes a palette color at 12% opacity this way) are checked
     // as they resolve; a broken pointer is the reference rules' to report. No fix: it would overwrite the pointers.
     const pointer = hasPointer(t.rawValue);

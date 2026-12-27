@@ -114,6 +114,8 @@ export interface Token {
   type?: string;
   /** `$value` as written (or, in a mode theme, the mode's value). */
   rawValue: unknown;
+  /** The unit written beside the value, as `$unit` or `unit`, neither of which DTCG has; null where it says there is none. */
+  unit?: string | null;
   /** Where `rawValue` sits inside the token object: ["$value"], or a mode entry under `$extensions`. */
   valuePath: string[];
   /** In a mode theme: the alpha the mode's entry gives the color it resolves to (Primer's `{ $value, alpha }`). */

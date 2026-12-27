@@ -1,7 +1,7 @@
 import { entry, isInline, reshape, setChild, toJS, type JDoc, type JEntry, type JNode, type JObject, type JStyle } from '../json/cst';
 import type { ConversionNote, LegacyKind } from '../model/types';
 import { DTCG_TYPES, LEGACY_EXT, LEGACY_EXT_OLD, LEGACY_TO_DTCG, TOKENS_STUDIO_TYPES, VALUE_EXTRAS } from './types';
-import { addValueSuffix, convertLegacyValue, looksLikeColor, toLegacyValue } from './values';
+import { addValueSuffix, convertLegacyValue, looksLikeColor, toLegacyValue, withUnit } from './values';
 
 /**
  * Converting whole legacy documents (Tokens Studio, Style Dictionary v3) to
@@ -100,6 +100,9 @@ function mergeExtension(obj: JObject, data: Record<string, unknown>, depth: numb
 // ---------------------------------------------------------------------------
 // Legacy → DTCG
 
+/** Types whose value has a unit. */
+const SIZED = new Set(['dimension', 'duration']);
+
 export function legacyToDtcg(doc: JDoc): { doc: JDoc; notes: ConversionNote[] } {
   const notes: ConversionNote[] = [];
   const style = doc.style;
@@ -107,7 +110,10 @@ export function legacyToDtcg(doc: JDoc): { doc: JDoc; notes: ConversionNote[] } 
   const token = (node: JObject, keyPath: string[], depth: number): JObject => {
     const legacyType = entry(node, 'type')?.value;
     const typeName = legacyType?.kind === 'string' ? legacyType.value : undefined;
-    const rawValue = toJS(entry(node, 'value')!.value);
+    const written = toJS(entry(node, 'value')!.value);
+    const unit = entry(node, 'unit')?.value;
+    // `"value": 0.75, "unit": "rem"`: the number is in that unit, not in px.
+    const rawValue = unit?.kind === 'string' && SIZED.has(LEGACY_TO_DTCG[typeName ?? ''] ?? typeName ?? '') ? (withUnit(written, unit.value) ?? written) : written;
     let dtcgType = typeName !== undefined ? LEGACY_TO_DTCG[typeName] : undefined;
     // Untyped Style Dictionary colors are unambiguous; type them so they convert.
     if (typeName === undefined && looksLikeColor(rawValue)) dtcgType = 'color';
@@ -187,12 +193,15 @@ export function dtcgToLegacy(doc: JDoc, kind: LegacyKind, valueSuffix = kind ===
     const value = toJS(entry(node, '$value')!.value);
     if (value && typeof value === 'object' && '$ref' in value) notes.push(`${keyPath.join('.')}: “$ref” pointers have no legacy equivalent and were kept as is.`);
     const inline = isInline(node);
+    const size = value as { value?: unknown; unit?: unknown } | null;
+    const unitBeside = typeof legacy.unit === 'string' && SIZED.has(dtcgType ?? '') && size && typeof size === 'object' && typeof size.value === 'number' && typeof size.unit === 'string' ? size.unit : undefined;
 
     const out: JEntry[] = [];
     for (const e of node.entries) {
       if (e.key === '$value') {
         const extras = legacy[VALUE_EXTRAS];
-        const base = toLegacyValue(dtcgType, value);
+        // A token that keeps its unit in a property of its own gets the number back, and the unit there.
+        const base = unitBeside !== undefined ? (value as { value: number }).value : toLegacyValue(dtcgType, value);
         // Typography properties DTCG has no place for (textCase…) go back into the value.
         const legacyValue = extras && typeof extras === 'object' && base && typeof base === 'object' && !Array.isArray(base) ? { ...base, ...extras } : base;
         // References as the file wrote them: Style Dictionary v3's "{color.blue.value}" only where the file used it.
@@ -211,7 +220,7 @@ export function dtcgToLegacy(doc: JDoc, kind: LegacyKind, valueSuffix = kind ===
     }
     let obj = withEntries(node, out);
     if (!entry(obj, 'type') && legacyType) obj = setChild(obj, 'type', legacyType, depth, style);
-    for (const [k, v] of Object.entries(legacy)) if (k !== 'type' && k !== VALUE_EXTRAS && !entry(obj, k)) obj = setChild(obj, k, v, depth, style);
+    for (const [k, v] of Object.entries(legacy)) if (k !== 'type' && k !== VALUE_EXTRAS && !entry(obj, k)) obj = setChild(obj, k, k === 'unit' && unitBeside !== undefined ? unitBeside : v, depth, style);
     if (!DTCG.has(dtcgType ?? '') && dtcgType && !legacy.type) notes.push(`${keyPath.join('.')}: type “${dtcgType}” was written as is.`);
     return obj;
   };

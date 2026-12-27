@@ -14,6 +14,7 @@ const NUM = String.raw`-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?`;
 const DIM_RE = new RegExp(`^\\s*(${NUM})\\s*(?:(px|rem)\\s*)?$`);
 const DUR_RE = new RegExp(`^\\s*(${NUM})\\s*(?:(ms|s)\\s*)?$`);
 const PCT_RE = new RegExp(`^\\s*(${NUM})\\s*%\\s*$`);
+const OWN_UNIT_RE = new RegExp(`^\\s*${NUM}\\s*([a-z%]+)\\s*$`, 'i');
 const PLAIN_RE = new RegExp(`^\\s*(${NUM})\\s*$`);
 const OLD_ALIAS_RE = /^\$([\w-]+(?:\.[\w-]+)*)$/;
 const ALIAS_RE = /^\{[^{}]+\}$/;
@@ -28,7 +29,25 @@ export interface Dimension {
   unit: 'px' | 'rem';
 }
 
-/** "16px", "1.5rem", 16, "16" (unitless means px, as in Tokens Studio). */
+/**
+ * A size or time read with the unit its token gives in a property of its own (`"$value": 0.75, "$unit": "rem"`):
+ * "0.75rem". A value with its own unit, or that is no plain number, comes back as it is, and so does zero in a unit
+ * DTCG doesn't have: it is zero in any. Undefined when what the two say together isn't clear: a number whose unit is
+ * null, or a value in another unit than the one beside it.
+ */
+export function withUnit(v: unknown, unit: string | null | undefined): unknown {
+  if (unit === undefined) return v;
+  const said = unit?.trim() ?? '';
+  const plain = typeof v === 'number' || typeof v === 'string' ? PLAIN_RE.exec(String(v)) : null;
+  if (plain) {
+    if (Number(plain[1]) === 0 && !/^(px|rem|ms|s)$/.test(said)) return v;
+    return said ? `${plain[1]}${said}` : undefined;
+  }
+  const own = typeof v === 'string' ? OWN_UNIT_RE.exec(v)?.[1] : undefined;
+  return own && said && own !== said ? undefined : v;
+}
+
+/** "16px", "1.5rem", 16, "16" (unitless means px, as in Tokens Studio; see `withUnit` for a unit written beside the value). */
 export function parseDimension(v: unknown): Dimension | undefined {
   if (typeof v === 'number' && Number.isFinite(v)) return { value: v, unit: 'px' };
   if (typeof v !== 'string') return undefined;

@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS } from './defaults';
 import { closest } from './suggest';
 import { isMetaFile } from './format';
 import { isSetsToken, modeAlpha, modeValue, modeValues, ownModes } from './modes';
+import { withUnit } from '../legacy/values';
 import { cssOf, cssToDtcg, toColorJs, type DtcgColor } from '../color/dtcg';
 import { amount, computeColor } from '../color/computed';
 import { modified, writtenModifier, type Modifier } from '../color/modify';
@@ -247,6 +248,9 @@ function addToken(ctx: Ctx, f: SourceFile, node: JObject, path: string[], keyPat
   const declaredType = str(entry(node, '$type')?.value);
   if (declaredType !== undefined) t.declaredType = declaredType;
   if (inheritedType !== undefined) t.inheritedType = inheritedType;
+  const unit = (entry(node, '$unit') ?? entry(node, 'unit'))?.value;
+  if (unit?.kind === 'string') t.unit = unit.value;
+  else if (unit?.kind === 'null') t.unit = null;
   const description = str(entry(node, '$description')?.value);
   if (description !== undefined) t.description = description;
   const extensions = obj(entry(node, '$extensions')?.value);
@@ -341,6 +345,9 @@ interface Status {
   broken: boolean;
 }
 
+/** How many names a reference's path has. */
+const depth = (id: string) => id.split('.').filter(Boolean).length;
+
 /** A resolved color with its alpha replaced; any other value as it is. A CSS color string counts only when legacy values are read. */
 function withAlpha(v: unknown, alpha: number, css: boolean): unknown {
   if (v && typeof v === 'object' && !Array.isArray(v) && 'colorSpace' in v && 'components' in v) return { ...v, alpha };
@@ -393,6 +400,8 @@ function resolveAll(ctx: Ctx) {
     const target = t.aliasOf ? model.tokens.get(t.aliasOf) : undefined;
     const type = t.declaredType ?? t.inheritedType ?? target?.type;
     if (type !== undefined) t.type = type;
+    // A size whose unit is written beside it is read with it, here and by whatever references it.
+    if (t.unit !== undefined && !target && t.resolution === 'ok' && type !== 'number' && type !== 'fontWeight') t.value = withUnit(t.value, t.unit) ?? t.value;
     const modifier = t.type === 'color' && t.resolution === 'ok' ? modifierOf(t, [id]) : undefined;
     const shown = modifier && modified(t.value, modifier);
     if (shown) {
@@ -438,12 +447,22 @@ function resolveAll(ctx: Ctx) {
           root ? refFix(owner, targetId, root) : undefined,
         );
       } else {
+        // `{ref.size.sm}` where the token is `size.sm`: the script that builds the tokens often puts each tier's files
+        // under a name of its own. The reference is right there, and would break without its prefix, so there is no fix.
+        const dot = targetId.indexOf('.');
+        const bare = targetId.slice(dot + 1);
+        if (dot > 0 && model.tokens.has(bare)) {
+          report(owner, 'unresolved-reference', `{${targetId}} doesn't exist, but {${bare}} does. “${targetId.slice(0, dot + 1)}” may be a prefix added when the tokens are built.`);
+          return undefined;
+        }
         const hint = closest(targetId, model.tokens.keys());
+        // A typo misspells a name; one with fewer parts may have lost a prefix like that too.
+        const typo = hint !== undefined && depth(hint) >= depth(targetId);
         report(
           owner,
           'unresolved-reference',
           `{${targetId}} doesn't exist.${hint ? ` Did you mean {${hint}}?` : ''}`,
-          hint ? refFix(owner, targetId, hint) : undefined,
+          typo ? refFix(owner, targetId, hint) : undefined,
         );
       }
       return undefined;
