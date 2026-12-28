@@ -97,12 +97,8 @@ export const FIX_PRINCIPLES: readonly Principle[] = [
   },
 ];
 
-/** The two fixes that go a step further than the format, and why they are still offered. */
+/** The fix that goes a step further than the format, and why it is still offered. */
 export const FIX_EXCEPTIONS: readonly Principle[] = [
-  {
-    title: 'Write the value instead',
-    text: 'A token at the tier that holds values, but points at another, can be given the value it resolves to. This changes how the set is built, not only its format, so it is offered only where the reference resolves, shows the value first, and can be undone.',
-  },
   {
     title: 'Remove the empty group',
     text: 'The one fix that deletes something. It applies only to a group with nothing in it, not even a misspelled “$value”; it is an info-level note, and can be undone.',
@@ -178,7 +174,7 @@ export const PROMPT_RULES: readonly PromptRule[] = [
   },
   {
     when: 'always',
-    text: 'A person approves every change before their files change: other products use these tokens. Edit a copy of the tokens folder, with its settings, kept outside it, never their files. When all your edits are done, ask once, not token by token. Where a color looks different, first show it before and after: with “dtsanity compare path/to/copy --with path/to/tokens --review” where DTsanity is installed. It waits while they keep, put back or adjust each change, and writes their version to the copy. While it waits, only tell them in a line what you changed and that it’s their turn in the browser, and ask nothing yet. If it lists themes the page can’t show, tell them which, and what changes there. If they changed anything, read it back to them, ask whether you got it right, and never change a choice of theirs yourself. Then say what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back. Wait for their yes. Only then write the changes to their files, if those haven’t changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.',
+    text: 'A person approves every change before their files change: other products use these tokens. Edit a copy of the tokens folder, with its settings, kept outside it, never their files. When all your edits are done, ask once, not token by token. Where a color looks different, first show it before and after: with “dtsanity compare path/to/copy --with path/to/tokens --review” where DTsanity is installed. It waits while they keep, put back or adjust each change, and writes their version to the copy. If the page doesn’t open because your change causes new problems, correct only those and run it again; one that can’t be avoided, or was asked for, is shown to them when you run it again on the unchanged copy. While it waits, only tell them in a line what you changed and that it’s their turn in the browser, and ask nothing yet. If it lists themes the page can’t show, tell them which, and what changes there. If they changed anything, read it back to them, ask whether you got it right, and never change a choice of theirs yourself. Then say what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back. Wait for their yes. Only then write the changes to their files, if those haven’t changed since you copied them. Don’t fix what they accepted, or what was still open, unless they ask. If they say no, or nobody can answer, leave their files as they are and say where the copy is.',
   },
   {
     when: 'always',

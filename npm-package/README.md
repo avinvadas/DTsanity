@@ -83,7 +83,11 @@ Colors the original wrote as a formula over other tokens, such as `hsla({brand.h
 
 The page stays on your computer, with both versions of your tokens in it. It sends nothing anywhere else. Leave its tab open, and the next comparison is shown there instead of in a new tab, unless you changed something on the page. The page is also kept as a file, for when you reload or close the tab. If you save it with `--out` and give it to someone, they have your tokens too. What you change on the page stays there until you download the fixed files.
 
-**Reviewing an agent's changes.** `dtsanity compare path/to/copy --with path/to/tokens --review` opens the same page and waits for you. Beside each change you can keep it, put the original back or adjust it. “Hand back to agent” writes your version to the copy, never to your own files, and lists what you changed, so the agent can read it back to you and carry on. For this, the page and the command talk to each other on your computer only, at a private address that ends with the review. Until then, what you've done is kept in `.dtsanity/review` in your user folder, so closing the page loses nothing.
+**Reviewing an agent's changes.** `dtsanity compare path/to/copy --with path/to/tokens --review` opens the same page and waits for you. Beside each change you can keep it, put the original back or adjust it. “Hand back to agent” writes your version to the copy, never to your own files, and lists what you changed, so the agent can read it back to you and carry on.
+
+If the agent's change causes new problems, or makes one worse, the page doesn't open at first: the agent is told which ones and corrects them, twice at most. What it can't avoid is shown to you as new, beside the change that causes it. When you hand back, the agent gets what was solved, what is still open, and what is new and accepted by you, so it doesn't start fixing that again.
+
+For the review, the page and the command talk to each other on your computer only, at a private address that ends with the review. Until then, what you've done is kept in `.dtsanity/review` in your user folder, so closing the page loses nothing.
 
 ## For AI agents
 
@@ -114,15 +118,17 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 
 **When a person reviews your changes**
 
-`compare … --review` opens their browser on the tokens before and after, and waits. For each change they keep yours, put the original back or adjust it. When they hand it back, their version is written to the copy, and the command prints exactly what they kept, put back and changed.
+`compare … --review` opens their browser on the tokens before and after, and waits. For each change they keep yours, put the original back or adjust it. When they hand it back, their version is written to the copy, and the command prints exactly what they kept, put back and changed, and which findings are solved, still open, or new.
 
-1. It can take them a while. Run it in the background, or with the longest time limit your tools allow. Leave the copy alone until it ends.
-2. Keeping it running is up to you, not them. If it stops before they hand back, run the same command again: their page picks it up by itself, with what they had done. A stopped review is not their answer. If you can't keep it running, tell them, and offer to go through the changes in the conversation instead. Another agent can take the review up too, with the same command.
-3. While it waits, send them one line on what you changed, then: "Your turn, in the browser. Click 'Hand back to agent' when you're done." Ask nothing yet: a question here pulls them away from the page. Save the rest for after.
-4. If it lists themes the page can't show, tell them which, and what changes there. If they changed anything, carry on from the copy as it is now: run the report on it again.
-5. Read their changes back to them in five short lines at most, grouped if there are many, and say if one causes a new problem. Don't guess their reasons. End with one question: "Did I get this right? Type yes and I'll go on from your version, or tell me what to correct."
-6. Never change a choice of theirs yourself. If one causes a problem, say so and ask.
-7. Their yes there means you understood them. Their files still change only after they approve the result. If nothing is left to change, ask for both in one question.
+1. If the page doesn't open because your change causes new problems, correct only those in the copy, and run it again. Can't one be avoided, or did they ask for it? Run it again without changing the copy: the page opens and shows it to them. After two corrections it opens in any case.
+2. It can take them a while. Run it in the background, or with the longest time limit your tools allow. Leave the copy alone until it ends.
+3. Keeping it running is up to you, not them. If it stops before they hand back, run the same command again: their page picks it up by itself, with what they had done. A stopped review is not their answer. If you can't keep it running, tell them, and offer to go through the changes in the conversation instead. Another agent can take the review up too, with the same command.
+4. While it waits, send them one line on what you changed, then: "Your turn, in the browser. Click 'Hand back to agent' when you're done." Ask nothing yet: a question here pulls them away from the page. Save the rest for after.
+5. If it lists themes the page can't show, tell them which, and what changes there. If they changed anything, carry on from the copy as it is now: run the report on it again.
+6. Read their changes back to them in five short lines at most, grouped if there are many, and say if one causes a new problem. Don't guess their reasons. End with one question: "Did I get this right? Type yes and I'll go on from your version, or tell me what to correct."
+7. Never change a choice of theirs yourself. If one causes a problem, say so and ask.
+8. Their yes there means you understood them. Their files still change only after they approve the result. If nothing is left to change, ask for both in one question.
+9. Don't fix what they accepted, or what was still open, unless they ask. Once their yes is carried out, say it's finished, and start no further round.
 
 **How to ask a person**
 
@@ -172,10 +178,12 @@ Don't edit the token files directly: other products use them. Work in a copy of 
 When all your edits are done, ask the person you work with once.
 If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`: it opens the before and after in their browser, and waits. path/to/copy is the copied tokens folder itself.
 There they keep, put back or adjust each change, and hand their version back into the copy. This can take a while: run it in the background or with your longest time limit, and leave the copy alone until it ends. Keeping it running is up to you: if it stops before they hand back, run the same command again, and their page picks it up with nothing lost.
+If the page doesn't open because your change causes new problems, correct only those in the copy, and run it again. Can't one be avoided, or did they ask for it? Run it again without changing the copy: the page opens and shows it to them.
 While it waits, send one line on what you changed, then: "Your turn, in the browser. Click 'Hand back to agent' when you're done." Ask nothing yet, and save the rest for after.
 If it lists themes the page can't show, tell them which, and what changes there.
 If they changed anything, check the copy again. Then read their changes back, with any new problem one causes, and ask: "Did I get this right?" Never change a choice of theirs yourself.
 Then say what you changed and that their files are untouched, what got better, what got worse, what stays unfixed and why, and how to go back.
+Don't fix what they accepted, or what was still open, unless they ask. Once their yes is carried out, say it's finished, and start no further round.
 Keep every message to five short lines at most, plus the question. If it doesn't fit, keep what got worse and what they have to decide, and offer the rest as details.
 Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
 Whenever you wait for the person, end with one question and say what each answer does, such as: "Put these changes in your files? Type yes to do it, or no to leave them as they are."

@@ -56,9 +56,41 @@ describe('a unit written beside the value', () => {
     expect(fixAll().tokens.get('a')!.rawValue).toEqual(value);
   });
 
-  it('still reads a number with no unit anywhere as px', () => {
-    load({ a: { $type: 'dimension', $value: 12 } });
-    expect(fixAll().tokens.get('a')!.rawValue).toEqual({ value: 12, unit: 'px' });
+  it.each([
+    ['a size', 'dimension', 0.75],
+    ['a size in quotes', 'dimension', '0.75'],
+    ['a time', 'duration', 200],
+    ['a border', 'border', { color: { colorSpace: 'srgb', components: [0, 0, 0] }, width: 1, style: 'solid' }],
+    ['a shadow', 'shadow', { color: { colorSpace: 'srgb', components: [0, 0, 0] }, offsetX: 0, offsetY: 0.5, blur: 1, spread: 0 }],
+  ])('never guesses the unit of %s that has none', (_, type, value) => {
+    load({ a: { $type: type, $value: value } });
+    expect(store.get().model.issues.filter((i) => i.target === 'a').map((i) => i.message).join()).toContain('no unit');
+    const left = JSON.stringify(fixAll().tokens.get('a')!.rawValue);
+    expect(left).not.toMatch(/"unit":"(px|rem|ms|s)","value":(?!0\b)|"value":(?!0\b)[\d.]+,"unit"/);
+  });
+
+  it('writes no size from a font size it can’t tell the unit of', () => {
+    load({ a: { $type: 'typography', $value: { fontFamily: ['Inter'], fontSize: 1.5, fontWeight: 400, letterSpacing: '10%', lineHeight: '24px' } } });
+    expect(fixAll().tokens.get('a')!.rawValue).toMatchObject({ fontSize: 1.5, letterSpacing: '10%', lineHeight: '24px' });
+  });
+
+  it('reads one with no unit as px in Tokens Studio files, and only in those', () => {
+    clearAll();
+    const size = { a: { $type: 'dimension', $value: 12 } };
+    addFiles([
+      loadText(JSON.stringify({ ...size, s: { $type: 'spacing', $value: '{a}' } }), 'studio/core.json'),
+      loadText(JSON.stringify({ b: { $type: 'dimension', $value: 0.75 } }), 'web/core.json'),
+    ]);
+    const now = fixAll();
+    expect(now.tokens.get('a')!.rawValue).toEqual({ value: 12, unit: 'px' });
+    expect(now.tokens.get('b')!.rawValue).toBe(0.75);
+  });
+
+  it('leaves it in older formats too, where the unit is the build’s to add', () => {
+    const doc = legacyToDtcg(parseJson('{"size":{"font":{"value":"0.75","type":"dimension"},"none":{"value":"0","type":"dimension"}}}').doc!).doc;
+    const now = toJS(doc.root) as { size: Record<string, { $value: unknown }> };
+    expect(now.size.font!.$value).toBe('0.75');
+    expect(now.size.none!.$value).toEqual({ value: 0, unit: 'px' });
   });
 
   it('is read by the tokens that reference it, before and after the fix', () => {

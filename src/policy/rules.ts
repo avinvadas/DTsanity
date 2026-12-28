@@ -102,7 +102,7 @@ export const RULES: readonly RuleDef[] = [
   rule('References', 'deprecated-reference', 'info', 'none', 'A reference to a token marked “$deprecated”.'),
   rule('References', 'pair-not-found', 'warning', 'none', 'A pair your configuration file lists (“pairs”) that names a token the files don’t have, so it isn’t checked.'),
 
-  rule('Tiers', 'tier-base-reference', 'warning', 'sometimes', 'A token at the tier that holds values points at another token instead.'),
+  rule('Tiers', 'tier-base-reference', 'warning', 'none', 'A token at the tier that holds values points at another token instead.'),
   rule('Tiers', 'tier-reference', 'warning', 'none', 'A token that points at a tier it shouldn’t, such as one that holds values pointing at one that says what they are for.'),
   rule('Tiers', 'tier-hardcoded', 'info', 'none', 'A token above the tier that holds values has a raw value instead of a reference.'),
   rule('Tiers', 'tier-name-mismatch', 'info', 'none', 'A group named as one tier whose tokens all behave as another, such as a group named for a purpose whose raw values the rest points at.'),

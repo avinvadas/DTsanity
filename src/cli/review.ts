@@ -90,3 +90,41 @@ export function endReview(dir: string) {
   const place = placeOf(dir);
   if (existsSync(place)) rmSync(place, { force: true });
 }
+
+/** How a change came to the page so far: how often the agent was sent back, and what the person accepted before. */
+export interface Rounds {
+  /** The original it is measured against: another one starts over. */
+  about: string;
+  sent: number;
+  /** The copy it was last sent back with. */
+  copy?: string;
+  /** New problems the person saw and kept, by their hash: no reason to send the agent back again. */
+  accepted: string[];
+}
+const roundsPlace = (dir: string) => placeOf(dir).replace(/\.json$/, '.rounds.json');
+
+export function roundsOf(dir: string, about: string): Rounds {
+  try {
+    const x = JSON.parse(readFileSync(roundsPlace(dir), 'utf8')) as Rounds;
+    if (x.about === about && typeof x.sent === 'number' && Array.isArray(x.accepted)) return x;
+  } catch {
+    // None, or not readable: the first round.
+  }
+  return { about, sent: 0, accepted: [] };
+}
+
+export function keepRounds(dir: string, rounds: Rounds) {
+  const place = roundsPlace(dir);
+  try {
+    mkdirSync(dirname(place), { recursive: true, mode: 0o700 });
+    writeFileSync(place, JSON.stringify(rounds), { mode: 0o600 });
+  } catch {
+    // Not kept, the agent is sent back once more than it should be; running the command again still opens the page.
+  }
+}
+
+/** Handed back: the next change starts its own rounds, knowing what the person accepted. */
+export function endRounds(dir: string, about: string, accepted: string[]) {
+  if (accepted.length) keepRounds(dir, { about, sent: 0, accepted });
+  else rmSync(roundsPlace(dir), { force: true });
+}

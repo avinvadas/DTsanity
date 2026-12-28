@@ -71,6 +71,9 @@ describe('the documents', () => {
       expect(text, path).toContain('compare path/to/copy --with path/to/tokens --review');
       expect(text, path).toMatch(/never change a choice of (theirs|mine)( yourself)?/i);
       expect(text, path).toMatch(/Did I get this right\?|whether you got it right/);
+      // A change that causes problems is corrected before the person sees it, and what they accept ends the matter.
+      expect(text, path).toMatch(/If the page doesn['’]t open because your change causes new problems/);
+      expect(text, path).toMatch(/(fix what (they|I) accepted|what the person accepted)/);
     }
   });
 

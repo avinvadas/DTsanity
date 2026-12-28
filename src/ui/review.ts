@@ -5,6 +5,7 @@ import type { Draft, HandedBack } from '../io/comparison';
 import { exportAs, exportText, isUnchanged } from '../io/export';
 import { store } from '../state/app';
 import { agentLink, choose, decisionOn, reviewCounts, sourceOf } from '../state/review';
+import { aboutText, causesOf, placeText } from '../state/outcome';
 import { h, icon, masked, plural, soft } from './dom';
 import type { Ends } from './line';
 import { TIP } from './tips';
@@ -38,6 +39,11 @@ export function choiceControl(seenIn: string, theme: number, label: string | nul
       chip(t),
       text,
     );
+  // One base color can cause many: here those of the token in view, and how many there are elsewhere.
+  const caused = (causesOf(s).get(id) ?? []).filter((f) => f.at.some((x) => !x.theme || x.theme === where));
+  const mine = caused.filter((f) => f.tokens.includes(seenIn));
+  const shown = (mine.length || id !== seenIn ? mine : caused).slice(0, 3);
+  const rest = caused.length - shown.length;
   // The menu it opens stands beside the buttons, not among them.
   const [pick, menu] = adjust?.(d.choice === 'person') ?? [];
   return masked(
@@ -55,6 +61,14 @@ export function choiceControl(seenIn: string, theme: number, label: string | nul
       menu,
       d.choice === 'person' ? h('small', { class: 'review-yours' }, 'Yours') : null,
       id !== seenIn ? h('small', { class: 'review-through', 'data-tip': TIP.reviewThrough }, 'through ', soft(id)) : null,
+      caused.length
+        ? h(
+            'ul',
+            { class: 'review-causes' },
+            shown.map((f) => h('li', null, icon('alert-triangle'), h('span', null, h('b', null, f.worse ? 'Makes worse: ' : 'New problem: '), `${f.title} · `, soft(aboutText(f)), ` · ${placeText(f, where)}`))),
+            rest ? h('li', null, shown.length ? null : icon('alert-triangle'), h('span', null, shown.length ? `and ${rest} more${id !== seenIn ? ' elsewhere' : ''}` : `Causes ${plural(rest, 'problem')} elsewhere`)) : null,
+          )
+        : null,
     ),
   );
 }

@@ -141,7 +141,20 @@ function isDtcgForm(type: string | undefined, v: unknown): boolean {
   return false;
 }
 
-export function convertLegacyValue(type: string | undefined, v: unknown, note: Note): unknown {
+/**
+ * What a size or time with no unit anywhere means: `px` (`ms` for a time) as Tokens Studio reads it, or `unclear`.
+ * Elsewhere the script that builds the tokens decides, and many read 0.75 as rem: written as px, it would come out
+ * 16 times smaller. An unclear one is left as it is, for the checks to report.
+ */
+export type BareUnit = 'px' | 'unclear';
+
+/** Whether a value is a number other than zero with no unit. Zero is zero in any. */
+export const isBare = (v: unknown): boolean => {
+  const m = typeof v === 'number' || typeof v === 'string' ? PLAIN_RE.exec(String(v)) : null;
+  return !!m && Number(m[1]) !== 0;
+};
+
+export function convertLegacyValue(type: string | undefined, v: unknown, note: Note, bare: BareUnit = 'px'): unknown {
   if (typeof v === 'string') {
     const s = convertAliasSyntax(v);
     if (isAlias(s)) return s;
@@ -157,6 +170,8 @@ export function convertLegacyValue(type: string | undefined, v: unknown, note: N
     note(`“${display(v)}” can't be written as a DTCG ${what}. Left as is.`);
     return v;
   };
+  // Said by the check of the value itself, so no note here.
+  if (bare === 'unclear' && (type === 'dimension' || type === 'duration') && isBare(v)) return v;
   switch (type) {
     case 'color':
       return parseColor(v) ?? keep('color');
@@ -174,13 +189,13 @@ export function convertLegacyValue(type: string | undefined, v: unknown, note: N
     case 'cubicBezier':
       return parseCubicBezier(v) ?? keep('cubic Bézier');
     case 'shadow':
-      return Array.isArray(v) ? v.map((x) => convertShadow(x, note)) : convertShadow(v, note);
+      return Array.isArray(v) ? v.map((x) => convertShadow(x, note, bare)) : convertShadow(v, note, bare);
     case 'typography':
-      return convertComposite(relativeToSize(v), { fontFamily: 'fontFamily', fontSize: 'dimension', fontWeight: 'fontWeight', letterSpacing: 'letterSpacing', lineHeight: 'number' }, note);
+      return convertComposite(relativeToSize(v, bare), { fontFamily: 'fontFamily', fontSize: 'dimension', fontWeight: 'fontWeight', letterSpacing: 'letterSpacing', lineHeight: 'number' }, note, bare);
     case 'border':
-      return convertComposite(v, { color: 'color', width: 'dimension', style: 'strokeStyle' }, note);
+      return convertComposite(v, { color: 'color', width: 'dimension', style: 'strokeStyle' }, note, bare);
     case 'transition':
-      return convertComposite(v, { duration: 'duration', delay: 'duration', timingFunction: 'cubicBezier' }, note);
+      return convertComposite(v, { duration: 'duration', delay: 'duration', timingFunction: 'cubicBezier' }, note, bare);
     case 'gradient':
       return Array.isArray(v) ? v.map((stop) => convertComposite(stop, { color: 'color', position: 'number' }, note)) : v;
     default:
@@ -193,8 +208,8 @@ export function convertLegacyValue(type: string | undefined, v: unknown, note: N
  * spacing as a share of the font size ("8%"). DTCG needs a multiplier and a
  * length, so both are converted against the style's own font size, when it's written as a number.
  */
-function relativeToSize(v: unknown): unknown {
-  if (!isObj(v)) return v;
+function relativeToSize(v: unknown, bare: BareUnit): unknown {
+  if (!isObj(v) || (bare === 'unclear' && isBare(v.fontSize))) return v;
   const size = typeof v.fontSize === 'string' && !v.fontSize.includes('{') ? parseDimension(v.fontSize) : typeof v.fontSize === 'number' ? parseDimension(v.fontSize) : undefined;
   if (!size || size.value <= 0) return v;
   const out = { ...v };
@@ -205,32 +220,32 @@ function relativeToSize(v: unknown): unknown {
   return out;
 }
 
-function convertComposite(v: unknown, fields: Record<string, string>, note: Note): unknown {
+function convertComposite(v: unknown, fields: Record<string, string>, note: Note, bare: BareUnit = 'px'): unknown {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
   const out: Record<string, unknown> = {};
   for (const [k, x] of Object.entries(v)) {
     const type = fields[k];
     if (type === 'letterSpacing') {
       // Tokens Studio writes "0%" for no letter spacing; DTCG needs a dimension.
-      out[k] = typeof x === 'string' && PCT_RE.test(x) && parseNumber(x) === 0 ? { value: 0, unit: 'px' } : convertLegacyValue('dimension', x, note);
+      out[k] = typeof x === 'string' && PCT_RE.test(x) && parseNumber(x) === 0 ? { value: 0, unit: 'px' } : convertLegacyValue('dimension', x, note, bare);
     } else {
-      out[k] = type ? convertLegacyValue(type, x, note) : typeof x === 'string' ? convertAliasSyntax(x) : x;
+      out[k] = type ? convertLegacyValue(type, x, note, bare) : typeof x === 'string' ? convertAliasSyntax(x) : x;
     }
   }
   return out;
 }
 
 /** Tokens Studio shadow {x, y, blur, spread, color, type} → DTCG {color, offsetX, offsetY, blur, spread, inset}. */
-function convertShadow(v: unknown, note: Note): unknown {
+function convertShadow(v: unknown, note: Note, bare: BareUnit): unknown {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
   const s = v as Record<string, unknown>;
-  if (!('x' in s) && !('y' in s)) return convertComposite(s, { color: 'color', offsetX: 'dimension', offsetY: 'dimension', blur: 'dimension', spread: 'dimension' }, note);
+  if (!('x' in s) && !('y' in s)) return convertComposite(s, { color: 'color', offsetX: 'dimension', offsetY: 'dimension', blur: 'dimension', spread: 'dimension' }, note, bare);
   const out: Record<string, unknown> = {
     color: convertLegacyValue('color', s.color, note),
-    offsetX: convertLegacyValue('dimension', s.x ?? 0, note),
-    offsetY: convertLegacyValue('dimension', s.y ?? 0, note),
-    blur: convertLegacyValue('dimension', s.blur ?? 0, note),
-    spread: convertLegacyValue('dimension', s.spread ?? 0, note),
+    offsetX: convertLegacyValue('dimension', s.x ?? 0, note, bare),
+    offsetY: convertLegacyValue('dimension', s.y ?? 0, note, bare),
+    blur: convertLegacyValue('dimension', s.blur ?? 0, note, bare),
+    spread: convertLegacyValue('dimension', s.spread ?? 0, note, bare),
   };
   if (s.type === 'innerShadow') out.inset = true;
   return out;

@@ -18,11 +18,12 @@ import { severest } from '../policy/rules';
 import { isPairList, settingsFrom, withPairLists } from '../state/settings';
 import { otherChanges } from '../state/changed';
 import { humanChanges, type HumanChange } from '../state/decisions';
+import { aboutText, byRule, countsText, outcomeOf, placeText, signature, type Fresh, type Outcome } from '../state/outcome';
 import { unseenChanges, type Unseen } from '../state/unseen';
 import { baselineOf, changeCounts, changes, colorsBroken, compare, unreadBefore } from '../state/compare';
 import { mergeModels } from '../themes/merge';
 import { commitOf, filesAt, inRepository, type RawFile } from './baseline';
-import { endReview, review } from './review';
+import { endReview, endRounds, keepRounds, review, roundsOf } from './review';
 import { openLine, showBrowser } from './line';
 import { forget, hashOf, keepOriginals, keptIn, lastOriginals } from './originals';
 
@@ -147,12 +148,16 @@ For AI agents:
   That can take long: run it in the background or with your longest time limit, and leave the
   copy alone until it ends. Keeping it running is up to you, not them: if it stops before they
   hand back, run the same command again, and their page picks it up with nothing lost.
+  If the page doesn't open because your change causes new problems, correct only those in the
+  copy, and run it again. Can't one be avoided, or did they ask for it? Run it again without
+  changing the copy: the page opens and shows it to them.
   While it waits, send them one line on what you changed, then: "Your turn, in the browser.
   Click 'Hand back to agent' when you're done." Ask nothing yet, and save the rest for after.
   If it lists themes the page can't show, tell them which, and what changes there.
   If they changed anything, check the copy again, read their changes back, with any new
   problem one causes, and ask: "Did I get this right?" Never change a choice of theirs
-  yourself. Then say what you changed and that their files are untouched, what got better,
+  yourself. Don't fix what they accepted, or what was still open, unless they ask: once
+  their yes is carried out, it is finished. Then say what you changed and that their files are untouched, what got better,
   what got worse, what stays unfixed and why, and how to go back.
   Keep every message to five short lines at most, plus the question, in plain words, for a
   designer as much as a developer. Leave token names, ratios and file lists out, and offer
@@ -458,6 +463,9 @@ function holdColors(): number {
   store.set({ baseline: baselineOf('your files now', texts, settings) });
   const c = compare(store.get());
   const broken = colorsBroken(c);
+  // Nor does it cut a link: a token that pointed at another still points at one.
+  const cut = [...new Set(c.before.models.flatMap((m, t) => [...m.tokens.values()].filter((x) => x.refs.length && c.after.models[t]?.tokens.get(x.id)?.refs.length === 0).map((x) => x.id)))];
+  if (cut.length) fail(`the fixes would replace a reference with a value in ${plural(cut.length, 'token')}, which a safe fix never may, so nothing was written:\n${cut.slice(0, 10).map((id) => `  ${clean(id)}`).join('\n')}\nThis is a fault in DTsanity, not in your tokens.`);
   if (!broken.length) return unreadBefore(c);
   const ids = new Set(broken.map((x) => x.id));
   const hex = (x: (typeof broken)[number]['after']) => (x ? formatColor(x, 'hex').text : 'no color');
@@ -673,8 +681,18 @@ async function comparison(): Promise<number> {
   ].filter(Boolean);
   const more = changed.length > 10 ? [`  and ${changed.length - 10} more`] : [];
   console.log([bold(`${shown === 'this folder' ? 'This folder' : clean(shown)}, compared with ${clean(label)}`), facts.join(' · '), ...changed.slice(0, 10).map((f) => `  ${clean(f)}`), ...more].join('\n'));
+  const original = [...was].map(([name, text]) => ({ name, text }));
+  const outcome = outcomeOf(store.get());
+  // A file the change left unreadable has no findings of its own to compare.
+  const lost = unreadable.map((x) => x.name).filter((name) => baseline.files.some((f) => f.name === name));
+  console.log(`Findings: ${countsText(outcome)}${lost.length ? ` · ${plural(lost.length, 'file')} can't be read anymore` : ''}`);
+  if (reviewing && (outcome.fresh.length || lost.length)) {
+    const again = sendBack(original, outcome.fresh, lost);
+    if (again !== undefined) return again;
+  }
+  if (outcome.fresh.length) console.log(['', bold(`New or worse since ${reviewing ? 'the original' : clean(label)}:`), ...freshLines(outcome.fresh)].join('\n'));
   if (unseen.themes.length) console.log(unseenLines(unseen).join('\n'));
-  if (reviewing) return handBack(page, label, [...was].map(([name, text]) => ({ name, text })));
+  if (reviewing) return handBack(page, label, original, outcome);
   const data = { label, before: [...was].map(([name, text]) => ({ name, text })), after: texts, settings };
   if (out) console.log(`\nSaved: ${cyan(writePage(page, data, out))}\n\n${HOW_TO_LOOK}\n${dim('The page is a file on this computer. It holds your tokens and sends nothing.')}`);
   else await showPage(page, data);
@@ -693,11 +711,51 @@ function unseenLines({ themes, tokens }: Unseen): string[] {
   ];
 }
 
+/** New problems, one line each: which tokens, where, and by how much. */
+function freshLines(list: readonly Fresh[], most = 20): string[] {
+  const line = (f: Fresh) => `  ${f.title}${f.worse ? ' (worse)' : ''}: ${clean([aboutText(f), placeText(f)].filter(Boolean).join(' · '))}`;
+  return [...list.slice(0, most).map(line), ...(list.length > most ? [`  and ${list.length - most} more`] : [])];
+}
+
+/** How often an agent is sent back to correct its change before the person sees it all the same. */
+const CORRECTIONS = 2;
+
+/**
+ * A change that causes new problems goes back to the agent before the person is asked to look at it. Not for ever:
+ * after two corrections, or when the agent runs the command again on the same copy because one can't be avoided,
+ * the page opens and shows them. Nor for what the person has accepted in an earlier round. Undefined to go on.
+ */
+function sendBack(original: RawFile[], fresh: readonly Fresh[], lost: string[]): number | undefined {
+  const about = hashOf(JSON.stringify([original, settings]));
+  const copy = hashOf(JSON.stringify(texts));
+  const rounds = roundsOf(dir, about);
+  const accepted = new Set(rounds.accepted);
+  const mine = fresh.filter((f) => !accepted.has(hashOf(signature(f))));
+  if ((!mine.length && !lost.length) || rounds.copy === copy || rounds.sent >= CORRECTIONS) return undefined;
+  keepRounds(dir, { ...rounds, sent: rounds.sent + 1, copy });
+  const n = mine.length + lost.length;
+  console.log(
+    [
+      '',
+      bold(`Not opened yet: this change causes ${plural(n, 'problem')}, new or worse than before.`),
+      ...lost.map((name) => `  Can't be read anymore: ${clean(name)}`),
+      ...freshLines(mine, 40),
+      '',
+      bold(`For the agent, next (correction ${rounds.sent + 1} of ${CORRECTIONS}):`),
+      '  Correct these in the copy, without giving up what the person asked for. Then run the same command again.',
+      "  Can't one be avoided, or did they ask for it? Leave it, and run the same command again without changing",
+      '  the copy: the page then opens, and shows it to them.',
+      "  Leave the findings that were already there alone, unless they asked. Don't ask the person anything yet.",
+    ].join('\n'),
+  );
+  return 1;
+}
+
 /** One change of the person's, as a line the agent can read back. */
 const humanLine = (x: HumanChange) => `  ${clean(x.id)}${x.themes.length ? ` (${x.themes.map(clean).join(', ')})` : ''}: ${clean(x.was)} → ${clean(x.now)}`;
 
 /** Open the page on the agent's copy, wait for the person to go through it, and write their version into the copy. */
-async function handBack(page: string, label: string, original: RawFile[]): Promise<number> {
+async function handBack(page: string, label: string, original: RawFile[], proposed: Outcome): Promise<number> {
   const agents = texts;
   const from = args[withAt + 1]!;
   // Cut off, by an agent's time limit for one: said to the agent, which is the one to take the review up again.
@@ -760,7 +818,19 @@ Ask nothing yet: their answer comes from the page. Leave the copy alone until th
   part("Changed by the person, where the agent hadn't", 'own');
   if (mine.followers) lines.push('', `${plural(mine.followers, 'other token')} ${mine.followers === 1 ? 'follows' : 'follow'} these.`);
   if (mine.rewritten.length) lines.push('', 'Edited, with no token coming out different:', ...mine.rewritten.map((f) => `  ${clean(f)}`));
-  store.set({ files: store.get().files.map((f) => (fixed.has(f.name) ? { ...(parseSource({ name: f.name, text: fixed.get(f.name)!, origin: 'file' }, settings) as SourceFile), id: f.id } : f)) });
+  // Checked afresh, on their version against the original.
+  load(fixed);
+  store.set({ baseline: baselineOf(label, original, settings) });
+  const outcome = outcomeOf(store.get());
+  const byAgent = new Set(proposed.fresh.map((f) => f.key));
+  const [kept, own] = [outcome.fresh.filter((f) => byAgent.has(f.key)), outcome.fresh.filter((f) => !byAgent.has(f.key))];
+  endRounds(dir, hashOf(JSON.stringify([original, settings])), outcome.fresh.map((f) => hashOf(signature(f))));
+  const rules = (list: Outcome['open']) => byRule(list).map((x) => `  ${x.n.toLocaleString('en-US')}  ${x.title}`);
+  lines.push('', bold('Findings, compared with the original:'));
+  lines.push(`Solved: ${outcome.solved.length}`, ...rules(outcome.solved));
+  lines.push(`Still open, as they were: ${outcome.open.length}`, ...rules(outcome.open));
+  lines.push(`New, caused by the agent and accepted by the person: ${kept.length}`, ...freshLines(kept));
+  lines.push(`New, from the person's own choices: ${own.length}`, ...freshLines(own));
   const unseen = unseenChanges(store.get());
   if (unseen.themes.length) lines.push(...unseenLines(unseen));
   if (result.notes.length) lines.push('', "Not written, because the files' format has no place for it:", ...result.notes.map((n) => `  ${clean(n)}`));
@@ -770,12 +840,13 @@ Ask nothing yet: their answer comes from the page. Leave the copy alone until th
     ...(fixed.size
       ? [
           "  Work from the copy as it is now. These choices are the person's: never change one yourself.",
-          '  Check it: "report --json", beside the report from before their changes.',
-          '  Then read this list back to them in five short lines at most (group it), with any new problem a',
-          '  choice of theirs causes. Don\'t guess their reasons. End with one question: "Did I get this right?"',
+          '  Read this back to them in five short lines at most (group it): what they changed, and any new problem',
+          '  from their own choices. Don\'t guess their reasons. End with one question: "Did I get this right?"',
         ]
       : ['  Tell them you saw that they kept everything, and ask whether to put it in their files.']),
     '  Their own files change only after they say yes to that.',
+    "  Don't fix what is still open, or what they accepted, unless they ask. Once their yes is carried out, this is",
+    '  finished: say so, and start no further round.',
   );
   console.log(lines.join('\n'));
   return 0;

@@ -106,6 +106,7 @@ const SIZED = new Set(['dimension', 'duration']);
 export function legacyToDtcg(doc: JDoc): { doc: JDoc; notes: ConversionNote[] } {
   const notes: ConversionNote[] = [];
   const style = doc.style;
+  const bare = detectLegacyKind(doc.root) === 'tokens-studio' ? 'px' : 'unclear';
 
   const token = (node: JObject, keyPath: string[], depth: number): JObject => {
     const legacyType = entry(node, 'type')?.value;
@@ -113,7 +114,11 @@ export function legacyToDtcg(doc: JDoc): { doc: JDoc; notes: ConversionNote[] } 
     const written = toJS(entry(node, 'value')!.value);
     const unit = entry(node, 'unit')?.value;
     // `"value": 0.75, "unit": "rem"`: the number is in that unit, not in px.
-    const rawValue = unit?.kind === 'string' && SIZED.has(LEGACY_TO_DTCG[typeName ?? ''] ?? typeName ?? '') ? (withUnit(written, unit.value) ?? written) : written;
+    const sized = SIZED.has(LEGACY_TO_DTCG[typeName ?? ''] ?? typeName ?? '');
+    const read = sized && (unit?.kind === 'string' || unit?.kind === 'null') ? withUnit(written, unit.kind === 'string' ? unit.value : null) : written;
+    // The two disagree, or the unit is said to be none: both stay as they are, for the checks to report.
+    const unclear = read === undefined;
+    const rawValue = read ?? written;
     let dtcgType = typeName !== undefined ? LEGACY_TO_DTCG[typeName] : undefined;
     // Untyped Style Dictionary colors are unambiguous; type them so they convert.
     if (typeName === undefined && looksLikeColor(rawValue)) dtcgType = 'color';
@@ -128,7 +133,7 @@ export function legacyToDtcg(doc: JDoc): { doc: JDoc; notes: ConversionNote[] } 
     for (const e of node.entries) {
       switch (e.key) {
         case 'value':
-          out.push({ ...rename(e, '$value'), value: reshape(e.value, convertLegacyValue(dtcgType ?? typeName, rawValue, note), depth + 1, style, inline) });
+          out.push({ ...rename(e, '$value'), value: reshape(e.value, unclear ? written : convertLegacyValue(dtcgType ?? typeName, rawValue, note, bare), depth + 1, style, inline) });
           break;
         case 'type':
           out.push({ ...rename(e, '$type'), value: reshape(e.value, dtcgType ?? typeName, depth + 1, style) });
@@ -142,7 +147,7 @@ export function legacyToDtcg(doc: JDoc): { doc: JDoc; notes: ConversionNote[] } 
           else out.push(rename(e, '$description'));
           break;
         default:
-          if (e.key.startsWith('$')) out.push(e);
+          if (e.key.startsWith('$') || (unclear && e.key === 'unit')) out.push(e);
           else extras[e.key] = toJS(e.value);
       }
     }

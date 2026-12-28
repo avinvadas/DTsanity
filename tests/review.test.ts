@@ -260,4 +260,59 @@ describe.skipIf(process.platform === 'win32')('compare --review', () => {
     // Too late now: the new tab has it.
     expect(await openTab(first.address, `run=${was.run}&tab=one&free=1`)).toEqual({});
   }, 30_000);
+
+  /** A button whose label is dark enough or not, in a set where that is a pair. */
+  const button = (label: string, link = '#0044cc') =>
+    JSON.stringify({ $type: 'color', base: { ink: { $value: color(label) }, white: { $value: color('#ffffff') }, blue: { $value: color(link) } }, button: { text: { $value: '{base.ink}' }, background: { $value: '{base.white}' } }, link: { text: { $value: '{base.blue}' }, background: { $value: '{base.white}' } } });
+  function buttons(agents: string) {
+    const at = folders(agents);
+    writeFileSync(join(at, 'tokens/tokens.json'), button('#222222'));
+    return at;
+  }
+  const write = (at: string, text: string) => writeFileSync(join(at, 'copy/tokens.json'), text);
+  async function sentBack(at: string) {
+    const p = spawn(process.execPath, [cli, 'compare', 'copy', '--with', 'tokens', '--review'], { cwd: at, env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, DTSANITY_HOME: join(at, 'home') } });
+    running.push(p);
+    let out = '';
+    p.stdout.on('data', (x) => (out += String(x)));
+    return { code: await new Promise((r) => p.on('close', r)), out };
+  }
+
+  it('sends a change that causes new problems back to the agent, twice at most', async () => {
+    const at = buttons(button('#aaaaaa'));
+    const first = await sentBack(at);
+    expect(first.code).toBe(1);
+    expect(first.out).toContain('Findings: 0 solved · 1 new · 0 still open');
+    expect(first.out).toMatch(/Not opened yet: this change causes 1 problem, new or worse than before\.\n {2}Low text contrast: button\.text on button\.background · 2\.32, needs 4\.5/);
+    expect(first.out).toContain('correction 1 of 2');
+    write(at, button('#999999'));
+    expect((await sentBack(at)).out).toContain('correction 2 of 2');
+    write(at, button('#888888'));
+    const r = await begin(at);
+    expect(r.out()).toContain('New or worse since the original:');
+  }, 30_000);
+
+  it('opens for a problem the agent can’t avoid, and tells it what the person accepted', async () => {
+    const at = buttons(button('#aaaaaa', '#cccccc'));
+    expect((await sentBack(at)).code).toBe(1);
+    // The same copy again: it can't be avoided, or was asked for.
+    const r = await begin(at);
+    await r.send('done', { files: [{ name: 'tokens.json', text: button('#aaaaaa') }], notes: [] });
+    expect(await r.ended).toBe(0);
+    expect(r.out()).toContain('New, caused by the agent and accepted by the person: 1\n  Low text contrast: button.text');
+    expect(r.out()).toContain("New, from the person's own choices: 0");
+    expect(r.out()).toMatch(/Don't fix what is still open, or what they accepted, unless they ask/);
+    // Accepted: the next round doesn't stop at it.
+    write(at, button('#aaaaaa', '#0033aa'));
+    expect((await begin(at)).out()).toContain('1 new');
+  }, 30_000);
+
+  it('sends back a file the change left unreadable', async () => {
+    const at = buttons(button('#222222'));
+    writeFileSync(join(at, 'tokens/more.json'), button('#222222'));
+    writeFileSync(join(at, 'copy/more.json'), '{ "a": ');
+    const r = await sentBack(at);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("Can't be read anymore: more.json");
+  }, 30_000);
 });

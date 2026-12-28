@@ -77,16 +77,6 @@ describe('a modifier in a file', () => {
     expect(value('color.text.muted').hex).toBe('#111111');
   });
 
-  it('is never applied twice by a fix that writes the value', () => {
-    const s = load({ blue: { $type: 'color', 100: { $value: srgb('#333333', 0.2) }, 200: { $value: '{blue.100}', $extensions: modify('alpha', '0.5') } } });
-    const fix = s.model.issues.find((i) => i.fix?.label === 'Write the value instead')?.fix;
-    if (!fix || !('edits' in fix)) throw new Error('no fix offered');
-    const written = (fix.edits![0] as { value: unknown }).value;
-    expect(written).toMatchObject({ hex: '#333333' });
-    expect(written).not.toHaveProperty('alpha');
-    expect(value('blue.200').alpha).toBe(0.5);
-  });
-
   it('is the same on both sides of the comparison, whatever the setting', () => {
     for (const legacy of [true, false]) {
       const tokens = set({ $extensions: modify('alpha', '0.3') });

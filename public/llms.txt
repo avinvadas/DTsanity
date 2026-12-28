@@ -31,15 +31,17 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 
 **When a person reviews your changes**
 
-`compare … --review` opens their browser on the tokens before and after, and waits. For each change they keep yours, put the original back or adjust it. When they hand it back, their version is written to the copy, and the command prints exactly what they kept, put back and changed.
+`compare … --review` opens their browser on the tokens before and after, and waits. For each change they keep yours, put the original back or adjust it. When they hand it back, their version is written to the copy, and the command prints exactly what they kept, put back and changed, and which findings are solved, still open, or new.
 
-1. It can take them a while. Run it in the background, or with the longest time limit your tools allow. Leave the copy alone until it ends.
-2. Keeping it running is up to you, not them. If it stops before they hand back, run the same command again: their page picks it up by itself, with what they had done. A stopped review is not their answer. If you can't keep it running, tell them, and offer to go through the changes in the conversation instead. Another agent can take the review up too, with the same command.
-3. While it waits, send them one line on what you changed, then: "Your turn, in the browser. Click 'Hand back to agent' when you're done." Ask nothing yet: a question here pulls them away from the page. Save the rest for after.
-4. If it lists themes the page can't show, tell them which, and what changes there. If they changed anything, carry on from the copy as it is now: run the report on it again.
-5. Read their changes back to them in five short lines at most, grouped if there are many, and say if one causes a new problem. Don't guess their reasons. End with one question: "Did I get this right? Type yes and I'll go on from your version, or tell me what to correct."
-6. Never change a choice of theirs yourself. If one causes a problem, say so and ask.
-7. Their yes there means you understood them. Their files still change only after they approve the result. If nothing is left to change, ask for both in one question.
+1. If the page doesn't open because your change causes new problems, correct only those in the copy, and run it again. Can't one be avoided, or did they ask for it? Run it again without changing the copy: the page opens and shows it to them. After two corrections it opens in any case.
+2. It can take them a while. Run it in the background, or with the longest time limit your tools allow. Leave the copy alone until it ends.
+3. Keeping it running is up to you, not them. If it stops before they hand back, run the same command again: their page picks it up by itself, with what they had done. A stopped review is not their answer. If you can't keep it running, tell them, and offer to go through the changes in the conversation instead. Another agent can take the review up too, with the same command.
+4. While it waits, send them one line on what you changed, then: "Your turn, in the browser. Click 'Hand back to agent' when you're done." Ask nothing yet: a question here pulls them away from the page. Save the rest for after.
+5. If it lists themes the page can't show, tell them which, and what changes there. If they changed anything, carry on from the copy as it is now: run the report on it again.
+6. Read their changes back to them in five short lines at most, grouped if there are many, and say if one causes a new problem. Don't guess their reasons. End with one question: "Did I get this right? Type yes and I'll go on from your version, or tell me what to correct."
+7. Never change a choice of theirs yourself. If one causes a problem, say so and ask.
+8. Their yes there means you understood them. Their files still change only after they approve the result. If nothing is left to change, ask for both in one question.
+9. Don't fix what they accepted, or what was still open, unless they ask. Once their yes is carried out, say it's finished, and start no further round.
 
 **How to ask a person**
 

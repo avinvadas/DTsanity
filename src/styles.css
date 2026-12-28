@@ -708,11 +708,12 @@ body.dragging .m-load .dropzone, .m-load .dropzone.loading { background: linear-
 .chip.alert, .load-error { box-shadow: inset 0 0 0 1px var(--error-edge); }
 /* What findings keep out of a view, said in that view, each line linking to where it is fixed. */
 .blocked-note { font-size: var(--font-sm); border-block: 1px solid var(--border); padding: var(--space-2) max(0px, 100% - 56rem) var(--space-2) 0; margin: 0 0 var(--space-4); }
+.outcome-note ul { margin: var(--space-1) 0 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
 .blocked-notes .blocked-note:not(:last-child) { margin-bottom: 0; border-bottom: 0; }
 .blocked-note a, .view-error a { color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 /* In place of an empty view's content: what is missing, why, and where it is handled. A problem carries the error tone. */
 /* In place of a view's content: no box, a rule above and below. */
-.view-error { display: flex; gap: var(--space-3); align-items: flex-start; max-width: 40rem; margin: var(--space-6) 0; padding: var(--space-5) 0; border-block: 1px solid var(--border-strong); }
+.view-error { display: flex; gap: var(--space-3); align-items: flex-start; margin: var(--space-6) 0; padding: var(--space-5) max(0px, 100% - 40rem) var(--space-5) 0; border-block: 1px solid var(--border); }
 .view-error-icon { flex: none; color: var(--error); line-height: 0; }
 .view-error-icon .icon { width: 1.5rem; height: 1.5rem; }
 .view-error-body h3 { margin: 0 0 var(--space-2); font-size: var(--font-md); }
@@ -2237,7 +2238,9 @@ section.type-styles { display: flex; flex-direction: column; gap: var(--space-2)
    What to check: sections that follow the findings, each with a switch; one line per check inside, with its level.
    ============================================================ */
 .policy-intro { max-width: 70ch; margin: 0 0 var(--space-4); }
-.policy { display: flex; flex-direction: column; width: 100%; max-width: 56rem; }
+.policy { display: flex; flex-direction: column; width: 100%; }
+/* What it says keeps a readable width; its line runs to the margin, as every section's does. */
+.policy-section { padding-right: max(0px, 100% - 56rem); }
 /* The page keeps its width whether its sections are open or closed: the view takes the full content width, not its content's. */
 .view[data-view='policy'] { width: 100%; box-sizing: border-box; }
 tt-policy { display: block; width: 100%; }
@@ -2732,6 +2735,9 @@ body.reviewing table.pairs.roles :is(.case-theme, .case-sample) { --case-w: max(
 .review-choice .segmented > button { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; font-size: var(--font-xs); }
 .review-yours { padding: 0 4px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); font-weight: 600; }
 .review-through { flex-basis: 100%; color: var(--text-soft); overflow-wrap: anywhere; }
+.review-causes { flex-basis: 100%; margin: 0; padding: 0; list-style: none; color: var(--text); overflow-wrap: anywhere; }
+.review-causes li { display: flex; gap: var(--space-1); }
+.review-causes .icon { flex: none; color: var(--error); }
 .review-row td { vertical-align: top; }
 .review-status { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: var(--font-sm); color: var(--text-soft); line-height: 1.25; }
 /* A hint, not an action: only where the header has room to spare. */

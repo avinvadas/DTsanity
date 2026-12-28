@@ -1,4 +1,3 @@
-import { DTCG_TYPES } from '../legacy/types';
 import { makeIssue } from '../model/build';
 import { MAY_REFERENCE, pointsAt, tierMismatches, tierNames, tierReadings, tiersOf, tierTokens } from '../model/tiers';
 import type { Issue, Model } from '../model/types';
@@ -37,25 +36,7 @@ export function tierRules(model: Model): Issue[] {
     const why = ` ${reading.word ? `Placed at ${reading.word}` : named ? `Treated as ${named}` : `Treated as one of the ${own}`}: ${reading.why}.`;
     const at = { fileId: t.fileId, target: t.id, keyPath: t.keyPath, pos: t.pos };
     if (tier === 'base' && t.refs.length) {
-      // A whole-value reference that resolves can be replaced by the value it gives.
-      // A type the token has only through its reference is written with the value, or the token would lose it; not a type DTCG doesn't know.
-      // A type of its own that disagrees with the reference's is settled first (alias-type-mismatch).
-      const own = t.declaredType ?? t.inheritedType;
-      const theirs = t.aliasOf ? model.tokens.get(t.aliasOf)?.type : undefined;
-      const typed = own === undefined ? t.type !== undefined && (DTCG_TYPES as readonly string[]).includes(t.type) : theirs === undefined || own === theirs;
-      // A modifier stays beside the value and still applies, so the value written is the one before it.
-      const value = t.modifier ? model.tokens.get(t.aliasOf ?? '')?.value : t.value;
-      const fix =
-        t.aliasOf && t.resolution === 'ok' && value !== undefined && typed
-          ? {
-              label: 'Write the value instead',
-              preview: { before: String(t.rawValue), after: short(value) },
-              edits: [
-                { fileId: t.fileId, path: [...t.keyPath, ...t.valuePath], value },
-                ...(own === undefined ? [{ fileId: t.fileId, path: [...t.keyPath, '$type'], value: t.type! }] : []),
-              ],
-            }
-          : undefined;
+      // No fix: writing the value in its place would cut the link, and the token would stop following what it points at.
       issues.push(
         makeIssue(
           'warning',
@@ -63,7 +44,6 @@ export function tierRules(model: Model): Issue[] {
           'tier-base-reference',
           `Points at ${t.refs.map((r) => `{${r}}`).join(', ')}; ${own} hold raw values.${why}`,
           at,
-          fix,
         ),
       );
       continue;
@@ -100,8 +80,3 @@ export function tierRules(model: Model): Issue[] {
 /** Where a top-level group starts in its file, for findings about the whole group. */
 const groupPos = (model: Model, fileId: string, key: string) =>
   [...model.groups.values()].find((g) => g.fileId === fileId && g.keyPath.length === 1 && g.keyPath[0] === key)?.pos;
-
-const short = (v: unknown) => {
-  const text = typeof v === 'string' ? v : JSON.stringify(v);
-  return text.length > 60 ? `${text.slice(0, 57)}…` : text;
-};

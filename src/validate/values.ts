@@ -1,10 +1,12 @@
 import { DTCG_SPACES, cssToDtcg, round, toHex } from '../color/dtcg';
-import { DTCG_TYPES, FONT_WEIGHT_NAMES, LEGACY_EXT, LEGACY_TO_DTCG, VALUE_EXTRAS } from '../legacy/types';
-import { convertLegacyValue, isAlias, parseCubicBezier, parseDimension, parseDuration, parseFontFamily, parseFontWeight, parseNumber, withUnit, type Dimension } from '../legacy/values';
+import { DTCG_TYPES, FONT_WEIGHT_NAMES, LEGACY_EXT, LEGACY_TO_DTCG, TOKENS_STUDIO_TYPES, VALUE_EXTRAS } from '../legacy/types';
+import { convertLegacyValue, isAlias, parseCubicBezier, parseDimension, parseDuration, parseFontFamily, parseFontWeight, parseNumber, isBare, withUnit, type BareUnit, type Dimension } from '../legacy/values';
+import { entry } from '../json/cst';
 import { makeIssue, parseAlias } from '../model/build';
+import { isStudioMetaFile } from '../model/format';
 import { closest } from '../model/suggest';
 import { tokenModes } from '../model/modes';
-import type { Edit, Fix, Issue, Model, Token } from '../model/types';
+import type { Edit, Fix, Issue, Model, SourceFile, Token } from '../model/types';
 import { findEmbedded } from './references';
 
 /** What to do with a property DTCG doesn't define inside a value: keep what it does. */
@@ -98,6 +100,8 @@ class Checker {
     private resolved?: unknown,
     /** The unit the token gives beside its value (`$unit`), for a size or time written without one. */
     private unit?: string | null,
+    /** What a size or time with no unit anywhere is in (see `BareUnit`). */
+    private bare: BareUnit = 'px',
   ) {}
 
   /** Why a relative value can't be converted here. */
@@ -180,7 +184,7 @@ class Checker {
         const one = (s: unknown, where: string) => {
           if (isObj(s) && ('x' in s || 'y' in s) && !('offsetX' in s)) {
             this.add(`${where} uses Tokens Studio shadow properties (x, y, type).`, true, true);
-            return this.check('shadow', convertLegacyValue('shadow', s, () => {}), where);
+            return this.check('shadow', convertLegacyValue('shadow', s, () => {}, this.bare), where);
           }
           const out = this.composite(s, where, { color: 'color', offsetX: 'dimension', offsetY: 'dimension', blur: 'dimension', spread: 'dimension', inset: 'boolean' }, ['color', 'offsetX', 'offsetY', 'blur', 'spread']);
           return out;
@@ -232,7 +236,7 @@ class Checker {
       rest = Object.fromEntries(Object.entries(v).filter(([k]) => !extras.includes(k)));
       this.add(`${at} has Tokens Studio properties DTCG typography doesn't define: ${extras.map((k) => `“${k}”`).join(', ')}. The fix keeps them under “$extensions”.`, true, true);
     }
-    this.size = isRef(rest.fontSize) ? this.fontSize : asDimension(rest.fontSize) ?? (typeof rest.fontSize === 'number' ? parseDimension(rest.fontSize) : undefined);
+    this.size = isRef(rest.fontSize) ? this.fontSize : asDimension(rest.fontSize) ?? (typeof rest.fontSize === 'number' && this.bare === 'px' ? parseDimension(rest.fontSize) : undefined);
     const out = this.composite(rest, at, TYPOGRAPHY_FIELDS) as Record<string, unknown>;
     const size = asDimension(out.fontSize);
     if (size && size.value <= 0) this.add(`${at}.fontSize must be greater than 0.`, false);
@@ -325,6 +329,10 @@ class Checker {
       else if (read === undefined) this.add(`${written}, so its size isn't clear; DTCG ${what}s are objects with a unit of ${units.join(' or ')}.`, false, true);
       else this.add(`${written}; a DTCG ${what} has a unit of ${units.join(' or ')}.`, false);
       return parsed ?? v;
+    }
+    if (this.bare === 'unclear' && isBare(v)) {
+      this.add(`${at} is ${show(v)}, with no unit, so its size isn't clear; DTCG ${what}s are objects with a unit of ${units.join(' or ')}.`, false, true);
+      return v;
     }
     const parsed = parse(v);
     this.add(
@@ -449,6 +457,7 @@ export function typeAndValueRules(model: Model): Issue[] {
     );
   }
 
+  const studio = studioFiles(model);
   for (const t of model.tokens.values()) {
     if (t.extendedFrom) continue;
     const at = { fileId: t.fileId, target: t.id, keyPath: t.keyPath, pos: t.pos };
@@ -492,7 +501,7 @@ export function typeAndValueRules(model: Model): Issue[] {
     // Embedded references are reported by the reference rules; the value can't be judged until they're resolved.
     if (!TYPES.has(t.type) || parseAlias(t.rawValue) !== undefined || findEmbedded(t.rawValue)) continue;
     const size = referencedFontSize(model, t);
-    const checker = new Checker(size === 'varies' ? undefined : size, size === 'varies', t.value, t.unit);
+    const checker = new Checker(size === 'varies' ? undefined : size, size === 'varies', t.value, t.unit, studio.has(t.fileId) ? 'px' : 'unclear');
     // Parts given by "$ref" pointers (Carbon writes a palette color at 12% opacity this way) are checked
     // as they resolve; a broken pointer is the reference rules' to report. No fix: it would overwrite the pointers.
     const pointer = hasPointer(t.rawValue);
@@ -538,6 +547,19 @@ export function typeAndValueRules(model: Model): Issue[] {
   }
   issues.push(...fontFallbackNotes(model));
   return issues;
+}
+
+/**
+ * The files kept in Tokens Studio, whose sizes without a unit are in px: said by the file itself (its types, its
+ * extension), or by the project files in its folder or one above. A repository can hold sets of other tools beside them.
+ */
+function studioFiles(model: Model): Set<string> {
+  const root = (f: SourceFile, key: string) => f.doc.root.kind === 'object' && !!entry(f.doc.root, key);
+  const said = new Set(model.files.filter((f) => f.legacyKind === 'tokens-studio' || root(f, '$themes') || root(f, '$metadata')).map((f) => f.id));
+  for (const t of model.tokens.values()) if (TOKENS_STUDIO_TYPES.has(t.declaredType ?? '') || t.extensions?.['studio.tokens']) said.add(t.fileId);
+  const folders = model.files.filter(isStudioMetaFile).map((f) => f.name.slice(0, f.name.lastIndexOf('/') + 1));
+  for (const f of model.files) if (folders.some((d) => f.name.startsWith(d))) said.add(f.id);
+  return said;
 }
 
 /**

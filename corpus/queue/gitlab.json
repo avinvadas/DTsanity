@@ -1,6 +1,6 @@
 {
   "set": "gitlab",
-  "build": "cb80308+changes (offline check)",
+  "build": "35e0d06+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-border · `alert.info.border.color` on `background.color.default` (UI part)",
@@ -250,12 +250,12 @@
     {
       "key": "legacy-value · contextual/illustration.tokens.json (dark only) · illustration.{stroke.width, isometric.stroke.width}.default",
       "rule": "legacy-value",
-      "line": "contextual/illustration.tokens.json (dark only): $value is written as “1.5”; DTCG dimensions are objects like {\"value\": 1.5, \"unit\": \"px\"}. In 2 places: `illustration.{stroke.width, isometric.stroke.width}.default`."
+      "line": "contextual/illustration.tokens.json (dark only): $value is “1.5”, with no unit, so its size isn't clear; DTCG dimensions are objects with a unit of px or rem. In 2 places: `illustration.{stroke.width, isometric.stroke.width}.default`."
     },
     {
       "key": "legacy-value · contextual/illustration.tokens.json (default only) · illustration.{stroke.width, isometric.stroke.width}.default",
       "rule": "legacy-value",
-      "line": "contextual/illustration.tokens.json (default only): $value is written as “2”; DTCG dimensions are objects like {\"value\": 2, \"unit\": \"px\"}. In 2 places: `illustration.{stroke.width, isometric.stroke.width}.default`."
+      "line": "contextual/illustration.tokens.json (default only): $value is “2”, with no unit, so its size isn't clear; DTCG dimensions are objects with a unit of px or rem. In 2 places: `illustration.{stroke.width, isometric.stroke.width}.default`."
     }
   ]
 }

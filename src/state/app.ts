@@ -145,6 +145,9 @@ export function reading<T>(s: AppState, fn: () => T): T {
   }
 }
 
+/** Whether another state than the page's own is being read: the original, drawn beside it. */
+export const readsAnother = (): boolean => shown !== undefined;
+
 type Derived = Pick<AppState, 'files' | 'themes' | 'themesCustomized' | 'activeTheme' | 'themeModels' | 'model'>;
 
 /**

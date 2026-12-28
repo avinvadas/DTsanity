@@ -1,6 +1,6 @@
 {
   "set": "sap-horizon",
-  "build": "cb80308+changes (offline check)",
+  "build": "35e0d06+changes (offline check)",
   "waiting": [
     {
       "key": "contrast-text · `HighContrast.sapHC_ReducedAltForeground` on `HighContrast.sapHC_ReducedAltBackground` (text)",

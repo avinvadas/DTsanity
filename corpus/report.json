@@ -1,5 +1,5 @@
 {
-  "build": "17f4e3f+changes (offline check)",
+  "build": "35e0d06+changes (offline check)",
   "systems": 15,
   "checks": 66,
   "grades": [
@@ -7,7 +7,7 @@
       "rule": "legacy-value",
       "systems": 4,
       "foundIn": 7,
-      "found": 57,
+      "found": 53,
       "reviewed": 76,
       "right": 76,
       "misreading": 0,
@@ -36,8 +36,8 @@
     {
       "rule": "invalid-value",
       "systems": 5,
-      "foundIn": 6,
-      "found": 27,
+      "foundIn": 7,
+      "found": 29,
       "reviewed": 49,
       "right": 49,
       "misreading": 0,
@@ -202,7 +202,7 @@
       "rule": "tier-base-reference",
       "systems": 2,
       "foundIn": 8,
-      "found": 46,
+      "found": 28,
       "reviewed": 12,
       "right": 2,
       "misreading": 3,
@@ -603,15 +603,15 @@
     },
     {
       "set": "designsystemet",
-      "findings": 69,
+      "findings": 70,
       "reviewed": 78,
-      "waiting": 21
+      "waiting": 22
     },
     {
       "set": "equinor",
-      "findings": 144,
+      "findings": 143,
       "reviewed": 0,
-      "waiting": 63
+      "waiting": 62
     },
     {
       "set": "gitlab",
@@ -621,9 +621,9 @@
     },
     {
       "set": "helios",
-      "findings": 236,
+      "findings": 227,
       "reviewed": 0,
-      "waiting": 145
+      "waiting": 141
     },
     {
       "set": "open-props",
@@ -639,13 +639,13 @@
     },
     {
       "set": "patternfly",
-      "findings": 96,
+      "findings": 94,
       "reviewed": 0,
-      "waiting": 83
+      "waiting": 81
     },
     {
       "set": "primer",
-      "findings": 411,
+      "findings": 408,
       "reviewed": 142,
       "waiting": 39
     },
@@ -663,9 +663,9 @@
     },
     {
       "set": "swisspost",
-      "findings": 122,
+      "findings": 116,
       "reviewed": 0,
-      "waiting": 109
+      "waiting": 103
     }
   ],
   "regressions": [],
