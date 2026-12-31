@@ -27,7 +27,8 @@ export interface TokenOption {
 export interface TokenFieldOptions {
   /** Accessible name of the control. */
   label: string;
-  groups: { label: string; options: TokenOption[] }[];
+  /** `top`: picks from the groups below, repeated above them. */
+  groups: { label: string; top?: boolean; options: TokenOption[] }[];
   /** The token referenced now; undefined when the value is written in place. */
   value?: string;
   /**
@@ -57,6 +58,7 @@ export function tokenField(o: TokenFieldOptions): HTMLElement {
     label: o.label,
     groups: o.groups.map((g) => ({
       label: g.label,
+      top: g.top,
       options: g.options
         .filter((x) => !o.gamut || x.info)
         .map((x) => ({ value: x.value, label: x.label, meta: x.meta, title: x.title, disabled: x.disabled, ...(o.gamut && x.info ? { info: x.info } : {}) })),

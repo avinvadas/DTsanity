@@ -34,7 +34,7 @@ export interface ColorFinding {
   lead: string;
   points: string[];
   /** The foreground on its background, as first seen. None for a set of status colors. */
-  sample?: { fg: ColorInfo; bg: ColorInfo; glyph: PairGlyph };
+  sample?: { fg: ColorInfo; bg: ColorInfo; glyph: PairGlyph; /** The foreground token. */ of: string };
   themes: Set<string>;
   /** The tier views the pairs are in (Semantic tier · button). */
   where: Set<string>;
@@ -127,7 +127,7 @@ export function contrastFindings(
           detail: `${formatContrast(miss.value, miss.level.metric)} of ${miss.level.threshold} (${miss.level.short}).`,
           lead: `${formatContrast(miss.value, miss.level.metric)} of ${miss.level.threshold} (${miss.level.short})`,
           points: [],
-          sample: { fg: c.shown, bg: c.bg, glyph: glyphOf(r.pair) },
+          sample: { fg: c.shown, bg: c.bg, glyph: glyphOf(r.pair), of: r.pair.fg },
           themes: new Set(),
           where: new Set(),
           ids: new Set(),
@@ -177,7 +177,7 @@ export function visionFindings(
           detail: `Drops below its level with ${fails.map((v: Vision) => VISIONS.find((x) => x.id === v)!.label).join(", ")}.`,
           lead: "Drops below its level with",
           points: fails.map((v) => visionName(v)),
-          sample: { fg: c.shown, bg: c.bg, glyph: glyphOf(r.pair) },
+          sample: { fg: c.shown, bg: c.bg, glyph: glyphOf(r.pair), of: r.pair.fg },
           themes: new Set(),
           where: new Set(),
           ids: new Set(),

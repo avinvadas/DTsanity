@@ -2,7 +2,7 @@
 
 Five ways to use DTsanity where AI agents work on design tokens. Each is optional, and they can be combined. You, your agent or your CI runs it. It measures the token files; your design system's own rules come first, and a person makes the design decisions.
 
-A change to design tokens reaches every product that uses them, so the agent works in a copy and leaves your files as they are. When it's done, it opens the before and after in your browser if a color looks different. There you can keep each change, put the original back or adjust it yourself, and hand the result back. The agent reads your changes back to you, so you can correct it or explain, and carries on from your version. Then it tells you, in five short lines at most, what got better, what got worse and what stays unfixed, and what to answer. It asks once, for the whole change, not for each token. If you say no, there's nothing to undo.
+A change to design tokens reaches every product that uses them, so the agent works in a copy and leaves your files as they are. When it's done, it opens the before and after in your browser if a color looks different. There you can keep each change, put the original back or adjust it yourself, and hand the result back. The agent reads your changes back to you, so you can correct it or explain, and carries on from your version. Then it tells you, in five short lines at most, what got better, what got worse and what stays unfixed, and what to answer. It asks once, for the whole change, not for each token. If you say yes, it saves the change on a new git branch, so the branch you were on keeps your originals; without git, it saves the original folder under a new name first. It pushes only if you ask. If you say no, there's nothing to undo.
 
 The safe fixes DTsanity makes itself, with `dtsanity fix`, can also be undone after they're written: `dtsanity undo` puts your files back.
 
@@ -53,9 +53,11 @@ Set up this project so you check design token files with DTsanity whenever you c
    Don't fix what they accepted, or what was still open, unless they ask. Once their yes is carried out, say it's finished, and start no further round.
    Keep every message to five short lines at most, plus the question. If it doesn't fit, keep what got worse and what they have to decide, and offer the rest as details.
    Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
-   Whenever you wait for the person, end with one question and say what each answer does, such as: "Put these changes in your files? Type yes to do it, or no to leave them as they are."
+   Whenever you wait for the person, end with one question and say what each answer does, such as: "Save these changes on a new branch? Type yes to do it, or no to leave your files as they are."
    When you've finished and need nothing from them, end by saying that, and what they can do next.
-   Change the real files only after their yes, and only if they haven't changed since you copied them. If they say no, leave them as they are.
+   Save the changes only after their yes, and only if their files haven't changed since you copied them. If they say no, leave them as they are.
+   Never overwrite the only version of the originals. In a git project, start a new branch, write the changes there and commit only the token files you changed; don't commit to the branch they were on, and don't merge. Without git, first save the original folder under a new name, outside the token folder. Do otherwise only if the person tells you to.
+   Push only if they ask, and then push the new branch, never the main one. Say where the changes are.
    Run `npx --no -- dtsanity --help` first: it has instructions for agents.
    Never install or download DTsanity yourself. If the command isn't found, stop and ask.
    Our design system's rules come first. Ask before running `fix`, changing the check's settings or making a design decision.
@@ -149,7 +151,7 @@ Set up a reviewer agent that reviews changes to this project's design token file
    the author first runs `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`: the person sees the before and after in their browser,
    keeps, puts back or adjusts each change, and hands it back. If the page doesn't open because the change causes new problems, the author corrects only those and runs it again; one that can't be avoided, or was asked for, is left: run again without changing the copy, and the page opens and shows it. While they're on the page, the author only tells them it's their turn there, and asks nothing yet. If the command lists themes the page can't show, the author tells them which, and what changes there. If they changed anything, the author reads that back to them and asks if it's right.
    Then the author asks once, in five short, plain lines at most: what got better, what got worse, what stays unfixed and why, and what each answer does.
-   The real files change only after their yes. Nobody then fixes what the person accepted, or what was still open, unless they ask.
+   Nothing is saved before their yes. The author then never overwrites the only version of the originals: in a git project, the changes go on a new branch, or on the one already open for this change, and are pushed only if the person asks; without git, the original folder is first saved under a new name. The author does otherwise only if the person says so. Nobody then fixes what the person accepted, or what was still open, unless they ask.
 
 5. Tell me how to ask for a review, and run one on the last change to the token files, if there is one.
 
@@ -173,7 +175,7 @@ Use it when a system already has many findings. A part is one of those in DTsani
   <img src="images/agent-cleanup-light.png" title="Clean up an existing system. An agent refines one part in rounds, as a change can leave findings or cause new ones. Once a human approves the part, the agent goes on to the next." alt="Clean up an existing system. An agent refines one part in rounds, as a change can leave findings or cause new ones. Once a human approves the part, the agent goes on to the next. Diagram: Two loops that meet at the agent. The agent gives DTsanity the design tokens set and gets the findings, for as many rounds as the part needs. It then gives a human the refined part, and gets approval, or what to refine. Once approved, it goes on to the next part.">
 </picture>
 
-**What you'll be asked:** The agent asks which part to start with, such as contrast. It works in a copy, shows you the before and after, and asks for a yes or a no before each part goes into your files.
+**What you'll be asked:** The agent asks which part to start with, such as contrast. It works in a copy, shows you the before and after, and asks for a yes or a no before it saves each part, on a new branch if your project uses git.
 
 <details>
 <summary>Prompt to set it up with your agent</summary>
@@ -191,9 +193,10 @@ Help me clean up the findings DTsanity reports on this project's design token fi
 6. When a round brings no improvement, stop. If any color looks different, open the before and after in my browser with `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`, and wait: I may put changes back or adjust them there. If the page doesn't open because your change causes new problems, correct only those and run it again; if one can't be avoided, run it again without changing the copy, and the page shows it to me. While I'm on the page, only tell me it's my turn there, and ask nothing yet. If it lists themes the page can't show, tell me which, and what changes there.
    Leave the copy alone until I hand it back. If I changed anything, read my changes back to me and ask if you got them right. Never change a choice of mine yourself, or fix what I accepted, unless I ask.
    Then tell me what got better, what got worse, what remains and why, and anything that needs a design decision.
-7. Once I approve the part, write it to the real files, if they haven't changed since you copied them, and go on to the next part. A part doesn't have to reach zero findings.
+7. Once I approve the part, save it, if my files haven't changed since you copied them, and go on to the next part. A part doesn't have to reach zero findings.
+   Never overwrite the only version of the originals. In a git project, start one new branch for this clean-up, write the approved parts there and commit only the token files you changed. Don't commit to the branch I was on, don't merge, and push only if I ask, and then only the new branch. Without git, first save the original folder under a new name, outside the token folder. Do otherwise only if I tell you to.
 
-Ask before running `fix`, changing the check's settings or making a design decision. Don't rename or delete tokens to make a finding go away. Don't commit.
+Ask before running `fix`, changing the check's settings or making a design decision. Don't rename or delete tokens to make a finding go away.
 
 Write to me in plain words, in five short lines at most, plus the question: I may be a designer and not a developer. Whenever you need something from me, end with one question and say what each answer does. When you've finished and need nothing from me, end by saying that, and what I can do next.
 ```
@@ -274,9 +277,11 @@ Then say what you changed and that their files are untouched, what got better, w
 Don't fix what they accepted, or what was still open, unless they ask. Once their yes is carried out, say it's finished, and start no further round.
 Keep every message to five short lines at most, plus the question. If it doesn't fit, keep what got worse and what they have to decide, and offer the rest as details.
 Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
-Whenever you wait for the person, end with one question and say what each answer does, such as: "Put these changes in your files? Type yes to do it, or no to leave them as they are."
+Whenever you wait for the person, end with one question and say what each answer does, such as: "Save these changes on a new branch? Type yes to do it, or no to leave your files as they are."
 When you've finished and need nothing from them, end by saying that, and what they can do next.
-Change the real files only after their yes, and only if they haven't changed since you copied them. If they say no, leave them as they are.
+Save the changes only after their yes, and only if their files haven't changed since you copied them. If they say no, leave them as they are.
+Never overwrite the only version of the originals. In a git project, start a new branch, write the changes there and commit only the token files you changed; don't commit to the branch they were on, and don't merge. Without git, first save the original folder under a new name, outside the token folder. Do otherwise only if the person tells you to.
+Push only if they ask, and then push the new branch, never the main one. Say where the changes are.
 Run `npx --no -- dtsanity --help` first: it has instructions for agents.
 Never install or download DTsanity yourself. If the command isn't found, stop and ask.
 Our design system's rules come first. Ask before running `fix`, changing the check's settings or making a design decision.

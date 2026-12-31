@@ -1,8 +1,9 @@
+import { ALWAYS } from '../fonts/resolve';
 import { FONT_WEIGHT_NAMES } from '../legacy/types';
-import { MAY_REFERENCE, PICK_FROM, tierNames, tiersOf, type Tier } from '../model/tiers';
+import { componentOf, MAY_REFERENCE, PICK_FROM, tierNames, tiersOf, type Tier } from '../model/tiers';
 import type { Edit, Model, Severity, Token } from '../model/types';
 import { PX_LINE_HEIGHT } from '../validate/values';
-import { leadsTo, words } from './pairs';
+import { CLOSEST, leadsTo, words } from './pairs';
 
 /**
  * Typography styles of one tier, each with the parts it is made of: the
@@ -136,6 +137,53 @@ export function partCandidates(model: Model, id: string, key?: PartKey): { label
 }
 
 /**
+ * Whether a number is near enough to be offered in place of another. Sizes
+ * and line heights: less than 10% apart, the step under which sizes are hard
+ * to tell apart. Weights: half a step. Letter spacing is so small that a
+ * share of it says little: 0.2px, or 0.01 of the unit it is written in.
+ */
+function nearPart(key: PartKey, a: number, b: number, unit: string): boolean {
+  if (a === b) return true;
+  const apart = Math.round(Math.abs(a - b) * 1e4) / 1e4;
+  if (key === 'fontWeight') return apart <= 50;
+  if (key === 'letterSpacing') return apart <= (unit === 'px' ? 0.2 : unit === '%' ? 1 : 0.01);
+  return a > 0 && b > 0 && Math.max(a, b) / Math.min(a, b) < MIN_STEP;
+}
+
+/**
+ * The base tokens closest to a part written as a value of its own, nearest
+ * first, for the top of its menu: by size, weight, line height or spacing.
+ * Only those near enough to pass for it (see `nearPart`); with none, nothing
+ * is offered. A typeface has no distance, so only the same family is
+ * offered. Lengths whose units can't be compared (`em` with `px`) are left out.
+ */
+export function closestParts(model: Model, key: PartKey, literal: unknown, candidates: readonly PartCandidate[], count = CLOSEST): PartCandidate[] {
+  const tiers = tiersOf(model);
+  const base = candidates.filter((c) => tiers.get(c.id) === 'base');
+  const num = (v: unknown): { n: number; unit: string } | undefined => {
+    if (key === 'fontWeight' || key === 'lineHeight') {
+      const n = Number(key === 'fontWeight' ? weight(v) : v);
+      return Number.isFinite(n) ? { n, unit: '' } : undefined;
+    }
+    const px = sizePx(v);
+    if (px !== undefined) return { n: px, unit: 'px' };
+    const m = /^(-?[\d.]+)(\D+)$/.exec(dimension(v));
+    return m ? { n: Number(m[1]), unit: m[2]! } : undefined;
+  };
+  if (key === 'fontFamily') return base.filter((c) => c.same).slice(0, count);
+  const at = num(literal);
+  if (!at) return [];
+  return base
+    .flatMap((c) => {
+      const v = num(c.value);
+      return v && v.unit === at.unit && nearPart(key, at.n, v.n, at.unit) ? [{ c, d: Math.abs(v.n - at.n) }] : [];
+    })
+    .sort((a, b) => a.d - b.d)
+    .slice(0, count)
+    .map(({ c }) => c);
+}
+
+/**
  * The edits that point part `key` of style `id` at `target` (or, with `key`
  * undefined, the whole style), in every model given — every theme the
  * caller shows the part in — in the file and mode each reads it from.
@@ -171,7 +219,8 @@ export function formatPart(v: unknown): string {
 }
 
 const weight = (v: unknown) => (typeof v === 'string' ? (FONT_WEIGHT_NAMES[v.toLowerCase().replace(/[\s_]+/g, '-')] ?? v) : v);
-const families = (v: unknown) => (Array.isArray(v) ? v.map(String) : typeof v === 'string' ? v.split(',').map((s) => s.trim().replace(/^["']|["']$/g, '')) : []);
+/** The families of a stack, in order, however it is written. */
+export const families = (v: unknown) => (Array.isArray(v) ? v.map(String) : typeof v === 'string' ? v.split(',').map((s) => s.trim().replace(/^["']|["']$/g, '')) : []);
 const dimension = (v: unknown) => {
   if (isObj(v)) return `${Number(v.value)}${v.unit}`;
   const m = typeof v === 'string' ? /^(-?(?:\d+(?:\.\d+)?|\.\d+))\s*([a-z%]*)$/i.exec(v.trim()) : null;
@@ -192,13 +241,14 @@ export function sameValue(key: PartKey, a: unknown, b: unknown): boolean {
   }
 }
 
-const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong']);
+/** A stack as CSS: names quoted, kinds of typeface as keywords. */
+export const cssFamilies = (stack: readonly string[]) => stack.map((f) => (ALWAYS.has(f.toLowerCase()) ? f : `"${f.replace(/["\\]/g, '')}"`)).join(', ');
 
 /** CSS that renders a resolved style. Values the browser rejects are dropped by it. */
 export function styleCss(v: Record<string, unknown>): Partial<Record<'fontFamily' | 'fontSize' | 'fontWeight' | 'lineHeight' | 'letterSpacing', string>> {
   const css: ReturnType<typeof styleCss> = {};
   const fam = families(v.fontFamily);
-  if (fam.length) css.fontFamily = fam.map((f) => (GENERIC.has(f.toLowerCase()) ? f : `"${f.replace(/["\\]/g, '')}"`)).join(', ');
+  if (fam.length) css.fontFamily = cssFamilies(fam);
   if (v.fontSize !== undefined) css.fontSize = dimension(v.fontSize);
   if (v.fontWeight !== undefined) css.fontWeight = String(weight(v.fontWeight));
   // Drawn as the line height check reads it: a number this large is pixels, not a multiplier.
@@ -360,4 +410,58 @@ export function orderStyles<T extends { id: string; px: number; order: number }>
     if (A.step !== undefined && B.step !== undefined && A.step !== B.step) return A.step - B.step;
     return b.px - a.px || a.order - b.order;
   });
+}
+
+/**
+ * The typeface a set's running text is in, for samples that show no style of
+ * their own, such as color pairs: that of most of its body styles, or else of
+ * most styles that aren't code; with no styles, a font family token, one named
+ * for text first. Undefined when the set names no typeface.
+ */
+export function textFamilies(model: Model): string[] | undefined {
+  const tokens = [...model.tokens.values()].sort((a, b) => a.order - b.order);
+  const code = ROLES.length - 1;
+  const styles = tokens.flatMap((t) => {
+    const fam = t.type === 'typography' && t.resolution === 'ok' && isObj(t.value) ? families(t.value.fontFamily) : [];
+    return fam.length ? [{ fam, rank: roleRank(words(t.id)) }] : [];
+  });
+  const most = (list: typeof styles) => {
+    const by = new Map<string, { fam: string[]; n: number }>();
+    for (const { fam } of list) by.set(fam.join('\u0000'), { fam, n: (by.get(fam.join('\u0000'))?.n ?? 0) + 1 });
+    return [...by.values()].sort((a, b) => b.n - a.n)[0]?.fam;
+  };
+  const found = most(styles.filter((s) => s.rank === BODY_RANK)) ?? most(styles.filter((s) => s.rank !== code)) ?? most(styles);
+  if (found) return found;
+  const named = tokens.flatMap((t) => {
+    const fam = t.type === 'fontFamily' && t.resolution === 'ok' ? families(t.value) : [];
+    return fam.length ? [{ fam, ws: words(t.id) }] : [];
+  });
+  const is = (list: readonly string[]) => named.find((x) => x.ws.some((w) => list.includes(w)))?.fam;
+  return is(['body', 'text', 'paragraph', 'copy']) ?? is(['sans', 'base', 'default', 'primary', 'main']) ?? named.find((x) => !x.ws.some((w) => ROLES[code]!.includes(w)))?.fam ?? named[0]?.fam;
+}
+
+/**
+ * The typeface a component's text is in, for the samples of its color pairs:
+ * that of the component's own typography or font family tokens, by the use
+ * its color is named for (`card.text.title` is shown as
+ * `card.typography.title`). Undefined when the component has none, or when
+ * several typefaces fit equally well.
+ */
+export function componentFamilies(model: Model, fg: string): string[] | undefined {
+  const tiers = tiersOf(model);
+  const t = model.tokens.get(fg);
+  if (!t || tiers.get(fg) !== 'component') return undefined;
+  const component = componentOf(t);
+  const uses = new Set(words(t.path.slice(t.path.indexOf(component) + 1).join('.')));
+  let best = -1;
+  let found = new Map<string, string[]>();
+  for (const s of model.tokens.values()) {
+    if ((s.type !== 'typography' && s.type !== 'fontFamily') || s.resolution !== 'ok' || tiers.get(s.id) === 'base' || !s.path.includes(component)) continue;
+    const fam = families(s.type === 'typography' ? (isObj(s.value) ? s.value.fontFamily : undefined) : s.value);
+    if (!fam.length) continue;
+    const score = new Set(words(s.path.slice(s.path.indexOf(component) + 1).join('.')).filter((w) => uses.has(w))).size;
+    if (score > best) [best, found] = [score, new Map()];
+    if (score === best) found.set(fam.join('\u0000').toLowerCase(), fam);
+  }
+  return found.size === 1 ? [...found.values()][0] : undefined;
 }

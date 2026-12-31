@@ -18,6 +18,7 @@ import { scrollToPlace } from './nav';
 import { agentLink } from '../state/review';
 import { handBackButton, reviewStatus } from './review';
 import { themeToggle } from './theme';
+import { sampleFamily } from './typefaces';
 
 /**
  * The phone layout (narrow screens, whatever the input): the core loop on
@@ -319,7 +320,7 @@ export class TTMobile extends HTMLElement {
       h(
         'div',
         { class: 'm-sample' },
-        f.sample ? pairCanvas(f.sample.fg, f.sample.bg, f.sample.glyph, gamut) : null,
+        f.sample ? pairCanvas(f.sample.fg, f.sample.bg, f.sample.glyph, gamut, sampleFamily(f.sample.of)) : null,
         h('div', null, h('p', null, f.lead), f.points.length ? h('ul', { class: 'm-results' }, f.points.map((p) => h('li', null, p))) : null),
       ),
       f.themes.size ? h('div', { class: 'm-themes' }, h('small', { class: 'ct-role' }, f.themes.size === 1 ? 'Theme' : 'Themes'), [...f.themes].map((t) => h('span', { class: 'theme-tag' }, t))) : null,

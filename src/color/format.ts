@@ -56,6 +56,42 @@ export function infoFrom(c: PlainColorObject): ColorInfo {
 
 export const distance = (a: ColorInfo, b: ColorInfo) => deltaEOK(a.color, b.color);
 
+/** Chroma from which a color's hue is plain to see; below it, a tint of gray, whose hue counts for less. */
+const HUED = 0.04;
+
+/**
+ * How far a color is from the one it would stand in for, by what people see
+ * as the same color: hue and lightness first, then strength. Plain color
+ * distance lets a gray stand in for a pale blue, or a purple for a blue; here
+ * a sixth of the way around the wheel weighs as much as a fifth of the way
+ * from black to white. Grays have no hue, so they match grays.
+ */
+export function likeness(a: ColorInfo, b: ColorInfo): number {
+  const [x, y] = [a.oklch, b.oklch];
+  const hued = (c: ColorInfo['oklch']) => (Number.isNaN(c.h) ? 0 : Math.min(1, c.c / HUED));
+  const [p, q] = [hued(x), hued(y)];
+  const turn = p && q ? Math.abs(((x.h - y.h + 540) % 360) - 180) : 0;
+  return Math.hypot(x.l - y.l, (turn / 60) * 0.2 * Math.min(p, q) + 0.25 * Math.abs(p - q), (x.c - y.c) * 0.5, x.alpha - y.alpha);
+}
+
+/** Chroma below which a color passes for a plain gray, whatever hue it is written with. */
+const GRAY = 0.02;
+
+/**
+ * Whether a color is near enough to be offered in place of another: within
+ * 15° of its hue and 7 of its lightness (OKLCH, of 100). A red can be that
+ * near a brown and still be another color, so its strength, and how
+ * see-through it is, may not differ plainly either. Grays go with grays.
+ */
+export function stands(a: ColorInfo, b: ColorInfo): boolean {
+  const [x, y] = [a.oklch, b.oklch];
+  if (Math.abs(x.l - y.l) > 0.07 || Math.abs(x.c - y.c) > 0.07 || Math.abs(x.alpha - y.alpha) > 0.07) return false;
+  if (x.c < GRAY && y.c < GRAY) return true;
+  // A gray with a trace of a hue goes with other tints, not with that hue's plain colors.
+  if (Math.min(x.c, y.c) < GRAY && Math.max(x.c, y.c) >= HUED) return false;
+  return Math.abs(((x.h - y.h + 540) % 360) - 180) <= 15;
+}
+
 /** The color mapped into `gamut` (CSS Color 4 method), as a Color.js color in that space. */
 export function mapped(info: ColorInfo, gamut: Gamut): PlainColorObject {
   // Color.js returns the same coords array for a same-space conversion, and toGamut mutates; copy first.

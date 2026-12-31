@@ -113,7 +113,7 @@ It doesn't choose tokens for you, and it reads token files only, not components 
 3. Run the same command on the copy, into `/tmp/after.json`, and compare the findings by `rule` and `line`. A finding only in the second file comes from your change: a new problem, or one whose numbers moved, so check whether they got better or worse. Don't compare totals: they can stay the same while a new problem replaces an old one.
 4. Check whether the first file has the same rule for the same tokens. If it does, your change altered that finding: worse if it now fails in more themes or by more, better if in fewer or by less. One that only got better needs no fix.
 5. Resolve each of the others, or decline it and name the rule of the system that prevails. Leave the earlier ones, unless you were asked to fix them.
-6. Get a person's yes before their files change: other products use these tokens. Make your edits in a copy of the token folder, with its settings, outside it. Ask once, when all your edits are done, not token by token. If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`; `path/to/copy` is the copied tokens folder itself. See “When a person reviews your changes”. Then ask as shown in “How to ask a person”. After their yes, write the changes to their files, only if those haven't changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.
+6. Get a person's yes before their files change: other products use these tokens. Make your edits in a copy of the token folder, with its settings, outside it. Ask once, when all your edits are done, not token by token. If a color looks different, first run `npx --no -- dtsanity compare path/to/copy --with path/to/tokens --review`; `path/to/copy` is the copied tokens folder itself. See “When a person reviews your changes”. Then ask as shown in “How to ask a person”. After their yes, save the changes as “Where approved changes go” says, only if their files haven't changed since you copied them. If they say no, or nobody can answer, leave their files as they are and say where the copy is.
 7. Say what you resolved, what you declined and why, and what needs a person's decision.
 
 **When a person reviews your changes**
@@ -138,11 +138,20 @@ They may be a designer and not a developer. Say it in five short lines at most, 
 > Better: text on buttons and labels is easier to read.
 > Worse: 17 more color pairs are hard to tell apart for color-blind people.
 > Not fixed: the text on dark backgrounds. It needs new colors, which is your decision.
-> The before and after are open in your browser. To go back later, use your last commit.
+> The before and after are open in your browser. The branch you're on now keeps the originals.
 >
-> **Put these changes in your files? Type yes to do it, or no to leave them as they are.**
+> **Save these changes on a new branch? Type yes to do it, or no to leave your files as they are.**
 
 Do the same whenever you wait for them, also for a smaller question: what you need, the choices, and what each one does. When you've finished and need nothing from them, end by saying that, and what they can do next.
+
+**Where approved changes go**
+
+Never overwrite the only version of the originals. Do otherwise only if the person tells you to, such as naming the branch to use.
+
+- **In a git project:** start a new branch from the one they're on, write the changes there and commit only the token files you changed. The branch they were on keeps the originals. Don't commit to it, and don't merge.
+- **Push only if they ask,** and then push the new branch, never the main one.
+- **Without git:** first save the original folder under a new name, outside the token folder. Tell them where it is.
+- **Then say where the changes are,** and how to go back.
 
 **When you're asked to clean up a system that already has findings**
 
@@ -164,7 +173,7 @@ Nothing found means these checks pass, not that the design is right.
 
 - Don't make a finding go away without solving it: by renaming a token "subtle" or "disabled", deleting it, or loosening `dtsanity.config.json`. The settings belong to the system's owners.
 - Don't guess a design decision, such as which color a token should use. Ask.
-- Don't run `fix --yes` before a person has agreed. Without `--yes`, `fix` says what it found, what stays and what it would change, and writes nothing until someone at the terminal says yes. Run `undo` only when they ask for it.
+- Run `fix` on your copy, never on their files, and don't run `fix --yes` before a person has agreed. Without `--yes`, `fix` says what it found, what stays and what it would change, and writes nothing until someone at the terminal says yes. Run `undo` only when they ask for it.
 
 Other places it fits, such as a pull request gate or a review, are shown with diagrams in [DTsanity in agentic workflows](https://github.com/avinvadas/DTsanity/blob/main/docs/agent-workflows.md).
 
@@ -186,9 +195,11 @@ Then say what you changed and that their files are untouched, what got better, w
 Don't fix what they accepted, or what was still open, unless they ask. Once their yes is carried out, say it's finished, and start no further round.
 Keep every message to five short lines at most, plus the question. If it doesn't fit, keep what got worse and what they have to decide, and offer the rest as details.
 Use plain words, for a designer as much as a developer. Leave token names, ratios and file lists out, and offer them.
-Whenever you wait for the person, end with one question and say what each answer does, such as: "Put these changes in your files? Type yes to do it, or no to leave them as they are."
+Whenever you wait for the person, end with one question and say what each answer does, such as: "Save these changes on a new branch? Type yes to do it, or no to leave your files as they are."
 When you've finished and need nothing from them, end by saying that, and what they can do next.
-Change the real files only after their yes, and only if they haven't changed since you copied them. If they say no, leave them as they are.
+Save the changes only after their yes, and only if their files haven't changed since you copied them. If they say no, leave them as they are.
+Never overwrite the only version of the originals. In a git project, start a new branch, write the changes there and commit only the token files you changed; don't commit to the branch they were on, and don't merge. Without git, first save the original folder under a new name, outside the token folder. Do otherwise only if the person tells you to.
+Push only if they ask, and then push the new branch, never the main one. Say where the changes are.
 Run `npx --no -- dtsanity --help` first: it has instructions for agents.
 Never install or download DTsanity yourself. If the command isn't found, stop and ask.
 Our design system's rules come first. Ask before running `fix`, changing the check's settings or making a design decision.

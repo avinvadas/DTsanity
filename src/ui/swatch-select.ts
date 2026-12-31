@@ -33,6 +33,8 @@ export interface SwatchOption {
 
 export interface SwatchGroup {
   label: string;
+  /** Picks from the groups below, repeated on top: set apart by a line, and left out while filtering. */
+  top?: boolean;
   options: SwatchOption[];
 }
 
@@ -85,7 +87,7 @@ export function swatchSelect(opts: {
     opts.groups.map((g) =>
       h(
         'div',
-        { role: 'group', 'aria-label': g.label, class: 'ss-group' },
+        { role: 'group', 'aria-label': g.label, class: `ss-group${g.top ? ' ss-top' : ''}` },
         g.label ? h('div', { class: 'ss-group-label', 'aria-hidden': 'true' }, g.label) : null,
         g.options.map((o) => {
           const el = h(
@@ -123,7 +125,7 @@ export function swatchSelect(opts: {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     let any = false;
     for (const [el, text] of haystack) {
-      const hit = words.every((w) => text.includes(w));
+      const hit = words.every((w) => text.includes(w)) && !(words.length && el.closest('.ss-top'));
       el.hidden = !hit;
       any ||= hit;
     }

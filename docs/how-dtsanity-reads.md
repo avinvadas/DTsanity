@@ -353,7 +353,7 @@ than 1.1× with the same family and weight (`type-close`), text below 12px
 (`font-fallback`).
 
 *Code: `src/semantic/typography.ts`. Tunable: `MIN_PX`, `MIN_STEP`, `ROOT_PX`,
-`GENERIC`.*
+`ALWAYS` (`src/fonts/resolve.ts`).*
 
 ### 11. Severity
 

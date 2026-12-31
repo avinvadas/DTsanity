@@ -49,7 +49,7 @@ describe('the documents', () => {
     const flat = (path: string) => read(path).replace(/\s+/g, ' ');
     for (const path of ['src/cli/check.ts', 'src/policy/principles.ts', 'npm-package/README.md', 'public/llms.txt', 'docs/agent-workflows.md']) {
       expect(flat(path), path).toMatch(/end with one question,? and say what each answer does/i);
-      expect(flat(path), path).toContain('Type yes to do it, or no to leave them as they are.');
+      expect(flat(path), path).toContain('Type yes to do it, or no to leave your files as they are.');
       expect(flat(path), path).toMatch(/need nothing from them, end by saying that, and what they can do next/);
     }
     // Short enough to read at a glance, and no question while the person is meant to be on the page.
@@ -75,6 +75,20 @@ describe('the documents', () => {
       expect(text, path).toMatch(/If the page doesn['’]t open because your change causes new problems/);
       expect(text, path).toMatch(/(fix what (they|I) accepted|what the person accepted)/);
     }
+  });
+
+  it('agents are told, wherever they read it, to keep the originals and use a new branch', () => {
+    const originals = /never overwrites? the only version of the originals/i;
+    for (const path of ['src/cli/check.ts', 'src/policy/principles.ts', 'npm-package/README.md', 'public/llms.txt', 'docs/agent-workflows.md']) {
+      const text = read(path).replace(/\s+/g, ' ');
+      expect(text, path).toMatch(originals);
+      expect(text, path).toMatch(/start (a|one) new branch/);
+      expect(text, path).toMatch(/Push only if they ask/);
+      expect(text, path).toMatch(/only if the person tells you to/);
+    }
+    // Every workflow prompt that has an agent change tokens says it too; the CI and build ones forbid changing them.
+    const prompts = [...read('docs/agent-workflows.md').matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1]!);
+    for (const p of prompts) expect(p).toMatch(/any token file/.test(p) ? /Don't change the check's settings or any token file/ : originals);
   });
 
   it('the example configuration uses checks and levels that exist', () => {

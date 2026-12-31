@@ -60,7 +60,7 @@ This is how an agent checks its own change:
 
 ## Privacy
 
-Your files are read and checked on the page: their contents, what DTsanity finds in them and what you change are never uploaded, stored or sent anywhere. The page fetches files only from a repository link you enter: your browser asks the repository's host for them directly. The hosted site may count visits (pages opened, browser and device, country), never anything from your files, and records nothing on the page. To check, watch the Network tab in your browser's developer tools while you load a file. The strict build and the offline check count nothing and send nothing.
+Your files are read and checked on the page: their contents, what DTsanity finds in them and what you change are never uploaded, stored or sent anywhere. The page fetches files only from a repository link you enter: your browser asks the repository's host for them directly. If you choose to load a typeface your browser doesn't have, it asks fonts.bunny.net for that typeface by name; only names from that public library's own list are ever sent. The hosted site may count visits (pages opened, browser and device, country), never anything from your files, and records nothing on the page. To check, watch the Network tab in your browser's developer tools while you load a file. The strict build and the offline check count nothing and send nothing.
 
 ## Run it locally
 

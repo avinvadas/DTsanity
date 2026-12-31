@@ -1008,6 +1008,8 @@ table.theme-matrix thead th { min-width: 13rem; }
   background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow-pop);
 }
 .ss-group + .ss-group { border-top: 1px solid var(--border); margin-top: var(--space-1); padding-top: var(--space-1); }
+/* The closest tokens, apart from the full list under them. */
+.ss-top + .ss-group { border-top-color: var(--border-strong); margin-top: var(--space-2); padding-top: var(--space-2); }
 /* A long list: the filter stays on top and the options scroll under it. */
 .ss-list.has-filter:popover-open { display: flex; flex-direction: column; overflow: hidden; }
 .ss-list.has-filter .ss-options { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -1522,8 +1524,6 @@ table.pairs.roles thead .case-theme { padding-top: var(--space-2); padding-botto
 button.case-result { height: auto; min-height: 0; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; line-height: 1.4; color: inherit; cursor: pointer; }
 button.case-result:hover, button.case-result:focus-visible { background: var(--surface-hover); }
 button.case-result .case-part { text-decoration: underline dotted; text-underline-offset: 2px; }
-.nearest-btn { grid-column: 2; justify-self: start; display: block; white-space: normal; max-width: 100%; min-width: 0; text-align: left; height: auto; line-height: 1.35; padding-block: var(--space-1); }
-.alias-side .nearest-btn .token-id { white-space: normal; overflow-wrap: anywhere; }
 .alias-side .fix-applied-group { grid-column: 2; justify-self: start; min-width: 0; }
 .alias-side > .field-row { min-width: 0; flex-wrap: nowrap; }
 .alias-side > .field-row > .token-field { flex: 0 1 auto; min-width: 0; }
@@ -2188,6 +2188,8 @@ section.type-styles { display: flex; flex-direction: column; gap: var(--space-2)
 .type-flag { display: inline-flex; }
 .type-flag.alert { color: var(--error); }
 .type-flag.warning { color: var(--warn); }
+.typeface-note { display: flex; flex-direction: column; gap: var(--space-1); }
+.typeface-note button { margin-left: var(--space-1); }
 .type-specimen { margin: 0; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .type-broken { margin: 0; }
 .type-row-actions { display: flex; flex: none; align-items: center; gap: var(--space-1); }

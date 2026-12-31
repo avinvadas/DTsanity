@@ -1,14 +1,17 @@
+import { sampleStack } from '../fonts/resolve';
 import { tierNames, type Tier } from '../model/tiers';
-import type { Fix, Issue, Model } from '../model/types';
-import { formatPart, MIN_PX, orderStyles, partCandidates, PARTS, pointPart, rangeNotes, sizePx, styleCss, typeStyle, typographyIdsIn, type PartKey, type RangeNote, type StylePart, type TypeStyle } from '../semantic/typography';
+import type { Issue, Model } from '../model/types';
+import { closestParts, families, formatPart, MIN_PX, orderStyles, partCandidates, PARTS, pointPart, rangeNotes, sizePx, styleCss, typeStyle, typographyIdsIn, type PartCandidate, type PartKey, type RangeNote, type StylePart, type TypeStyle } from '../semantic/typography';
 import { allModels, applyFixes, store } from '../state/app';
 import { editWithToast } from './toasts';
 import { appliedKeys, editUndo, fixButton, fixedIssues, issueKey, trackEdit } from './fix-button';
+import { CLOSEST } from '../semantic/pairs';
 import { withPolicy } from '../policy/rules';
 import { disclosure, isOpen } from './collapsible';
 import { h, icon, masked, plural, severityIcon } from './dom';
 import { promptButton } from './prompt-link';
 import { TIP } from './tips';
+import { typefaceNote } from './typefaces';
 import { tokenField, type FieldStatus } from './token-field';
 
 const SAMPLE = 'The quick brown fox jumps over the lazy dog';
@@ -140,6 +143,10 @@ export function typographySection(tier: Tier, onlyIssues: boolean, issues: reado
         modes.length ? ` as resolved in ${pick!.name}` : '',
         '. Marked areas are parts of the hierarchy that repeat another or don’t step. Expand a style for its parts: point a part at another token; only the reference changes and ⌘Z undoes it.',
       ),
+      typefaceNote(
+        rows.flatMap(({ st }) => (st.value ? [{ families: sampleStack(families(st.value.fontFamily)), weight: styleCss(st.value).fontWeight }] : [])),
+        () => host.isConnected && draw(),
+      ) ?? '',
       rows.length
         ? masked(
             h(
@@ -266,7 +273,7 @@ function row(e: Entry, st: TypeStyle, at: number, models: Model[], names: (strin
   const open = isOpen(key, false);
   const v = st.value;
   const sample = v ? h('p', { class: 'type-specimen', title: SAMPLE }, SAMPLE) : h('p', { class: 'muted type-broken', 'data-tip': TIP.typeBroken }, 'A reference in this style doesn’t resolve, so it can’t be shown.');
-  if (v) Object.assign(sample.style, styleCss(v));
+  if (v) Object.assign(sample.style, styleCss({ ...v, fontFamily: sampleStack(families(v.fontFamily)) }));
   // The style's own findings; range alerts are marks on the list, not the style's.
   const own = [...e.issues, ...[...e.refs.values()].flat()];
   const worst = own.some((i) => i.severity === 'alert') ? 'alert' : own.length || ownValue ? 'warning' : null;
@@ -375,14 +382,16 @@ function picker(id: string, key: PartKey | undefined, part: StylePart, group: { 
     refocus = focusKey;
     trackEdit(`type-edit:${focusKey}`, () => editWithToast(`Point ${id}${key ? ` ${key}` : ''} at ${target}${theme ? ` in ${theme}` : ''}`, edits));
   };
-  const same = part.literal !== undefined ? cands.flatMap((g) => g.tokens.filter((c) => c.same)) : [];
   const own = part.literal !== undefined && tier !== 'base' && !inherited;
   // A note about the token a part references belongs only where the part references that token (themes can differ).
   const refNamed = (i: Issue) => new RegExp(`\\$value\\.${key} references \\{([^}]+)\\}`).exec(i.message)?.[1];
   const about = key ? issues.filter((i) => namesPart(i) && names(i.message, key) && (refNamed(i) === undefined || refNamed(i) === part.ref)) : [];
+  const option = (c: PartCandidate) => ({ value: c.id, label: c.id, ...(key ? { meta: `${formatPart(c.value)}${c.same ? ' (same value)' : ''}` } : {}) });
+  // A raw value's menu starts with the base tokens closest to it; the full list follows.
+  const closest = own && key && cands.flatMap((g) => g.tokens).length > CLOSEST ? closestParts(model, key, part.literal, cands.flatMap((g) => g.tokens)) : [];
   const field = tokenField({
     label: `${label} of ${id}${theme ? ` in ${theme}` : ''}`,
-    groups: cands.map((g) => ({ label: g.label, options: g.tokens.map((c) => ({ value: c.id, label: c.id, ...(key ? { meta: `${formatPart(c.value)}${c.same ? ' (same value)' : ''}` } : {}) })) })),
+    groups: [...(closest.length ? [{ label: 'Closest to this value', top: true, options: closest.map(option) }] : []), ...cands.map((g) => ({ label: g.label, options: g.tokens.map(option) }))],
     ...(part.ref ? { value: part.ref } : {}),
     shown: part.ref
       ? { label: key ? `${part.ref} · ${formatPart(part.value)}` : part.ref, group: key && tier === 'semantic' ? (tierNames(store.get().model).base ? `Current · not at ${tierNames(store.get().model).base}` : 'Current') : 'Current' }
@@ -393,25 +402,6 @@ function picker(id: string, key: PartKey | undefined, part: StylePart, group: { 
     focusKey,
     onPick: point,
   });
-  // Pointing at a token of the same value is a fix too: once clicked it stays, with Undo.
-  const useKey = `type-use:${focusKey}:`;
-  const uses = editable
-    ? same.slice(0, 2).map((c) =>
-        fixButton(useKey + c.id, {
-          fixes: [{ label: `Use ${c.id}` } as Fix],
-          label: `Use ${c.id}`,
-          class: 'small',
-          tip: TIP.typeUseSame,
-          wrench: 'none',
-          apply: () => (point(c.id), 1),
-        }),
-      )
-    : [];
-  // Once applied the raw value is gone, and with it these buttons: keep the one clicked, saying so.
-  const usedKeys = new Set(same.slice(0, 2).map((c) => useKey + c.id));
-  const used = appliedKeys(useKey)
-    .filter((k) => !usedKeys.has(k))
-    .map((k) => fixButton(k, { fixes: [], label: '', class: 'small', apply: () => 0 }));
   // Fixes sit beside the field; messages about it sit beneath it.
   // Once clicked, a fix's button stays beside the field, saying it was applied, though its note is gone.
   const fixKey = `type:${focusKey}:`;
@@ -424,7 +414,7 @@ function picker(id: string, key: PartKey | undefined, part: StylePart, group: { 
   return h(
     'span',
     { class: 'type-pick' },
-    h('span', { class: 'field-row' }, field, editUndo(`type-edit:${focusKey}`), fixes, uses, used),
+    h('span', { class: 'field-row' }, field, editUndo(`type-edit:${focusKey}`), fixes),
     about.map((i) => h('span', { class: `field-note ${i.severity}` }, severityIcon(i.severity), h('span', { class: 'field-note-text' }, sentencesAbout(i, key!)))),
     // The referenced token's own alerts, named, since they are about that token rather than this style.
     onRef.map((i) => h('span', { class: `field-note ${i.severity}` }, severityIcon(i.severity), h('span', { class: 'field-note-text' }, `${part.ref}: ${i.message}`))),

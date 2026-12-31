@@ -4,8 +4,8 @@ import { simulate, VISIONS, type Vision } from '../color/cvd';
 import { colorInfo, distance, type ColorInfo } from '../color/format';
 import { modified, modifierText } from '../color/modify';
 import { placedAt, tierTitle, type Tier } from '../model/tiers';
-import type { Fix, Model, Severity } from '../model/types';
-import { aliasCandidates, checkColors, levelOf, colorRef, colorSlot, glyphOf, parse, pointColor, tokenColor, hasRole, words, type AliasCandidate, type ContrastLevel, type PairKind } from '../semantic/pairs';
+import type { Model, Severity } from '../model/types';
+import { aliasCandidates, checkColors, CLOSEST, closestBase, levelOf, colorRef, colorSlot, glyphOf, parse, pointColor, tokenColor, hasRole, words, type AliasCandidate, type ContrastLevel, type PairKind } from '../semantic/pairs';
 import { addPair, allModels, removePair, resetPairs, setPairKind, store, updateSettings, type AppState } from '../state/app';
 import { changesShown, onlyChanges, type Changed, type ViewChanges } from '../state/changed';
 import { originalState } from '../state/compare';
@@ -15,6 +15,7 @@ import { caseCanvas, displayGamut, paintAll } from './canvas';
 import { collapsible, expand, setAll } from './collapsible';
 import { viewControls } from './loader';
 import { h, icon, masked, plural, severityIcon, viewHead, type Child } from './dom';
+import { sampleFamily } from './typefaces';
 import { TIP } from './tips';
 import { choiceControl, keepChoiceFocus } from './review';
 import { fitRoles, resizeRoles, rolesEdge } from './roles-column';
@@ -23,8 +24,15 @@ import { tokenField, type FieldStatus, type TokenOption } from './token-field';
 import { typographyIdsIn } from '../semantic/typography';
 import { typographySection } from './typography';
 import { editWithToast } from './toasts';
-import { editUndo, fixButton, hasApplied, trackEdit } from './fix-button';
+import { editUndo, trackEdit } from './fix-button';
 import { diagnosisFor } from './blocked';
+
+/** What pointing at an option gives: how it reads in the menu, whether it passes everywhere, and its contrast. */
+interface OptionFit {
+  text: string;
+  pass: boolean;
+  value: number;
+}
 
 const KINDS: { id: PairKind; label: string }[] = [
   { id: 'text', label: 'Text' },
@@ -460,7 +468,7 @@ export class TTSemantic extends HTMLElement {
       return h(
         'td',
         { class: 'case-sample', 'data-slot': slot },
-        caseCanvas(bg, { text: shownPart('text'), icon: shownPart('icon'), border: shownPart('border') }, gamut),
+        caseCanvas(bg, { text: shownPart('text'), icon: shownPart('icon'), border: shownPart('border') }, gamut, sampleFamily(c.parts.text?.pair.fg, i)),
         h(
           'div',
           { class: 'case-results' },
@@ -527,7 +535,7 @@ export class TTSemantic extends HTMLElement {
    * file and mode `model` reads it from. `meta` describes what each option
    * would give. Tokens with their own value, or missing here, say so instead.
    */
-  private aliasField(model: Model, id: string, label: string, theme: string | null, fallback: ColorInfo, meta: (cand: AliasCandidate) => string | undefined, v: View, before?: () => void, status?: FieldStatus, mode?: string) {
+  private aliasField(model: Model, id: string, label: string, theme: string | null, fallback: ColorInfo, meta: (cand: AliasCandidate) => OptionFit | undefined, v: View, before?: () => void, status?: FieldStatus, mode?: string) {
     const t = model.tokens.get(id);
     if (!t) return h('div', { class: 'alias-side' }, h('span', { class: 'label' }, label), h('span', { class: 'muted' }, 'Not in this theme'));
     const slot = colorSlot(t);
@@ -554,19 +562,12 @@ export class TTSemantic extends HTMLElement {
       before?.();
       trackEdit(editKey, () => editWithToast(`Point ${id} at ${target}${theme ? ` in ${theme}` : ''}`, [edit]));
     };
-    // A raw value's first fix: the base color nearest to it, one click away.
-    const nearest = own
-      ? candidates
-          .flatMap((g) => g.tokens)
-          .map((cand) => ({ cand, d: distance(cand.info, fallback) }))
-          .sort((a, b) => a.d - b.d)[0]
-      : undefined;
+    const option = (cand: AliasCandidate) => ({ value: cand.id, label: cand.id, meta: meta(cand)?.text, info: cand.info });
+    // A raw value's menu starts with the base colors closest to it, the most accessible first; the full list follows.
+    const closest = own && candidates.flatMap((g) => g.tokens).length > CLOSEST ? closestBase(model, candidates.flatMap((g) => g.tokens), fallback, meta) : [];
     const field = tokenField({
       label: `${theme ?? ''} reference of ${id}`.trim(),
-      groups: candidates.map((g) => ({
-        label: g.label,
-        options: g.tokens.map((cand) => ({ value: cand.id, label: cand.id, meta: meta(cand), info: cand.info })),
-      })),
+      groups: [...(closest.length ? [{ label: 'Closest to this value', top: true, options: closest.map((c) => ({ ...option(c), ...(distance(c.info, fallback) < 0.002 ? { meta: ['same color', meta(c)?.text].filter(Boolean).join(' · ') } : {}) })) }] : []), ...candidates.map((g) => ({ label: g.label, options: g.tokens.map(option) }))],
       ...(slot.target === undefined ? {} : { value: slot.target }),
       shown: { label: slot.target ?? (computed ? 'Calculated' : 'Raw value'), info: fallback },
       ...(worst ? { status: worst } : {}),
@@ -574,26 +575,7 @@ export class TTSemantic extends HTMLElement {
       ...(own ? { tip: TIP.pairOwnValue } : computed ? { tip: TIP.pairCalculated } : {}),
       onPick: pick,
     });
-    // A fix: once clicked it stays, with Undo, though the raw value it replaced (and so the suggestion) is gone.
-    const nearKey = `nearest:${this.tier}:${theme ?? ''}:${id}`;
-    const suggest = nearest
-      ? fixButton(nearKey, {
-          fixes: [{ label: `Point at ${nearest.cand.id}` } as Fix],
-          label: [
-            'Point at ',
-            masked(h('span', { class: 'token-id' }, nearest.cand.id)),
-            nearest.d < 0.002 ? ' (the same color)' : ` (ΔE ${nearest.d.toFixed(3)})`,
-            meta(nearest.cand) ? h('small', { class: 'muted' }, ` · ${meta(nearest.cand)}`) : null,
-          ],
-          class: 'small nearest-btn',
-          tip: TIP.pairNearest,
-          wrench: 'none',
-          apply: () => (pick(nearest.cand.id), 1),
-        })
-      : hasApplied(nearKey)
-        ? fixButton(nearKey, { fixes: [], label: '', class: 'small nearest-btn', apply: () => 0 })
-        : null;
-    return h('div', { class: 'alias-side' }, h('span', { class: 'label' }, label), h('span', { class: 'field-row' }, field, editUndo(editKey)), suggest, computed ? h('small', { class: 'muted' }, `Calculated from ${plural(computed.length, 'token')}. Picking one here replaces the formula.`) : null, mod ? h('small', { class: 'muted' }, `Changed by its modifier: ${modifierText(mod)}. It stays with any token picked here.`) : null, h('small', { class: 'muted', 'data-tip': TIP.pairRealiasFile }, `in ${file ?? 'its file'}`));
+    return h('div', { class: 'alias-side' }, h('span', { class: 'label' }, label), h('span', { class: 'field-row' }, field, editUndo(editKey)), computed ? h('small', { class: 'muted' }, `Calculated from ${plural(computed.length, 'token')}. Picking one here replaces the formula.`) : null, mod ? h('small', { class: 'muted' }, `Changed by its modifier: ${modifierText(mod)}. It stays with any token picked here.`) : null, h('small', { class: 'muted', 'data-tip': TIP.pairRealiasFile }, `in ${file ?? 'its file'}`));
   }
 
   /**
@@ -615,12 +597,12 @@ export class TTSemantic extends HTMLElement {
     const pop = h('div', { class: 'realias-pop', popover: 'auto', role: 'dialog', 'aria-label': `Re-alias ${id}` });
     const targets = v.settings.contrast;
     // At the level of the theme the option is for: enhanced in a high-contrast theme.
-    const meta = (fg: ColorInfo, bg: ColorInfo, level?: ContrastLevel) => {
+    const meta = (fg: ColorInfo, bg: ColorInfo, level?: ContrastLevel): OptionFit | undefined => {
       const check = checkColors(fg, bg, r.pair.kind, targets, level);
       const first = check.results[0];
       if (!first) return undefined;
       const cvd = VISIONS.filter((x) => x.id !== 'normal' && !checkColors(simulate(fg, x.id), simulate(bg, x.id), r.pair.kind, targets, level).pass);
-      return `${formatContrast(first.value, first.level.metric)} ${check.pass ? '✓' : '✗'} · CVD ${cvd.length ? '✗' : '✓'}`;
+      return { text: `${formatContrast(first.value, first.level.metric)} ${check.pass ? '✓' : '✗'} · CVD ${cvd.length ? '✗' : '✓'}`, pass: check.pass && !cvd.length, value: Math.abs(first.value) };
     };
     const fill = () => {
       const names = v.themeModels.length ? v.themeModels.map((m) => m.theme.name) : [null];

@@ -2,6 +2,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
+import { FONT_HOST } from './src/fonts/resolve';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
 /**
@@ -47,7 +48,8 @@ function csp(strict: boolean, stamp: string): Plugin {
     "default-src 'none'",
     strict ? "script-src 'unsafe-inline'" : `script-src 'unsafe-inline' ${ANALYTICS.origin}`,
     "style-src 'unsafe-inline'",
-    'font-src data:',
+    // The hosted page can show samples in an online typeface, once the person asks (src/ui/typefaces.ts).
+    strict ? 'font-src data:' : `font-src data: ${FONT_HOST}`,
     'img-src data: blob:',
     'connect-src https: http://localhost:* http://127.0.0.1:*',
     // The page `dtsanity compare` opens keeps time in a worker made from its own text (src/ui/line.ts).

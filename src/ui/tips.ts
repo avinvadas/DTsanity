@@ -39,7 +39,6 @@ export const TIP = {
   pairListed: 'A pair listed in your settings',
   pairRemove: 'Stop checking this pair',
   visionPick: 'Preview with this color vision',
-  pairNearest: 'The closest color token to this value',
   pairFixHere: 'Pick another token in this theme',
   pairOwnValue: 'Raw value: pick a token to reference',
   pairCalculated: 'Calculated from other tokens: picking a token here replaces the formula',
@@ -52,10 +51,11 @@ export const TIP = {
   realias: 'Point this token at another one',
 
   // Typography styles
+  typefaceLoad: 'Your browser then asks fonts.bunny.net for these typefaces by name, now and on later visits. Nothing else from your files is sent',
+  typefaceStop: 'Go back to the fallbacks, and ask for no typeface again',
   typePart: 'Pick another token for this part',
   typeExtended: 'Copied by $extends; change it there',
   typeOwnValue: 'Raw value instead of a reference',
-  typeUseSame: 'Use a token with the same value',
   typeBroken: 'References a missing or broken token',
   typeMode: 'The mode the scale shows',
   typeStyleAlerts: 'Styles with problems',

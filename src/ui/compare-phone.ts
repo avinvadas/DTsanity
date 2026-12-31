@@ -7,6 +7,7 @@ import { diagnose } from '../state/diagnose';
 import { glyphOf, type Pair } from '../semantic/pairs';
 import { h, icon, masked, plural } from './dom';
 import { TIP } from './tips';
+import { sampleFamily } from './typefaces';
 
 /**
  * Phones: how the change looks, as a specimen painted with the tokens as they
@@ -64,7 +65,7 @@ function item(c: Comparison, side: Side, p: Pair, theme: number, vision: Vision,
   const glyph = glyphOf(p);
   if (glyph === 'border') return h('div', { class: `cmp-border${cls}`, style: fg ? `border-color:${fg};color:${fg}` : undefined }, name);
   if (glyph === 'ui') return h('div', { class: `cmp-ui${cls}`, style: fg ? `color:${fg}` : undefined }, h('span', { class: 'cmp-mark' }, icon('check')), name);
-  return h('div', { class: `cmp-text${cls}`, style: fg ? `color:${fg}` : undefined }, h('span', { class: 'cmp-aa' }, 'Aa'), h('span', null, name));
+  return h('div', { class: `cmp-text${cls}`, style: fg ? `color:${fg}` : undefined }, h('span', { class: 'cmp-aa', style: `font-family:${sampleFamily(p.fg, theme)}` }, 'Aa'), h('span', null, name));
 }
 
 const hexOf = (x?: ColorInfo) => (x ? formatColor(x, 'hex').text : 'none');

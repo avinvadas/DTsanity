@@ -1,5 +1,6 @@
 import { paintStyle, type ColorInfo, type Gamut } from '../color/format';
 import type { PairGlyph } from '../semantic/pairs';
+import { PAIR_WEIGHT, sampleFamily } from './typefaces';
 
 /**
  * Swatches are painted on <canvas> rather than as CSS backgrounds: usability
@@ -18,7 +19,7 @@ interface Size {
   h: number;
 }
 /** A swatch canvas: it repaints itself, at a size measured beforehand or measured now. */
-type Painted = HTMLCanvasElement & { paint?: (size?: Size) => void };
+type Painted = HTMLCanvasElement & { paint?: (size?: Size) => void; painted?: boolean };
 
 const measure = (c: HTMLCanvasElement): Size => ({ w: c.clientWidth, h: c.clientHeight });
 
@@ -64,15 +65,25 @@ const observers = new WeakMap<ParentNode, IntersectionObserver>();
 
 function paintNow(canvases: Painted[]) {
   const sizes = canvases.map(measure);
-  canvases.forEach((c, i) => c.paint?.(sizes[i]));
+  canvases.forEach((c, i) => {
+    c.paint?.(sizes[i]);
+    c.painted = true;
+  });
+}
+
+/** Paint the samples that hold text again, once their typeface has come or gone; those not painted yet will be with it. */
+export function repaintText() {
+  paintNow([...document.querySelectorAll<Painted>('canvas.pair-canvas, canvas.case-canvas')].filter((c) => c.painted));
 }
 
 /**
  * A foreground on its background: "Aa" for text, a line around the
  * background for borders, a ring and bar for other UI parts (icons).
- * Painted like swatches, so the colors stay out of recordings.
+ * Painted like swatches, so the colors stay out of recordings. The typeface
+ * is read now and not when painted: the original side of a comparison is
+ * drawn from the original files.
  */
-export function pairCanvas(fg: ColorInfo, bg: ColorInfo, glyph: PairGlyph, gamut: Gamut): HTMLCanvasElement {
+export function pairCanvas(fg: ColorInfo, bg: ColorInfo, glyph: PairGlyph, gamut: Gamut, family = sampleFamily()): HTMLCanvasElement {
   const canvas = document.createElement('canvas') as Painted;
   canvas.className = `swatch-canvas pair-canvas ${glyph}`;
   canvas.setAttribute('aria-hidden', 'true');
@@ -95,7 +106,7 @@ export function pairCanvas(fg: ColorInfo, bg: ColorInfo, glyph: PairGlyph, gamut
       ctx.lineWidth = lw;
       ctx.strokeRect(lw / 2, lw / 2, w - lw, h - lw);
     } else if (glyph === 'text') {
-      ctx.font = `600 ${Math.round(h * 0.5)}px 'Sofia Sans', system-ui, sans-serif`;
+      ctx.font = `${PAIR_WEIGHT} ${Math.round(h * 0.5)}px ${family}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('Aa', w / 2, h / 2 + h * 0.03);
@@ -115,7 +126,7 @@ export function pairCanvas(fg: ColorInfo, bg: ColorInfo, glyph: PairGlyph, gamut
  * One case as a whole, on its background: its content as "Aa", its icon as a ring and bar, and its
  * border along the edge. Parts the case doesn't have are left out.
  */
-export function caseCanvas(bg: ColorInfo, parts: { text?: ColorInfo; icon?: ColorInfo; border?: ColorInfo }, gamut: Gamut): HTMLCanvasElement {
+export function caseCanvas(bg: ColorInfo, parts: { text?: ColorInfo; icon?: ColorInfo; border?: ColorInfo }, gamut: Gamut, family = sampleFamily()): HTMLCanvasElement {
   const canvas = document.createElement('canvas') as Painted;
   canvas.className = 'swatch-canvas case-canvas';
   canvas.setAttribute('aria-hidden', 'true');
@@ -134,7 +145,7 @@ export function caseCanvas(bg: ColorInfo, parts: { text?: ColorInfo; icon?: Colo
     const both = parts.text && parts.icon;
     if (parts.text) {
       ctx.fillStyle = paintStyle(parts.text, gamut);
-      ctx.font = `500 ${Math.round(h * 0.34)}px 'Sofia Sans', system-ui, sans-serif`;
+      ctx.font = `${PAIR_WEIGHT} ${Math.round(h * 0.34)}px ${family}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('Aa', both ? w * 0.57 : w / 2, h / 2 + h * 0.03);

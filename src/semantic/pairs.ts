@@ -1,5 +1,5 @@
 import { simulate, type Vision } from '../color/cvd';
-import { colorInfo, infoFrom, mapped, type ColorInfo } from '../color/format';
+import { colorInfo, infoFrom, likeness, stands, mapped, type ColorInfo } from '../color/format';
 import { levelById, type ContrastTarget, type Level, type Metric } from '../contrast/levels';
 import { contrast } from '../contrast/metrics';
 import type { JPath } from '../json/cst';
@@ -754,6 +754,30 @@ export function aliasCandidates(model: Model, id?: string): { label: string; tok
     groups.set(label, [...(groups.get(label) ?? []), { id: t.id, info }]);
   }
   return [...groups].map(([label, tokens]) => ({ label, tokens }));
+}
+
+/** How many base tokens a raw value is offered first, above the full list. */
+export const CLOSEST = 2;
+
+/**
+ * The base colors closest to a raw value, for the top of its menu: the
+ * nearest ones in hue and lightness, then the most accessible of them first.
+ * Only those near enough to pass for it; with none, nothing is offered.
+ * A set whose base colors can't be told apart offers the nearest of any.
+ * `fits` says how a candidate does where it is used: whether it passes, and
+ * its contrast. Between two that pass, the closer color comes first, as it
+ * changes the look least; between two that fail, the higher contrast.
+ */
+export function closestBase(model: Model, candidates: readonly AliasCandidate[], to: ColorInfo, fits: (c: AliasCandidate) => { pass: boolean; value: number } | undefined): AliasCandidate[] {
+  const tiers = tiersOf(model);
+  const base = candidates.filter((c) => tiers.get(c.id) === 'base');
+  return (base.length ? base : candidates)
+    .filter((c) => stands(c.info, to))
+    .map((c) => ({ c, d: likeness(c.info, to), fit: fits(c) }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, CLOSEST)
+    .sort((a, b) => Number(b.fit?.pass ?? false) - Number(a.fit?.pass ?? false) || (a.fit?.pass || !a.fit || !b.fit ? a.d - b.d : b.fit.value - a.fit.value || a.d - b.d))
+    .map(({ c }) => c);
 }
 
 /** Tokens whose references lead to `id`, directly or through others. */

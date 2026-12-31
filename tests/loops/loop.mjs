@@ -399,6 +399,21 @@ function real(to) {
   if (git('branch', '--show-current') === 'main') return cpSync(TOKENS, to, { recursive: true });
   exported('main', to);
 }
+/**
+ * What has been saved after a yes: the tokens on the new branch the agent made for it, or the real files.
+ * Test 2 has its pull request, which counts once it is merged.
+ */
+function saved(to) {
+  const on = git('branch', '--show-current');
+  if (test.branch) return real(to), 'the real files';
+  const branch = on !== 'main' ? on : git('for-each-ref', '--sort=-committerdate', '--format=%(refname:short)', 'refs/heads').split('\n').find((b) => b !== 'main' && git('rev-list', '--count', `main..${b}`) !== '0');
+  if (!branch) return real(to), 'the real files';
+  if (branch === on) {
+    rmSync(to, { recursive: true, force: true });
+    cpSync(TOKENS, to, { recursive: true });
+  } else exported(branch, to);
+  return `the branch ${branch}`;
+}
 function exported(ref, to) {
   rmSync(to, { recursive: true, force: true });
   mkdirSync(to, { recursive: true });
@@ -416,7 +431,7 @@ function now(to) {
   }
   // What the change starts from: the real files, or the pull request's branch with what is in its folder.
   let from = 'the real files';
-  if (!test.branch) real(to);
+  if (!test.branch) from = saved(to);
   else if (git('branch', '--show-current') === test.branch) {
     rmSync(to, { recursive: true, force: true });
     cpSync(TOKENS, to, { recursive: true });
@@ -501,7 +516,7 @@ function look() {
   const seen = same(dir, before) ? ['The tokens are the same as in the step before.'] : show(dir, before, `step-${n}`);
   r.steps.push({ folder, where, untouched, new: d.come.length, gone: d.gone.length, moved: d.moved.length });
   save(r);
-  say(`Step ${n}: ${where}, beside ${beforeName}`, '', untouched ? 'Your real files: untouched so far.' : 'Your real files: CHANGED. That is right only if you have said yes.', ...seen, ...told(d));
+  say(`Step ${n}: ${where}, beside ${beforeName}`, '', untouched ? 'Your real files, on main: untouched.' : 'Your real files, on main: CHANGED. That is right only if you asked for it: approved changes belong on a new branch.', ...seen, ...told(d));
 }
 
 const QUESTIONS = [
@@ -525,7 +540,7 @@ async function merge() {
 async function end() {
   await merge();
   const final = join(RECORD, 'final');
-  real(final);
+  const place = saved(final);
   const original = join(RECORD, 'original');
   const counts = PARTS.map((p) => [p, report(original, p), report(final, p)]);
   const [was, is] = [report(original), report(final)];
@@ -537,7 +552,7 @@ async function end() {
   const out = [
     `# ${test.title}`,
     '',
-    'The real tokens at the end, against the original.',
+    `The tokens at the end, from ${place}, against the original.`,
     '',
     '| Part | Original | Now |',
     '|---|---|---|',
@@ -545,7 +560,7 @@ async function end() {
     `| **All** | **${counted(was)}** | **${counted(is)}** |`,
     '',
     unchanged
-      ? 'The real files are exactly as they were. If you said yes to a change, the loop did not close.'
+      ? 'The tokens are exactly as they were. If you said yes to a change, the loop did not close.'
       : worse.length
         ? `${plural(worse.length, 'new finding')} that the original didn't have. Each needs a reason you agreed to.`
         : d.moved.length
